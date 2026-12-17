@@ -1,1 +1,27 @@
-{}
+{
+  "metadata": {
+    "title": "GTS Management — إدارة ملفات الطلبة",
+    "description": "منصة داخلية لمتابعة ملفات الدراسة بالخارج."
+  },
+  "languageSwitcher": {
+    "label": "اللغة",
+    "locales": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    }
+  },
+  "home": {
+    "title": "GTS Management",
+    "subtitle": "الأساس متعدد اللغات والاتجاه من اليمين إلى اليسار",
+    "description": "صفحة تحقق مؤقتة للغات الفرنسية والإنجليزية والعربية (من اليمين إلى اليسار).",
+    "directionLabel": "اتجاه النص",
+    "directionLtr": "من اليسار إلى اليمين (LTR)",
+    "directionRtl": "من اليمين إلى اليسار (RTL)",
+    "supabaseSectionTitle": "حالة الاتصال بـ Supabase",
+    "claimsLabel": "فحص الخادم (getClaims)",
+    "healthLabel": "صحة مشروع التطوير",
+    "statusOk": "متصل",
+    "statusError": "خطأ"
+  }
+}

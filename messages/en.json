@@ -1,1 +1,27 @@
-{}
+{
+  "metadata": {
+    "title": "GTS Management — Student File Management",
+    "description": "Internal platform for managing study abroad student files."
+  },
+  "languageSwitcher": {
+    "label": "Language",
+    "locales": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    }
+  },
+  "home": {
+    "title": "GTS Management",
+    "subtitle": "Multilingual and RTL foundation",
+    "description": "Temporary verification page for French, English, and Arabic (right-to-left).",
+    "directionLabel": "Text direction",
+    "directionLtr": "Left to right (LTR)",
+    "directionRtl": "Right to left (RTL)",
+    "supabaseSectionTitle": "Supabase connection status",
+    "claimsLabel": "Server check (getClaims)",
+    "healthLabel": "Development project health",
+    "statusOk": "Connected",
+    "statusError": "Error"
+  }
+}

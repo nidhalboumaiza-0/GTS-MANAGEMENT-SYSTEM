@@ -1,1 +1,27 @@
-{}
+{
+  "metadata": {
+    "title": "GTS Management — Gestion des dossiers étudiants",
+    "description": "Plateforme interne de suivi des dossiers d'études à l'étranger."
+  },
+  "languageSwitcher": {
+    "label": "Langue",
+    "locales": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    }
+  },
+  "home": {
+    "title": "GTS Management",
+    "subtitle": "Fondation multilingue et RTL",
+    "description": "Page temporaire de vérification pour le français, l'anglais et l'arabe (droite à gauche).",
+    "directionLabel": "Sens d'écriture",
+    "directionLtr": "Gauche à droite (LTR)",
+    "directionRtl": "Droite à gauche (RTL)",
+    "supabaseSectionTitle": "État de connexion Supabase",
+    "claimsLabel": "Vérification serveur (getClaims)",
+    "healthLabel": "Santé du projet de développement",
+    "statusOk": "Connecté",
+    "statusError": "Erreur"
+  }
+}
