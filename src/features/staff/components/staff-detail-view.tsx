@@ -24,179 +24,143 @@ import {
   type TemporaryPasswordReveal,
 } from "./temporary-password-dialog";
 
-interface StaffDetailViewProps {
-  detail: StaffDetailData;
-  currentUserId: string;
-  initialTab: "overview" | "history";
-  activityData: ActivityHistoryResult;
-  activityFilters: {
-    action: string;
-    studentId: string;
-    fromDate: string;
-    toDate: string;
-  };
+interface ActivityFiltersProp {
+  action: string;
+  studentId: string;
+  fromDate: string;
+  toDate: string;
 }
 
-export function StaffDetailView({
-  detail,
+function buildTabUrl(
+  staffId: string,
+  tab: "overview" | "history",
+  filters: ActivityFiltersProp,
+): string {
+  const params = new URLSearchParams({ tab });
+  if (tab === "history") {
+    if (filters.action && filters.action !== "all") params.set("action", filters.action);
+    if (filters.studentId) params.set("studentId", filters.studentId);
+    if (filters.fromDate) params.set("from", filters.fromDate);
+    if (filters.toDate) params.set("to", filters.toDate);
+  }
+  return `/staff/${staffId}?${params.toString()}`;
+}
+
+function StaffDetailDialogs({
+  member,
   currentUserId,
-  initialTab,
-  activityData,
-  activityFilters,
-}: StaffDetailViewProps) {
+  candidates,
+  editOpen,
+  resetOpen,
+  disableOpen,
+  tempPasswordReveal,
+  onEditOpenChange,
+  onResetOpenChange,
+  onDisableOpenChange,
+  onReveal,
+  onCloseReveal,
+}: {
+  member: StaffDetailData["member"];
+  currentUserId: string;
+  candidates: StaffDetailData["activeCandidates"];
+  editOpen: boolean;
+  resetOpen: boolean;
+  disableOpen: boolean;
+  tempPasswordReveal: TemporaryPasswordReveal | null;
+  onEditOpenChange: (open: boolean) => void;
+  onResetOpenChange: (open: boolean) => void;
+  onDisableOpenChange: (open: boolean) => void;
+  onReveal: (reveal: TemporaryPasswordReveal) => void;
+  onCloseReveal: () => void;
+}) {
+  return (
+    <>
+      <EditStaffDialog member={member} currentUserId={currentUserId} open={editOpen} onOpenChange={onEditOpenChange} />
+      <ResetPasswordConfirmDialog member={member} open={resetOpen} onOpenChange={onResetOpenChange} onSuccess={onReveal} />
+      <DisableStaffDialog member={member} candidates={candidates} open={disableOpen} onOpenChange={onDisableOpenChange} />
+      <TemporaryPasswordDialog reveal={tempPasswordReveal} onClose={onCloseReveal} />
+    </>
+  );
+}
+
+type StaffDetailDialogKind = "edit" | "reset" | "disable" | null;
+
+function useStaffDetailState(member: StaffDetailData["member"], initialTab: "overview" | "history", activityFilters: ActivityFiltersProp) {
   const t = useTranslations("staff");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
-
-  const [tabOverride, setTabOverride] = React.useState<{
-    forUrl: "overview" | "history";
-    value: "overview" | "history";
-  } | null>(null);
-  const tab =
-    tabOverride && tabOverride.forUrl === initialTab
-      ? tabOverride.value
-      : initialTab;
-
-  const [editOpen, setEditOpen] = React.useState(false);
-  const [resetOpen, setResetOpen] = React.useState(false);
-  const [disableOpen, setDisableOpen] = React.useState(false);
+  const [tabOverride, setTabOverride] = React.useState<{ forUrl: "overview" | "history"; value: "overview" | "history" } | null>(null);
+  const [dialog, setDialog] = React.useState<StaffDetailDialogKind>(null);
   const [enabling, setEnabling] = React.useState(false);
-  const [tempPasswordReveal, setTempPasswordReveal] =
-    React.useState<TemporaryPasswordReveal | null>(null);
+  const [tempPasswordReveal, setTempPasswordReveal] = React.useState<TemporaryPasswordReveal | null>(null);
 
-  const { member, assignedStudents, activeCandidates } = detail;
-  const isSelf = member.id === currentUserId;
+  const tab = tabOverride?.forUrl === initialTab ? tabOverride.value : initialTab;
 
   function handleTabChange(nextTab: string) {
     const resolved = nextTab === "history" ? "history" : "overview";
     setTabOverride({ forUrl: initialTab, value: resolved });
-    const params = new URLSearchParams();
-    params.set("tab", resolved);
-    if (resolved === "history") {
-      if (activityFilters.action && activityFilters.action !== "all") {
-        params.set("action", activityFilters.action);
-      }
-      if (activityFilters.studentId) {
-        params.set("studentId", activityFilters.studentId);
-      }
-      if (activityFilters.fromDate) {
-        params.set("from", activityFilters.fromDate);
-      }
-      if (activityFilters.toDate) {
-        params.set("to", activityFilters.toDate);
-      }
-    }
-    router.replace(`/staff/${member.id}?${params.toString()}`, {
-      scroll: false,
-    });
+    router.replace(buildTabUrl(member.id, resolved, activityFilters), { scroll: false });
   }
 
   async function handleEnable() {
     setEnabling(true);
     const res = await enableStaffAction({ staffId: member.id, locale });
     setEnabling(false);
-
     if (res.errorKey) {
-      toast({
-        title: t("errors.actionFailed"),
-        description: t(`errors.${res.errorKey}`),
-        tone: "danger",
-      });
+      toast({ title: t("errors.actionFailed"), description: t(`errors.${res.errorKey}`), tone: "danger" });
       return;
     }
-
-    toast({
-      title: t("toasts.enabledTitle"),
-      description: t("toasts.enabledDescription", { name: member.fullName }),
-      tone: "success",
-    });
+    toast({ title: t("toasts.enabledTitle"), description: t("toasts.enabledDescription", { name: member.fullName }), tone: "success" });
     router.refresh();
   }
 
+  return { tab, handleTabChange, dialog, setDialog, enabling, handleEnable, tempPasswordReveal, setTempPasswordReveal, router };
+}
+
+interface StaffDetailViewProps {
+  detail: StaffDetailData;
+  currentUserId: string;
+  initialTab: "overview" | "history";
+  activityData: ActivityHistoryResult;
+  activityFilters: ActivityFiltersProp;
+}
+
+export function StaffDetailView({ detail, currentUserId, initialTab, activityData, activityFilters }: StaffDetailViewProps) {
+  const t = useTranslations("staff");
+  const { member, assignedStudents, activeCandidates } = detail;
+  const s = useStaffDetailState(member, initialTab, activityFilters);
+
   return (
     <div className="space-y-6">
-      <div>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/staff">
-            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-            <span>{t("detail.backToList")}</span>
-          </Link>
-        </Button>
-      </div>
-
-      <StaffHeaderCard
-        member={member}
-        isSelf={isSelf}
-        enabling={enabling}
-        onEdit={() => setEditOpen(true)}
-        onResetPassword={() => setResetOpen(true)}
-        onDisable={() => setDisableOpen(true)}
-        onEnable={handleEnable}
-      />
-
-      <Tabs value={tab} onValueChange={handleTabChange}>
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/staff">
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+          <span>{t("detail.backToList")}</span>
+        </Link>
+      </Button>
+      <StaffHeaderCard member={member} isSelf={member.id === currentUserId} enabling={s.enabling} onEdit={() => s.setDialog("edit")} onResetPassword={() => s.setDialog("reset")} onDisable={() => s.setDialog("disable")} onEnable={s.handleEnable} />
+      <Tabs value={s.tab} onValueChange={s.handleTabChange}>
         <TabsList>
-          <TabsTrigger value="overview">
-            <Users className="size-4" aria-hidden="true" />
-            <span>{t("detail.tabs.overview")}</span>
-          </TabsTrigger>
-          <TabsTrigger value="history">
-            <History className="size-4" aria-hidden="true" />
-            <span>{t("detail.tabs.history")}</span>
-          </TabsTrigger>
+          <TabsTrigger value="overview"><Users className="size-4" aria-hidden="true" /><span>{t("detail.tabs.overview")}</span></TabsTrigger>
+          <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger>
         </TabsList>
-
-        <TabsContent value="overview">
-          <StaffOverviewTab
-            member={member}
-            assignedStudents={assignedStudents}
-          />
-        </TabsContent>
-
-        <TabsContent value="history">
-          <ActivityHistoryPanel
-            data={activityData}
-            basePath={`/staff/${member.id}`}
-            currentFilters={activityFilters}
-            preservedParams={{ tab: "history" }}
-          />
-        </TabsContent>
+        <TabsContent value="overview"><StaffOverviewTab member={member} assignedStudents={assignedStudents} /></TabsContent>
+        <TabsContent value="history"><ActivityHistoryPanel data={activityData} basePath={`/staff/${member.id}`} currentFilters={activityFilters} preservedParams={{ tab: "history" }} /></TabsContent>
       </Tabs>
-
-      <EditStaffDialog
+      <StaffDetailDialogs
         member={member}
         currentUserId={currentUserId}
-        open={editOpen}
-        onOpenChange={(open) => {
-          setEditOpen(open);
-          if (!open) router.refresh();
-        }}
-      />
-
-      <ResetPasswordConfirmDialog
-        member={member}
-        open={resetOpen}
-        onOpenChange={setResetOpen}
-        onSuccess={(reveal) => {
-          setTempPasswordReveal(reveal);
-          router.refresh();
-        }}
-      />
-
-      <DisableStaffDialog
-        member={member}
         candidates={activeCandidates}
-        open={disableOpen}
-        onOpenChange={(open) => {
-          setDisableOpen(open);
-          if (!open) router.refresh();
-        }}
-      />
-
-      <TemporaryPasswordDialog
-        reveal={tempPasswordReveal}
-        onClose={() => setTempPasswordReveal(null)}
+        editOpen={s.dialog === "edit"}
+        resetOpen={s.dialog === "reset"}
+        disableOpen={s.dialog === "disable"}
+        tempPasswordReveal={s.tempPasswordReveal}
+        onEditOpenChange={(o) => { s.setDialog(o ? "edit" : null); if (!o) s.router.refresh(); }}
+        onResetOpenChange={(o) => s.setDialog(o ? "reset" : null)}
+        onDisableOpenChange={(o) => { s.setDialog(o ? "disable" : null); if (!o) s.router.refresh(); }}
+        onReveal={(r) => { s.setTempPasswordReveal(r); s.router.refresh(); }}
+        onCloseReveal={() => s.setTempPasswordReveal(null)}
       />
     </div>
   );

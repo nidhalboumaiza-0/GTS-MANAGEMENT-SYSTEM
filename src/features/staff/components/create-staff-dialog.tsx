@@ -3,7 +3,7 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 import type { AppLocale } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,83 @@ const createFormSchema = z.object({
 
 type CreateFormValues = z.infer<typeof createFormSchema>;
 
-function CreateStaffForm({
+function CreateRoleSelect({ control }: { control: Control<CreateFormValues> }) {
+  const t = useTranslations("staff");
+  const tAuth = useTranslations("auth");
+  const roleId = React.useId();
+
+  return (
+    <FormField id={roleId} label={t("fields.role")} required>
+      <Controller
+        control={control}
+        name="role"
+        render={({ field }) => (
+          <Select value={field.value} onValueChange={field.onChange}>
+            <SelectTrigger id={roleId}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="employee">{tAuth("roles.employee")}</SelectItem>
+              <SelectItem value="admin">{tAuth("roles.admin")}</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
+      />
+    </FormField>
+  );
+}
+
+function CreateStaffFields({
+  register,
+  control,
+  errors,
+}: {
+  register: UseFormRegister<CreateFormValues>;
+  control: Control<CreateFormValues>;
+  errors: FieldErrors<CreateFormValues>;
+}) {
+  const t = useTranslations("staff");
+  const nameId = React.useId();
+  const emailId = React.useId();
+
+  return (
+    <>
+      <FormField
+        id={nameId}
+        label={t("fields.fullName")}
+        required
+        error={errors.fullName?.message ? t(`errors.${errors.fullName.message}`) : undefined}
+      >
+        <Input
+          id={nameId}
+          autoComplete="name"
+          hasError={Boolean(errors.fullName)}
+          placeholder={t("fields.fullNamePlaceholder")}
+          {...register("fullName")}
+        />
+      </FormField>
+      <FormField
+        id={emailId}
+        label={t("fields.email")}
+        required
+        error={errors.email?.message ? t(`errors.${errors.email.message}`) : undefined}
+      >
+        <Input
+          id={emailId}
+          type="email"
+          dir="ltr"
+          autoComplete="email"
+          hasError={Boolean(errors.email)}
+          placeholder={t("fields.emailPlaceholder")}
+          {...register("email")}
+        />
+      </FormField>
+      <CreateRoleSelect control={control} />
+    </>
+  );
+}
+
+function useCreateStaffSubmit({
   onCancel,
   onSuccess,
 }: {
@@ -43,25 +119,9 @@ function CreateStaffForm({
   onSuccess: (reveal: TemporaryPasswordReveal) => void;
 }) {
   const t = useTranslations("staff");
-  const tAuth = useTranslations("auth");
-  const tCommon = useTranslations("common");
   const locale = useLocale() as AppLocale;
   const { toast } = useToast();
   const [serverError, setServerError] = React.useState<string | null>(null);
-
-  const nameId = React.useId();
-  const emailId = React.useId();
-  const roleId = React.useId();
-
-  const {
-    register,
-    control,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<CreateFormValues>({
-    resolver: zodResolver(createFormSchema),
-    defaultValues: { fullName: "", email: "", role: "employee" },
-  });
 
   async function onSubmit(values: CreateFormValues) {
     setServerError(null);
@@ -74,9 +134,7 @@ function CreateStaffForm({
       onCancel();
       toast({
         title: t("toasts.createdTitle"),
-        description: t("toasts.createdDescription", {
-          name: res.targetName ?? values.fullName,
-        }),
+        description: t("toasts.createdDescription", { name: res.targetName ?? values.fullName }),
         tone: "success",
       });
       onSuccess({
@@ -88,90 +146,39 @@ function CreateStaffForm({
     }
   }
 
+  return { serverError, onSubmit };
+}
+
+function CreateStaffForm({
+  onCancel,
+  onSuccess,
+}: {
+  onCancel: () => void;
+  onSuccess: (reveal: TemporaryPasswordReveal) => void;
+}) {
+  const t = useTranslations("staff");
+  const tCommon = useTranslations("common");
+  const { serverError, onSubmit } = useCreateStaffSubmit({ onCancel, onSuccess });
+  const { register, control, handleSubmit, formState: { errors, isSubmitting } } =
+    useForm<CreateFormValues>({
+      resolver: zodResolver(createFormSchema),
+      defaultValues: { fullName: "", email: "", role: "employee" },
+    });
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-4">
       {serverError ? (
-        <div
-          role="alert"
-          className="rounded-control border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-fg"
-        >
+        <div role="alert" className="rounded-control border border-danger-border bg-danger-bg px-3 py-2 text-sm text-danger-fg">
           {serverError}
         </div>
       ) : null}
-
-      <FormField
-        id={nameId}
-        label={t("fields.fullName")}
-        required
-        error={
-          errors.fullName?.message
-            ? t(`errors.${errors.fullName.message}`)
-            : undefined
-        }
-      >
-        <Input
-          id={nameId}
-          autoComplete="name"
-          hasError={Boolean(errors.fullName)}
-          placeholder={t("fields.fullNamePlaceholder")}
-          {...register("fullName")}
-        />
-      </FormField>
-
-      <FormField
-        id={emailId}
-        label={t("fields.email")}
-        required
-        error={
-          errors.email?.message
-            ? t(`errors.${errors.email.message}`)
-            : undefined
-        }
-      >
-        <Input
-          id={emailId}
-          type="email"
-          dir="ltr"
-          autoComplete="email"
-          hasError={Boolean(errors.email)}
-          placeholder={t("fields.emailPlaceholder")}
-          {...register("email")}
-        />
-      </FormField>
-
-      <FormField id={roleId} label={t("fields.role")} required>
-        <Controller
-          control={control}
-          name="role"
-          render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id={roleId}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="employee">
-                  {tAuth("roles.employee")}
-                </SelectItem>
-                <SelectItem value="admin">{tAuth("roles.admin")}</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        />
-      </FormField>
-
+      <CreateStaffFields register={register} control={control} errors={errors} />
       <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isSubmitting}
-          onClick={onCancel}
-        >
+        <Button type="button" variant="outline" disabled={isSubmitting} onClick={onCancel}>
           {tCommon("cancel")}
         </Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? t("dialogs.create.submitting")
-            : t("dialogs.create.submit")}
+          {isSubmitting ? t("dialogs.create.submitting") : t("dialogs.create.submit")}
         </Button>
       </DialogFooter>
     </form>
@@ -188,21 +195,15 @@ export function CreateStaffDialog({
   onSuccess: (reveal: TemporaryPasswordReveal) => void;
 }) {
   const t = useTranslations("staff");
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("dialogs.create.title")}</DialogTitle>
-          <DialogDescription>
-            {t("dialogs.create.description")}
-          </DialogDescription>
+          <DialogDescription>{t("dialogs.create.description")}</DialogDescription>
         </DialogHeader>
         {open ? (
-          <CreateStaffForm
-            onCancel={() => onOpenChange(false)}
-            onSuccess={onSuccess}
-          />
+          <CreateStaffForm onCancel={() => onOpenChange(false)} onSuccess={onSuccess} />
         ) : null}
       </DialogContent>
     </Dialog>

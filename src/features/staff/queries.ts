@@ -4,7 +4,6 @@ import type { AppLocale } from "@/i18n/routing";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type {
-  ReassignCandidate,
   StaffDetailData,
   StaffMember,
   StaffStudentSummary,
@@ -22,21 +21,51 @@ async function fetchAuthEmails(): Promise<Map<string, string>> {
       page,
       perPage: 1000,
     });
-    if (error || !data?.users?.length) {
-      break;
-    }
+    if (error || !data?.users?.length) break;
     for (const u of data.users) {
-      if (u.email) {
-        emailMap.set(u.id, u.email);
-      }
+      if (u.email) emailMap.set(u.id, u.email);
     }
-    if (data.users.length < 1000) {
-      break;
-    }
+    if (data.users.length < 1000) break;
     page += 1;
   }
 
   return emailMap;
+}
+
+function getLocaleNameColumn(locale: AppLocale) {
+  if (locale === "fr") return "name_fr";
+  if (locale === "ar") return "name_ar";
+  return "name_en";
+}
+
+function buildNameMap(
+  rows: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
+  col: "name_fr" | "name_en" | "name_ar",
+): Map<string, string> {
+  return new Map(rows.map((r) => [r.id, r[col]]));
+}
+
+function mapStudentSummaries(
+  rows: Array<{
+    id: string;
+    first_name: string;
+    last_name: string;
+    status: "open" | "completed" | "archived";
+    registered_on: string;
+    country_id: string;
+    level_id: string;
+  }>,
+  countryMap: Map<string, string>,
+  levelMap: Map<string, string>,
+): StaffStudentSummary[] {
+  return rows.map((s) => ({
+    id: s.id,
+    fullName: `${s.first_name} ${s.last_name}`.trim(),
+    status: s.status,
+    countryName: countryMap.get(s.country_id) ?? "",
+    levelName: levelMap.get(s.level_id) ?? "",
+    registeredOn: s.registered_on,
+  }));
 }
 
 export async function getStaffList(locale: AppLocale): Promise<{
@@ -44,17 +73,15 @@ export async function getStaffList(locale: AppLocale): Promise<{
   currentUserId: string;
 }> {
   const session = await requireAdmin({ locale });
-  const supabase = session.supabase;
-
   const [profilesRes, studentsRes, emailMap] = await Promise.all([
-    supabase
+    session.supabase
       .from("profiles")
       .select(
         "id, full_name, role, is_active, must_change_password, created_at, updated_at",
       )
       .order("is_active", { ascending: false })
       .order("full_name", { ascending: true }),
-    supabase.from("students").select("assigned_to"),
+    session.supabase.from("students").select("assigned_to"),
     fetchAuthEmails(),
   ]);
 
@@ -79,44 +106,23 @@ export async function getStaffList(locale: AppLocale): Promise<{
     updatedAt: p.updated_at,
   }));
 
-  return {
-    members,
-    currentUserId: session.user.id,
-  };
+  return { members, currentUserId: session.user.id };
 }
 
-export async function getStaffDetail(
-  locale: AppLocale,
+async function fetchStaffDetailBundle(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
   staffId: string,
-): Promise<{ detail: StaffDetailData; currentUserId: string } | null> {
-  const session = await requireAdmin({ locale });
-  if (!uuidSchema.safeParse(staffId).success) {
-    return null;
-  }
-
-  const supabase = session.supabase;
+) {
   const adminClient = createAdminClient();
-
-  const [
-    profileRes,
-    studentsRes,
-    candidatesRes,
-    countriesRes,
-    levelsRes,
-    authUserRes,
-  ] = await Promise.all([
+  return Promise.all([
     supabase
       .from("profiles")
-      .select(
-        "id, full_name, role, is_active, must_change_password, created_at, updated_at",
-      )
+      .select("id, full_name, role, is_active, must_change_password, created_at, updated_at")
       .eq("id", staffId)
       .maybeSingle(),
     supabase
       .from("students")
-      .select(
-        "id, first_name, last_name, status, registered_on, country_id, level_id",
-      )
+      .select("id, first_name, last_name, status, registered_on, country_id, level_id")
       .eq("assigned_to", staffId)
       .order("registered_on", { ascending: false }),
     supabase
@@ -129,52 +135,39 @@ export async function getStaffDetail(
     supabase.from("levels").select("id, name_fr, name_en, name_ar"),
     adminClient.auth.admin.getUserById(staffId),
   ]);
+}
 
-  if (profileRes.error || !profileRes.data) {
-    return null;
-  }
+export async function getStaffDetail(
+  locale: AppLocale,
+  staffId: string,
+): Promise<{ detail: StaffDetailData; currentUserId: string } | null> {
+  const session = await requireAdmin({ locale });
+  if (!uuidSchema.safeParse(staffId).success) return null;
 
-  const nameCol =
-    locale === "fr" ? "name_fr" : locale === "ar" ? "name_ar" : "name_en";
+  const [profileRes, studentsRes, candidatesRes, countriesRes, levelsRes, authRes] =
+    await fetchStaffDetailBundle(session.supabase, staffId);
 
-  const countryMap = new Map<string, string>();
-  for (const c of countriesRes.data ?? []) {
-    countryMap.set(c.id, c[nameCol]);
-  }
+  if (profileRes.error || !profileRes.data) return null;
 
-  const levelMap = new Map<string, string>();
-  for (const l of levelsRes.data ?? []) {
-    levelMap.set(l.id, l[nameCol]);
-  }
-
-  const assignedStudents: StaffStudentSummary[] = (studentsRes.data ?? []).map(
-    (s) => ({
-      id: s.id,
-      fullName: `${s.first_name} ${s.last_name}`.trim(),
-      status: s.status,
-      countryName: countryMap.get(s.country_id) ?? "",
-      levelName: levelMap.get(s.level_id) ?? "",
-      registeredOn: s.registered_on,
-    }),
+  const col = getLocaleNameColumn(locale);
+  const assignedStudents = mapStudentSummaries(
+    studentsRes.data ?? [],
+    buildNameMap(countriesRes.data ?? [], col),
+    buildNameMap(levelsRes.data ?? [], col),
   );
-
-  const activeCandidates: ReassignCandidate[] = (candidatesRes.data ?? []).map(
-    (c) => ({
-      id: c.id,
-      fullName: c.full_name,
-      role: c.role,
-    }),
-  );
-
+  const activeCandidates = (candidatesRes.data ?? []).map((c) => ({
+    id: c.id,
+    fullName: c.full_name,
+    role: c.role,
+  }));
   const p = profileRes.data;
-  const email = authUserRes.data?.user?.email ?? "";
 
   return {
     detail: {
       member: {
         id: p.id,
         fullName: p.full_name,
-        email,
+        email: authRes.data?.user?.email ?? "",
         role: p.role,
         isActive: p.is_active,
         mustChangePassword: p.must_change_password,

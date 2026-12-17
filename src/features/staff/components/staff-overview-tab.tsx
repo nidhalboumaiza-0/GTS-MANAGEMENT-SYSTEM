@@ -7,6 +7,103 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { StaffMember, StaffStudentSummary } from "../types";
 
+function OverviewMetrics({ member }: { member: StaffMember }) {
+  const t = useTranslations("staff");
+  const format = useFormatter();
+
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground">
+            {t("detail.overview.createdAt")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm font-medium text-foreground tabular-nums">
+          {format.dateTime(new Date(member.createdAt), {
+            dateStyle: "medium",
+            timeZone: "Africa/Tunis",
+          })}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground">
+            {t("detail.overview.passwordState")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm font-medium text-foreground">
+          {member.mustChangePassword
+            ? t("detail.overview.passwordPending")
+            : t("detail.overview.passwordConfigured")}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground">
+            {t("detail.overview.assignedStudents")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-2xl font-semibold text-foreground tabular-nums">
+          {member.studentCount}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function AssignedStudentsCard({
+  assignedStudents,
+}: {
+  assignedStudents: StaffStudentSummary[];
+}) {
+  const t = useTranslations("staff");
+  const format = useFormatter();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("detail.overview.studentsListTitle")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {assignedStudents.length === 0 ? (
+          <EmptyState
+            icon={<Users className="size-6" aria-hidden="true" />}
+            title={t("detail.overview.noStudentsTitle")}
+            description={t("detail.overview.noStudentsDescription")}
+          />
+        ) : (
+          <ul className="divide-y divide-border">
+            {assignedStudents.map((s) => (
+              <li
+                key={s.id}
+                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium text-foreground">
+                    {s.fullName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {[s.countryName, s.levelName].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {format.dateTime(new Date(`${s.registeredOn}T12:00:00Z`), {
+                      dateStyle: "medium",
+                    })}
+                  </span>
+                  <FileStatusBadge status={s.status} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function StaffOverviewTab({
   member,
   assignedStudents,
@@ -14,91 +111,10 @@ export function StaffOverviewTab({
   member: StaffMember;
   assignedStudents: StaffStudentSummary[];
 }) {
-  const t = useTranslations("staff");
-  const format = useFormatter();
-
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("detail.overview.createdAt")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm font-medium text-foreground tabular-nums">
-            {format.dateTime(new Date(member.createdAt), {
-              dateStyle: "medium",
-              timeZone: "Africa/Tunis",
-            })}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("detail.overview.passwordState")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm font-medium text-foreground">
-            {member.mustChangePassword
-              ? t("detail.overview.passwordPending")
-              : t("detail.overview.passwordConfigured")}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("detail.overview.assignedStudents")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold text-foreground tabular-nums">
-            {member.studentCount}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("detail.overview.studentsListTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {assignedStudents.length === 0 ? (
-            <EmptyState
-              icon={<Users className="size-6" aria-hidden="true" />}
-              title={t("detail.overview.noStudentsTitle")}
-              description={t("detail.overview.noStudentsDescription")}
-            />
-          ) : (
-            <ul className="divide-y divide-border">
-              {assignedStudents.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-medium text-foreground">
-                      {s.fullName}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {[s.countryName, s.levelName].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {format.dateTime(new Date(`${s.registeredOn}T12:00:00Z`), {
-                        dateStyle: "medium",
-                      })}
-                    </span>
-                    <FileStatusBadge status={s.status} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <OverviewMetrics member={member} />
+      <AssignedStudentsCard assignedStudents={assignedStudents} />
     </div>
   );
 }

@@ -10,6 +10,42 @@ interface ProgressBarProps {
   className?: string;
 }
 
+const fillClassMap: Record<NonNullable<ProgressBarProps["tone"]>, string> = {
+  primary: "fill-primary",
+  success: "fill-success",
+  warning: "fill-warning",
+};
+
+function ProgressLabelRow({
+  label,
+  showValue,
+  clampedValue,
+  safeMax,
+  percent,
+}: {
+  label?: string;
+  showValue: boolean;
+  clampedValue: number;
+  safeMax: number;
+  percent: number;
+}) {
+  if (!label && !showValue) return null;
+  return (
+    <div className="flex items-center justify-between gap-2 text-xs">
+      {label ? (
+        <span className="font-medium text-foreground">{label}</span>
+      ) : (
+        <span />
+      )}
+      {showValue ? (
+        <span className="font-medium tabular-nums text-muted-foreground">
+          {clampedValue}/{safeMax} ({percent}%)
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export function ProgressBar({
   value,
   max = 100,
@@ -22,29 +58,15 @@ export function ProgressBar({
   const clampedValue = Math.min(Math.max(value, 0), safeMax);
   const percent = Math.round((clampedValue / safeMax) * 100);
 
-  const fillClass =
-    tone === "success"
-      ? "fill-success"
-      : tone === "warning"
-        ? "fill-warning"
-        : "fill-primary";
-
   return (
     <div className={cn("flex w-full flex-col gap-1.5", className)}>
-      {label || showValue ? (
-        <div className="flex items-center justify-between gap-2 text-xs">
-          {label ? (
-            <span className="font-medium text-foreground">{label}</span>
-          ) : (
-            <span />
-          )}
-          {showValue ? (
-            <span className="font-medium tabular-nums text-muted-foreground">
-              {clampedValue}/{safeMax} ({percent}%)
-            </span>
-          ) : null}
-        </div>
-      ) : null}
+      <ProgressLabelRow
+        label={label}
+        showValue={showValue}
+        clampedValue={clampedValue}
+        safeMax={safeMax}
+        percent={percent}
+      />
       <div
         role="progressbar"
         aria-label={label}
@@ -65,7 +87,7 @@ export function ProgressBar({
             width={`${percent}%`}
             className={cn(
               "transition-[width] duration-normal ease-out",
-              fillClass,
+              fillClassMap[tone],
             )}
           />
         </svg>

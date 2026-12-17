@@ -25,6 +25,108 @@ import { useToast } from "@/components/ui/toast";
 import { disableStaffAction } from "../actions";
 import type { ReassignCandidate, StaffMember } from "../types";
 
+function ReassignSection({
+  studentCount,
+  candidates,
+  reassignTarget,
+  onChangeTarget,
+}: {
+  studentCount: number;
+  candidates: ReassignCandidate[];
+  reassignTarget: string;
+  onChangeTarget: (val: string) => void;
+}) {
+  const t = useTranslations("staff");
+  const selectId = React.useId();
+
+  if (studentCount <= 0) return null;
+  return (
+    <div className="mt-4 space-y-3 rounded-card border border-warning-border bg-warning-bg p-3.5">
+      <p className="text-sm font-medium text-warning-fg">
+        {t("dialogs.disable.hasStudentsWarning", { count: studentCount })}
+      </p>
+      {candidates.length > 0 ? (
+        <FormField id={selectId} label={t("dialogs.disable.reassignLabel")}>
+          <Select value={reassignTarget} onValueChange={onChangeTarget}>
+            <SelectTrigger id={selectId}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {candidates.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.fullName}
+                </SelectItem>
+              ))}
+              <SelectItem value="none">
+                {t("dialogs.disable.keepUnchanged")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FormField>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {t("dialogs.disable.noCandidates")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function DisableStaffHeader({ memberName }: { memberName: string }) {
+  const t = useTranslations("staff");
+  return (
+    <DialogHeader>
+      <div className="flex items-start gap-3">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-bg text-danger-fg">
+          <AlertTriangle className="size-5" aria-hidden="true" />
+        </div>
+        <div className="space-y-1">
+          <DialogTitle>
+            {t("dialogs.disable.title", { name: memberName })}
+          </DialogTitle>
+          <DialogDescription>{t("dialogs.disable.description")}</DialogDescription>
+        </div>
+      </div>
+    </DialogHeader>
+  );
+}
+
+function useDisableStaffAction(
+  member: StaffMember,
+  reassignTarget: string,
+  onClose: () => void,
+) {
+  const t = useTranslations("staff");
+  const locale = useLocale() as AppLocale;
+  const { toast } = useToast();
+  const [pending, setPending] = React.useState(false);
+
+  async function handleConfirm() {
+    setPending(true);
+    const res = await disableStaffAction({
+      staffId: member.id,
+      reassignToId: reassignTarget === "none" ? "" : reassignTarget,
+      locale,
+    });
+    setPending(false);
+    if (res.errorKey) {
+      toast({ title: t("errors.actionFailed"), description: t(`errors.${res.errorKey}`), tone: "danger" });
+      return;
+    }
+    onClose();
+    const hasReassigned = Boolean(res.reassignedCount && res.reassignedCount > 0);
+    toast({
+      title: t("toasts.disabledTitle"),
+      description: hasReassigned
+        ? t("toasts.disabledWithReassign", { name: member.fullName, count: res.reassignedCount ?? 0 })
+        : t("toasts.disabledDescription", { name: member.fullName }),
+      tone: "success",
+    });
+  }
+
+  return { pending, handleConfirm };
+}
+
 function DisableStaffContent({
   member,
   candidates,
@@ -36,120 +138,30 @@ function DisableStaffContent({
 }) {
   const t = useTranslations("staff");
   const tCommon = useTranslations("common");
-  const locale = useLocale() as AppLocale;
-  const { toast } = useToast();
-  const [pending, setPending] = React.useState(false);
   const [reassignTarget, setReassignTarget] = React.useState<string>(() =>
     member.studentCount > 0 && candidates.length > 0 ? candidates[0].id : "none",
   );
-  const selectId = React.useId();
-
-  async function handleConfirm() {
-    setPending(true);
-    const res = await disableStaffAction({
-      staffId: member.id,
-      reassignToId: reassignTarget === "none" ? "" : reassignTarget,
-      locale,
-    });
-    setPending(false);
-
-    if (res.errorKey) {
-      toast({
-        title: t("errors.actionFailed"),
-        description: t(`errors.${res.errorKey}`),
-        tone: "danger",
-      });
-      return;
-    }
-
-    onClose();
-    toast({
-      title: t("toasts.disabledTitle"),
-      description:
-        res.reassignedCount && res.reassignedCount > 0
-          ? t("toasts.disabledWithReassign", {
-              name: member.fullName,
-              count: res.reassignedCount,
-            })
-          : t("toasts.disabledDescription", { name: member.fullName }),
-      tone: "success",
-    });
-  }
+  const { pending, handleConfirm } = useDisableStaffAction(member, reassignTarget, onClose);
+  const confirmLabel =
+    reassignTarget !== "none" && member.studentCount > 0
+      ? t("dialogs.disable.confirmReassign")
+      : t("dialogs.disable.confirm");
 
   return (
     <>
-      <DialogHeader>
-        <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-bg text-danger-fg">
-            <AlertTriangle className="size-5" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <DialogTitle>
-              {t("dialogs.disable.title", { name: member.fullName })}
-            </DialogTitle>
-            <DialogDescription>
-              {t("dialogs.disable.description")}
-            </DialogDescription>
-          </div>
-        </div>
-      </DialogHeader>
-
-      {member.studentCount > 0 ? (
-        <div className="mt-4 space-y-3 rounded-card border border-warning-border bg-warning-bg p-3.5">
-          <p className="text-sm font-medium text-warning-fg">
-            {t("dialogs.disable.hasStudentsWarning", {
-              count: member.studentCount,
-            })}
-          </p>
-          {candidates.length > 0 ? (
-            <FormField
-              id={selectId}
-              label={t("dialogs.disable.reassignLabel")}
-            >
-              <Select value={reassignTarget} onValueChange={setReassignTarget}>
-                <SelectTrigger id={selectId}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {candidates.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.fullName}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="none">
-                    {t("dialogs.disable.keepUnchanged")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {t("dialogs.disable.noCandidates")}
-            </p>
-          )}
-        </div>
-      ) : null}
-
+      <DisableStaffHeader memberName={member.fullName} />
+      <ReassignSection
+        studentCount={member.studentCount}
+        candidates={candidates}
+        reassignTarget={reassignTarget}
+        onChangeTarget={setReassignTarget}
+      />
       <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={onClose}
-        >
+        <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
           {tCommon("cancel")}
         </Button>
-        <Button
-          type="button"
-          variant="destructive"
-          disabled={pending}
-          onClick={handleConfirm}
-        >
-          {pending
-            ? t("dialogs.disable.submitting")
-            : reassignTarget !== "none" && member.studentCount > 0
-              ? t("dialogs.disable.confirmReassign")
-              : t("dialogs.disable.confirm")}
+        <Button type="button" variant="destructive" disabled={pending} onClick={handleConfirm}>
+          {pending ? t("dialogs.disable.submitting") : confirmLabel}
         </Button>
       </DialogFooter>
     </>
@@ -168,17 +180,11 @@ export function DisableStaffDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   if (!member) return null;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         {open ? (
-          <DisableStaffContent
-            key={member.id}
-            member={member}
-            candidates={candidates}
-            onClose={() => onOpenChange(false)}
-          />
+          <DisableStaffContent key={member.id} member={member} candidates={candidates} onClose={() => onOpenChange(false)} />
         ) : null}
       </DialogContent>
     </Dialog>

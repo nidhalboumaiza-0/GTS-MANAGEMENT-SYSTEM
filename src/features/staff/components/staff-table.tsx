@@ -22,61 +22,125 @@ import {
   type TemporaryPasswordReveal,
 } from "./temporary-password-dialog";
 
-interface StaffTableProps {
-  members: StaffMember[];
-  currentUserId: string;
+type StatusFilter = "all" | "active" | "disabled";
+
+function StaffFiltersCard({
+  query,
+  onQueryChange,
+  statusFilter,
+  onStatusFilterChange,
+  total,
+  activeCount,
+  disabledCount,
+}: {
+  query: string;
+  onQueryChange: (val: string) => void;
+  statusFilter: StatusFilter;
+  onStatusFilterChange: (val: StatusFilter) => void;
+  total: number;
+  activeCount: number;
+  disabledCount: number;
+}) {
+  const t = useTranslations("staff");
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full sm:max-w-xs">
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder={t("filters.searchPlaceholder")}
+            aria-label={t("filters.searchPlaceholder")}
+          />
+        </div>
+        <div role="group" aria-label={t("filters.statusLabel")} className="flex flex-wrap items-center gap-2">
+          <Button type="button" size="sm" variant={statusFilter === "all" ? "default" : "outline"} onClick={() => onStatusFilterChange("all")}>
+            {t("filters.all", { count: total })}
+          </Button>
+          <Button type="button" size="sm" variant={statusFilter === "active" ? "default" : "outline"} onClick={() => onStatusFilterChange("active")}>
+            {t("filters.active", { count: activeCount })}
+          </Button>
+          <Button type="button" size="sm" variant={statusFilter === "disabled" ? "default" : "outline"} onClick={() => onStatusFilterChange("disabled")}>
+            {t("filters.disabled", { count: disabledCount })}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
-export function StaffTable({ members, currentUserId }: StaffTableProps) {
-  const t = useTranslations("staff");
-  const tAuth = useTranslations("auth");
-  const locale = useLocale() as AppLocale;
-  const router = useRouter();
-  const { toast } = useToast();
-
+function useStaffFilters(members: StaffMember[]) {
   const [query, setQuery] = React.useState("");
-  const [statusFilter, setStatusFilter] = React.useState<
-    "all" | "active" | "disabled"
-  >("all");
-
-  const [createOpen, setCreateOpen] = React.useState(false);
-  const [editingMember, setEditingMember] = React.useState<StaffMember | null>(
-    null,
-  );
-  const [resetMember, setResetMember] = React.useState<StaffMember | null>(
-    null,
-  );
-  const [disableMember, setDisableMember] = React.useState<StaffMember | null>(
-    null,
-  );
-  const [tempPasswordReveal, setTempPasswordReveal] =
-    React.useState<TemporaryPasswordReveal | null>(null);
-  const [enablingId, setEnablingId] = React.useState<string | null>(null);
-
-  const activeCount = React.useMemo(
-    () => members.filter((m) => m.isActive).length,
-    [members],
-  );
-  const disabledCount = members.length - activeCount;
-
+  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
+  const activeCount = React.useMemo(() => members.filter((m) => m.isActive).length, [members]);
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return members.filter((m) => {
       if (statusFilter === "active" && !m.isActive) return false;
       if (statusFilter === "disabled" && m.isActive) return false;
-      if (!q) return true;
-      return (
-        m.fullName.toLowerCase().includes(q) ||
-        m.email.toLowerCase().includes(q)
-      );
+      return !q || m.fullName.toLowerCase().includes(q) || m.email.toLowerCase().includes(q);
     });
   }, [members, query, statusFilter]);
 
+  return { query, setQuery, statusFilter, setStatusFilter, activeCount, filtered };
+}
+
+function StaffTableDialogs({
+  currentUserId,
+  activeCandidates,
+  createOpen,
+  editingMember,
+  resetMember,
+  disableMember,
+  tempPasswordReveal,
+  onCreateOpenChange,
+  onCloseEdit,
+  onCloseReset,
+  onCloseDisable,
+  onReveal,
+  onCloseReveal,
+}: {
+  currentUserId: string;
+  activeCandidates: Array<{ id: string; fullName: string; role: StaffMember["role"] }>;
+  createOpen: boolean;
+  editingMember: StaffMember | null;
+  resetMember: StaffMember | null;
+  disableMember: StaffMember | null;
+  tempPasswordReveal: TemporaryPasswordReveal | null;
+  onCreateOpenChange: (open: boolean) => void;
+  onCloseEdit: () => void;
+  onCloseReset: () => void;
+  onCloseDisable: () => void;
+  onReveal: (reveal: TemporaryPasswordReveal) => void;
+  onCloseReveal: () => void;
+}) {
+  return (
+    <>
+      <CreateStaffDialog open={createOpen} onOpenChange={onCreateOpenChange} onSuccess={onReveal} />
+      <EditStaffDialog member={editingMember} currentUserId={currentUserId} open={Boolean(editingMember)} onOpenChange={(o) => { if (!o) onCloseEdit(); }} />
+      <ResetPasswordConfirmDialog member={resetMember} open={Boolean(resetMember)} onOpenChange={(o) => { if (!o) onCloseReset(); }} onSuccess={onReveal} />
+      <DisableStaffDialog member={disableMember} candidates={activeCandidates} open={Boolean(disableMember)} onOpenChange={(o) => { if (!o) onCloseDisable(); }} />
+      <TemporaryPasswordDialog reveal={tempPasswordReveal} onClose={onCloseReveal} />
+    </>
+  );
+}
+
+function useStaffTableController(members: StaffMember[]) {
+  const t = useTranslations("staff");
+  const locale = useLocale() as AppLocale;
+  const router = useRouter();
+  const { toast } = useToast();
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [editingMember, setEditingMember] = React.useState<StaffMember | null>(null);
+  const [resetMember, setResetMember] = React.useState<StaffMember | null>(null);
+  const [disableMember, setDisableMember] = React.useState<StaffMember | null>(null);
+  const [tempPasswordReveal, setTempPasswordReveal] =
+    React.useState<TemporaryPasswordReveal | null>(null);
+  const [enablingId, setEnablingId] = React.useState<string | null>(null);
+
   const activeCandidates = React.useMemo(
-    () =>
-      members
-        .filter((m) => m.isActive && m.id !== disableMember?.id)
-        .map((m) => ({ id: m.id, fullName: m.fullName, role: m.role })),
+    () => members.filter((m) => m.isActive && m.id !== disableMember?.id).map((m) => ({ id: m.id, fullName: m.fullName, role: m.role })),
     [members, disableMember],
   );
 
@@ -84,152 +148,90 @@ export function StaffTable({ members, currentUserId }: StaffTableProps) {
     setEnablingId(member.id);
     const res = await enableStaffAction({ staffId: member.id, locale });
     setEnablingId(null);
-
     if (res.errorKey) {
-      toast({
-        title: t("errors.actionFailed"),
-        description: t(`errors.${res.errorKey}`),
-        tone: "danger",
-      });
+      toast({ title: t("errors.actionFailed"), description: t(`errors.${res.errorKey}`), tone: "danger" });
       return;
     }
-
-    toast({
-      title: t("toasts.enabledTitle"),
-      description: t("toasts.enabledDescription", { name: member.fullName }),
-      tone: "success",
-    });
+    toast({ title: t("toasts.enabledTitle"), description: t("toasts.enabledDescription", { name: member.fullName }), tone: "success" });
     router.refresh();
   }
 
+  return {
+    router,
+    createOpen,
+    setCreateOpen,
+    editingMember,
+    setEditingMember,
+    resetMember,
+    setResetMember,
+    disableMember,
+    setDisableMember,
+    tempPasswordReveal,
+    setTempPasswordReveal,
+    enablingId,
+    activeCandidates,
+    handleEnable,
+  };
+}
+
+function StaffTableHeader({ title, subtitle, createLabel, onCreate }: { title: string; subtitle: string; createLabel: string; onCreate: () => void }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
+      </div>
+      <Button type="button" onClick={onCreate}>
+        <Plus className="size-4" aria-hidden="true" />
+        <span>{createLabel}</span>
+      </Button>
+    </div>
+  );
+}
+
+export function StaffTable({ members, currentUserId }: { members: StaffMember[]; currentUserId: string }) {
+  const t = useTranslations("staff");
+  const tAuth = useTranslations("auth");
+  const filters = useStaffFilters(members);
+  const ctrl = useStaffTableController(members);
   const columns = buildStaffColumns({
     currentUserId,
-    enablingId,
+    enablingId: ctrl.enablingId,
     t,
     tAuth,
-    onEdit: setEditingMember,
-    onResetPassword: setResetMember,
-    onDisable: setDisableMember,
-    onEnable: handleEnable,
+    onEdit: ctrl.setEditingMember,
+    onResetPassword: ctrl.setResetMember,
+    onDisable: ctrl.setDisableMember,
+    onEnable: ctrl.handleEnable,
   });
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            {t("title")}
-          </h1>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <Button type="button" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" aria-hidden="true" />
-          <span>{t("actions.create")}</span>
-        </Button>
-      </div>
-
-      <Card>
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="w-full sm:max-w-xs">
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("filters.searchPlaceholder")}
-              aria-label={t("filters.searchPlaceholder")}
-            />
-          </div>
-
-          <div
-            role="group"
-            aria-label={t("filters.statusLabel")}
-            className="flex flex-wrap items-center gap-2"
-          >
-            <Button
-              type="button"
-              size="sm"
-              variant={statusFilter === "all" ? "default" : "outline"}
-              onClick={() => setStatusFilter("all")}
-            >
-              {t("filters.all", { count: members.length })}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={statusFilter === "active" ? "default" : "outline"}
-              onClick={() => setStatusFilter("active")}
-            >
-              {t("filters.active", { count: activeCount })}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={statusFilter === "disabled" ? "default" : "outline"}
-              onClick={() => setStatusFilter("disabled")}
-            >
-              {t("filters.disabled", { count: disabledCount })}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <DataTable
-        columns={columns}
-        rows={filtered}
-        getRowKey={(row) => row.id}
-        caption={t("title")}
-        emptyTitle={t("empty.title")}
-        emptyDescription={t("empty.description")}
+      <StaffTableHeader title={t("title")} subtitle={t("subtitle")} createLabel={t("actions.create")} onCreate={() => ctrl.setCreateOpen(true)} />
+      <StaffFiltersCard
+        query={filters.query}
+        onQueryChange={filters.setQuery}
+        statusFilter={filters.statusFilter}
+        onStatusFilterChange={filters.setStatusFilter}
+        total={members.length}
+        activeCount={filters.activeCount}
+        disabledCount={members.length - filters.activeCount}
       />
-
-      <CreateStaffDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSuccess={(reveal) => {
-          setTempPasswordReveal(reveal);
-          router.refresh();
-        }}
-      />
-
-      <EditStaffDialog
-        member={editingMember}
+      <DataTable columns={columns} rows={filters.filtered} getRowKey={(row) => row.id} caption={t("title")} emptyTitle={t("empty.title")} emptyDescription={t("empty.description")} />
+      <StaffTableDialogs
         currentUserId={currentUserId}
-        open={Boolean(editingMember)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingMember(null);
-            router.refresh();
-          }
-        }}
-      />
-
-      <ResetPasswordConfirmDialog
-        member={resetMember}
-        open={Boolean(resetMember)}
-        onOpenChange={(open) => {
-          if (!open) setResetMember(null);
-        }}
-        onSuccess={(reveal) => {
-          setTempPasswordReveal(reveal);
-          router.refresh();
-        }}
-      />
-
-      <DisableStaffDialog
-        member={disableMember}
-        candidates={activeCandidates}
-        open={Boolean(disableMember)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDisableMember(null);
-            router.refresh();
-          }
-        }}
-      />
-
-      <TemporaryPasswordDialog
-        reveal={tempPasswordReveal}
-        onClose={() => setTempPasswordReveal(null)}
+        activeCandidates={ctrl.activeCandidates}
+        createOpen={ctrl.createOpen}
+        editingMember={ctrl.editingMember}
+        resetMember={ctrl.resetMember}
+        disableMember={ctrl.disableMember}
+        tempPasswordReveal={ctrl.tempPasswordReveal}
+        onCreateOpenChange={ctrl.setCreateOpen}
+        onCloseEdit={() => { ctrl.setEditingMember(null); ctrl.router.refresh(); }}
+        onCloseReset={() => ctrl.setResetMember(null)}
+        onCloseDisable={() => { ctrl.setDisableMember(null); ctrl.router.refresh(); }}
+        onReveal={(r) => { ctrl.setTempPasswordReveal(r); ctrl.router.refresh(); }}
+        onCloseReveal={() => ctrl.setTempPasswordReveal(null)}
       />
     </div>
   );

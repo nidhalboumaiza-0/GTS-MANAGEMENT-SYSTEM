@@ -1,0 +1,74 @@
+"use client";
+
+import {
+  Eye,
+  Home,
+  LayoutDashboard,
+  Settings,
+  UserCog,
+  Users,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+export interface NavItem {
+  key: "home" | "students" | "staff" | "dashboard" | "config" | "preview";
+  href: string;
+  icon: "home" | "students" | "staff" | "dashboard" | "config" | "preview";
+  active?: boolean;
+}
+
+const iconMap = {
+  home: Home,
+  students: Users,
+  staff: UserCog,
+  dashboard: LayoutDashboard,
+  config: Settings,
+  preview: Eye,
+};
+
+function isNavItemActive(item: NavItem, pathname: string): boolean {
+  if (item.active !== undefined) return item.active;
+  if (item.href === "/") return pathname === "/";
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+export function SidebarNavList({
+  items,
+  pathname,
+  onNavigate,
+}: {
+  items: NavItem[];
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const t = useTranslations("shell.nav");
+
+  return (
+    <ul className="space-y-1.5">
+      {items.map((item) => {
+        const Icon = iconMap[item.icon];
+        const isActive = isNavItemActive(item, pathname);
+        return (
+          <li key={item.key}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex min-h-touch items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors duration-fast sm:min-h-control",
+                isActive
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:bg-muted",
+              )}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t(item.key)}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

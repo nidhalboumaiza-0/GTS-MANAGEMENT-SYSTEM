@@ -1,6 +1,6 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, type StaffSession } from "@/lib/auth";
 import { parseChangesMap } from "./format-activity";
 import type {
   ActivityHistoryFilters,
@@ -12,27 +12,11 @@ import type {
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * Tunisia (Africa/Tunis) is permanently UTC+01:00 (no DST).
- * Convert local YYYY-MM-DD boundary to an explicit offset ISO timestamp.
- */
-function toTunisStartIso(dateStr: string): string {
-  return `${dateStr}T00:00:00+01:00`;
-}
-
-function toTunisEndIso(dateStr: string): string {
-  return `${dateStr}T23:59:59.999+01:00`;
-}
-
-export async function getActivityHistory(
-  locale: AppLocale,
-  filters: ActivityHistoryFilters = {},
-): Promise<ActivityHistoryResult> {
-  const session = await requireAdmin({ locale });
-  const supabase = session.supabase;
-
+function buildFilteredLogQuery(
+  supabase: StaffSession["supabase"],
+  filters: ActivityHistoryFilters,
+) {
   const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
-
   let query = supabase
     .from("activity_log")
     .select(
@@ -42,9 +26,7 @@ export async function getActivityHistory(
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (filters.actorId) {
-    query = query.eq("actor_id", filters.actorId);
-  }
+  if (filters.actorId) query = query.eq("actor_id", filters.actorId);
   if (filters.action && filters.action !== "all") {
     query = query.eq("action", filters.action);
   }
@@ -52,134 +34,124 @@ export async function getActivityHistory(
     query = query.eq("student_id", filters.studentId);
   }
   if (filters.fromDate && ISO_DATE_PATTERN.test(filters.fromDate)) {
-    query = query.gte("created_at", toTunisStartIso(filters.fromDate));
+    query = query.gte("created_at", `${filters.fromDate}T00:00:00+01:00`);
   }
   if (filters.toDate && ISO_DATE_PATTERN.test(filters.toDate)) {
-    query = query.lte("created_at", toTunisEndIso(filters.toDate));
+    query = query.lte("created_at", `${filters.toDate}T23:59:59.999+01:00`);
+  }
+  return query;
+}
+
+function asRecord(val: unknown): Record<string, unknown> {
+  return val && typeof val === "object" && !Array.isArray(val)
+    ? (val as Record<string, unknown>)
+    : {};
+}
+
+function toLocaleCol(locale: AppLocale) {
+  if (locale === "fr") return "name_fr";
+  if (locale === "ar") return "name_ar";
+  return "name_en";
+}
+
+function collectMeta(
+  metaRows: Array<{ action: string; student_id: string | null; details: unknown }>,
+  existingStudentMap: Map<string, string>,
+): { studentOptions: ActivityStudentOption[]; availableActions: string[] } {
+  const actionSet = new Set<string>();
+  const studentMap = new Map<string, string>(existingStudentMap);
+
+  for (const row of metaRows) {
+    actionSet.add(row.action);
+    if (!row.student_id || studentMap.has(row.student_id)) continue;
+    const snap = asRecord(row.details).student_name;
+    const label =
+      typeof snap === "string" && snap.trim() ? snap.trim() : row.student_id;
+    studentMap.set(row.student_id, label);
   }
 
-  // Also gather distinct actions and student references for this actor's filter dropdowns
+  const studentOptions = Array.from(studentMap.entries())
+    .map(([id, label]) => ({ id, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  return { studentOptions, availableActions: Array.from(actionSet).sort() };
+}
+
+function buildLookups(
+  locale: AppLocale,
+  profiles: Array<{ id: string; full_name: string }>,
+  countries: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
+  levels: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
+): ActivityLookupMaps {
+  const col = toLocaleCol(locale);
+  const staffNames: Record<string, string> = {};
+  for (const p of profiles) staffNames[p.id] = p.full_name;
+  const countryNames: Record<string, string> = {};
+  for (const c of countries) countryNames[c.id] = c[col];
+  const levelNames: Record<string, string> = {};
+  for (const l of levels) levelNames[l.id] = l[col];
+  return { staffNames, countryNames, levelNames };
+}
+
+function mapLogItems(
+  rows: Array<{
+    id: string;
+    actor_id: string | null;
+    action: string;
+    entity: string;
+    entity_id: string | null;
+    student_id: string | null;
+    changes: unknown;
+    details: unknown;
+    created_at: string;
+  }>,
+  staffNames: Record<string, string>,
+  existingStudents: Map<string, string>,
+): ActivityLogItem[] {
+  return rows.map((row) => ({
+    id: row.id,
+    actor_id: row.actor_id,
+    actor_name: row.actor_id ? (staffNames[row.actor_id] ?? null) : null,
+    action: row.action,
+    entity: row.entity,
+    entity_id: row.entity_id,
+    student_id: row.student_id,
+    student_exists: row.student_id ? existingStudents.has(row.student_id) : false,
+    changes: parseChangesMap(row.changes),
+    details: asRecord(row.details),
+    created_at: row.created_at,
+  }));
+}
+
+export async function getActivityHistory(
+  locale: AppLocale,
+  filters: ActivityHistoryFilters = {},
+): Promise<ActivityHistoryResult> {
+  const { supabase } = await requireAdmin({ locale });
   let metaQuery = supabase
     .from("activity_log")
     .select("action, student_id, details")
     .order("created_at", { ascending: false })
     .limit(300);
+  if (filters.actorId) metaQuery = metaQuery.eq("actor_id", filters.actorId);
 
-  if (filters.actorId) {
-    metaQuery = metaQuery.eq("actor_id", filters.actorId);
-  }
-
-  const [
-    logsRes,
-    metaRes,
-    profilesRes,
-    countriesRes,
-    levelsRes,
-    studentsRes,
-  ] = await Promise.all([
-    query,
-    metaQuery,
-    supabase.from("profiles").select("id, full_name"),
-    supabase.from("countries").select("id, name_fr, name_en, name_ar"),
-    supabase.from("levels").select("id, name_fr, name_en, name_ar"),
-    supabase
-      .from("students")
-      .select("id, first_name, last_name")
-      .order("first_name", { ascending: true })
-      .limit(500),
-  ]);
+  const [logsRes, metaRes, profilesRes, countriesRes, levelsRes, studentsRes] =
+    await Promise.all([
+      buildFilteredLogQuery(supabase, filters),
+      metaQuery,
+      supabase.from("profiles").select("id, full_name"),
+      supabase.from("countries").select("id, name_fr, name_en, name_ar"),
+      supabase.from("levels").select("id, name_fr, name_en, name_ar"),
+      supabase.from("students").select("id, first_name, last_name").order("first_name", { ascending: true }).limit(500),
+    ]);
 
   if (logsRes.error) {
     throw new Error(`Failed loading activity log: ${logsRes.error.message}`);
   }
 
-  const nameCol =
-    locale === "fr" ? "name_fr" : locale === "ar" ? "name_ar" : "name_en";
-
-  const staffNames: Record<string, string> = {};
-  for (const p of profilesRes.data ?? []) {
-    staffNames[p.id] = p.full_name;
-  }
-
-  const countryNames: Record<string, string> = {};
-  for (const c of countriesRes.data ?? []) {
-    countryNames[c.id] = c[nameCol];
-  }
-
-  const levelNames: Record<string, string> = {};
-  for (const l of levelsRes.data ?? []) {
-    levelNames[l.id] = l[nameCol];
-  }
-
-  const existingStudentMap = new Map<string, string>();
-  for (const s of studentsRes.data ?? []) {
-    existingStudentMap.set(s.id, `${s.first_name} ${s.last_name}`.trim());
-  }
-
-  const actionSet = new Set<string>();
-  const studentMap = new Map<string, string>();
-
-  for (const [id, label] of existingStudentMap.entries()) {
-    studentMap.set(id, label);
-  }
-
-  for (const m of metaRes.data ?? []) {
-    actionSet.add(m.action);
-    if (m.student_id && !studentMap.has(m.student_id)) {
-      const details =
-        m.details && typeof m.details === "object" && !Array.isArray(m.details)
-          ? (m.details as Record<string, unknown>)
-          : {};
-      const snap =
-        typeof details.student_name === "string" && details.student_name.trim()
-          ? details.student_name.trim()
-          : m.student_id;
-      studentMap.set(m.student_id, snap);
-    }
-  }
-
-  const items: ActivityLogItem[] = (logsRes.data ?? []).map((row) => {
-    const details =
-      row.details &&
-      typeof row.details === "object" &&
-      !Array.isArray(row.details)
-        ? (row.details as Record<string, unknown>)
-        : {};
-
-    return {
-      id: row.id,
-      actor_id: row.actor_id,
-      actor_name: row.actor_id ? (staffNames[row.actor_id] ?? null) : null,
-      action: row.action,
-      entity: row.entity,
-      entity_id: row.entity_id,
-      student_id: row.student_id,
-      student_exists: row.student_id
-        ? existingStudentMap.has(row.student_id)
-        : false,
-      changes: parseChangesMap(row.changes),
-      details,
-      created_at: row.created_at,
-    };
-  });
-
-  const studentOptions: ActivityStudentOption[] = Array.from(
-    studentMap.entries(),
-  )
-    .map(([id, label]) => ({ id, label }))
-    .sort((a, b) => a.label.localeCompare(b.label));
-
-  const lookups: ActivityLookupMaps = {
-    staffNames,
-    countryNames,
-    levelNames,
-  };
-
-  return {
-    items,
-    totalCount: logsRes.count ?? items.length,
-    studentOptions,
-    availableActions: Array.from(actionSet).sort(),
-    lookups,
-  };
+  const lookups = buildLookups(locale, profilesRes.data ?? [], countriesRes.data ?? [], levelsRes.data ?? []);
+  const existingStudents = new Map((studentsRes.data ?? []).map((s) => [s.id, `${s.first_name} ${s.last_name}`.trim()]));
+  const items = mapLogItems(logsRes.data ?? [], lookups.staffNames, existingStudents);
+  const meta = collectMeta(metaRes.data ?? [], existingStudents);
+  return { items, totalCount: logsRes.count ?? items.length, lookups, ...meta };
 }

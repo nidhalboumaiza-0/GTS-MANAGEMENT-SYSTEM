@@ -5,6 +5,17 @@ import type {
   ActivityLookupMaps,
 } from "./types";
 
+const DOC_STATUSES = new Set([
+  "missing",
+  "received",
+  "to_translate",
+  "translated",
+  "validated",
+  "rejected",
+]);
+
+const FILE_STATUSES = new Set(["open", "completed", "archived"]);
+
 export function asString(value: unknown): string | null {
   if (typeof value === "string" && value.trim().length > 0) {
     return value.trim();
@@ -51,60 +62,47 @@ export function getLocalizedConfigName(
   );
 }
 
+export interface FormatValueTranslator {
+  emptyValue: string;
+  boolTrue: string;
+  boolFalse: string;
+  roleLabel: (role: string) => string;
+  docStatusLabel: (status: string) => string;
+  fileStatusLabel: (status: string) => string;
+}
+
+function formatStatusValue(
+  str: string,
+  t: FormatValueTranslator,
+): string {
+  if (DOC_STATUSES.has(str)) return t.docStatusLabel(str);
+  if (FILE_STATUSES.has(str)) return t.fileStatusLabel(str);
+  return str;
+}
+
 export function formatActivityValue(
   field: string,
   raw: unknown,
   lookups: ActivityLookupMaps,
-  t: {
-    emptyValue: string;
-    boolTrue: string;
-    boolFalse: string;
-    roleLabel: (role: string) => string;
-    docStatusLabel: (status: string) => string;
-    fileStatusLabel: (status: string) => string;
-  },
+  t: FormatValueTranslator,
 ): string {
   if (raw === null || raw === undefined || raw === "") {
     return t.emptyValue;
   }
-
   if (typeof raw === "boolean") {
     return raw ? t.boolTrue : t.boolFalse;
   }
 
   const str = String(raw);
+  const lookupMap: Record<string, string | undefined> = {
+    assigned_to: lookups.staffNames[str],
+    country_id: lookups.countryNames[str],
+    level_id: lookups.levelNames[str],
+    role: t.roleLabel(str),
+    status: formatStatusValue(str, t),
+  };
 
-  if (field === "assigned_to") {
-    return lookups.staffNames[str] ?? str;
-  }
-  if (field === "country_id") {
-    return lookups.countryNames[str] ?? str;
-  }
-  if (field === "level_id") {
-    return lookups.levelNames[str] ?? str;
-  }
-  if (field === "role") {
-    return t.roleLabel(str);
-  }
-  if (field === "status") {
-    if (
-      [
-        "missing",
-        "received",
-        "to_translate",
-        "translated",
-        "validated",
-        "rejected",
-      ].includes(str)
-    ) {
-      return t.docStatusLabel(str);
-    }
-    if (["open", "completed", "archived"].includes(str)) {
-      return t.fileStatusLabel(str);
-    }
-  }
-
-  return str;
+  return field in lookupMap ? (lookupMap[field] ?? str) : str;
 }
 
 export function parseChangesMap(raw: unknown): ActivityChangesMap {

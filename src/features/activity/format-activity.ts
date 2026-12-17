@@ -17,10 +17,7 @@ export interface FormattedActivityChange {
 
 export interface FormattedActivityEntry {
   summary: string;
-  inlineTransition?: {
-    before: string;
-    after: string;
-  };
+  inlineTransition?: { before: string; after: string };
   changes: FormattedActivityChange[];
   itemHref: string | null;
   itemLabel: string | null;
@@ -54,7 +51,6 @@ const STUDENT_ACTIONS = new Set([
   "student_unarchived",
   "student_deleted",
 ]);
-
 const STAFF_ACTIONS = new Set([
   "staff_created",
   "staff_updated",
@@ -62,9 +58,11 @@ const STAFF_ACTIONS = new Set([
   "staff_enabled",
   "password_reset",
 ]);
-
 const SELF_AUTH_ACTIONS = new Set(["sign_in", "sign_out", "password_changed"]);
-
+const FILE_ACTIONS = new Set([
+  "document_file_uploaded",
+  "document_file_deleted",
+]);
 const CONFIG_ENTITIES = new Set([
   "countries",
   "levels",
@@ -101,36 +99,11 @@ function resolveItemLink(
   return { itemHref: null, itemLabel: null };
 }
 
-export function formatActivityEntry(
+function buildChangesList(
   item: ActivityLogItem,
-  locale: AppLocale,
   lookups: ActivityLookupMaps,
   helpers: FormatActivityHelpers,
-): FormattedActivityEntry {
-  const actor =
-    item.actor_name ??
-    (item.actor_id ? lookups.staffNames[item.actor_id] : null) ??
-    helpers.unknownActor;
-
-  const studentName =
-    asString(item.details.student_name) ?? helpers.unknownStudent;
-  const documentName = getLocalizedDocumentName(
-    item.details,
-    locale,
-    helpers.unknownDocument,
-  );
-  const targetStaffName =
-    asString(item.details.target_name) ??
-    (item.entity === "profiles" && item.entity_id
-      ? lookups.staffNames[item.entity_id]
-      : null) ??
-    helpers.unknownStaff;
-  const configName = getLocalizedConfigName(
-    item.details,
-    locale,
-    helpers.unknownConfig,
-  );
-
+): FormattedActivityChange[] {
   const changes: FormattedActivityChange[] = [];
   for (const [field, pair] of Object.entries(item.changes)) {
     if (item.action === "document_status_changed" && field === "status") {
@@ -142,108 +115,100 @@ export function formatActivityEntry(
       after: formatActivityValue(field, pair.after, lookups, helpers),
     });
   }
+  return changes;
+}
 
-  const { itemHref, itemLabel } = resolveItemLink(
+function formatDocumentStatusTransition(
+  item: ActivityLogItem,
+  names: { actor: string; student: string; document: string },
+  helpers: FormatActivityHelpers,
+): Pick<FormattedActivityEntry, "summary" | "inlineTransition"> {
+  const before =
+    asString(item.changes.status?.before) ??
+    asString(item.details.old_status) ??
+    "missing";
+  const after =
+    asString(item.changes.status?.after) ??
+    asString(item.details.new_status) ??
+    "missing";
+  return {
+    summary: helpers.message("document_status_changed", names),
+    inlineTransition: {
+      before: helpers.docStatusLabel(before),
+      after: helpers.docStatusLabel(after),
+    },
+  };
+}
+
+function buildSummaryAndTransition(
+  item: ActivityLogItem,
+  names: {
+    actor: string;
+    student: string;
+    document: string;
+    targetStaff: string;
+    config: string;
+  },
+  helpers: FormatActivityHelpers,
+): Pick<FormattedActivityEntry, "summary" | "inlineTransition"> {
+  if (item.action === "document_status_changed") {
+    return formatDocumentStatusTransition(item, names, helpers);
+  }
+  if (FILE_ACTIONS.has(item.action)) {
+    const kind = helpers.fileKindLabel(asString(item.details.kind) ?? "original");
+    return { summary: helpers.message(item.action, { ...names, kind }) };
+  }
+  if (item.action === "document_updated" || STUDENT_ACTIONS.has(item.action)) {
+    return { summary: helpers.message(item.action, names) };
+  }
+  if (STAFF_ACTIONS.has(item.action)) {
+    return {
+      summary: helpers.message(item.action, { actor: names.actor, target: names.targetStaff }),
+    };
+  }
+  if (SELF_AUTH_ACTIONS.has(item.action)) {
+    return { summary: helpers.message(item.action, { actor: names.actor }) };
+  }
+  return {
+    summary: helpers.message("generic", { actor: names.actor, action: item.action, target: names.config }),
+  };
+}
+
+export function formatActivityEntry(
+  item: ActivityLogItem,
+  locale: AppLocale,
+  lookups: ActivityLookupMaps,
+  helpers: FormatActivityHelpers,
+): FormattedActivityEntry {
+  const actor =
+    item.actor_name ??
+    (item.actor_id ? lookups.staffNames[item.actor_id] : null) ??
+    helpers.unknownActor;
+  const student = asString(item.details.student_name) ?? helpers.unknownStudent;
+  const document = getLocalizedDocumentName(
+    item.details,
+    locale,
+    helpers.unknownDocument,
+  );
+  const targetStaff =
+    asString(item.details.target_name) ??
+    (item.entity === "profiles" && item.entity_id
+      ? lookups.staffNames[item.entity_id]
+      : null) ??
+    helpers.unknownStaff;
+  const config = getLocalizedConfigName(
+    item.details,
+    locale,
+    helpers.unknownConfig,
+  );
+
+  const link = resolveItemLink(item, student, targetStaff, helpers);
+  const changes = buildChangesList(item, lookups, helpers);
+  const text = buildSummaryAndTransition(
     item,
-    studentName,
-    targetStaffName,
+    { actor, student, document, targetStaff, config },
     helpers,
   );
 
-  if (item.action === "document_status_changed") {
-    const rawBefore =
-      asString(item.changes.status?.before) ??
-      asString(item.details.old_status) ??
-      "missing";
-    const rawAfter =
-      asString(item.changes.status?.after) ??
-      asString(item.details.new_status) ??
-      "missing";
-
-    return {
-      summary: helpers.message("document_status_changed", {
-        actor,
-        document: documentName,
-        student: studentName,
-      }),
-      inlineTransition: {
-        before: helpers.docStatusLabel(rawBefore),
-        after: helpers.docStatusLabel(rawAfter),
-      },
-      changes,
-      itemHref,
-      itemLabel,
-    };
-  }
-
-  if (
-    item.action === "document_file_uploaded" ||
-    item.action === "document_file_deleted"
-  ) {
-    const kind = helpers.fileKindLabel(
-      asString(item.details.kind) ?? "original",
-    );
-    return {
-      summary: helpers.message(item.action, {
-        actor,
-        kind,
-        document: documentName,
-        student: studentName,
-      }),
-      changes,
-      itemHref,
-      itemLabel,
-    };
-  }
-
-  if (item.action === "document_updated") {
-    return {
-      summary: helpers.message("document_updated", {
-        actor,
-        document: documentName,
-        student: studentName,
-      }),
-      changes,
-      itemHref,
-      itemLabel,
-    };
-  }
-
-  if (STUDENT_ACTIONS.has(item.action)) {
-    return {
-      summary: helpers.message(item.action, { actor, student: studentName }),
-      changes,
-      itemHref,
-      itemLabel,
-    };
-  }
-
-  if (STAFF_ACTIONS.has(item.action)) {
-    return {
-      summary: helpers.message(item.action, { actor, target: targetStaffName }),
-      changes,
-      itemHref,
-      itemLabel,
-    };
-  }
-
-  if (SELF_AUTH_ACTIONS.has(item.action)) {
-    return {
-      summary: helpers.message(item.action, { actor }),
-      changes,
-      itemHref: null,
-      itemLabel: null,
-    };
-  }
-
-  return {
-    summary: helpers.message("generic", {
-      actor,
-      action: item.action,
-      target: configName,
-    }),
-    changes,
-    itemHref,
-    itemLabel,
-  };
+  return { ...text, changes, ...link };
 }

@@ -55,6 +55,97 @@ const defaultTones: ChartTone[] = [
   "chart-5",
 ];
 
+function ChartBarRow({
+  item,
+  tone,
+  pct,
+}: {
+  item: ChartDatum;
+  tone: ChartTone;
+  pct: number;
+}) {
+  const format = useFormatter();
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span className="inline-flex items-center gap-2 font-medium text-foreground">
+          <span
+            className={cn("size-2.5 shrink-0 rounded-full", swatchClassMap[tone])}
+            aria-hidden="true"
+          />
+          <span>{item.label}</span>
+        </span>
+        <span className="font-semibold tabular-nums text-foreground">
+          {format.number(item.value)}
+        </span>
+      </div>
+      <div className="h-2.5 w-full overflow-hidden rounded-badge bg-muted">
+        <svg
+          aria-hidden="true"
+          className="block h-full w-full rtl:-scale-x-100"
+          preserveAspectRatio="none"
+        >
+          <rect
+            x="0"
+            y="0"
+            height="100%"
+            width={`${pct}%`}
+            className={cn(
+              "transition-[width] duration-normal ease-out",
+              fillClassMap[tone],
+            )}
+          />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function ChartBody({
+  loading,
+  children,
+  data,
+  emptyText,
+}: {
+  loading: boolean;
+  children?: React.ReactNode;
+  data?: ChartDatum[];
+  emptyText?: string;
+}) {
+  const t = useTranslations("ui.chart");
+  if (loading) {
+    return (
+      <div className="space-y-3" aria-busy="true">
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-6 w-5/6" />
+        <Skeleton className="h-6 w-4/6" />
+      </div>
+    );
+  }
+  if (children) return <>{children}</>;
+  if (!data || data.length === 0) {
+    return (
+      <p className="py-6 text-center text-sm text-muted-foreground">
+        {emptyText ?? t("empty")}
+      </p>
+    );
+  }
+  const maxValue = Math.max(...data.map((d) => d.value), 1);
+  return (
+    <div className="space-y-3">
+      {data.map((item, idx) => (
+        <ChartBarRow
+          key={item.id}
+          item={item}
+          tone={item.tone ?? defaultTones[idx % defaultTones.length]}
+          pct={Math.round((item.value / maxValue) * 100)}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function ChartWrapper({
   title,
   subtitle,
@@ -64,14 +155,6 @@ export function ChartWrapper({
   children,
   className,
 }: ChartWrapperProps) {
-  const t = useTranslations("ui.chart");
-  const format = useFormatter();
-
-  const maxValue = React.useMemo(() => {
-    if (!data || data.length === 0) return 0;
-    return Math.max(...data.map((d) => d.value), 1);
-  }, [data]);
-
   return (
     <Card className={cn("w-full", className)}>
       <figure className="m-0">
@@ -84,63 +167,9 @@ export function ChartWrapper({
           ) : null}
         </CardHeader>
         <CardContent>
-          {loading ? (
-            <div className="space-y-3" aria-busy="true">
-              <Skeleton className="h-6 w-full" />
-              <Skeleton className="h-6 w-5/6" />
-              <Skeleton className="h-6 w-4/6" />
-            </div>
-          ) : children ? (
-            children
-          ) : !data || data.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {emptyText ?? t("empty")}
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {data.map((item, idx) => {
-                const tone = item.tone ?? defaultTones[idx % defaultTones.length];
-                const pct = Math.round((item.value / maxValue) * 100);
-                return (
-                  <div key={item.id} className="space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                        <span
-                          className={cn(
-                            "size-2.5 shrink-0 rounded-full",
-                            swatchClassMap[tone],
-                          )}
-                          aria-hidden="true"
-                        />
-                        <span>{item.label}</span>
-                      </span>
-                      <span className="font-semibold tabular-nums text-foreground">
-                        {format.number(item.value)}
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-badge bg-muted">
-                      <svg
-                        aria-hidden="true"
-                        className="block h-full w-full rtl:-scale-x-100"
-                        preserveAspectRatio="none"
-                      >
-                        <rect
-                          x="0"
-                          y="0"
-                          height="100%"
-                          width={`${pct}%`}
-                          className={cn(
-                            "transition-[width] duration-normal ease-out",
-                            fillClassMap[tone],
-                          )}
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <ChartBody loading={loading} data={data} emptyText={emptyText}>
+            {children}
+          </ChartBody>
         </CardContent>
       </figure>
     </Card>

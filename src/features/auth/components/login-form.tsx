@@ -4,7 +4,7 @@ import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, LogIn } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, type UseFormRegister, type FieldErrors } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/input";
@@ -18,55 +18,20 @@ const loginFormSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
-export function LoginForm() {
-  const locale = useLocale() as AppLocale;
+function LoginFields({
+  register,
+  errors,
+  isPending,
+}: {
+  register: UseFormRegister<LoginFormValues>;
+  errors: FieldErrors<LoginFormValues>;
+  isPending: boolean;
+}) {
   const t = useTranslations("auth.login");
   const tErrors = useTranslations("auth.errors");
-  const [serverError, setServerError] = React.useState<string | null>(null);
-  const [isPending, startTransition] = React.useTransition();
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginFormSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
-  });
-
-  function onSubmit(values: LoginFormValues) {
-    setServerError(null);
-    startTransition(async () => {
-      const result = await loginAction({
-        email: values.email,
-        password: values.password,
-        locale,
-      });
-      if (result?.errorKey) {
-        setServerError(tErrors(result.errorKey));
-      }
-    });
-  }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-4"
-    >
-      {serverError ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-control border border-danger-border bg-danger-bg p-3 text-start text-sm font-medium text-danger-fg"
-        >
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{serverError}</span>
-        </div>
-      ) : null}
-
+    <>
       <FormField
         id="login-email"
         label={t("emailLabel")}
@@ -100,6 +65,53 @@ export function LoginForm() {
           {...register("password")}
         />
       </FormField>
+    </>
+  );
+}
+
+export function LoginForm() {
+  const locale = useLocale() as AppLocale;
+  const t = useTranslations("auth.login");
+  const tErrors = useTranslations("auth.errors");
+  const [serverError, setServerError] = React.useState<string | null>(null);
+  const [isPending, startTransition] = React.useTransition();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  function onSubmit(values: LoginFormValues) {
+    setServerError(null);
+    startTransition(async () => {
+      const result = await loginAction({
+        email: values.email,
+        password: values.password,
+        locale,
+      });
+      if (result?.errorKey) {
+        setServerError(tErrors(result.errorKey));
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      {serverError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-control border border-danger-border bg-danger-bg p-3 text-start text-sm font-medium text-danger-fg"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{serverError}</span>
+        </div>
+      ) : null}
+
+      <LoginFields register={register} errors={errors} isPending={isPending} />
 
       <Button type="submit" className="w-full" disabled={isPending}>
         <LogIn className="size-4" aria-hidden="true" />

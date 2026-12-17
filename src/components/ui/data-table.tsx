@@ -26,6 +26,104 @@ interface DataTableProps<T> {
   className?: string;
 }
 
+function DesktopTableHead<T>({ columns }: { columns: DataTableColumn<T>[] }) {
+  return (
+    <thead className="border-b border-border bg-muted/60 text-xs font-semibold text-muted-foreground">
+      <tr>
+        {columns.map((col) => (
+          <th
+            key={col.key}
+            scope="col"
+            className={cn(
+              "px-4 py-3 text-start font-semibold whitespace-nowrap",
+              col.numeric && "tabular-nums",
+            )}
+          >
+            {col.header}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+function DesktopTable<T>({
+  columns,
+  rows,
+  getRowKey,
+  caption,
+}: {
+  columns: DataTableColumn<T>[];
+  rows: T[];
+  getRowKey: (row: T) => string;
+  caption?: string;
+}) {
+  return (
+    <div className="hidden overflow-x-auto rounded-card border border-border bg-card shadow-sm md:block">
+      <table className="w-full border-collapse text-start text-sm">
+        {caption ? <caption className="sr-only">{caption}</caption> : null}
+        <DesktopTableHead columns={columns} />
+        <tbody className="divide-y divide-border">
+          {rows.map((row) => (
+            <tr key={getRowKey(row)} className="transition-colors duration-fast hover:bg-muted/40">
+              {columns.map((col) => (
+                <td key={col.key} className={cn("px-4 py-3 text-start align-middle text-foreground", col.numeric && "tabular-nums")}>
+                  {col.cell(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MobileCardList<T>({
+  columns,
+  rows,
+  getRowKey,
+}: {
+  columns: DataTableColumn<T>[];
+  rows: T[];
+  getRowKey: (row: T) => string;
+}) {
+  return (
+    <ul className="space-y-3 md:hidden">
+      {rows.map((row) => (
+        <li
+          key={getRowKey(row)}
+          className="rounded-card border border-border bg-card p-4 shadow-sm"
+        >
+          <dl className="space-y-2.5">
+            {columns.map((col) => (
+              <div
+                key={col.key}
+                className="flex items-start justify-between gap-3 text-sm"
+              >
+                {!col.hideLabelOnMobile ? (
+                  <dt className="text-xs font-medium text-muted-foreground">
+                    {col.header}
+                  </dt>
+                ) : null}
+                <dd
+                  className={cn(
+                    "text-end font-medium text-foreground",
+                    col.hideLabelOnMobile && "w-full text-start font-semibold",
+                    col.numeric && "tabular-nums",
+                  )}
+                >
+                  {col.cell(row)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function DataTable<T>({
   columns,
   rows,
@@ -63,82 +161,13 @@ export function DataTable<T>({
 
   return (
     <div className={cn("w-full", className)}>
-      {/* Desktop / tablet table */}
-      <div className="hidden overflow-x-auto rounded-card border border-border bg-card shadow-sm md:block">
-        <table className="w-full border-collapse text-start text-sm">
-          {caption ? <caption className="sr-only">{caption}</caption> : null}
-          <thead className="border-b border-border bg-muted/60 text-xs font-semibold text-muted-foreground">
-            <tr>
-              {columns.map((col) => (
-                <th
-                  key={col.key}
-                  scope="col"
-                  className={cn(
-                    "px-4 py-3 text-start font-semibold whitespace-nowrap",
-                    col.numeric && "tabular-nums",
-                  )}
-                >
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map((row) => (
-              <tr
-                key={getRowKey(row)}
-                className="transition-colors duration-fast hover:bg-muted/40"
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={cn(
-                      "px-4 py-3 text-start align-middle text-foreground",
-                      col.numeric && "tabular-nums",
-                    )}
-                  >
-                    {col.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile card list (< 768px) */}
-      <ul className="space-y-3 md:hidden">
-        {rows.map((row) => (
-          <li
-            key={getRowKey(row)}
-            className="rounded-card border border-border bg-card p-4 shadow-sm"
-          >
-            <dl className="space-y-2.5">
-              {columns.map((col) => (
-                <div
-                  key={col.key}
-                  className="flex items-start justify-between gap-3 text-sm"
-                >
-                  {!col.hideLabelOnMobile ? (
-                    <dt className="text-xs font-medium text-muted-foreground">
-                      {col.header}
-                    </dt>
-                  ) : null}
-                  <dd
-                    className={cn(
-                      "text-end font-medium text-foreground",
-                      col.hideLabelOnMobile && "w-full text-start font-semibold",
-                      col.numeric && "tabular-nums",
-                    )}
-                  >
-                    {col.cell(row)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </li>
-        ))}
-      </ul>
+      <DesktopTable
+        columns={columns}
+        rows={rows}
+        getRowKey={getRowKey}
+        caption={caption}
+      />
+      <MobileCardList columns={columns} rows={rows} getRowKey={getRowKey} />
     </div>
   );
 }

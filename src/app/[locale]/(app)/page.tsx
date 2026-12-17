@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireUser, type StaffProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 async function checkSupabaseConnection() {
@@ -32,19 +32,96 @@ async function checkSupabaseConnection() {
     }
   }
 
-  return {
-    claimsOk: !claimsError,
-    healthOk,
-  };
+  return { claimsOk: !claimsError, healthOk };
+}
+
+function StatusRow({
+  label,
+  ok,
+  okText,
+  errorText,
+}: {
+  label: string;
+  ok: boolean;
+  okText: string;
+  errorText: string;
+}) {
+  return (
+    <li className="flex items-center justify-between gap-2">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+        {ok ? (
+          <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
+        ) : (
+          <AlertCircle className="size-4 text-danger" aria-hidden="true" />
+        )}
+        <span>{ok ? okText : errorText}</span>
+      </span>
+    </li>
+  );
+}
+
+async function StaffProfileSummary({
+  profile,
+  isRtl,
+}: {
+  profile: StaffProfile;
+  isRtl: boolean;
+}) {
+  const t = await getTranslations("home");
+  const tAuth = await getTranslations("auth");
+
+  return (
+    <dl className="grid grid-cols-1 gap-3 rounded-control border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2">
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("signedInAs")}</dt>
+        <dd className="font-semibold text-foreground">{profile.full_name}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("roleLabel")}</dt>
+        <dd className="font-semibold text-foreground">
+          {tAuth(`roles.${profile.role}`)}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("directionLabel")}</dt>
+        <dd className="font-medium text-foreground">
+          {isRtl ? t("directionRtl") : t("directionLtr")}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+async function SupabaseStatusSection({
+  claimsOk,
+  healthOk,
+}: {
+  claimsOk: boolean;
+  healthOk: boolean;
+}) {
+  const t = await getTranslations("home");
+  return (
+    <section
+      aria-labelledby="supabase-status-heading"
+      className="space-y-3 rounded-control border border-border bg-surface p-4 text-start"
+    >
+      <h2 id="supabase-status-heading" className="text-sm font-semibold text-foreground">
+        {t("supabaseSectionTitle")}
+      </h2>
+      <ul className="space-y-2 text-sm">
+        <StatusRow label={t("claimsLabel")} ok={claimsOk} okText={t("statusOk")} errorText={t("statusError")} />
+        <StatusRow label={t("healthLabel")} ok={healthOk} okText={t("statusOk")} errorText={t("statusError")} />
+      </ul>
+    </section>
+  );
 }
 
 export default async function StaffHomePage() {
   const locale = await getLocale();
   const session = await requireUser();
   const t = await getTranslations("home");
-  const tAuth = await getTranslations("auth");
   const status = await checkSupabaseConnection();
-  const isRtl = locale === "ar";
 
   return (
     <div className="space-y-6">
@@ -55,90 +132,8 @@ export default async function StaffHomePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-foreground">{t("description")}</p>
-
-          <dl className="grid grid-cols-1 gap-3 rounded-control border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs text-muted-foreground">
-                {t("signedInAs")}
-              </dt>
-              <dd className="font-semibold text-foreground">
-                {session.profile.full_name}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">
-                {t("roleLabel")}
-              </dt>
-              <dd className="font-semibold text-foreground">
-                {tAuth(`roles.${session.profile.role}`)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">
-                {t("directionLabel")}
-              </dt>
-              <dd className="font-medium text-foreground">
-                {isRtl ? t("directionRtl") : t("directionLtr")}
-              </dd>
-            </div>
-          </dl>
-
-          <section
-            aria-labelledby="supabase-status-heading"
-            className="space-y-3 rounded-control border border-border bg-surface p-4 text-start"
-          >
-            <h2
-              id="supabase-status-heading"
-              className="text-sm font-semibold text-foreground"
-            >
-              {t("supabaseSectionTitle")}
-            </h2>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">
-                  {t("claimsLabel")}
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                  {status.claimsOk ? (
-                    <CheckCircle2
-                      className="size-4 text-success"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <AlertCircle
-                      className="size-4 text-danger"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>
-                    {status.claimsOk ? t("statusOk") : t("statusError")}
-                  </span>
-                </span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">
-                  {t("healthLabel")}
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                  {status.healthOk ? (
-                    <CheckCircle2
-                      className="size-4 text-success"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <AlertCircle
-                      className="size-4 text-danger"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>
-                    {status.healthOk ? t("statusOk") : t("statusError")}
-                  </span>
-                </span>
-              </li>
-            </ul>
-          </section>
-
+          <StaffProfileSummary profile={session.profile} isRtl={locale === "ar"} />
+          <SupabaseStatusSection claimsOk={status.claimsOk} healthOk={status.healthOk} />
           <div className="flex flex-wrap gap-3">
             <Button asChild variant="outline">
               <Link href="/admin">

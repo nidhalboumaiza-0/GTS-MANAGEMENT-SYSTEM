@@ -68,6 +68,54 @@ const toneStyles: Record<
   },
 };
 
+function ToastItemCard({
+  item,
+  closeLabel,
+  onDismiss,
+}: {
+  item: ToastItem;
+  closeLabel: string;
+  onDismiss: () => void;
+}) {
+  const style = toneStyles[item.tone];
+  const Icon = style.icon;
+
+  return (
+    <ToastPrimitive.Root
+      open={item.open}
+      duration={item.durationMs ?? 4500}
+      onOpenChange={(open) => {
+        if (!open) onDismiss();
+      }}
+      className={cn(
+        "relative flex w-full items-start gap-3 rounded-card border p-4 pe-11 text-start shadow-lg",
+        style.container,
+      )}
+    >
+      <Icon
+        className={cn("mt-0.5 size-5 shrink-0", style.iconClass)}
+        aria-hidden="true"
+      />
+      <div className="space-y-1">
+        <ToastPrimitive.Title className="text-sm font-semibold text-foreground">
+          {item.title}
+        </ToastPrimitive.Title>
+        {item.description ? (
+          <ToastPrimitive.Description className="text-xs text-muted-foreground">
+            {item.description}
+          </ToastPrimitive.Description>
+        ) : null}
+      </div>
+      <ToastPrimitive.Close
+        aria-label={closeLabel}
+        className="absolute end-2 top-2 flex min-h-touch min-w-touch items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-control-sm sm:min-w-control-sm"
+      >
+        <X className="size-4" aria-hidden="true" />
+      </ToastPrimitive.Close>
+    </ToastPrimitive.Root>
+  );
+}
+
 export function AppToastProvider({
   children,
 }: {
@@ -80,62 +128,25 @@ export function AppToastProvider({
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setItems((prev) => [
       ...prev.slice(-4),
-      {
-        ...input,
-        id,
-        tone: input.tone ?? "info",
-        open: true,
-      },
+      { ...input, id, tone: input.tone ?? "info", open: true },
     ]);
   }, []);
 
-  function handleOpenChange(id: string, open: boolean) {
-    if (!open) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
-    }
-  }
+  const dismiss = (id: string) =>
+    setItems((prev) => prev.filter((item) => item.id !== id));
 
   return (
     <ToastContext.Provider value={{ toast }}>
       <ToastPrimitive.Provider swipeDirection="right">
         {children}
-        {items.map((item) => {
-          const style = toneStyles[item.tone];
-          const Icon = style.icon;
-          return (
-            <ToastPrimitive.Root
-              key={item.id}
-              open={item.open}
-              duration={item.durationMs ?? 4500}
-              onOpenChange={(open) => handleOpenChange(item.id, open)}
-              className={cn(
-                "relative flex w-full items-start gap-3 rounded-card border p-4 pe-11 text-start shadow-lg",
-                style.container,
-              )}
-            >
-              <Icon
-                className={cn("mt-0.5 size-5 shrink-0", style.iconClass)}
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <ToastPrimitive.Title className="text-sm font-semibold text-foreground">
-                  {item.title}
-                </ToastPrimitive.Title>
-                {item.description ? (
-                  <ToastPrimitive.Description className="text-xs text-muted-foreground">
-                    {item.description}
-                  </ToastPrimitive.Description>
-                ) : null}
-              </div>
-              <ToastPrimitive.Close
-                aria-label={tCommon("close")}
-                className="absolute end-2 top-2 flex min-h-touch min-w-touch items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-control-sm sm:min-w-control-sm"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </ToastPrimitive.Close>
-            </ToastPrimitive.Root>
-          );
-        })}
+        {items.map((item) => (
+          <ToastItemCard
+            key={item.id}
+            item={item}
+            closeLabel={tCommon("close")}
+            onDismiss={() => dismiss(item.id)}
+          />
+        ))}
         <ToastPrimitive.Viewport className="fixed inset-x-4 bottom-4 z-toast flex flex-col gap-2 outline-none sm:inset-x-auto sm:end-4 sm:w-toast" />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>

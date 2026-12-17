@@ -1,9 +1,13 @@
 "use server";
 
-import crypto from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  createStaffAuthAndProfile,
+  generateTemporaryPassword,
+  reassignStaffStudents,
+  revalidateStaffRoutes,
+} from "./action-helpers";
 import {
   createStaffSchema,
   disableStaffSchema,
@@ -35,65 +39,28 @@ export interface StaffActionResult {
   reassignedCount?: number;
 }
 
-function generateTemporaryPassword(): string {
-  const raw = crypto.randomBytes(12).toString("base64url");
-  return `Gts!${raw}9`;
-}
-
-function revalidateStaffRoutes(staffId?: string) {
-  revalidatePath("/[locale]/staff", "page");
-  if (staffId) {
-    revalidatePath(`/[locale]/staff/${staffId}`, "page");
-  }
-}
-
 export async function createStaffAction(
   input: CreateStaffInput,
 ): Promise<StaffActionResult> {
   const parsed = createStaffSchema.safeParse(input);
-  if (!parsed.success) {
-    return { errorKey: "invalidInput" };
-  }
+  if (!parsed.success) return { errorKey: "invalidInput" };
 
   const { fullName, email, role, locale } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
-  const adminClient = createAdminClient();
   const tempPassword = generateTemporaryPassword();
 
-  const { data: created, error: createError } =
-    await adminClient.auth.admin.createUser({
-      email,
-      password: tempPassword,
-      email_confirm: true,
-    });
+  const res = await createStaffAuthAndProfile({
+    adminClient: createAdminClient(),
+    supabase: session.supabase,
+    email,
+    fullName,
+    role,
+    tempPassword,
+  });
 
-  if (createError || !created.user) {
-    const msg = createError?.message?.toLowerCase() ?? "";
-    if (msg.includes("already") || msg.includes("exists")) {
-      return { errorKey: "emailAlreadyExists" };
-    }
-    return { errorKey: "actionFailed" };
-  }
+  if (!res.ok) return { errorKey: res.errorKey };
 
-  const userId = created.user.id;
-
-  // Insert profile with admin's own session so activity_log captures actor_id = admin.id
-  const { error: profileError } = await session.supabase
-    .from("profiles")
-    .insert({
-      id: userId,
-      full_name: fullName,
-      role,
-      is_active: true,
-      must_change_password: true,
-    });
-
-  if (profileError) {
-    await adminClient.auth.admin.deleteUser(userId);
-    return { errorKey: "actionFailed" };
-  }
-
-  revalidateStaffRoutes(userId);
+  revalidateStaffRoutes(res.userId);
   return {
     ok: true,
     temporaryPassword: tempPassword,
@@ -106,9 +73,7 @@ export async function updateStaffAction(
   input: UpdateStaffInput,
 ): Promise<StaffActionResult> {
   const parsed = updateStaffSchema.safeParse(input);
-  if (!parsed.success) {
-    return { errorKey: "invalidInput" };
-  }
+  if (!parsed.success) return { errorKey: "invalidInput" };
 
   const { staffId, fullName, role, locale } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
@@ -119,15 +84,10 @@ export async function updateStaffAction(
 
   const { error } = await session.supabase
     .from("profiles")
-    .update({
-      full_name: fullName,
-      role,
-    })
+    .update({ full_name: fullName, role })
     .eq("id", staffId);
 
-  if (error) {
-    return { errorKey: "actionFailed" };
-  }
+  if (error) return { errorKey: "actionFailed" };
 
   revalidateStaffRoutes(staffId);
   return { ok: true };
@@ -137,9 +97,7 @@ export async function resetStaffPasswordAction(
   input: ResetPasswordInput,
 ): Promise<StaffActionResult> {
   const parsed = resetPasswordSchema.safeParse(input);
-  if (!parsed.success) {
-    return { errorKey: "invalidInput" };
-  }
+  if (!parsed.success) return { errorKey: "invalidInput" };
 
   const { staffId, locale } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
@@ -150,30 +108,21 @@ export async function resetStaffPasswordAction(
     .eq("id", staffId)
     .maybeSingle();
 
-  if (targetError || !target) {
-    return { errorKey: "staffNotFound" };
-  }
+  if (targetError || !target) return { errorKey: "staffNotFound" };
 
-  const adminClient = createAdminClient();
   const tempPassword = generateTemporaryPassword();
-
+  const adminClient = createAdminClient();
   const { error: authError } = await adminClient.auth.admin.updateUserById(
     staffId,
     { password: tempPassword },
   );
-
-  if (authError) {
-    return { errorKey: "actionFailed" };
-  }
+  if (authError) return { errorKey: "actionFailed" };
 
   const { error: profileError } = await session.supabase
     .from("profiles")
     .update({ must_change_password: true })
     .eq("id", staffId);
-
-  if (profileError) {
-    return { errorKey: "actionFailed" };
-  }
+  if (profileError) return { errorKey: "actionFailed" };
 
   await session.supabase.rpc("log_activity", {
     p_action: "password_reset",
@@ -183,56 +132,28 @@ export async function resetStaffPasswordAction(
   });
 
   revalidateStaffRoutes(staffId);
-  return {
-    ok: true,
-    temporaryPassword: tempPassword,
-    targetName: target.full_name,
-  };
+  return { ok: true, temporaryPassword: tempPassword, targetName: target.full_name };
 }
 
 export async function disableStaffAction(
   input: DisableStaffInput,
 ): Promise<StaffActionResult> {
   const parsed = disableStaffSchema.safeParse(input);
-  if (!parsed.success) {
-    return { errorKey: "invalidInput" };
-  }
+  if (!parsed.success) return { errorKey: "invalidInput" };
 
   const { staffId, reassignToId, locale } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
-
-  if (staffId === session.user.id) {
-    return { errorKey: "cannotDisableSelf" };
-  }
+  if (staffId === session.user.id) return { errorKey: "cannotDisableSelf" };
 
   let reassignedCount = 0;
-
   if (reassignToId) {
-    if (reassignToId === staffId) {
-      return { errorKey: "invalidReassignTarget" };
-    }
-
-    const { data: recipient, error: recipientError } = await session.supabase
-      .from("profiles")
-      .select("id, is_active")
-      .eq("id", reassignToId)
-      .maybeSingle();
-
-    if (recipientError || !recipient || !recipient.is_active) {
-      return { errorKey: "invalidReassignTarget" };
-    }
-
-    const { data: updatedStudents, error: reassignError } =
-      await session.supabase
-        .from("students")
-        .update({ assigned_to: reassignToId })
-        .eq("assigned_to", staffId)
-        .select("id");
-
-    if (reassignError) {
-      return { errorKey: "actionFailed" };
-    }
-    reassignedCount = updatedStudents?.length ?? 0;
+    const reassigned = await reassignStaffStudents({
+      supabase: session.supabase,
+      fromStaffId: staffId,
+      reassignToId,
+    });
+    if (!reassigned.ok) return { errorKey: reassigned.errorKey };
+    reassignedCount = reassigned.reassignedCount;
   }
 
   const adminClient = createAdminClient();
@@ -240,10 +161,7 @@ export async function disableStaffAction(
     staffId,
     { ban_duration: "876000h" },
   );
-
-  if (banError) {
-    return { errorKey: "actionFailed" };
-  }
+  if (banError) return { errorKey: "actionFailed" };
 
   const { error: profileError } = await session.supabase
     .from("profiles")
@@ -251,9 +169,7 @@ export async function disableStaffAction(
     .eq("id", staffId);
 
   if (profileError) {
-    await adminClient.auth.admin.updateUserById(staffId, {
-      ban_duration: "none",
-    });
+    await adminClient.auth.admin.updateUserById(staffId, { ban_duration: "none" });
     return { errorKey: "actionFailed" };
   }
 
@@ -265,9 +181,7 @@ export async function enableStaffAction(
   input: EnableStaffInput,
 ): Promise<StaffActionResult> {
   const parsed = enableStaffSchema.safeParse(input);
-  if (!parsed.success) {
-    return { errorKey: "invalidInput" };
-  }
+  if (!parsed.success) return { errorKey: "invalidInput" };
 
   const { staffId, locale } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
@@ -277,19 +191,13 @@ export async function enableStaffAction(
     staffId,
     { ban_duration: "none" },
   );
-
-  if (unbanError) {
-    return { errorKey: "actionFailed" };
-  }
+  if (unbanError) return { errorKey: "actionFailed" };
 
   const { error: profileError } = await session.supabase
     .from("profiles")
     .update({ is_active: true })
     .eq("id", staffId);
-
-  if (profileError) {
-    return { errorKey: "actionFailed" };
-  }
+  if (profileError) return { errorKey: "actionFailed" };
 
   revalidateStaffRoutes(staffId);
   return { ok: true };
