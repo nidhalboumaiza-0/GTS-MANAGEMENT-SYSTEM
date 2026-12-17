@@ -10,6 +10,7 @@ import {
   Menu,
   Search,
   Settings,
+  UserCog,
   Users,
   X,
 } from "lucide-react";
@@ -21,15 +22,16 @@ import { Input } from "@/components/ui/input";
 import { LanguageSwitcher } from "./language-switcher";
 
 export interface NavItem {
-  key: "home" | "students" | "dashboard" | "config" | "preview";
+  key: "home" | "students" | "staff" | "dashboard" | "config" | "preview";
   href: string;
-  icon: "home" | "students" | "dashboard" | "config" | "preview";
+  icon: "home" | "students" | "staff" | "dashboard" | "config" | "preview";
   active?: boolean;
 }
 
 const iconMap = {
   home: Home,
   students: Users,
+  staff: UserCog,
   dashboard: LayoutDashboard,
   config: Settings,
   preview: Eye,
@@ -57,7 +59,11 @@ function SidebarNavList({
     <ul className="space-y-1.5">
       {items.map((item) => {
         const Icon = iconMap[item.icon];
-        const isActive = item.active ?? pathname === item.href;
+        const isActive =
+          item.active ??
+          (item.href === "/"
+            ? pathname === "/"
+            : pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
           <li key={item.key}>
             <Link

@@ -29,23 +29,17 @@ export type Database = {
           Tables: {
             "activity_log": {
                   Row: {
-                    "action": string,"actor_id": string | null,"created_at": string,"details": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": string
+                    "action": string,"actor_id": string | null,"changes": NonNullable<Json>,"created_at": string,"details": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": string,"student_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"entity": string,"entity_id"?: string | null,"id"?: string
+                    "action": string,"actor_id"?: string | null,"changes"?: NonNullable<Json>,"created_at"?: string,"details"?: NonNullable<Json>,"entity": string,"entity_id"?: string | null,"id"?: string,"student_id"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"entity"?: string,"entity_id"?: string | null,"id"?: string
+                    "action"?: string,"actor_id"?: string | null,"changes"?: NonNullable<Json>,"created_at"?: string,"details"?: NonNullable<Json>,"entity"?: string,"entity_id"?: string | null,"id"?: string,"student_id"?: string | null
                   }
                   Relationships: [
-                    {
-      foreignKeyName: "activity_log_actor_id_fkey"
-      columns: ["actor_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
+                    
                   ]
                 },"app_settings": {
                   Row: {
@@ -261,7 +255,10 @@ isOneToOne: false
 { Args: { "object_name": string }; Returns: boolean
                            },
 "log_activity":
-{ Args: { "p_action": string,"p_details"?: Json,"p_entity": string,"p_entity_id"?: string }; Returns: undefined
+{ Args: { "p_action": string,"p_details"?: Json,"p_entity": string,"p_entity_id"?: string,"p_student_id"?: string }; Returns: undefined
+                           },
+"mask_sensitive_text":
+{ Args: { "p_val": string }; Returns: string
                            },
 "normalize_search_text":
 { Args: { "input": string }; Returns: string

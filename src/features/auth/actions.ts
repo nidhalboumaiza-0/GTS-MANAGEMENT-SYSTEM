@@ -54,6 +54,13 @@ export async function loginAction(
     return { errorKey: "accountDisabled" };
   }
 
+  await supabase.rpc("log_activity", {
+    p_action: "sign_in",
+    p_entity: "profiles",
+    p_entity_id: data.user.id,
+    p_details: {},
+  });
+
   if (profile.must_change_password) {
     redirect({ href: "/change-password", locale });
   }
@@ -107,6 +114,17 @@ export async function logoutAction(locale: AppLocale): Promise<void> {
     ? locale
     : routing.defaultLocale;
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    await supabase.rpc("log_activity", {
+      p_action: "sign_out",
+      p_entity: "profiles",
+      p_entity_id: user.id,
+      p_details: {},
+    });
+  }
   await supabase.auth.signOut();
   redirect({ href: "/login", locale: safeLocale });
 }

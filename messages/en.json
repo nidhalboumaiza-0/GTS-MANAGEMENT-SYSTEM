@@ -5,7 +5,9 @@
     "previewTitle": "GTS Management — Design System Preview",
     "previewDescription": "Development-only verification page for design tokens and UI components.",
     "loginTitle": "GTS Management — Sign in",
-    "changePasswordTitle": "GTS Management — Change password"
+    "changePasswordTitle": "GTS Management — Change password",
+    "staffTitle": "GTS Management — Staff",
+    "staffDetailTitle": "GTS Management — Staff member"
   },
   "auth": {
     "logout": "Sign out",
@@ -120,6 +122,7 @@
     "nav": {
       "home": "Home",
       "students": "Students",
+      "staff": "Staff",
       "dashboard": "Dashboard",
       "config": "Configuration",
       "preview": "UI Preview"
@@ -224,6 +227,267 @@
       "row1Name": "Seif Eddine Trabelsi",
       "row2Name": "Mariem Gharbi",
       "row3Name": "Youssef Khelifi"
+    }
+  },
+  "staff": {
+    "title": "Staff",
+    "subtitle": "Manage staff accounts, roles, access status, and activity history.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "students": "Students",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "badges": {
+      "you": "You",
+      "mustChangePassword": "Password change required"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "fullNamePlaceholder": "e.g. Amine Ben Salah",
+      "email": "Email address",
+      "emailPlaceholder": "name@agency.tn",
+      "role": "Role"
+    },
+    "filters": {
+      "searchPlaceholder": "Filter by name or email...",
+      "statusLabel": "Filter by status",
+      "all": "All ({count})",
+      "active": "Active ({count})",
+      "disabled": "Disabled ({count})"
+    },
+    "actions": {
+      "create": "Add employee",
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "history": "History",
+      "resetPassword": "Reset password",
+      "resetPasswordLabel": "Reset password for {name}",
+      "disable": "Disable",
+      "disableLabel": "Disable {name}",
+      "enable": "Re-enable",
+      "enableLabel": "Re-enable {name}"
+    },
+    "empty": {
+      "title": "No staff members found",
+      "description": "Try another filter or add a new staff account."
+    },
+    "dialogs": {
+      "create": {
+        "title": "New staff account",
+        "description": "Creates an account with a one-time temporary password that must be changed on first sign-in.",
+        "submit": "Create account",
+        "submitting": "Creating..."
+      },
+      "edit": {
+        "title": "Edit staff member",
+        "selfRoleHint": "You cannot change your own role.",
+        "submit": "Save changes",
+        "submitting": "Saving..."
+      },
+      "tempPassword": {
+        "createdTitle": "Account created — temporary password",
+        "resetTitle": "Password reset — temporary password",
+        "description": "Share this temporary password securely with {name}.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "onceNotice": "This password is shown only once and is never stored or logged. The user must replace it at next sign-in."
+      },
+      "resetPassword": {
+        "title": "Reset password?",
+        "description": "This generates a new temporary password for {name} and requires changing it on next sign-in.",
+        "confirm": "Generate temporary password"
+      },
+      "disable": {
+        "title": "Disable {name}?",
+        "description": "Disabling immediately blocks access and signs this staff member out on their next request.",
+        "hasStudentsWarning": "This employee currently has {count} assigned student(s). Reassign them before disabling:",
+        "reassignLabel": "Reassign students to",
+        "keepUnchanged": "Keep assigned to this account for now",
+        "noCandidates": "No other active staff member is available to reassign to.",
+        "confirm": "Disable account",
+        "confirmReassign": "Reassign and disable",
+        "submitting": "Disabling..."
+      }
+    },
+    "toasts": {
+      "createdTitle": "Staff account created",
+      "createdDescription": "{name} has been added.",
+      "updatedTitle": "Staff updated",
+      "updatedDescription": "Changes for {name} have been saved.",
+      "disabledTitle": "Account disabled",
+      "disabledDescription": "{name} can no longer access the platform.",
+      "disabledWithReassign": "{name} disabled and {count} student(s) reassigned.",
+      "enabledTitle": "Account re-enabled",
+      "enabledDescription": "{name} can now sign in again."
+    },
+    "errors": {
+      "invalidInput": "Please check the entered fields.",
+      "nameRequired": "Full name must be at least 2 characters.",
+      "nameTooLong": "Full name must be 120 characters or fewer.",
+      "invalidEmail": "Invalid email address.",
+      "emailAlreadyExists": "An account with this email already exists.",
+      "cannotDisableSelf": "You cannot disable your own account.",
+      "cannotDemoteSelf": "You cannot remove your own admin role.",
+      "invalidReassignTarget": "Choose an active staff member to reassign to.",
+      "staffNotFound": "Staff member not found.",
+      "actionFailed": "Unable to complete the action. Please try again."
+    },
+    "detail": {
+      "backToList": "Back to staff list",
+      "studentCountLabel": "{count} assigned student(s)",
+      "tabs": {
+        "overview": "Overview",
+        "history": "History"
+      },
+      "overview": {
+        "createdAt": "Account created",
+        "passwordState": "Password status",
+        "passwordPending": "Must change temporary password",
+        "passwordConfigured": "Personal password set",
+        "assignedStudents": "Assigned students",
+        "studentsListTitle": "Assigned student files",
+        "noStudentsTitle": "No assigned students",
+        "noStudentsDescription": "This staff member currently has no assigned student files."
+      }
+    },
+    "errorBoundary": {
+      "title": "Unable to load staff data",
+      "description": "An error occurred while loading staff information.",
+      "retry": "Try again"
+    }
+  },
+  "activity": {
+    "timelineLabel": "Activity history",
+    "totalEvents": "{count} event(s)",
+    "filters": {
+      "action": "Action",
+      "allActions": "All actions",
+      "student": "Student",
+      "allStudents": "All students",
+      "searchStudent": "Filter student...",
+      "noStudents": "No matching student.",
+      "fromDate": "From date",
+      "fromPlaceholder": "Start date",
+      "toDate": "To date",
+      "toPlaceholder": "End date",
+      "reset": "Clear filters"
+    },
+    "empty": {
+      "title": "No activity recorded yet",
+      "description": "Actions performed by this staff member will appear here.",
+      "filteredDescription": "No actions match the selected filters."
+    },
+    "fallbacks": {
+      "unknownActor": "System",
+      "unknownStudent": "Student",
+      "unknownDocument": "Document",
+      "unknownStaff": "Staff member",
+      "unknownConfig": "Configuration",
+      "emptyValue": "Empty"
+    },
+    "values": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "kinds": {
+      "original": "original",
+      "translation": "translation"
+    },
+    "items": {
+      "student": "Student file",
+      "staff": "Staff profile",
+      "config": "Configuration"
+    },
+    "actions": {
+      "sign_in": "Sign in",
+      "sign_out": "Sign out",
+      "password_changed": "Password changed",
+      "password_reset": "Password reset",
+      "staff_created": "Staff created",
+      "staff_updated": "Staff updated",
+      "staff_disabled": "Staff disabled",
+      "staff_enabled": "Staff re-enabled",
+      "student_created": "Student created",
+      "student_updated": "Student updated",
+      "student_reassigned": "Student reassigned",
+      "student_archived": "Student archived",
+      "student_unarchived": "Student unarchived",
+      "student_deleted": "Student deleted",
+      "document_status_changed": "Document status changed",
+      "document_updated": "Document updated",
+      "document_file_uploaded": "File uploaded",
+      "document_file_deleted": "File deleted",
+      "file_download": "File downloaded",
+      "file_view": "File viewed",
+      "export": "Export",
+      "requirement_insert": "Requirement added",
+      "requirement_update": "Requirement updated",
+      "requirement_delete": "Requirement removed",
+      "countries_insert": "Country added",
+      "countries_update": "Country updated",
+      "levels_insert": "Level added",
+      "levels_update": "Level updated",
+      "document_types_insert": "Document type added",
+      "document_types_update": "Document type updated",
+      "setting_insert": "Setting added",
+      "setting_update": "Setting updated",
+      "setting_delete": "Setting removed"
+    },
+    "fields": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "name_ar": "Arabic name",
+      "phone": "Phone",
+      "email": "Email",
+      "application_email": "Application email",
+      "address": "Address",
+      "passport_number": "Passport number",
+      "passport_expiry": "Passport expiry",
+      "country_id": "Country",
+      "level_id": "Level",
+      "status": "Status",
+      "registered_on": "Registered on",
+      "note": "Note",
+      "assigned_to": "Assigned to",
+      "rejection_reason": "Rejection reason",
+      "is_required": "Required",
+      "needs_translation": "Translation needed",
+      "full_name": "Full name",
+      "role": "Role",
+      "is_active": "Active",
+      "must_change_password": "Password change required",
+      "code": "Code",
+      "name_fr": "French name",
+      "name_en": "English name",
+      "value": "Value"
+    },
+    "messages": {
+      "document_status_changed": "{actor} changed {document} of {student}:",
+      "document_updated": "{actor} updated {document} of {student}",
+      "document_file_uploaded": "{actor} uploaded {kind} file for {document} of {student}",
+      "document_file_deleted": "{actor} removed {kind} file for {document} of {student}",
+      "student_created": "{actor} registered {student}",
+      "student_updated": "{actor} updated {student}",
+      "student_reassigned": "{actor} reassigned {student}",
+      "student_archived": "{actor} archived {student}",
+      "student_unarchived": "{actor} unarchived {student}",
+      "student_deleted": "{actor} deleted {student}",
+      "staff_created": "{actor} created staff account {target}",
+      "staff_updated": "{actor} updated staff account {target}",
+      "staff_disabled": "{actor} disabled staff account {target}",
+      "staff_enabled": "{actor} re-enabled staff account {target}",
+      "password_reset": "{actor} reset password for {target}",
+      "sign_in": "{actor} signed in",
+      "sign_out": "{actor} signed out",
+      "password_changed": "{actor} changed their password",
+      "generic": "{actor} performed {action} ({target})"
     }
   }
 }

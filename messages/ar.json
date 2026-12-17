@@ -5,7 +5,9 @@
     "previewTitle": "GTS Management — معاينة نظام التصميم",
     "previewDescription": "صفحة تحقق من مكونات الواجهة ورموز التصميم (للتطوير فقط).",
     "loginTitle": "GTS Management — تسجيل الدخول",
-    "changePasswordTitle": "GTS Management — تغيير كلمة المرور"
+    "changePasswordTitle": "GTS Management — تغيير كلمة المرور",
+    "staffTitle": "GTS Management — الفريق",
+    "staffDetailTitle": "GTS Management — عضو الفريق"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -120,6 +122,7 @@
     "nav": {
       "home": "الرئيسية",
       "students": "الطلبة",
+      "staff": "الفريق",
       "dashboard": "لوحة التحكم",
       "config": "الإعدادات",
       "preview": "معاينة الواجهة"
@@ -224,6 +227,267 @@
       "row1Name": "سيف الدين الطرابلسي",
       "row2Name": "مريم الغربي",
       "row3Name": "يوسف الخليفي"
+    }
+  },
+  "staff": {
+    "title": "الفريق",
+    "subtitle": "إدارة حسابات الموظفين والأدوار وحالة الوصول وسجل النشاط.",
+    "columns": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "status": "الحالة",
+      "students": "الطلبة",
+      "actions": "الإجراءات"
+    },
+    "statuses": {
+      "active": "نشط",
+      "disabled": "معطّل"
+    },
+    "badges": {
+      "you": "أنت",
+      "mustChangePassword": "تغيير كلمة المرور مطلوب"
+    },
+    "fields": {
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "مثال: أمين بن صالح",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "name@agency.tn",
+      "role": "الدور"
+    },
+    "filters": {
+      "searchPlaceholder": "تصفية بالاسم أو البريد...",
+      "statusLabel": "تصفية حسب الحالة",
+      "all": "الكل ({count})",
+      "active": "النشطون ({count})",
+      "disabled": "المعطّلون ({count})"
+    },
+    "actions": {
+      "create": "إضافة موظف",
+      "edit": "تعديل",
+      "editLabel": "تعديل {name}",
+      "history": "السجل",
+      "resetPassword": "إعادة تعيين كلمة المرور",
+      "resetPasswordLabel": "إعادة تعيين كلمة مرور {name}",
+      "disable": "تعطيل",
+      "disableLabel": "تعطيل {name}",
+      "enable": "إعادة تفعيل",
+      "enableLabel": "إعادة تفعيل {name}"
+    },
+    "empty": {
+      "title": "لا يوجد أعضاء مطابقون",
+      "description": "جرّب تصفية أخرى أو أضف حساب موظف جديد."
+    },
+    "dialogs": {
+      "create": {
+        "title": "حساب موظف جديد",
+        "description": "ينشئ حساباً بكلمة مرور مؤقتة لمرة واحدة يجب تغييرها عند أول تسجيل دخول.",
+        "submit": "إنشاء الحساب",
+        "submitting": "جارٍ الإنشاء..."
+      },
+      "edit": {
+        "title": "تعديل بيانات العضو",
+        "selfRoleHint": "لا يمكنك تغيير دورك الشخصي.",
+        "submit": "حفظ التغييرات",
+        "submitting": "جارٍ الحفظ..."
+      },
+      "tempPassword": {
+        "createdTitle": "تم إنشاء الحساب — كلمة المرور المؤقتة",
+        "resetTitle": "إعادة تعيين كلمة المرور — كلمة المرور المؤقتة",
+        "description": "شارك كلمة المرور المؤقتة بشكل آمن مع {name}.",
+        "copy": "نسخ",
+        "copied": "تم النسخ",
+        "onceNotice": "تُعرض كلمة المرور هذه مرة واحدة فقط ولا تُحفظ أو تُسجّل أبداً. سيتعيّن على المستخدم استبدالها عند تسجيل الدخول القادم."
+      },
+      "resetPassword": {
+        "title": "إعادة تعيين كلمة المرور؟",
+        "description": "سيتم إنشاء كلمة مرور مؤقتة جديدة لـ {name} وطلب تغييرها عند تسجيل الدخول القادم.",
+        "confirm": "إنشاء كلمة مرور مؤقتة"
+      },
+      "disable": {
+        "title": "تعطيل حساب {name}؟",
+        "description": "يمنع التعطيل الوصول فوراً ويُسجّل خروج هذا الموظف عند الطلب التالي.",
+        "hasStudentsWarning": "لدى هذا الموظف حالياً {count} ملف طالب مُسند إليه. أعد إسنادهم قبل التعطيل:",
+        "reassignLabel": "إعادة إسناد الطلبة إلى",
+        "keepUnchanged": "الإبقاء على الإسناد الحالي مؤقتاً",
+        "noCandidates": "لا يوجد عضو نشط آخر متاح لإعادة الإسناد.",
+        "confirm": "تعطيل الحساب",
+        "confirmReassign": "إعادة الإسناد والتعطيل",
+        "submitting": "جارٍ التعطيل..."
+      }
+    },
+    "toasts": {
+      "createdTitle": "تم إنشاء الحساب",
+      "createdDescription": "تمت إضافة {name}.",
+      "updatedTitle": "تم تحديث البيانات",
+      "updatedDescription": "تم حفظ التغييرات الخاصة بـ {name}.",
+      "disabledTitle": "تم تعطيل الحساب",
+      "disabledDescription": "لم يعد بإمكان {name} الوصول إلى المنصة.",
+      "disabledWithReassign": "تم تعطيل {name} وإعادة إسناد {count} ملف(ات).",
+      "enabledTitle": "تمت إعادة تفعيل الحساب",
+      "enabledDescription": "يمكن لـ {name} تسجيل الدخول مجدداً."
+    },
+    "errors": {
+      "invalidInput": "يرجى التحقق من الحقول المدخلة.",
+      "nameRequired": "يجب أن يحتوي الاسم الكامل على حرفين على الأقل.",
+      "nameTooLong": "يجب ألا يتجاوز الاسم الكامل 120 حرفاً.",
+      "invalidEmail": "البريد الإلكتروني غير صالح.",
+      "emailAlreadyExists": "يوجد حساب بهذا البريد الإلكتروني مسبقاً.",
+      "cannotDisableSelf": "لا يمكنك تعطيل حسابك الشخصي.",
+      "cannotDemoteSelf": "لا يمكنك إزالة صلاحية المدير عن حسابك.",
+      "invalidReassignTarget": "اختر عضواً نشطاً لإعادة الإسناد.",
+      "staffNotFound": "العضو غير موجود.",
+      "actionFailed": "تعذر إكمال الإجراء. حاول مرة أخرى."
+    },
+    "detail": {
+      "backToList": "العودة إلى قائمة الفريق",
+      "studentCountLabel": "{count} ملف طالب مسند",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "history": "السجل"
+      },
+      "overview": {
+        "createdAt": "تاريخ إنشاء الحساب",
+        "passwordState": "حالة كلمة المرور",
+        "passwordPending": "تغيير كلمة المرور المؤقتة مطلوب",
+        "passwordConfigured": "تم تعيين كلمة مرور شخصية",
+        "assignedStudents": "الطلبة المسندون",
+        "studentsListTitle": "ملفات الطلبة المسندة",
+        "noStudentsTitle": "لا يوجد طلبة مسندون",
+        "noStudentsDescription": "لا يتابع هذا العضو أي ملفات طلبة حالياً."
+      }
+    },
+    "errorBoundary": {
+      "title": "تعذر تحميل بيانات الفريق",
+      "description": "حدث خطأ أثناء تحميل معلومات الفريق.",
+      "retry": "إعادة المحاولة"
+    }
+  },
+  "activity": {
+    "timelineLabel": "سجل النشاط",
+    "totalEvents": "{count} حدث",
+    "filters": {
+      "action": "الإجراء",
+      "allActions": "جميع الإجراءات",
+      "student": "الطالب",
+      "allStudents": "جميع الطلبة",
+      "searchStudent": "ابحث عن طالب...",
+      "noStudents": "لا يوجد طالب مطابق.",
+      "fromDate": "من تاريخ",
+      "fromPlaceholder": "تاريخ البداية",
+      "toDate": "إلى تاريخ",
+      "toPlaceholder": "تاريخ النهاية",
+      "reset": "مسح التصفية"
+    },
+    "empty": {
+      "title": "لا يوجد نشاط مسجّل",
+      "description": "ستظهر هنا جميع الإجراءات التي ينفذها هذا العضو.",
+      "filteredDescription": "لا توجد أحداث مطابقة لمعايير التصفية."
+    },
+    "fallbacks": {
+      "unknownActor": "النظام",
+      "unknownStudent": "طالب",
+      "unknownDocument": "وثيقة",
+      "unknownStaff": "عضو",
+      "unknownConfig": "إعداد",
+      "emptyValue": "فارغ"
+    },
+    "values": {
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "kinds": {
+      "original": "أصلي",
+      "translation": "مترجم"
+    },
+    "items": {
+      "student": "ملف الطالب",
+      "staff": "ملف العضو",
+      "config": "الإعدادات"
+    },
+    "actions": {
+      "sign_in": "تسجيل الدخول",
+      "sign_out": "تسجيل الخروج",
+      "password_changed": "تغيير كلمة المرور",
+      "password_reset": "إعادة تعيين كلمة المرور",
+      "staff_created": "إنشاء حساب عضو",
+      "staff_updated": "تحديث حساب عضو",
+      "staff_disabled": "تعطيل حساب عضو",
+      "staff_enabled": "إعادة تفعيل حساب عضو",
+      "student_created": "تسجيل طالب",
+      "student_updated": "تحديث طالب",
+      "student_reassigned": "إعادة إسناد طالب",
+      "student_archived": "أرشفة طالب",
+      "student_unarchived": "إلغاء أرشفة طالب",
+      "student_deleted": "حذف طالب",
+      "document_status_changed": "تغيير حالة وثيقة",
+      "document_updated": "تحديث وثيقة",
+      "document_file_uploaded": "رفع ملف",
+      "document_file_deleted": "حذف ملف",
+      "file_download": "تحميل ملف",
+      "file_view": "عرض ملف",
+      "export": "تصدير",
+      "requirement_insert": "إضافة متطلب",
+      "requirement_update": "تعديل متطلب",
+      "requirement_delete": "حذف متطلب",
+      "countries_insert": "إضافة دولة",
+      "countries_update": "تعديل دولة",
+      "levels_insert": "إضافة مستوى",
+      "levels_update": "تعديل مستوى",
+      "document_types_insert": "إضافة نوع وثيقة",
+      "document_types_update": "تعديل نوع وثيقة",
+      "setting_insert": "إضافة إعداد",
+      "setting_update": "تعديل إعداد",
+      "setting_delete": "حذف إعداد"
+    },
+    "fields": {
+      "first_name": "الاسم الشخصي",
+      "last_name": "اللقب",
+      "name_ar": "الاسم بالعربية",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "application_email": "بريد التقديم",
+      "address": "العنوان",
+      "passport_number": "رقم جواز السفر",
+      "passport_expiry": "انتهاء صلاحية الجواز",
+      "country_id": "الدولة",
+      "level_id": "المستوى",
+      "status": "الحالة",
+      "registered_on": "تاريخ التسجيل",
+      "note": "ملاحظة",
+      "assigned_to": "المسؤول",
+      "rejection_reason": "سبب الرفض",
+      "is_required": "إلزامي",
+      "needs_translation": "يتطلب ترجمة",
+      "full_name": "الاسم الكامل",
+      "role": "الدور",
+      "is_active": "نشط",
+      "must_change_password": "تغيير كلمة المرور مطلوب",
+      "code": "الرمز",
+      "name_fr": "الاسم بالفرنسية",
+      "name_en": "الاسم بالإنجليزية",
+      "value": "القيمة"
+    },
+    "messages": {
+      "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
+      "document_updated": "حدّث {actor} {document} للطالب {student}",
+      "document_file_uploaded": "رفع {actor} ملفاً ({kind}) لوثيقة {document} للطالب {student}",
+      "document_file_deleted": "حذف {actor} ملفاً ({kind}) لوثيقة {document} للطالب {student}",
+      "student_created": "سجّل {actor} الطالب {student}",
+      "student_updated": "عدّل {actor} ملف الطالب {student}",
+      "student_reassigned": "أعاد {actor} إسناد الطالب {student}",
+      "student_archived": "أرشف {actor} ملف الطالب {student}",
+      "student_unarchived": "ألغى {actor} أرشفة الطالب {student}",
+      "student_deleted": "حذف {actor} الطالب {student}",
+      "staff_created": "أنشأ {actor} حساب العضو {target}",
+      "staff_updated": "حدّث {actor} حساب العضو {target}",
+      "staff_disabled": "عطّل {actor} حساب العضو {target}",
+      "staff_enabled": "أعاد {actor} تفعيل حساب العضو {target}",
+      "password_reset": "أعاد {actor} تعيين كلمة مرور {target}",
+      "sign_in": "سجّل {actor} الدخول",
+      "sign_out": "سجّل {actor} الخروج",
+      "password_changed": "غيّر {actor} كلمة المرور",
+      "generic": "نفّذ {actor} الإجراء {action} ({target})"
     }
   }
 }

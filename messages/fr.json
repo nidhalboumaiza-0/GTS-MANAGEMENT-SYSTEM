@@ -5,7 +5,9 @@
     "previewTitle": "GTS Management — Aperçu du système de design",
     "previewDescription": "Page de vérification des composants et jetons de design (développement uniquement).",
     "loginTitle": "GTS Management — Connexion",
-    "changePasswordTitle": "GTS Management — Changement de mot de passe"
+    "changePasswordTitle": "GTS Management — Changement de mot de passe",
+    "staffTitle": "GTS Management — Équipe",
+    "staffDetailTitle": "GTS Management — Membre de l'équipe"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -120,6 +122,7 @@
     "nav": {
       "home": "Accueil",
       "students": "Étudiants",
+      "staff": "Équipe",
       "dashboard": "Tableau de bord",
       "config": "Configuration",
       "preview": "Aperçu UI"
@@ -224,6 +227,267 @@
       "row1Name": "Seif Eddine Trabelsi",
       "row2Name": "Mariem Gharbi",
       "row3Name": "Youssef Khelifi"
+    }
+  },
+  "staff": {
+    "title": "Équipe",
+    "subtitle": "Gérez les comptes du personnel, leurs rôles, leurs accès et leur historique d'activité.",
+    "columns": {
+      "name": "Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "status": "Statut",
+      "students": "Étudiants",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "active": "Actif",
+      "disabled": "Désactivé"
+    },
+    "badges": {
+      "you": "Vous",
+      "mustChangePassword": "Mot de passe à changer"
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "fullNamePlaceholder": "ex. Amine Ben Salah",
+      "email": "Adresse e-mail",
+      "emailPlaceholder": "nom@agence.tn",
+      "role": "Rôle"
+    },
+    "filters": {
+      "searchPlaceholder": "Filtrer par nom ou e-mail...",
+      "statusLabel": "Filtrer par statut",
+      "all": "Tous ({count})",
+      "active": "Actifs ({count})",
+      "disabled": "Désactivés ({count})"
+    },
+    "actions": {
+      "create": "Ajouter un employé",
+      "edit": "Modifier",
+      "editLabel": "Modifier {name}",
+      "history": "Historique",
+      "resetPassword": "Réinitialiser le mot de passe",
+      "resetPasswordLabel": "Réinitialiser le mot de passe de {name}",
+      "disable": "Désactiver",
+      "disableLabel": "Désactiver {name}",
+      "enable": "Réactiver",
+      "enableLabel": "Réactiver {name}"
+    },
+    "empty": {
+      "title": "Aucun membre trouvé",
+      "description": "Essayez un autre filtre ou ajoutez un compte employé."
+    },
+    "dialogs": {
+      "create": {
+        "title": "Nouveau compte membre",
+        "description": "Crée un compte avec un mot de passe temporaire unique à changer lors de la première connexion.",
+        "submit": "Créer le compte",
+        "submitting": "Création..."
+      },
+      "edit": {
+        "title": "Modifier le membre",
+        "selfRoleHint": "Vous ne pouvez pas modifier votre propre rôle.",
+        "submit": "Enregistrer",
+        "submitting": "Enregistrement..."
+      },
+      "tempPassword": {
+        "createdTitle": "Compte créé — mot de passe temporaire",
+        "resetTitle": "Mot de passe réinitialisé — mot de passe temporaire",
+        "description": "Transmettez ce mot de passe temporaire de façon sécurisée à {name}.",
+        "copy": "Copier",
+        "copied": "Copié",
+        "onceNotice": "Ce mot de passe n'est affiché qu'une seule fois et n'est ni enregistré ni journalisé. L'utilisateur devra le changer à sa prochaine connexion."
+      },
+      "resetPassword": {
+        "title": "Réinitialiser le mot de passe ?",
+        "description": "Génère un nouveau mot de passe temporaire pour {name} et exige son remplacement à la prochaine connexion.",
+        "confirm": "Générer un mot de passe"
+      },
+      "disable": {
+        "title": "Désactiver {name} ?",
+        "description": "La désactivation bloque immédiatement l'accès et déconnecte ce membre dès sa prochaine requête.",
+        "hasStudentsWarning": "Cet employé a actuellement {count} dossier(s) étudiant(s) assigné(s). Réassignez-les avant de désactiver :",
+        "reassignLabel": "Réassigner les étudiants à",
+        "keepUnchanged": "Conserver l'attribution actuelle pour le moment",
+        "noCandidates": "Aucun autre membre actif n'est disponible pour la réassignation.",
+        "confirm": "Désactiver le compte",
+        "confirmReassign": "Réassigner et désactiver",
+        "submitting": "Désactivation..."
+      }
+    },
+    "toasts": {
+      "createdTitle": "Compte créé",
+      "createdDescription": "{name} a été ajouté(e).",
+      "updatedTitle": "Membre mis à jour",
+      "updatedDescription": "Les informations de {name} ont été enregistrées.",
+      "disabledTitle": "Compte désactivé",
+      "disabledDescription": "{name} ne peut plus accéder à la plateforme.",
+      "disabledWithReassign": "{name} désactivé(e) et {count} dossier(s) réassigné(s).",
+      "enabledTitle": "Compte réactivé",
+      "enabledDescription": "{name} peut de nouveau se connecter."
+    },
+    "errors": {
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "nameRequired": "Le nom complet doit contenir au moins 2 caractères.",
+      "nameTooLong": "Le nom complet doit contenir au maximum 120 caractères.",
+      "invalidEmail": "Adresse e-mail invalide.",
+      "emailAlreadyExists": "Un compte existe déjà avec cette adresse e-mail.",
+      "cannotDisableSelf": "Vous ne pouvez pas désactiver votre propre compte.",
+      "cannotDemoteSelf": "Vous ne pouvez pas retirer votre propre rôle administrateur.",
+      "invalidReassignTarget": "Choisissez un membre actif pour la réassignation.",
+      "staffNotFound": "Membre introuvable.",
+      "actionFailed": "Impossible d'effectuer cette action. Veuillez réessayer."
+    },
+    "detail": {
+      "backToList": "Retour à l'équipe",
+      "studentCountLabel": "{count} dossier(s) assigné(s)",
+      "tabs": {
+        "overview": "Aperçu",
+        "history": "Historique"
+      },
+      "overview": {
+        "createdAt": "Compte créé le",
+        "passwordState": "État du mot de passe",
+        "passwordPending": "Changement du mot de passe temporaire requis",
+        "passwordConfigured": "Mot de passe personnel défini",
+        "assignedStudents": "Étudiants assignés",
+        "studentsListTitle": "Dossiers étudiants assignés",
+        "noStudentsTitle": "Aucun dossier assigné",
+        "noStudentsDescription": "Ce membre n'a actuellement aucun dossier étudiant assigné."
+      }
+    },
+    "errorBoundary": {
+      "title": "Impossible de charger les données de l'équipe",
+      "description": "Une erreur s'est produite lors du chargement de cette page.",
+      "retry": "Réessayer"
+    }
+  },
+  "activity": {
+    "timelineLabel": "Historique d'activité",
+    "totalEvents": "{count} événement(s)",
+    "filters": {
+      "action": "Action",
+      "allActions": "Toutes les actions",
+      "student": "Étudiant",
+      "allStudents": "Tous les étudiants",
+      "searchStudent": "Filtrer un étudiant...",
+      "noStudents": "Aucun étudiant correspondant.",
+      "fromDate": "Date de début",
+      "fromPlaceholder": "Début",
+      "toDate": "Date de fin",
+      "toPlaceholder": "Fin",
+      "reset": "Effacer les filtres"
+    },
+    "empty": {
+      "title": "Aucune activité enregistrée",
+      "description": "Les actions effectuées par ce membre apparaîtront ici.",
+      "filteredDescription": "Aucune action ne correspond aux filtres choisis."
+    },
+    "fallbacks": {
+      "unknownActor": "Système",
+      "unknownStudent": "Étudiant",
+      "unknownDocument": "Document",
+      "unknownStaff": "Membre",
+      "unknownConfig": "Configuration",
+      "emptyValue": "Vide"
+    },
+    "values": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "kinds": {
+      "original": "original",
+      "translation": "traduction"
+    },
+    "items": {
+      "student": "Dossier étudiant",
+      "staff": "Profil membre",
+      "config": "Configuration"
+    },
+    "actions": {
+      "sign_in": "Connexion",
+      "sign_out": "Déconnexion",
+      "password_changed": "Mot de passe modifié",
+      "password_reset": "Mot de passe réinitialisé",
+      "staff_created": "Compte créé",
+      "staff_updated": "Profil modifié",
+      "staff_disabled": "Compte désactivé",
+      "staff_enabled": "Compte réactivé",
+      "student_created": "Étudiant ajouté",
+      "student_updated": "Étudiant modifié",
+      "student_reassigned": "Étudiant réassigné",
+      "student_archived": "Étudiant archivé",
+      "student_unarchived": "Étudiant désarchivé",
+      "student_deleted": "Étudiant supprimé",
+      "document_status_changed": "Statut de document modifié",
+      "document_updated": "Document mis à jour",
+      "document_file_uploaded": "Fichier téléversé",
+      "document_file_deleted": "Fichier supprimé",
+      "file_download": "Fichier téléchargé",
+      "file_view": "Fichier consulté",
+      "export": "Export",
+      "requirement_insert": "Exigence ajoutée",
+      "requirement_update": "Exigence modifiée",
+      "requirement_delete": "Exigence supprimée",
+      "countries_insert": "Pays ajouté",
+      "countries_update": "Pays modifié",
+      "levels_insert": "Niveau ajouté",
+      "levels_update": "Niveau modifié",
+      "document_types_insert": "Type de document ajouté",
+      "document_types_update": "Type de document modifié",
+      "setting_insert": "Paramètre ajouté",
+      "setting_update": "Paramètre modifié",
+      "setting_delete": "Paramètre supprimé"
+    },
+    "fields": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "name_ar": "Nom en arabe",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "application_email": "E-mail de candidature",
+      "address": "Adresse",
+      "passport_number": "Numéro de passeport",
+      "passport_expiry": "Expiration du passeport",
+      "country_id": "Pays",
+      "level_id": "Niveau",
+      "status": "Statut",
+      "registered_on": "Date d'inscription",
+      "note": "Note",
+      "assigned_to": "Responsable",
+      "rejection_reason": "Motif de refus",
+      "is_required": "Obligatoire",
+      "needs_translation": "Traduction requise",
+      "full_name": "Nom complet",
+      "role": "Rôle",
+      "is_active": "Actif",
+      "must_change_password": "Changement de mot de passe requis",
+      "code": "Code",
+      "name_fr": "Nom français",
+      "name_en": "Nom anglais",
+      "value": "Valeur"
+    },
+    "messages": {
+      "document_status_changed": "{actor} a modifié {document} de {student} :",
+      "document_updated": "{actor} a mis à jour {document} de {student}",
+      "document_file_uploaded": "{actor} a téléversé un fichier ({kind}) pour {document} de {student}",
+      "document_file_deleted": "{actor} a supprimé un fichier ({kind}) pour {document} de {student}",
+      "student_created": "{actor} a inscrit {student}",
+      "student_updated": "{actor} a modifié {student}",
+      "student_reassigned": "{actor} a réassigné {student}",
+      "student_archived": "{actor} a archivé {student}",
+      "student_unarchived": "{actor} a désarchivé {student}",
+      "student_deleted": "{actor} a supprimé {student}",
+      "staff_created": "{actor} a créé le compte de {target}",
+      "staff_updated": "{actor} a modifié le compte de {target}",
+      "staff_disabled": "{actor} a désactivé le compte de {target}",
+      "staff_enabled": "{actor} a réactivé le compte de {target}",
+      "password_reset": "{actor} a réinitialisé le mot de passe de {target}",
+      "sign_in": "{actor} s'est connecté(e)",
+      "sign_out": "{actor} s'est déconnecté(e)",
+      "password_changed": "{actor} a modifié son mot de passe",
+      "generic": "{actor} a effectué {action} ({target})"
     }
   }
 }

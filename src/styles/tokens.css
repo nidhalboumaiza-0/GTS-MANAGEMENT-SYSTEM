@@ -79,9 +79,9 @@
   /* Z-Index Scale */
   --scale-z-base: 0;
   --scale-z-sticky: 20;
-  --scale-z-dropdown: 30;
-  --scale-z-overlay: 40;
-  --scale-z-modal: 50;
+  --scale-z-overlay: 30;
+  --scale-z-modal: 40;
+  --scale-z-dropdown: 50;
   --scale-z-toast: 60;
 
   /* Durations */

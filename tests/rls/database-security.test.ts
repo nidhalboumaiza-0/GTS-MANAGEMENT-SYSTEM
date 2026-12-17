@@ -798,4 +798,99 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
       .eq("action", "file_download");
     expect(dlLogs!.length).toBeGreaterThanOrEqual(1);
   }, 30000);
+
+  it("enforces append-only activity_log and records student_id, changes, and masked passport_number", async () => {
+    const { data: student, error: createErr } = await emp1.client
+      .from("students")
+      .insert({
+        first_name: "Audit",
+        last_name: "Student",
+        passport_number: "SECRET_OLD_9911",
+        country_id: franceId,
+        level_id: licenceId,
+        created_by: emp1.id,
+        assigned_to: emp1.id,
+      })
+      .select("id")
+      .single();
+    expect(createErr).toBeNull();
+    createdStudentIds.push(student!.id);
+
+    // Update student fields including passport_number
+    const { error: updateErr } = await emp1.client
+      .from("students")
+      .update({
+        first_name: "AuditUpdated",
+        passport_number: "SECRET_NEW_7788",
+      })
+      .eq("id", student!.id);
+    expect(updateErr).toBeNull();
+
+    // Verify activity_log captured student_id, before/after diff, and masked passport_number
+    const { data: studentLogs, error: logReadErr } = await adminUser.client
+      .from("activity_log")
+      .select("id, action, student_id, changes, details")
+      .eq("actor_id", emp1.id)
+      .eq("student_id", student!.id)
+      .eq("action", "student_updated");
+    expect(logReadErr).toBeNull();
+    expect(studentLogs!.length).toBeGreaterThanOrEqual(1);
+
+    const latest = studentLogs![0];
+    expect(latest.student_id).toBe(student!.id);
+    const changes = latest.changes as Record<
+      string,
+      { before: unknown; after: unknown }
+    >;
+    expect(changes.first_name).toEqual({
+      before: "Audit",
+      after: "AuditUpdated",
+    });
+    expect(changes.passport_number).toEqual({
+      before: "••••11",
+      after: "••••88",
+    });
+    expect(JSON.stringify(studentLogs)).not.toContain("SECRET_OLD_9911");
+    expect(JSON.stringify(studentLogs)).not.toContain("SECRET_NEW_7788");
+
+    // Sign-in / sign-out / password_reset actions are allowed in log_activity()
+    const { error: signInLogErr } = await emp1.client.rpc("log_activity", {
+      p_action: "sign_in",
+      p_entity: "profiles",
+      p_entity_id: emp1.id,
+    });
+    expect(signInLogErr).toBeNull();
+
+    const { error: signOutLogErr } = await emp1.client.rpc("log_activity", {
+      p_action: "sign_out",
+      p_entity: "profiles",
+      p_entity_id: emp1.id,
+    });
+    expect(signOutLogErr).toBeNull();
+
+    // Append-only enforcement: neither authenticated admin nor service_role can update or delete logs
+    const { error: adminClientUpdateErr } = await adminUser.client
+      .from("activity_log")
+      .update({ action: "tampered" })
+      .eq("id", latest.id);
+    expect(adminClientUpdateErr).not.toBeNull();
+
+    const { error: adminClientDeleteErr } = await adminUser.client
+      .from("activity_log")
+      .delete()
+      .eq("id", latest.id);
+    expect(adminClientDeleteErr).not.toBeNull();
+
+    const { error: serviceUpdateErr } = await adminService
+      .from("activity_log")
+      .update({ action: "tampered" })
+      .eq("id", latest.id);
+    expect(serviceUpdateErr).not.toBeNull();
+
+    const { error: serviceDeleteErr } = await adminService
+      .from("activity_log")
+      .delete()
+      .eq("id", latest.id);
+    expect(serviceDeleteErr).not.toBeNull();
+  }, 30000);
 });
