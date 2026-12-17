@@ -107,13 +107,18 @@ export function AppShell({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
-  const items: NavItem[] = navItems ?? [
+  const defaultItems: NavItem[] = [
     { key: "home", href: "/", icon: "home" },
     { key: "students", href: "/dev/preview", icon: "students", active: false },
     { key: "dashboard", href: "/dev/preview", icon: "dashboard", active: false },
     { key: "config", href: "/dev/preview", icon: "config", active: false },
-    { key: "preview", href: "/dev/preview", icon: "preview" },
   ];
+
+  if (process.env.NODE_ENV === "development") {
+    defaultItems.push({ key: "preview", href: "/dev/preview", icon: "preview" });
+  }
+
+  const items: NavItem[] = navItems ?? defaultItems;
 
   const resolvedSearch = searchSlot ?? <DefaultSearchSlot />;
 

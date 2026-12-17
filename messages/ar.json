@@ -26,7 +26,7 @@
   },
   "statuses": {
     "document": {
-      "missing": "مفقود",
+      "missing": "ناقص",
       "received": "تم الاستلام",
       "to_translate": "يحتاج إلى ترجمة",
       "translated": "مترجم",
