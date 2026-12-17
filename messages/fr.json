@@ -31,6 +31,10 @@
       "newPasswordLabel": "Nouveau mot de passe",
       "confirmPasswordLabel": "Confirmer le mot de passe",
       "passwordHint": "Minimum 8 caractères.",
+      "rulesTitle": "Règles du mot de passe",
+      "ruleLength": "De 8 à 128 caractères.",
+      "ruleDifferent": "Doit être différent du mot de passe actuel ou temporaire.",
+      "signInAgain": "Se reconnecter",
       "submit": "Enregistrer le mot de passe",
       "submitting": "Enregistrement..."
     },
@@ -41,8 +45,11 @@
       "invalidEmail": "Adresse e-mail invalide.",
       "passwordRequired": "Le mot de passe est requis.",
       "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+      "passwordTooWeak": "Mot de passe trop faible. Utilisez entre 8 et 128 caractères et évitez les mots de passe trop simples.",
+      "passwordSameAsOld": "Le nouveau mot de passe doit être différent de votre mot de passe actuel.",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
-      "passwordUpdateFailed": "Impossible de mettre à jour le mot de passe."
+      "passwordUpdateFailed": "Erreur inattendue lors de la mise à jour du mot de passe. Veuillez réessayer."
     }
   },
   "forbidden": {

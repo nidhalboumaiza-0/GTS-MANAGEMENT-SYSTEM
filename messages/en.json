@@ -31,6 +31,10 @@
       "newPasswordLabel": "New password",
       "confirmPasswordLabel": "Confirm password",
       "passwordHint": "Minimum 8 characters.",
+      "rulesTitle": "Password requirements",
+      "ruleLength": "8 to 128 characters.",
+      "ruleDifferent": "Must be different from your current or temporary password.",
+      "signInAgain": "Sign in again",
       "submit": "Save password",
       "submitting": "Saving..."
     },
@@ -41,8 +45,11 @@
       "invalidEmail": "Invalid email address.",
       "passwordRequired": "Password is required.",
       "passwordTooShort": "Password must be at least 8 characters.",
+      "passwordTooWeak": "Password is too weak. Use 8 to 128 characters and avoid easily guessed passwords.",
+      "passwordSameAsOld": "The new password must be different from your current password.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
       "passwordMismatch": "Passwords do not match.",
-      "passwordUpdateFailed": "Unable to update password."
+      "passwordUpdateFailed": "Unexpected error while updating your password. Please try again."
     }
   },
   "forbidden": {

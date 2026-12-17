@@ -8,8 +8,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { changePasswordAction } from "../actions";
+import type { PasswordChangeErrorKey } from "../password-errors";
 
 const changePasswordFormSchema = z
   .object({
@@ -27,8 +29,10 @@ export function ChangePasswordForm() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("auth.changePassword");
   const tErrors = useTranslations("auth.errors");
-  const [serverError, setServerError] = React.useState<string | null>(null);
+  const [serverErrorKey, setServerErrorKey] =
+    React.useState<PasswordChangeErrorKey | null>(null);
   const [isPending, startTransition] = React.useTransition();
+  const rulesId = React.useId();
 
   const {
     register,
@@ -36,14 +40,11 @@ export function ChangePasswordForm() {
     formState: { errors },
   } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordFormSchema),
-    defaultValues: {
-      newPassword: "",
-      confirmPassword: "",
-    },
+    defaultValues: { newPassword: "", confirmPassword: "" },
   });
 
   function onSubmit(values: ChangePasswordFormValues) {
-    setServerError(null);
+    setServerErrorKey(null);
     startTransition(async () => {
       const result = await changePasswordAction({
         newPassword: values.newPassword,
@@ -51,7 +52,7 @@ export function ChangePasswordForm() {
         locale,
       });
       if (result?.errorKey) {
-        setServerError(tErrors(result.errorKey));
+        setServerErrorKey(result.errorKey as PasswordChangeErrorKey);
       }
     });
   }
@@ -62,32 +63,58 @@ export function ChangePasswordForm() {
       noValidate
       className="space-y-4"
     >
-      {serverError ? (
+      {serverErrorKey ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-control border border-danger-border bg-danger-bg p-3 text-start text-sm font-medium text-danger-fg"
+          className="space-y-2 rounded-control border border-danger-border bg-danger-bg p-3 text-start text-sm font-medium text-danger-fg"
         >
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{serverError}</span>
+          <div className="flex items-start gap-2">
+            <AlertCircle
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{tErrors(serverErrorKey)}</span>
+          </div>
+          {serverErrorKey === "sessionExpired" ? (
+            <Link
+              href="/login"
+              className="inline-block text-xs font-semibold underline underline-offset-4"
+            >
+              {t("signInAgain")}
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
-      <FormField
-        id="new-password"
-        label={t("newPasswordLabel")}
-        hint={t("passwordHint")}
-        error={errors.newPassword ? tErrors("passwordTooShort") : undefined}
-        required
-      >
-        <Input
+      <div className="space-y-2">
+        <FormField
           id="new-password"
-          type="password"
-          autoComplete="new-password"
-          hasError={Boolean(errors.newPassword)}
-          disabled={isPending}
-          {...register("newPassword")}
-        />
-      </FormField>
+          label={t("newPasswordLabel")}
+          error={errors.newPassword ? tErrors("passwordTooShort") : undefined}
+          required
+        >
+          <Input
+            id="new-password"
+            type="password"
+            autoComplete="new-password"
+            aria-describedby={rulesId}
+            hasError={Boolean(errors.newPassword)}
+            disabled={isPending}
+            {...register("newPassword")}
+          />
+        </FormField>
+
+        <div
+          id={rulesId}
+          className="rounded-control border border-border bg-muted/40 px-3 py-2 text-start text-xs text-muted-foreground"
+        >
+          <p className="font-medium text-foreground">{t("rulesTitle")}</p>
+          <ul className="mt-1 list-disc space-y-0.5 ps-4">
+            <li>{t("ruleLength")}</li>
+            <li>{t("ruleDifferent")}</li>
+          </ul>
+        </div>
+      </div>
 
       <FormField
         id="confirm-password"

@@ -1,10 +1,15 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { requireUser } from "@/lib/auth";
+import { requireUser, type StaffSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import {
+  classifyPasswordUpdateError,
+  type PasswordChangeErrorKey,
+} from "./password-errors";
 import {
   changePasswordSchema,
   localeSchema,
@@ -13,14 +18,14 @@ import {
   type LoginInput,
 } from "./schemas";
 
+const PENDING_PWD_FLAG_COOKIE = "gts_pwd_updated";
+
 export interface AuthActionResult {
   errorKey?:
     | "invalidInput"
     | "invalidCredentials"
     | "accountDisabled"
-    | "passwordMismatch"
-    | "passwordTooShort"
-    | "passwordUpdateFailed";
+    | PasswordChangeErrorKey;
 }
 
 export async function loginAction(
@@ -69,6 +74,61 @@ export async function loginAction(
   return {};
 }
 
+async function runCompletePasswordChange(
+  userId: string,
+): Promise<{ ok: boolean }> {
+  const adminClient = createAdminClient();
+  const { error: rpcError } = await adminClient.rpc(
+    "complete_password_change",
+    { target_user_id: userId },
+  );
+
+  if (rpcError) {
+    console.error("[auth] complete_password_change RPC failed", {
+      userId,
+      code: rpcError.code,
+      details: rpcError.details,
+      message: rpcError.message,
+    });
+    return { ok: false };
+  }
+
+  return { ok: true };
+}
+
+async function updatePasswordStep(
+  session: StaffSession,
+  newPassword: string,
+): Promise<{ ok: true } | { ok: false; errorKey: AuthActionResult["errorKey"] }> {
+  const cookieStore = await cookies();
+  const pendingFlagUserId = cookieStore.get(PENDING_PWD_FLAG_COOKIE)?.value;
+
+  const { error: updateError } = await session.supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (!updateError) {
+    return { ok: true };
+  }
+
+  console.error("[auth] auth.updateUser failed during changePasswordAction", {
+    userId: session.user.id,
+    code: updateError.code,
+    status: updateError.status,
+    message: updateError.message,
+  });
+
+  const classified = classifyPasswordUpdateError(updateError);
+  if (
+    classified === "passwordSameAsOld" &&
+    pendingFlagUserId === session.user.id
+  ) {
+    return { ok: true };
+  }
+
+  return { ok: false, errorKey: classified };
+}
+
 export async function changePasswordAction(
   input: ChangePasswordInput,
 ): Promise<AuthActionResult> {
@@ -87,24 +147,24 @@ export async function changePasswordAction(
     mode: "action",
   });
 
-  const { error: updateError } = await session.supabase.auth.updateUser({
-    password: newPassword,
-  });
+  const step1 = await updatePasswordStep(session, newPassword);
+  if (!step1.ok) {
+    return { errorKey: step1.errorKey };
+  }
 
-  if (updateError) {
+  const cookieStore = await cookies();
+  const step2 = await runCompletePasswordChange(session.user.id);
+  if (!step2.ok) {
+    cookieStore.set(PENDING_PWD_FLAG_COOKIE, session.user.id, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 600,
+    });
     return { errorKey: "passwordUpdateFailed" };
   }
 
-  const adminClient = createAdminClient();
-  const { error: rpcError } = await adminClient.rpc(
-    "complete_password_change",
-    { target_user_id: session.user.id },
-  );
-
-  if (rpcError) {
-    return { errorKey: "passwordUpdateFailed" };
-  }
-
+  cookieStore.delete(PENDING_PWD_FLAG_COOKIE);
   redirect({ href: "/", locale });
   return {};
 }
