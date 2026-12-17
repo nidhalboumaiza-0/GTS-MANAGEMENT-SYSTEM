@@ -27,11 +27,11 @@ export function LanguageSwitcher() {
 
   return (
     <nav aria-label={t("label")} className="flex flex-wrap items-center gap-2">
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+      <span className="hidden items-center gap-1.5 text-sm font-medium text-muted-foreground sm:inline-flex">
         <Globe className="size-4" aria-hidden="true" />
         <span>{t("label")}</span>
       </span>
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {routing.locales.map((locale) => {
           const isActive = locale === currentLocale;
           return (

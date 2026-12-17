@@ -1,1 +1,347 @@
-/* Design tokens will be defined in Module 2. */
+/* ==========================================================================
+ * GTS Management Design Tokens (Light Theme v1)
+ * 3 layers: Primitive -> Semantic -> Component, connected to Tailwind via @theme.
+ * ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+   * 1. Primitive Tokens (Raw Palette & Scales)
+   * ------------------------------------------------------------------------ */
+
+  /* Neutral Slate */
+  --palette-white: #ffffff;
+  --palette-slate-50: #f8fafc;
+  --palette-slate-100: #f1f5f9;
+  --palette-slate-200: #e2e8f0;
+  --palette-slate-300: #cbd5e1;
+  --palette-slate-400: #94a3b8;
+  --palette-slate-500: #7c8da3;
+  --palette-slate-600: #475569;
+  --palette-slate-700: #334155;
+  --palette-slate-900: #0f172a;
+
+  /* Brand Blue */
+  --palette-blue-50: #eff6ff;
+  --palette-blue-200: #bfdbfe;
+  --palette-blue-600: #2563eb;
+  --palette-blue-700: #1d4ed8;
+  --palette-blue-800: #1e40af;
+
+  /* Success Green */
+  --palette-green-100: #dcfce7;
+  --palette-green-300: #86efac;
+  --palette-green-700: #15803d;
+  --palette-green-800: #166534;
+
+  /* Warning Amber */
+  --palette-amber-100: #fef3c7;
+  --palette-amber-300: #fcd34d;
+  --palette-amber-700: #b45309;
+  --palette-amber-800: #92400e;
+
+  /* Danger Red */
+  --palette-red-100: #fee2e2;
+  --palette-red-300: #fca5a5;
+  --palette-red-600: #dc2626;
+  --palette-red-700: #b91c1c;
+  --palette-red-800: #991b1b;
+
+  /* Accent Teal (Charts only, distinct from status/primary) */
+  --palette-teal-700: #0f766e;
+
+  /* Spacing Scale (7/10 density) */
+  --scale-space-0: 0rem;
+  --scale-space-1: 0.25rem;
+  --scale-space-2: 0.5rem;
+  --scale-space-3: 0.75rem;
+  --scale-space-4: 1rem;
+  --scale-space-5: 1.25rem;
+  --scale-space-6: 1.5rem;
+  --scale-space-8: 2rem;
+  --scale-space-10: 2.5rem;
+  --scale-space-11: 2.75rem;
+  --scale-space-12: 3rem;
+
+  /* Radius Scale */
+  --scale-radius-none: 0rem;
+  --scale-radius-sm: 0.375rem;
+  --scale-radius-md: 0.5rem;
+  --scale-radius-lg: 0.75rem;
+  --scale-radius-xl: 1rem;
+  --scale-radius-full: 9999px;
+
+  /* Shadows */
+  --scale-shadow-none: none;
+  --scale-shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --scale-shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05);
+  --scale-shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.06);
+
+  /* Z-Index Scale */
+  --scale-z-base: 0;
+  --scale-z-sticky: 20;
+  --scale-z-dropdown: 30;
+  --scale-z-overlay: 40;
+  --scale-z-modal: 50;
+  --scale-z-toast: 60;
+
+  /* Durations */
+  --scale-duration-fast: 150ms;
+  --scale-duration-normal: 200ms;
+  --scale-duration-slow: 300ms;
+
+  /* Typography Families */
+  --font-family-latin: var(--font-latin), system-ui, -apple-system, sans-serif;
+  --font-family-arabic: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ------------------------------------------------------------------------
+   * 2. Semantic Tokens
+   * ------------------------------------------------------------------------ */
+
+  /* Surfaces & Text */
+  --semantic-background: var(--palette-slate-50);
+  --semantic-surface: var(--palette-white);
+  --semantic-surface-subtle: var(--palette-slate-100);
+  --semantic-text: var(--palette-slate-900);
+  --semantic-text-muted: var(--palette-slate-600);
+
+  /* Brand & Interactive */
+  --semantic-primary: var(--palette-blue-700);
+  --semantic-primary-hover: var(--palette-blue-800);
+  --semantic-primary-foreground: var(--palette-white);
+  --semantic-primary-subtle: var(--palette-blue-50);
+  --semantic-primary-border: var(--palette-blue-200);
+
+  --semantic-secondary: var(--palette-slate-100);
+  --semantic-secondary-hover: var(--palette-slate-200);
+  --semantic-secondary-foreground: var(--palette-slate-900);
+
+  --semantic-accent: var(--palette-slate-100);
+  --semantic-accent-foreground: var(--palette-slate-900);
+
+  --semantic-muted: var(--palette-slate-100);
+  --semantic-muted-foreground: var(--palette-slate-600);
+
+  /* Borders & Focus */
+  --semantic-border: var(--palette-slate-200);
+  --semantic-border-strong: var(--palette-slate-500);
+  --semantic-ring: var(--palette-blue-700);
+
+  /* Status: Success */
+  --semantic-success: var(--palette-green-700);
+  --semantic-success-foreground: var(--palette-white);
+  --semantic-success-bg: var(--palette-green-100);
+  --semantic-success-fg: var(--palette-green-800);
+  --semantic-success-border: var(--palette-green-300);
+
+  /* Status: Warning */
+  --semantic-warning: var(--palette-amber-700);
+  --semantic-warning-foreground: var(--palette-white);
+  --semantic-warning-bg: var(--palette-amber-100);
+  --semantic-warning-fg: var(--palette-amber-800);
+  --semantic-warning-border: var(--palette-amber-300);
+
+  /* Status: Danger */
+  --semantic-danger: var(--palette-red-600);
+  --semantic-danger-hover: var(--palette-red-700);
+  --semantic-danger-foreground: var(--palette-white);
+  --semantic-danger-bg: var(--palette-red-100);
+  --semantic-danger-fg: var(--palette-red-800);
+  --semantic-danger-border: var(--palette-red-300);
+
+  /* Status: Info (Neutral Slate — distinct from Primary Blue) */
+  --semantic-info: var(--palette-slate-600);
+  --semantic-info-foreground: var(--palette-white);
+  --semantic-info-bg: var(--palette-slate-100);
+  --semantic-info-fg: var(--palette-slate-700);
+  --semantic-info-border: var(--palette-slate-300);
+
+  /* Overlay */
+  --semantic-scrim: rgb(15 23 42 / 0.5);
+
+  /* Charts */
+  --semantic-chart-1: var(--palette-blue-700);
+  --semantic-chart-2: var(--palette-green-700);
+  --semantic-chart-3: var(--palette-amber-700);
+  --semantic-chart-4: var(--palette-teal-700);
+  --semantic-chart-5: var(--palette-slate-600);
+
+  /* Typography */
+  --semantic-font-sans: var(--font-family-latin);
+  --semantic-font-mono: var(--font-family-mono);
+
+  /* ------------------------------------------------------------------------
+   * 3. Component Tokens
+   * ------------------------------------------------------------------------ */
+
+  /* Layout Shell */
+  --comp-sidebar-width: 16rem;
+  --comp-header-height: 4rem;
+  --comp-container-max: 80rem;
+  --comp-dialog-sm-width: 26rem;
+  --comp-dialog-md-width: 32rem;
+  --comp-toast-width: 24rem;
+
+  /* Controls & Touch Targets */
+  --comp-touch-height: var(--scale-space-11);
+  --comp-control-height-sm: 2.25rem;
+  --comp-control-height: var(--scale-space-10);
+  --comp-control-height-lg: var(--scale-space-11);
+  --comp-progress-height: var(--scale-space-2);
+
+  /* Radii */
+  --comp-radius-control: var(--scale-radius-md);
+  --comp-radius-card: var(--scale-radius-lg);
+  --comp-radius-modal: var(--scale-radius-xl);
+  --comp-radius-badge: var(--scale-radius-full);
+
+  /* Sidebar */
+  --comp-sidebar-bg: var(--semantic-surface);
+  --comp-sidebar-fg: var(--semantic-text);
+  --comp-sidebar-border: var(--semantic-border);
+  --comp-sidebar-active-bg: var(--semantic-primary-subtle);
+  --comp-sidebar-active-fg: var(--semantic-primary);
+}
+
+:root:lang(ar) {
+  --semantic-font-sans: var(--font-family-arabic);
+}
+
+/* ==========================================================================
+ * Tailwind v4 @theme Mapping
+ * ========================================================================== */
+
+@theme inline {
+  /* Fonts */
+  --font-sans: var(--semantic-font-sans);
+  --font-heading: var(--semantic-font-sans);
+  --font-mono: var(--semantic-font-mono);
+
+  /* Colors (AGENTS.md + shadcn/ui semantic palette) */
+  --color-background: var(--semantic-background);
+  --color-foreground: var(--semantic-text);
+  --color-surface: var(--semantic-surface);
+  --color-surface-subtle: var(--semantic-surface-subtle);
+  --color-text: var(--semantic-text);
+  --color-text-muted: var(--semantic-text-muted);
+
+  --color-card: var(--semantic-surface);
+  --color-card-foreground: var(--semantic-text);
+  --color-popover: var(--semantic-surface);
+  --color-popover-foreground: var(--semantic-text);
+
+  --color-primary: var(--semantic-primary);
+  --color-primary-hover: var(--semantic-primary-hover);
+  --color-primary-foreground: var(--semantic-primary-foreground);
+  --color-primary-subtle: var(--semantic-primary-subtle);
+  --color-primary-border: var(--semantic-primary-border);
+
+  --color-secondary: var(--semantic-secondary);
+  --color-secondary-hover: var(--semantic-secondary-hover);
+  --color-secondary-foreground: var(--semantic-secondary-foreground);
+
+  --color-muted: var(--semantic-muted);
+  --color-muted-foreground: var(--semantic-muted-foreground);
+
+  --color-accent: var(--semantic-accent);
+  --color-accent-foreground: var(--semantic-accent-foreground);
+
+  --color-border: var(--semantic-border);
+  --color-border-strong: var(--semantic-border-strong);
+  --color-input: var(--semantic-border-strong);
+  --color-ring: var(--semantic-ring);
+
+  --color-success: var(--semantic-success);
+  --color-success-foreground: var(--semantic-success-foreground);
+  --color-success-bg: var(--semantic-success-bg);
+  --color-success-fg: var(--semantic-success-fg);
+  --color-success-border: var(--semantic-success-border);
+
+  --color-warning: var(--semantic-warning);
+  --color-warning-foreground: var(--semantic-warning-foreground);
+  --color-warning-bg: var(--semantic-warning-bg);
+  --color-warning-fg: var(--semantic-warning-fg);
+  --color-warning-border: var(--semantic-warning-border);
+
+  --color-danger: var(--semantic-danger);
+  --color-danger-hover: var(--semantic-danger-hover);
+  --color-danger-foreground: var(--semantic-danger-foreground);
+  --color-danger-bg: var(--semantic-danger-bg);
+  --color-danger-fg: var(--semantic-danger-fg);
+  --color-danger-border: var(--semantic-danger-border);
+
+  --color-destructive: var(--semantic-danger);
+  --color-destructive-foreground: var(--semantic-danger-foreground);
+
+  --color-info: var(--semantic-info);
+  --color-info-foreground: var(--semantic-info-foreground);
+  --color-info-bg: var(--semantic-info-bg);
+  --color-info-fg: var(--semantic-info-fg);
+  --color-info-border: var(--semantic-info-border);
+
+  --color-scrim: var(--semantic-scrim);
+
+  --color-sidebar: var(--comp-sidebar-bg);
+  --color-sidebar-foreground: var(--comp-sidebar-fg);
+  --color-sidebar-border: var(--comp-sidebar-border);
+  --color-sidebar-primary: var(--semantic-primary);
+  --color-sidebar-primary-foreground: var(--semantic-primary-foreground);
+  --color-sidebar-accent: var(--comp-sidebar-active-bg);
+  --color-sidebar-accent-foreground: var(--comp-sidebar-active-fg);
+  --color-sidebar-ring: var(--semantic-ring);
+
+  --color-chart-1: var(--semantic-chart-1);
+  --color-chart-2: var(--semantic-chart-2);
+  --color-chart-3: var(--semantic-chart-3);
+  --color-chart-4: var(--semantic-chart-4);
+  --color-chart-5: var(--semantic-chart-5);
+
+  /* Spacing / Width / Height tokens */
+  --spacing-sidebar: var(--comp-sidebar-width);
+  --spacing-header: var(--comp-header-height);
+  --spacing-touch: var(--comp-touch-height);
+  --spacing-control: var(--comp-control-height);
+  --spacing-control-sm: var(--comp-control-height-sm);
+  --spacing-control-lg: var(--comp-control-height-lg);
+  --spacing-progress: var(--comp-progress-height);
+  --spacing-toast: var(--comp-toast-width);
+  --spacing-dialog-sm: var(--comp-dialog-sm-width);
+  --spacing-dialog-md: var(--comp-dialog-md-width);
+
+  --container-app: var(--comp-container-max);
+
+  /* Radii */
+  --radius-sm: var(--scale-radius-sm);
+  --radius-md: var(--scale-radius-md);
+  --radius-lg: var(--scale-radius-lg);
+  --radius-xl: var(--scale-radius-xl);
+  --radius-control: var(--comp-radius-control);
+  --radius-card: var(--comp-radius-card);
+  --radius-modal: var(--comp-radius-modal);
+  --radius-badge: var(--comp-radius-badge);
+
+  /* Shadows */
+  --shadow-sm: var(--scale-shadow-sm);
+  --shadow-md: var(--scale-shadow-md);
+  --shadow-lg: var(--scale-shadow-lg);
+
+  /* Z-index */
+  --z-index-base: var(--scale-z-base);
+  --z-index-sticky: var(--scale-z-sticky);
+  --z-index-dropdown: var(--scale-z-dropdown);
+  --z-index-overlay: var(--scale-z-overlay);
+  --z-index-modal: var(--scale-z-modal);
+  --z-index-toast: var(--scale-z-toast);
+
+  /* Breakpoints */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* Durations */
+  --transition-duration-fast: var(--scale-duration-fast);
+  --transition-duration-normal: var(--scale-duration-normal);
+  --transition-duration-slow: var(--scale-duration-slow);
+}

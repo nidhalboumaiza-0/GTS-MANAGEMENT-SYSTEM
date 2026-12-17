@@ -1,7 +1,9 @@
 {
   "metadata": {
     "title": "GTS Management — Gestion des dossiers étudiants",
-    "description": "Plateforme interne de suivi des dossiers d'études à l'étranger."
+    "description": "Plateforme interne de suivi des dossiers d'études à l'étranger.",
+    "previewTitle": "GTS Management — Aperçu du système de design",
+    "previewDescription": "Page de vérification des composants et jetons de design (développement uniquement)."
   },
   "languageSwitcher": {
     "label": "Langue",
@@ -9,6 +11,75 @@
       "fr": "Français",
       "en": "English",
       "ar": "العربية"
+    }
+  },
+  "common": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "clear": "Effacer",
+    "search": "Rechercher...",
+    "noResults": "Aucun résultat",
+    "loading": "Chargement...",
+    "remove": "Retirer",
+    "selectedCount": "{count} sélectionné(s)"
+  },
+  "statuses": {
+    "document": {
+      "missing": "Manquant",
+      "received": "Reçu",
+      "to_translate": "À traduire",
+      "translated": "Traduit",
+      "validated": "Validé",
+      "rejected": "Rejeté"
+    },
+    "file": {
+      "open": "Ouvert",
+      "completed": "Complet",
+      "archived": "Archivé"
+    }
+  },
+  "ui": {
+    "combobox": {
+      "placeholder": "Sélectionner une option...",
+      "searchPlaceholder": "Filtrer...",
+      "empty": "Aucune option correspondante."
+    },
+    "datePicker": {
+      "placeholder": "Choisir une date",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "clearDate": "Effacer la date"
+    },
+    "fileDropzone": {
+      "title": "Déposer un document ici",
+      "subtitle": "PDF, JPG ou PNG jusqu'à {maxMb} Mo",
+      "browse": "Choisir un fichier",
+      "invalidType": "Format non accepté. Utilisez PDF, JPG ou PNG.",
+      "fileTooLarge": "Fichier trop volumineux (max {maxMb} Mo)."
+    },
+    "dataTable": {
+      "emptyTitle": "Aucune donnée",
+      "emptyDescription": "Aucun élément à afficher pour le moment."
+    },
+    "chart": {
+      "empty": "Aucune donnée statistique disponible."
+    }
+  },
+  "shell": {
+    "appName": "GTS Management",
+    "skipToContent": "Aller au contenu principal",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "navigation": "Navigation principale",
+    "searchPlaceholder": "Rechercher un dossier, passeport, téléphone...",
+    "searchLabel": "Recherche globale",
+    "nav": {
+      "home": "Accueil",
+      "students": "Étudiants",
+      "dashboard": "Tableau de bord",
+      "config": "Configuration",
+      "preview": "Aperçu UI"
     }
   },
   "home": {
@@ -23,5 +94,88 @@
     "healthLabel": "Santé du projet de développement",
     "statusOk": "Connecté",
     "statusError": "Erreur"
+  },
+  "preview": {
+    "heading": "Système de design et kit UI",
+    "subheading": "Aperçu de développement de tous les composants, états et jetons.",
+    "sections": {
+      "buttons": "Boutons",
+      "inputs": "Champs et sélecteurs",
+      "badges": "Badges de statut",
+      "cardsTabs": "Cartes, onglets et progression",
+      "table": "Tableau adaptatif (cartes sur mobile)",
+      "overlays": "Modales, confirmation et notifications",
+      "dropzone": "Zone de dépôt de fichiers",
+      "states": "États vides et squelettes",
+      "chart": "Enveloppe de graphique"
+    },
+    "labels": {
+      "primary": "Principal",
+      "secondary": "Secondaire",
+      "outline": "Contour",
+      "ghost": "Discret",
+      "destructive": "Supprimer",
+      "disabled": "Désactivé",
+      "studentName": "Nom de l'étudiant",
+      "studentNamePlaceholder": "Ex. Amine Ben Salah",
+      "studentNameHint": "Tel qu'il figure sur le passeport.",
+      "passportErrorLabel": "Numéro de passeport",
+      "passportErrorValue": "AB12",
+      "passportErrorMessage": "Le numéro de passeport est invalide.",
+      "countryLabel": "Pays de destination",
+      "countryPlaceholder": "Choisir un pays",
+      "levelLabel": "Niveau d'études",
+      "registrationDate": "Date d'inscription",
+      "progressLabel": "Dossier complet",
+      "tabOverview": "Aperçu",
+      "tabDocuments": "Documents",
+      "tabEmpty": "Vide",
+      "cardTitle": "Résumé du dossier",
+      "cardDescription": "Indicateurs visuels utilisant les jetons sémantiques.",
+      "openDialog": "Ouvrir la modale",
+      "dialogTitle": "Aperçu de modale",
+      "dialogDescription": "Vérifie le focus clavier, l'espacement et le sens RTL.",
+      "dialogBody": "Le contenu de cette fenêtre respecte les propriétés logiques et les contrastes WCAG AA.",
+      "openConfirm": "Action destructive",
+      "confirmTitle": "Confirmer la suppression ?",
+      "confirmDescription": "Cette action d'exemple illustre une demande de confirmation explicite.",
+      "confirmAction": "Oui, supprimer",
+      "triggerToastSuccess": "Toast succès",
+      "triggerToastWarning": "Toast alerte",
+      "triggerToastDanger": "Toast erreur",
+      "toastSuccessTitle": "Dossier enregistré",
+      "toastSuccessDescription": "Les modifications ont été enregistrées.",
+      "toastWarningTitle": "Passeport bientôt expiré",
+      "toastWarningDescription": "Ce passeport expire dans moins de 6 mois.",
+      "toastDangerTitle": "Échec du téléversement",
+      "toastDangerDescription": "Vérifiez le format du fichier et réessayez.",
+      "emptyTitle": "Aucun document importé",
+      "emptyDescription": "Ajoutez un scan PDF ou une photo claire pour démarrer la validation.",
+      "emptyAction": "Ajouter un document",
+      "chartTitle": "Dossiers par destination",
+      "chartSubtitle": "Données factices utilisant les couleurs de graphique du thème.",
+      "colStudent": "Étudiant",
+      "colCountry": "Destination",
+      "colLevel": "Niveau",
+      "colProgress": "Avancement",
+      "colStatus": "Statut"
+    },
+    "countries": {
+      "fr": "France",
+      "es": "Espagne",
+      "it": "Italie",
+      "ro": "Roumanie",
+      "ch": "Suisse"
+    },
+    "levels": {
+      "licence": "Licence",
+      "master": "Master",
+      "doctorate": "Doctorat"
+    },
+    "sampleRows": {
+      "row1Name": "Seif Eddine Trabelsi",
+      "row2Name": "Mariem Gharbi",
+      "row3Name": "Youssef Khelifi"
+    }
   }
 }

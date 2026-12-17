@@ -1,7 +1,9 @@
 {
   "metadata": {
     "title": "GTS Management — Student File Management",
-    "description": "Internal platform for managing study abroad student files."
+    "description": "Internal platform for managing study abroad student files.",
+    "previewTitle": "GTS Management — Design System Preview",
+    "previewDescription": "Development-only verification page for design tokens and UI components."
   },
   "languageSwitcher": {
     "label": "Language",
@@ -9,6 +11,75 @@
       "fr": "Français",
       "en": "English",
       "ar": "العربية"
+    }
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "clear": "Clear",
+    "search": "Search...",
+    "noResults": "No results",
+    "loading": "Loading...",
+    "remove": "Remove",
+    "selectedCount": "{count} selected"
+  },
+  "statuses": {
+    "document": {
+      "missing": "Missing",
+      "received": "Received",
+      "to_translate": "To translate",
+      "translated": "Translated",
+      "validated": "Validated",
+      "rejected": "Rejected"
+    },
+    "file": {
+      "open": "Open",
+      "completed": "Completed",
+      "archived": "Archived"
+    }
+  },
+  "ui": {
+    "combobox": {
+      "placeholder": "Select an option...",
+      "searchPlaceholder": "Filter...",
+      "empty": "No matching option."
+    },
+    "datePicker": {
+      "placeholder": "Pick a date",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "clearDate": "Clear date"
+    },
+    "fileDropzone": {
+      "title": "Drop a document here",
+      "subtitle": "PDF, JPG, or PNG up to {maxMb} MB",
+      "browse": "Choose file",
+      "invalidType": "Unsupported format. Use PDF, JPG, or PNG.",
+      "fileTooLarge": "File is too large (max {maxMb} MB)."
+    },
+    "dataTable": {
+      "emptyTitle": "No data",
+      "emptyDescription": "There are no items to display yet."
+    },
+    "chart": {
+      "empty": "No chart data available."
+    }
+  },
+  "shell": {
+    "appName": "GTS Management",
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "navigation": "Main navigation",
+    "searchPlaceholder": "Search student, passport, phone...",
+    "searchLabel": "Global search",
+    "nav": {
+      "home": "Home",
+      "students": "Students",
+      "dashboard": "Dashboard",
+      "config": "Configuration",
+      "preview": "UI Preview"
     }
   },
   "home": {
@@ -23,5 +94,88 @@
     "healthLabel": "Development project health",
     "statusOk": "Connected",
     "statusError": "Error"
+  },
+  "preview": {
+    "heading": "Design system and UI kit",
+    "subheading": "Development preview of every component, status, and token.",
+    "sections": {
+      "buttons": "Buttons",
+      "inputs": "Inputs and pickers",
+      "badges": "Status badges",
+      "cardsTabs": "Cards, tabs, and progress",
+      "table": "Responsive DataTable (cards on mobile)",
+      "overlays": "Dialogs, confirmation, and toasts",
+      "dropzone": "File dropzone",
+      "states": "Empty states and skeletons",
+      "chart": "Chart wrapper"
+    },
+    "labels": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "outline": "Outline",
+      "ghost": "Ghost",
+      "destructive": "Delete",
+      "disabled": "Disabled",
+      "studentName": "Student name",
+      "studentNamePlaceholder": "e.g. Amine Ben Salah",
+      "studentNameHint": "As shown on the passport.",
+      "passportErrorLabel": "Passport number",
+      "passportErrorValue": "AB12",
+      "passportErrorMessage": "Invalid passport number format.",
+      "countryLabel": "Destination country",
+      "countryPlaceholder": "Select a country",
+      "levelLabel": "Study level",
+      "registrationDate": "Registration date",
+      "progressLabel": "File completion",
+      "tabOverview": "Overview",
+      "tabDocuments": "Documents",
+      "tabEmpty": "Empty",
+      "cardTitle": "File summary",
+      "cardDescription": "Visual indicators powered by semantic tokens.",
+      "openDialog": "Open dialog",
+      "dialogTitle": "Dialog preview",
+      "dialogDescription": "Verifies keyboard focus, spacing, and RTL mirroring.",
+      "dialogBody": "This modal uses logical properties and WCAG AA contrast tokens.",
+      "openConfirm": "Destructive action",
+      "confirmTitle": "Confirm deletion?",
+      "confirmDescription": "This sample action demonstrates explicit destructive confirmation.",
+      "confirmAction": "Yes, delete",
+      "triggerToastSuccess": "Success toast",
+      "triggerToastWarning": "Warning toast",
+      "triggerToastDanger": "Error toast",
+      "toastSuccessTitle": "File saved",
+      "toastSuccessDescription": "Your changes have been saved.",
+      "toastWarningTitle": "Passport expiring soon",
+      "toastWarningDescription": "This passport expires within 6 months.",
+      "toastDangerTitle": "Upload failed",
+      "toastDangerDescription": "Check the file format and try again.",
+      "emptyTitle": "No documents uploaded",
+      "emptyDescription": "Add a PDF scan or clear photo to begin validation.",
+      "emptyAction": "Add document",
+      "chartTitle": "Files by destination",
+      "chartSubtitle": "Sample dataset rendered with theme chart color tokens.",
+      "colStudent": "Student",
+      "colCountry": "Destination",
+      "colLevel": "Level",
+      "colProgress": "Progress",
+      "colStatus": "Status"
+    },
+    "countries": {
+      "fr": "France",
+      "es": "Spain",
+      "it": "Italy",
+      "ro": "Romania",
+      "ch": "Switzerland"
+    },
+    "levels": {
+      "licence": "Bachelor",
+      "master": "Master",
+      "doctorate": "Doctorate"
+    },
+    "sampleRows": {
+      "row1Name": "Seif Eddine Trabelsi",
+      "row2Name": "Mariem Gharbi",
+      "row3Name": "Youssef Khelifi"
+    }
   }
 }

@@ -1,7 +1,9 @@
 {
   "metadata": {
     "title": "GTS Management — إدارة ملفات الطلبة",
-    "description": "منصة داخلية لمتابعة ملفات الدراسة بالخارج."
+    "description": "منصة داخلية لمتابعة ملفات الدراسة بالخارج.",
+    "previewTitle": "GTS Management — معاينة نظام التصميم",
+    "previewDescription": "صفحة تحقق من مكونات الواجهة ورموز التصميم (للتطوير فقط)."
   },
   "languageSwitcher": {
     "label": "اللغة",
@@ -9,6 +11,75 @@
       "fr": "Français",
       "en": "English",
       "ar": "العربية"
+    }
+  },
+  "common": {
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "clear": "مسح",
+    "search": "بحث...",
+    "noResults": "لا توجد نتائج",
+    "loading": "جار التحميل...",
+    "remove": "إزالة",
+    "selectedCount": "تم اختيار {count}"
+  },
+  "statuses": {
+    "document": {
+      "missing": "مفقود",
+      "received": "تم الاستلام",
+      "to_translate": "يحتاج إلى ترجمة",
+      "translated": "مترجم",
+      "validated": "معتمد",
+      "rejected": "مرفوض"
+    },
+    "file": {
+      "open": "مفتوح",
+      "completed": "مكتمل",
+      "archived": "مؤرشف"
+    }
+  },
+  "ui": {
+    "combobox": {
+      "placeholder": "اختر خياراً...",
+      "searchPlaceholder": "تصفية...",
+      "empty": "لا يوجد خيار مطابق."
+    },
+    "datePicker": {
+      "placeholder": "اختر تاريخاً",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "clearDate": "مسح التاريخ"
+    },
+    "fileDropzone": {
+      "title": "أسقط مستنداً هنا",
+      "subtitle": "PDF أو JPG أو PNG بحد أقصى {maxMb} ميجابايت",
+      "browse": "اختيار ملف",
+      "invalidType": "صيغة غير مدعومة. استخدم PDF أو JPG أو PNG.",
+      "fileTooLarge": "حجم الملف كبير جداً (الحد الأقصى {maxMb} ميجابايت)."
+    },
+    "dataTable": {
+      "emptyTitle": "لا توجد بيانات",
+      "emptyDescription": "لا توجد عناصر للعرض حالياً."
+    },
+    "chart": {
+      "empty": "لا توجد بيانات إحصائية متاحة."
+    }
+  },
+  "shell": {
+    "appName": "GTS Management",
+    "skipToContent": "انتقل إلى المحتوى الرئيسي",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "navigation": "التنقل الرئيسي",
+    "searchPlaceholder": "ابحث عن طالب، جواز سفر، هاتف...",
+    "searchLabel": "البحث الشامل",
+    "nav": {
+      "home": "الرئيسية",
+      "students": "الطلبة",
+      "dashboard": "لوحة التحكم",
+      "config": "الإعدادات",
+      "preview": "معاينة الواجهة"
     }
   },
   "home": {
@@ -23,5 +94,88 @@
     "healthLabel": "صحة مشروع التطوير",
     "statusOk": "متصل",
     "statusError": "خطأ"
+  },
+  "preview": {
+    "heading": "نظام التصميم ومجموعة المكونات",
+    "subheading": "معاينة تطويرية لجميع المكونات والحالات ورموز التصميم.",
+    "sections": {
+      "buttons": "الأزرار",
+      "inputs": "حقول الإدخال والاختيار",
+      "badges": "شارات الحالة",
+      "cardsTabs": "البطاقات والتبويبات والتقدم",
+      "table": "جدول متجاوب (بطاقات على الهاتف)",
+      "overlays": "النوافذ والتأكيد والإشعارات",
+      "dropzone": "منطقة رفع الملفات",
+      "states": "الحالات الفارغة والهياكل المؤقتة",
+      "chart": "حاوية الرسوم البيانية"
+    },
+    "labels": {
+      "primary": "أساسي",
+      "secondary": "ثانوي",
+      "outline": "محدد",
+      "ghost": "خفيف",
+      "destructive": "حذف",
+      "disabled": "معطل",
+      "studentName": "اسم الطالب",
+      "studentNamePlaceholder": "مثال: أمين بن صالح",
+      "studentNameHint": "كما يظهر في جواز السفر.",
+      "passportErrorLabel": "رقم جواز السفر",
+      "passportErrorValue": "AB12",
+      "passportErrorMessage": "رقم جواز السفر غير صالح.",
+      "countryLabel": "بلد الوجهة",
+      "countryPlaceholder": "اختر بلداً",
+      "levelLabel": "المستوى الدراسي",
+      "registrationDate": "تاريخ التسجيل",
+      "progressLabel": "اكتمال الملف",
+      "tabOverview": "نظرة عامة",
+      "tabDocuments": "المستندات",
+      "tabEmpty": "فارغ",
+      "cardTitle": "ملخص الملف",
+      "cardDescription": "مؤشرات مرئية تعتمد على الرموز الدلالية.",
+      "openDialog": "فتح النافذة",
+      "dialogTitle": "معاينة النافذة",
+      "dialogDescription": "تتحقق من تركيز لوحة المفاتيح والتباعد واتجاه RTL.",
+      "dialogBody": "تستخدم هذه النافذة خصائص منطقية وتباين WCAG AA.",
+      "openConfirm": "إجراء حساس",
+      "confirmTitle": "تأكيد الحذف؟",
+      "confirmDescription": "يوضح هذا المثال طلب تأكيد صريح قبل تنفيذ إجراء حذف.",
+      "confirmAction": "نعم، احذف",
+      "triggerToastSuccess": "إشعار نجاح",
+      "triggerToastWarning": "إشعار تنبيه",
+      "triggerToastDanger": "إشعار خطأ",
+      "toastSuccessTitle": "تم حفظ الملف",
+      "toastSuccessDescription": "تم حفظ التعديلات بنجاح.",
+      "toastWarningTitle": "جواز السفر قريب من الانتهاء",
+      "toastWarningDescription": "تنتهي صلاحية هذا الجواز خلال أقل من 6 أشهر.",
+      "toastDangerTitle": "فشل الرفع",
+      "toastDangerDescription": "تحقق من صيغة الملف وأعد المحاولة.",
+      "emptyTitle": "لا توجد مستندات مرفوعة",
+      "emptyDescription": "أضف ملف PDF أو صورة واضحة لبدء المراجعة.",
+      "emptyAction": "إضافة مستند",
+      "chartTitle": "الملفات حسب الوجهة",
+      "chartSubtitle": "بيانات تجريبية بألوان الرسوم البيانية من نظام التصميم.",
+      "colStudent": "الطالب",
+      "colCountry": "الوجهة",
+      "colLevel": "المستوى",
+      "colProgress": "التقدم",
+      "colStatus": "الحالة"
+    },
+    "countries": {
+      "fr": "فرنسا",
+      "es": "إسبانيا",
+      "it": "إيطاليا",
+      "ro": "رومانيا",
+      "ch": "سويسرا"
+    },
+    "levels": {
+      "licence": "إجازة",
+      "master": "ماجستير",
+      "doctorate": "دكتوراه"
+    },
+    "sampleRows": {
+      "row1Name": "سيف الدين الطرابلسي",
+      "row2Name": "مريم الغربي",
+      "row3Name": "يوسف الخليفي"
+    }
   }
 }

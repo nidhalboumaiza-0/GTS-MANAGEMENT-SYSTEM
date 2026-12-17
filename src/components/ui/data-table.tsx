@@ -1,0 +1,144 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { cn } from "@/lib/utils";
+import { EmptyState } from "./empty-state";
+import { Skeleton } from "./skeleton";
+
+export interface DataTableColumn<T> {
+  key: string;
+  header: string;
+  cell: (row: T) => React.ReactNode;
+  numeric?: boolean;
+  hideLabelOnMobile?: boolean;
+}
+
+interface DataTableProps<T> {
+  columns: DataTableColumn<T>[];
+  rows: T[];
+  getRowKey: (row: T) => string;
+  loading?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  emptyAction?: React.ReactNode;
+  caption?: string;
+  className?: string;
+}
+
+export function DataTable<T>({
+  columns,
+  rows,
+  getRowKey,
+  loading = false,
+  emptyTitle,
+  emptyDescription,
+  emptyAction,
+  caption,
+  className,
+}: DataTableProps<T>) {
+  const t = useTranslations("ui.dataTable");
+
+  if (loading) {
+    return (
+      <div className={cn("space-y-3", className)} aria-busy="true">
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-14 w-full" />
+      </div>
+    );
+  }
+
+  if (rows.length === 0) {
+    return (
+      <EmptyState
+        title={emptyTitle ?? t("emptyTitle")}
+        description={emptyDescription ?? t("emptyDescription")}
+        action={emptyAction}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <div className={cn("w-full", className)}>
+      {/* Desktop / tablet table */}
+      <div className="hidden overflow-x-auto rounded-card border border-border bg-card shadow-sm md:block">
+        <table className="w-full border-collapse text-start text-sm">
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
+          <thead className="border-b border-border bg-muted/60 text-xs font-semibold text-muted-foreground">
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={cn(
+                    "px-4 py-3 text-start font-semibold whitespace-nowrap",
+                    col.numeric && "tabular-nums",
+                  )}
+                >
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {rows.map((row) => (
+              <tr
+                key={getRowKey(row)}
+                className="transition-colors duration-fast hover:bg-muted/40"
+              >
+                {columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={cn(
+                      "px-4 py-3 text-start align-middle text-foreground",
+                      col.numeric && "tabular-nums",
+                    )}
+                  >
+                    {col.cell(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile card list (< 768px) */}
+      <ul className="space-y-3 md:hidden">
+        {rows.map((row) => (
+          <li
+            key={getRowKey(row)}
+            className="rounded-card border border-border bg-card p-4 shadow-sm"
+          >
+            <dl className="space-y-2.5">
+              {columns.map((col) => (
+                <div
+                  key={col.key}
+                  className="flex items-start justify-between gap-3 text-sm"
+                >
+                  {!col.hideLabelOnMobile ? (
+                    <dt className="text-xs font-medium text-muted-foreground">
+                      {col.header}
+                    </dt>
+                  ) : null}
+                  <dd
+                    className={cn(
+                      "text-end font-medium text-foreground",
+                      col.hideLabelOnMobile && "w-full text-start font-semibold",
+                      col.numeric && "tabular-nums",
+                    )}
+                  >
+                    {col.cell(row)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
