@@ -3,7 +3,50 @@
     "title": "GTS Management — إدارة ملفات الطلبة",
     "description": "منصة داخلية لمتابعة ملفات الدراسة بالخارج.",
     "previewTitle": "GTS Management — معاينة نظام التصميم",
-    "previewDescription": "صفحة تحقق من مكونات الواجهة ورموز التصميم (للتطوير فقط)."
+    "previewDescription": "صفحة تحقق من مكونات الواجهة ورموز التصميم (للتطوير فقط).",
+    "loginTitle": "GTS Management — تسجيل الدخول",
+    "changePasswordTitle": "GTS Management — تغيير كلمة المرور"
+  },
+  "auth": {
+    "logout": "تسجيل الخروج",
+    "roles": {
+      "admin": "المدير (مسؤول)",
+      "employee": "موظف"
+    },
+    "login": {
+      "title": "تسجيل الدخول",
+      "subtitle": "سجل الدخول بحسابك المهني في GTS Management.",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "name@agency.tn",
+      "passwordLabel": "كلمة المرور",
+      "submit": "دخول",
+      "submitting": "جار تسجيل الدخول..."
+    },
+    "changePassword": {
+      "title": "تعيين كلمة مرور جديدة",
+      "subtitle": "اختر كلمة مرور شخصية لتأمين حسابك.",
+      "firstLoginNotice": "عند تسجيل الدخول لأول مرة، يجب استبدال كلمة المرور المؤقتة.",
+      "newPasswordLabel": "كلمة المرور الجديدة",
+      "confirmPasswordLabel": "تأكيد كلمة المرور",
+      "passwordHint": "8 أحرف على الأقل.",
+      "submit": "حفظ كلمة المرور",
+      "submitting": "جار الحفظ..."
+    },
+    "errors": {
+      "invalidInput": "يرجى التحقق من البيانات المدخلة.",
+      "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "accountDisabled": "هذا الحساب معطل. يرجى التواصل مع الإدارة.",
+      "invalidEmail": "البريد الإلكتروني غير صالح.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "passwordTooShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+      "passwordUpdateFailed": "تعذر تحديث كلمة المرور."
+    }
+  },
+  "forbidden": {
+    "title": "تم رفض الوصول",
+    "description": "ليست لديك الصلاحيات اللازمة لعرض هذه الصفحة.",
+    "backHome": "العودة إلى الرئيسية"
   },
   "languageSwitcher": {
     "label": "اللغة",
@@ -93,7 +136,12 @@
     "claimsLabel": "فحص الخادم (getClaims)",
     "healthLabel": "صحة مشروع التطوير",
     "statusOk": "متصل",
-    "statusError": "خطأ"
+    "statusError": "خطأ",
+    "signedInAs": "تم تسجيل الدخول باسم",
+    "roleLabel": "الدور",
+    "adminAreaLink": "اختبار مساحة المسؤول",
+    "adminPageTitle": "مساحة المسؤول",
+    "adminPageDescription": "وصول مخصص للإدارة فقط (الوحدة 4: فحص الصلاحيات)."
   },
   "preview": {
     "heading": "نظام التصميم ومجموعة المكونات",

@@ -1,23 +1,24 @@
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
 
-export async function updateSession(
-  request: NextRequest,
-  response?: NextResponse,
-) {
-  let supabaseResponse =
-    response ??
-    NextResponse.next({
-      request,
-    });
+export interface RefreshedCookie {
+  name: string;
+  value: string;
+  options: CookieOptions;
+}
 
+export async function refreshSessionCookies(
+  request: NextRequest,
+): Promise<RefreshedCookie[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    return supabaseResponse;
+    return [];
   }
+
+  const pendingCookies: RefreshedCookie[] = [];
 
   const supabase = createServerClient<Database>(url, key, {
     cookies: {
@@ -25,23 +26,27 @@ export async function updateSession(
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) =>
-          request.cookies.set(name, value),
-        );
-        if (!response) {
-          supabaseResponse = NextResponse.next({
-            request,
-          });
-        }
-        cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options),
-        );
+        cookiesToSet.forEach(({ name, value, options }) => {
+          request.cookies.set(name, value);
+          pendingCookies.push({ name, value, options });
+        });
       },
     },
   });
 
-  // Refresh expired auth sessions via JWT claim verification.
+  // getClaims() calls getSession() internally, refreshing expired tokens via refresh_token.
   await supabase.auth.getClaims();
 
-  return supabaseResponse;
+  return pendingCookies;
+}
+
+export async function updateSession(request: NextRequest) {
+  const pendingCookies = await refreshSessionCookies(request);
+  const response = NextResponse.next({ request });
+
+  for (const { name, value, options } of pendingCookies) {
+    response.cookies.set(name, value, options);
+  }
+
+  return response;
 }

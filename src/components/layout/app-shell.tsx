@@ -39,6 +39,7 @@ interface AppShellProps {
   children: React.ReactNode;
   navItems?: NavItem[];
   searchSlot?: React.ReactNode;
+  sidebarFooter?: React.ReactNode;
 }
 
 function SidebarNavList({
@@ -102,6 +103,7 @@ export function AppShell({
   children,
   navItems,
   searchSlot,
+  sidebarFooter,
 }: AppShellProps) {
   const t = useTranslations("shell");
   const pathname = usePathname();
@@ -147,6 +149,11 @@ export function AppShell({
         <nav className="flex-1 p-3">
           <SidebarNavList items={items} pathname={pathname} />
         </nav>
+        {sidebarFooter ? (
+          <div className="border-t border-sidebar-border p-3">
+            {sidebarFooter}
+          </div>
+        ) : null}
       </aside>
 
       {/* Main Column */}
@@ -227,6 +234,11 @@ export function AppShell({
                 onNavigate={() => setMobileMenuOpen(false)}
               />
             </nav>
+            {sidebarFooter ? (
+              <div className="border-t border-sidebar-border p-3">
+                {sidebarFooter}
+              </div>
+            ) : null}
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>

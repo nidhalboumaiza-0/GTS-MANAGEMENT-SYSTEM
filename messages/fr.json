@@ -3,7 +3,50 @@
     "title": "GTS Management — Gestion des dossiers étudiants",
     "description": "Plateforme interne de suivi des dossiers d'études à l'étranger.",
     "previewTitle": "GTS Management — Aperçu du système de design",
-    "previewDescription": "Page de vérification des composants et jetons de design (développement uniquement)."
+    "previewDescription": "Page de vérification des composants et jetons de design (développement uniquement).",
+    "loginTitle": "GTS Management — Connexion",
+    "changePasswordTitle": "GTS Management — Changement de mot de passe"
+  },
+  "auth": {
+    "logout": "Se déconnecter",
+    "roles": {
+      "admin": "Directeur (Admin)",
+      "employee": "Employé"
+    },
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Connectez-vous avec votre compte professionnel GTS Management.",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "nom@agence.tn",
+      "passwordLabel": "Mot de passe",
+      "submit": "Se connecter",
+      "submitting": "Connexion..."
+    },
+    "changePassword": {
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisissez un mot de passe personnel pour sécuriser votre compte.",
+      "firstLoginNotice": "Pour votre première connexion, vous devez remplacer le mot de passe temporaire.",
+      "newPasswordLabel": "Nouveau mot de passe",
+      "confirmPasswordLabel": "Confirmer le mot de passe",
+      "passwordHint": "Minimum 8 caractères.",
+      "submit": "Enregistrer le mot de passe",
+      "submitting": "Enregistrement..."
+    },
+    "errors": {
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "accountDisabled": "Ce compte est désactivé. Contactez la direction.",
+      "invalidEmail": "Adresse e-mail invalide.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+      "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
+      "passwordUpdateFailed": "Impossible de mettre à jour le mot de passe."
+    }
+  },
+  "forbidden": {
+    "title": "Accès refusé",
+    "description": "Vous n'avez pas les autorisations nécessaires pour accéder à cette page.",
+    "backHome": "Retour à l'accueil"
   },
   "languageSwitcher": {
     "label": "Langue",
@@ -93,7 +136,12 @@
     "claimsLabel": "Vérification serveur (getClaims)",
     "healthLabel": "Santé du projet de développement",
     "statusOk": "Connecté",
-    "statusError": "Erreur"
+    "statusError": "Erreur",
+    "signedInAs": "Connecté en tant que",
+    "roleLabel": "Rôle",
+    "adminAreaLink": "Tester la zone administrateur",
+    "adminPageTitle": "Espace administrateur",
+    "adminPageDescription": "Accès réservé à la direction (Module 4 : vérification de permission)."
   },
   "preview": {
     "heading": "Système de design et kit UI",

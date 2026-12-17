@@ -1,7 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
-import { updateSession } from "@/lib/supabase/proxy";
+import { refreshSessionCookies, updateSession } from "@/lib/supabase/proxy";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -9,6 +9,10 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/api")) {
     return await updateSession(request);
   }
+
+  // Refresh Supabase session first so request.cookies holds the updated tokens
+  // before next-intl constructs NextResponse.next({ request }).
+  const refreshedCookies = await refreshSessionCookies(request);
 
   // Without a saved locale cookie, default to French instead of Accept-Language
   // so "/" redirects to "/fr" on first visit.
@@ -22,7 +26,11 @@ export async function proxy(request: NextRequest) {
 
   const i18nResponse = handleI18nRouting(i18nRequest);
 
-  return await updateSession(request, i18nResponse);
+  for (const { name, value, options } of refreshedCookies) {
+    i18nResponse.cookies.set(name, value, options);
+  }
+
+  return i18nResponse;
 }
 
 export const config = {

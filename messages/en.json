@@ -3,7 +3,50 @@
     "title": "GTS Management — Student File Management",
     "description": "Internal platform for managing study abroad student files.",
     "previewTitle": "GTS Management — Design System Preview",
-    "previewDescription": "Development-only verification page for design tokens and UI components."
+    "previewDescription": "Development-only verification page for design tokens and UI components.",
+    "loginTitle": "GTS Management — Sign in",
+    "changePasswordTitle": "GTS Management — Change password"
+  },
+  "auth": {
+    "logout": "Sign out",
+    "roles": {
+      "admin": "Director (Admin)",
+      "employee": "Employee"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Sign in with your GTS Management staff account.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "name@agency.tn",
+      "passwordLabel": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in..."
+    },
+    "changePassword": {
+      "title": "Set a new password",
+      "subtitle": "Choose a personal password to secure your account.",
+      "firstLoginNotice": "For your first sign-in, you must replace the temporary password.",
+      "newPasswordLabel": "New password",
+      "confirmPasswordLabel": "Confirm password",
+      "passwordHint": "Minimum 8 characters.",
+      "submit": "Save password",
+      "submitting": "Saving..."
+    },
+    "errors": {
+      "invalidInput": "Please check the entered fields.",
+      "invalidCredentials": "Incorrect email or password.",
+      "accountDisabled": "This account is disabled. Contact the director.",
+      "invalidEmail": "Invalid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordTooShort": "Password must be at least 8 characters.",
+      "passwordMismatch": "Passwords do not match.",
+      "passwordUpdateFailed": "Unable to update password."
+    }
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "description": "You do not have permission to view this page.",
+    "backHome": "Back to home"
   },
   "languageSwitcher": {
     "label": "Language",
@@ -93,7 +136,12 @@
     "claimsLabel": "Server check (getClaims)",
     "healthLabel": "Development project health",
     "statusOk": "Connected",
-    "statusError": "Error"
+    "statusError": "Error",
+    "signedInAs": "Signed in as",
+    "roleLabel": "Role",
+    "adminAreaLink": "Test admin area",
+    "adminPageTitle": "Admin area",
+    "adminPageDescription": "Director-only access (Module 4 permission check)."
   },
   "preview": {
     "heading": "Design system and UI kit",
