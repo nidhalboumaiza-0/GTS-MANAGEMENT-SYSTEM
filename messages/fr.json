@@ -7,7 +7,8 @@
     "loginTitle": "GTS Management — Connexion",
     "changePasswordTitle": "GTS Management — Changement de mot de passe",
     "staffTitle": "GTS Management — Équipe",
-    "staffDetailTitle": "GTS Management — Membre de l'équipe"
+    "staffDetailTitle": "GTS Management — Membre de l'équipe",
+    "configTitle": "GTS Management — Configuration de l'agence"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -55,6 +56,11 @@
   "forbidden": {
     "title": "Accès refusé",
     "description": "Vous n'avez pas les autorisations nécessaires pour accéder à cette page.",
+    "backHome": "Retour à l'accueil"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "La page demandée n'existe pas ou a été déplacée.",
     "backHome": "Retour à l'accueil"
   },
   "languageSwitcher": {
@@ -437,6 +443,7 @@
       "requirement_insert": "Exigence ajoutée",
       "requirement_update": "Exigence modifiée",
       "requirement_delete": "Exigence supprimée",
+      "requirements_copied": "Exigences copiées",
       "countries_insert": "Pays ajouté",
       "countries_update": "Pays modifié",
       "levels_insert": "Niveau ajouté",
@@ -473,6 +480,7 @@
       "code": "Code",
       "name_fr": "Nom français",
       "name_en": "Nom anglais",
+      "sort_order": "Ordre d'affichage",
       "value": "Valeur"
     },
     "messages": {
@@ -494,7 +502,218 @@
       "sign_in": "{actor} s'est connecté(e)",
       "sign_out": "{actor} s'est déconnecté(e)",
       "password_changed": "{actor} a modifié son mot de passe",
+      "requirements_copied": "{actor} a copié les exigences ({mode}) vers {count} cible(s)",
       "generic": "{actor} a effectué {action} ({target})"
+    }
+  },
+  "config": {
+    "title": "Configuration de l'agence",
+    "subtitle": "Gérez les pays de destination, niveaux d'études, types de documents, exigences et paramètres généraux.",
+    "tabsAriaLabel": "Sections de configuration",
+    "tabs": {
+      "countries": "Pays",
+      "levels": "Niveaux",
+      "documentTypes": "Types de documents",
+      "requirements": "Matrice des exigences",
+      "settings": "Paramètres"
+    },
+    "statuses": {
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "columns": {
+      "country": "Pays",
+      "name": "Nom",
+      "translations": "Français · Anglais · Arabe",
+      "order": "Ordre",
+      "status": "Statut",
+      "actions": "Actions"
+    },
+    "fields": {
+      "nameFr": "Nom en français",
+      "nameEn": "Nom en anglais",
+      "nameAr": "Nom en arabe",
+      "sortOrder": "Ordre d'affichage"
+    },
+    "actions": {
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "edit": "Modifier",
+      "editLabel": "Modifier {name}",
+      "activate": "Activer",
+      "activateLabel": "Activer {name}",
+      "deactivate": "Désactiver",
+      "deactivateLabel": "Désactiver {name}",
+      "moveUpLabel": "Monter {name}",
+      "moveDownLabel": "Descendre {name}"
+    },
+    "toasts": {
+      "activatedTitle": "Élément activé",
+      "deactivatedTitle": "Élément désactivé"
+    },
+    "errors": {
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "alreadyExists": "Cet élément existe déjà.",
+      "notFound": "Élément introuvable.",
+      "noTargetSelected": "Sélectionnez au moins une cible.",
+      "invalidTarget": "Choisissez une cible différente de la source.",
+      "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer.",
+      "countryRequired": "Sélectionnez un pays dans la liste."
+    },
+    "errorBoundary": {
+      "title": "Impossible de charger la configuration",
+      "description": "Une erreur est survenue lors du chargement des paramètres de l'agence.",
+      "retry": "Réessayer"
+    },
+    "countries": {
+      "description": "Les pays de destination apparaissent dans toute l'application avec leur drapeau et leur nom traduit.",
+      "addButton": "Ajouter un pays",
+      "emptyTitle": "Aucun pays configuré",
+      "emptyDescription": "Ajoutez un pays de destination depuis la liste ISO.",
+      "addDialog": {
+        "title": "Ajouter un pays",
+        "description": "Recherchez un pays par son nom. Le code ISO, le drapeau et les noms en 3 langues sont préremplis.",
+        "isoLabel": "Pays (liste ISO)",
+        "isoHint": "Tapez le nom du pays en français, anglais ou arabe.",
+        "isoPlaceholder": "Choisir un pays...",
+        "isoSearchPlaceholder": "Filtrer par nom de pays...",
+        "submit": "Ajouter le pays"
+      },
+      "editDialog": {
+        "title": "Modifier le pays",
+        "description": "Ajustez les noms traduits ou l'ordre d'affichage."
+      },
+      "deactivateConfirm": {
+        "title": "Désactiver {name} ?",
+        "description": "Les dossiers existants sont conservés et ce pays est masqué pour les nouveaux dossiers."
+      },
+      "toasts": {
+        "addedTitle": "Pays ajouté",
+        "addedDescription": "{name} est maintenant disponible.",
+        "updatedTitle": "Pays mis à jour",
+        "updatedDescription": "Les informations du pays ont été enregistrées."
+      }
+    },
+    "levels": {
+      "description": "Configurez les niveaux d'études disponibles (Licence, Master, Ingénieur, Doctorat...).",
+      "addButton": "Ajouter un niveau",
+      "emptyTitle": "Aucun niveau configuré",
+      "emptyDescription": "Ajoutez un niveau d'études en français, anglais et arabe.",
+      "createDialog": {
+        "title": "Ajouter un niveau d'études",
+        "description": "Saisissez le nom du niveau dans les trois langues."
+      },
+      "editDialog": {
+        "title": "Modifier le niveau d'études",
+        "description": "Modifiez les libellés ou l'ordre d'affichage."
+      },
+      "deactivateConfirm": {
+        "title": "Désactiver {name} ?",
+        "description": "Les dossiers existants restent intacts et ce niveau ne sera plus proposé."
+      },
+      "toasts": {
+        "createdTitle": "Niveau ajouté",
+        "updatedTitle": "Niveau mis à jour"
+      }
+    },
+    "documentTypes": {
+      "description": "Gérez les types de documents utilisés dans les dossiers étudiants dans les trois langues.",
+      "addButton": "Ajouter un document",
+      "emptyTitle": "Aucun type de document configuré",
+      "emptyDescription": "Ajoutez un type de document pour l'utiliser dans la matrice.",
+      "createDialog": {
+        "title": "Ajouter un type de document",
+        "description": "Saisissez le libellé du document en français, anglais et arabe."
+      },
+      "editDialog": {
+        "title": "Modifier le type de document",
+        "description": "Modifiez les libellés ou l'ordre d'affichage."
+      },
+      "deactivateConfirm": {
+        "title": "Désactiver {name} ?",
+        "description": "Les listes et fichiers existants sont conservés."
+      },
+      "toasts": {
+        "createdTitle": "Type de document ajouté",
+        "updatedTitle": "Type de document mis à jour"
+      }
+    },
+    "matrix": {
+      "countryLabel": "Pays de destination",
+      "levelLabel": "Niveau d'études",
+      "copyButton": "Copier les exigences",
+      "saveButton": "Enregistrer les exigences",
+      "caption": "Matrice des documents requis",
+      "emptyTitle": "Aucun type de document actif",
+      "emptyDescription": "Activez ou ajoutez d'abord des types de documents.",
+      "openFilesNotice": "{count} dossier(s) ouvert(s) seront mis à jour à l'enregistrement. Les dossiers terminés ou archivés restent inchangés.",
+      "toggleRequired": "Exiger {name}",
+      "toggleTranslation": "Exiger la traduction pour {name}",
+      "columns": {
+        "document": "Type de document",
+        "required": "Requis",
+        "needsTranslation": "Traduction requise"
+      },
+      "toasts": {
+        "savedTitle": "Exigences enregistrées",
+        "savedDescription": "Listes synchronisées pour {count} dossier(s) ouvert(s)."
+      }
+    },
+    "copy": {
+      "title": "Copier les exigences",
+      "description": "Dupliquez les exigences entre pays ou niveaux en une seule transaction.",
+      "scopeLabel": "Périmètre de la copie",
+      "sourceCountryLabel": "Pays source",
+      "sourceLevelLabel": "Niveau source",
+      "modeLabel": "Mode de copie",
+      "targetsLabel": "Cibles",
+      "confirmButton": "Confirmer et copier",
+      "scopes": {
+        "country_level": "Un pays + niveau vers une ou plusieurs cibles",
+        "same_country_level": "Un niveau vers d'autres niveaux du même pays",
+        "whole_country": "Tout un pays (tous les niveaux) vers d'autres pays"
+      },
+      "modes": {
+        "add": {
+          "title": "Ajouter seulement",
+          "description": "Conserve les documents et réglages déjà présents sur la cible ; ajoute uniquement les manquants."
+        },
+        "replace": {
+          "title": "Remplacer",
+          "description": "La cible reçoit exactement la liste source (ajouts, retraits et changements de traduction)."
+        }
+      },
+      "preview": {
+        "title": "Aperçu ({count} cible(s))",
+        "totalOpenFiles": "{count} dossier(s) ouvert(s) concerné(s)",
+        "openFiles": "{count} dossier(s) ouvert(s)",
+        "noChanges": "Déjà identique à la source.",
+        "selectTargetsHint": "Sélectionnez au moins une cible ci-dessus pour voir l'aperçu.",
+        "addedDoc": "Ajouter : {name}",
+        "removedDoc": "Retirer : {name}",
+        "withTranslation": "avec traduction",
+        "yes": "Traduction requise",
+        "no": "Sans traduction"
+      },
+      "toasts": {
+        "doneTitle": "Exigences copiées",
+        "doneDescription": "{count} cible(s) mise(s) à jour ; {open} dossier(s) ouvert(s) actualisé(s)."
+      }
+    },
+    "settings": {
+      "title": "Paramètres de l'agence",
+      "description": "Seuils et valeurs par défaut de la phase 1.",
+      "summaryLanguageLabel": "Langue par défaut des résumés d'e-mails",
+      "summaryLanguageHint": "Langue utilisée pour le résumé quotidien des e-mails.",
+      "passportWarningLabel": "Alerte expiration passeport (mois)",
+      "passportWarningHint": "Avertir l'équipe lorsqu'un passeport expire dans ce délai.",
+      "emailRetentionLabel": "Conservation des e-mails (mois)",
+      "emailRetentionHint": "Durée de conservation du texte des e-mails synchronisés.",
+      "aiDailyLimitLabel": "Limite quotidienne IA par utilisateur",
+      "aiDailyLimitHint": "Nombre maximal de requêtes à l'assistant par jour et par membre.",
+      "toasts": {
+        "savedTitle": "Paramètres enregistrés"
+      }
     }
   }
 }

@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { IllustrationSlot } from "@/components/ui/illustration-slot";
 import { ChangePasswordForm, LogoutButton } from "@/features/auth";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
@@ -55,6 +56,7 @@ export default async function ChangePasswordPage({
 
       <Card className="w-full max-w-md">
         <CardHeader>
+          <IllustrationSlot name="change-password" />
           <CardTitle className="text-xl">{t("title")}</CardTitle>
           <CardDescription>{t("subtitle")}</CardDescription>
         </CardHeader>

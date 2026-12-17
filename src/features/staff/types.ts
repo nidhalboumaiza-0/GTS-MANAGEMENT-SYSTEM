@@ -16,6 +16,7 @@ export interface StaffStudentSummary {
   id: string;
   fullName: string;
   status: "open" | "completed" | "archived";
+  countryCode: string;
   countryName: string;
   levelName: string;
   registeredOn: string;

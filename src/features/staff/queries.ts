@@ -55,17 +55,21 @@ function mapStudentSummaries(
     country_id: string;
     level_id: string;
   }>,
-  countryMap: Map<string, string>,
+  countryMap: Map<string, { code: string; name: string }>,
   levelMap: Map<string, string>,
 ): StaffStudentSummary[] {
-  return rows.map((s) => ({
-    id: s.id,
-    fullName: `${s.first_name} ${s.last_name}`.trim(),
-    status: s.status,
-    countryName: countryMap.get(s.country_id) ?? "",
-    levelName: levelMap.get(s.level_id) ?? "",
-    registeredOn: s.registered_on,
-  }));
+  return rows.map((s) => {
+    const country = countryMap.get(s.country_id);
+    return {
+      id: s.id,
+      fullName: `${s.first_name} ${s.last_name}`.trim(),
+      status: s.status,
+      countryCode: country?.code ?? "",
+      countryName: country?.name ?? "",
+      levelName: levelMap.get(s.level_id) ?? "",
+      registeredOn: s.registered_on,
+    };
+  });
 }
 
 export async function getStaffList(locale: AppLocale): Promise<{
@@ -131,10 +135,17 @@ async function fetchStaffDetailBundle(
       .eq("is_active", true)
       .neq("id", staffId)
       .order("full_name", { ascending: true }),
-    supabase.from("countries").select("id, name_fr, name_en, name_ar"),
+    supabase.from("countries").select("id, code, name_fr, name_en, name_ar"),
     supabase.from("levels").select("id, name_fr, name_en, name_ar"),
     adminClient.auth.admin.getUserById(staffId),
   ]);
+}
+
+function buildCountryMap(
+  rows: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
+  col: "name_fr" | "name_en" | "name_ar",
+): Map<string, { code: string; name: string }> {
+  return new Map(rows.map((r) => [r.id, { code: r.code, name: r[col] }]));
 }
 
 export async function getStaffDetail(
@@ -152,7 +163,7 @@ export async function getStaffDetail(
   const col = getLocaleNameColumn(locale);
   const assignedStudents = mapStudentSummaries(
     studentsRes.data ?? [],
-    buildNameMap(countriesRes.data ?? [], col),
+    buildCountryMap(countriesRes.data ?? [], col),
     buildNameMap(levelsRes.data ?? [], col),
   );
   const activeCandidates = (candidatesRes.data ?? []).map((c) => ({

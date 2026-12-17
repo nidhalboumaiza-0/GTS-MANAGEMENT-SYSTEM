@@ -30,7 +30,7 @@ export default async function ProtectedAppLayout({
     navItems.push(
       { key: "staff", href: "/staff", icon: "staff" },
       { key: "dashboard", href: "/dev/preview", icon: "dashboard", active: false },
-      { key: "config", href: "/dev/preview", icon: "config", active: false },
+      { key: "config", href: "/config", icon: "config" },
     );
   }
 

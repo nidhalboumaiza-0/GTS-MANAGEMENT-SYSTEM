@@ -1,0 +1,106 @@
+"use client";
+
+import * as React from "react";
+import { Save } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { FormField, Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/components/ui/toast";
+import { useRouter } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
+import { updateAgencySettingsAction } from "../matrix-actions";
+import type { AgencySettings } from "../types";
+
+function SettingsFormFields(p: {
+  summaryLanguage: AppLocale;
+  passportMonths: string;
+  retentionMonths: string;
+  aiLimit: string;
+  onSummaryLangChange: (v: AppLocale) => void;
+  onPassportChange: (v: string) => void;
+  onRetentionChange: (v: string) => void;
+  onAiLimitChange: (v: string) => void;
+}) {
+  const t = useTranslations("config");
+  const tLang = useTranslations("languageSwitcher.locales");
+  return (
+    <>
+      <FormField id="setting-summary-lang" label={t("settings.summaryLanguageLabel")} hint={t("settings.summaryLanguageHint")}>
+        <Select value={p.summaryLanguage} onValueChange={(v) => p.onSummaryLangChange(v as AppLocale)}>
+          <SelectTrigger id="setting-summary-lang"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ar">{tLang("ar")}</SelectItem>
+            <SelectItem value="fr">{tLang("fr")}</SelectItem>
+            <SelectItem value="en">{tLang("en")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField id="setting-passport-months" label={t("settings.passportWarningLabel")} hint={t("settings.passportWarningHint")} required>
+        <Input id="setting-passport-months" type="number" min={1} max={36} value={p.passportMonths} onChange={(e) => p.onPassportChange(e.target.value)} required />
+      </FormField>
+      <FormField id="setting-retention-months" label={t("settings.emailRetentionLabel")} hint={t("settings.emailRetentionHint")} required>
+        <Input id="setting-retention-months" type="number" min={1} max={120} value={p.retentionMonths} onChange={(e) => p.onRetentionChange(e.target.value)} required />
+      </FormField>
+      <FormField id="setting-ai-limit" label={t("settings.aiDailyLimitLabel")} hint={t("settings.aiDailyLimitHint")} required>
+        <Input id="setting-ai-limit" type="number" min={1} max={1000} value={p.aiLimit} onChange={(e) => p.onAiLimitChange(e.target.value)} required />
+      </FormField>
+    </>
+  );
+}
+
+export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
+  const t = useTranslations("config");
+  const locale = useLocale() as AppLocale;
+  const router = useRouter();
+  const { toast } = useToast();
+  const [summaryLanguage, setSummaryLanguage] = React.useState<AppLocale>(initial.summaryLanguage);
+  const [passportMonths, setPassportMonths] = React.useState(String(initial.passportExpiryWarningMonths));
+  const [retentionMonths, setRetentionMonths] = React.useState(String(initial.emailRetentionMonths));
+  const [aiLimit, setAiLimit] = React.useState(String(initial.aiDailyLimitPerUser));
+  const [saving, setSaving] = React.useState(false);
+  const [errorKey, setErrorKey] = React.useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setErrorKey(null);
+    const res = await updateAgencySettingsAction({ summaryLanguage, passportExpiryWarningMonths: Number(passportMonths), emailRetentionMonths: Number(retentionMonths), aiDailyLimitPerUser: Number(aiLimit), locale });
+    setSaving(false);
+    if (res.errorKey) { setErrorKey(res.errorKey); return; }
+    toast({ title: t("settings.toasts.savedTitle"), tone: "success" });
+    router.refresh();
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("settings.title")}</CardTitle>
+        <CardDescription>{t("settings.description")}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
+          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} aiLimit={aiLimit} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onAiLimitChange={setAiLimit} />
+          {errorKey ? <p role="alert" className="text-sm font-medium text-danger-fg">{t(`errors.${errorKey}`)}</p> : null}
+          <Button type="submit" disabled={saving}>
+            <Save className="size-4" aria-hidden="true" />
+            <span>{saving ? t("actions.saving") : t("actions.save")}</span>
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

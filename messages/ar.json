@@ -7,7 +7,8 @@
     "loginTitle": "GTS Management — تسجيل الدخول",
     "changePasswordTitle": "GTS Management — تغيير كلمة المرور",
     "staffTitle": "GTS Management — الفريق",
-    "staffDetailTitle": "GTS Management — عضو الفريق"
+    "staffDetailTitle": "GTS Management — عضو الفريق",
+    "configTitle": "GTS Management — إعدادات الوكالة"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -55,6 +56,11 @@
   "forbidden": {
     "title": "تم رفض الوصول",
     "description": "ليست لديك الصلاحيات اللازمة لعرض هذه الصفحة.",
+    "backHome": "العودة إلى الرئيسية"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
     "backHome": "العودة إلى الرئيسية"
   },
   "languageSwitcher": {
@@ -437,6 +443,7 @@
       "requirement_insert": "إضافة متطلب",
       "requirement_update": "تعديل متطلب",
       "requirement_delete": "حذف متطلب",
+      "requirements_copied": "نسخ المتطلبات",
       "countries_insert": "إضافة دولة",
       "countries_update": "تعديل دولة",
       "levels_insert": "إضافة مستوى",
@@ -473,6 +480,7 @@
       "code": "الرمز",
       "name_fr": "الاسم بالفرنسية",
       "name_en": "الاسم بالإنجليزية",
+      "sort_order": "الترتيب",
       "value": "القيمة"
     },
     "messages": {
@@ -494,7 +502,218 @@
       "sign_in": "سجّل {actor} الدخول",
       "sign_out": "سجّل {actor} الخروج",
       "password_changed": "غيّر {actor} كلمة المرور",
+      "requirements_copied": "نسخ {actor} المتطلبات ({mode}) إلى {count} وجهة",
       "generic": "نفّذ {actor} الإجراء {action} ({target})"
+    }
+  },
+  "config": {
+    "title": "إعدادات الوكالة",
+    "subtitle": "إدارة دول الوجهة، المستويات الدراسية، أنواع الوثائق، مصفوفة المتطلبات، والإعدادات العامة.",
+    "tabsAriaLabel": "أقسام الإعدادات",
+    "tabs": {
+      "countries": "الدول",
+      "levels": "المستويات",
+      "documentTypes": "أنواع الوثائق",
+      "requirements": "مصفوفة المتطلبات",
+      "settings": "الإعدادات"
+    },
+    "statuses": {
+      "active": "نشط",
+      "inactive": "معطل"
+    },
+    "columns": {
+      "country": "الدولة",
+      "name": "الاسم",
+      "translations": "الفرنسية · الإنجليزية · العربية",
+      "order": "الترتيب",
+      "status": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "fields": {
+      "nameFr": "الاسم بالفرنسية",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "sortOrder": "ترتيب العرض"
+    },
+    "actions": {
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ...",
+      "edit": "تعديل",
+      "editLabel": "تعديل {name}",
+      "activate": "تفعيل",
+      "activateLabel": "تفعيل {name}",
+      "deactivate": "تعطيل",
+      "deactivateLabel": "تعطيل {name}",
+      "moveUpLabel": "تحريك {name} للأعلى",
+      "moveDownLabel": "تحريك {name} للأسفل"
+    },
+    "toasts": {
+      "activatedTitle": "تم التفعيل",
+      "deactivatedTitle": "تم التعطيل"
+    },
+    "errors": {
+      "invalidInput": "يرجى التحقق من الحقول المدخلة.",
+      "alreadyExists": "هذا العنصر موجود بالفعل.",
+      "notFound": "العنصر غير موجود.",
+      "noTargetSelected": "اختر وجهة واحدة على الأقل.",
+      "invalidTarget": "اختر وجهة مختلفة عن المصدر.",
+      "actionFailed": "تعذّر إتمام الإجراء. يرجى المحاولة مجدداً.",
+      "countryRequired": "اختر دولة من القائمة."
+    },
+    "errorBoundary": {
+      "title": "تعذّر تحميل الإعدادات",
+      "description": "حدث خطأ أثناء تحميل إعدادات الوكالة.",
+      "retry": "إعادة المحاولة"
+    },
+    "countries": {
+      "description": "تظهر دول الوجهة في كامل التطبيق مع علمها واسمها المترجم.",
+      "addButton": "إضافة دولة",
+      "emptyTitle": "لا توجد دول مضافة",
+      "emptyDescription": "أضف دولة وجهة من قائمة ISO.",
+      "addDialog": {
+        "title": "إضافة دولة",
+        "description": "ابحث عن الدولة بالاسم. يتم ملء رمز ISO والعلم والأسماء باللغات الثلاث تلقائياً.",
+        "isoLabel": "الدولة (قائمة ISO)",
+        "isoHint": "اكتب اسم الدولة بالفرنسية أو الإنجليزية أو العربية.",
+        "isoPlaceholder": "اختر دولة...",
+        "isoSearchPlaceholder": "تصفية باسم الدولة...",
+        "submit": "إضافة الدولة"
+      },
+      "editDialog": {
+        "title": "تعديل الدولة",
+        "description": "عدّل الأسماء المترجمة أو ترتيب العرض."
+      },
+      "deactivateConfirm": {
+        "title": "تعطيل {name}؟",
+        "description": "تبقى ملفات الطلبة الحالية محفوظة، وتُخفى الدولة من الاختيارات الجديدة."
+      },
+      "toasts": {
+        "addedTitle": "تمت إضافة الدولة",
+        "addedDescription": "{name} أصبحت متاحة الآن.",
+        "updatedTitle": "تم تحديث الدولة",
+        "updatedDescription": "تم حفظ بيانات الدولة."
+      }
+    },
+    "levels": {
+      "description": "إدارة المستويات الدراسية المتاحة (إجازة، ماجستير، هندسة، دكتوراه...).",
+      "addButton": "إضافة مستوى",
+      "emptyTitle": "لا توجد مستويات مضافة",
+      "emptyDescription": "أضف مستوى دراسياً بالفرنسية والإنجليزية والعربية.",
+      "createDialog": {
+        "title": "إضافة مستوى دراسي",
+        "description": "أدخل اسم المستوى باللغات الثلاث."
+      },
+      "editDialog": {
+        "title": "تعديل المستوى الدراسي",
+        "description": "حدّث الأسماء أو ترتيب العرض."
+      },
+      "deactivateConfirm": {
+        "title": "تعطيل {name}؟",
+        "description": "تبقى الملفات الحالية محفوظة ولن يظهر هذا المستوى للملفات الجديدة."
+      },
+      "toasts": {
+        "createdTitle": "تمت إضافة المستوى",
+        "updatedTitle": "تم تحديث المستوى"
+      }
+    },
+    "documentTypes": {
+      "description": "إدارة أنواع الوثائق المستخدمة في قوائم ملفات الطلبة باللغات الثلاث.",
+      "addButton": "إضافة نوع وثيقة",
+      "emptyTitle": "لا توجد أنواع وثائق",
+      "emptyDescription": "أضف نوع وثيقة لاستخدامه في مصفوفة المتطلبات.",
+      "createDialog": {
+        "title": "إضافة نوع وثيقة",
+        "description": "أدخل اسم الوثيقة بالفرنسية والإنجليزية والعربية."
+      },
+      "editDialog": {
+        "title": "تعديل نوع الوثيقة",
+        "description": "حدّث الأسماء أو ترتيب العرض."
+      },
+      "deactivateConfirm": {
+        "title": "تعطيل {name}؟",
+        "description": "تبقى القوائم والملفات المرفوعة محفوظة."
+      },
+      "toasts": {
+        "createdTitle": "تمت إضافة نوع الوثيقة",
+        "updatedTitle": "تم تحديث نوع الوثيقة"
+      }
+    },
+    "matrix": {
+      "countryLabel": "دولة الوجهة",
+      "levelLabel": "المستوى الدراسي",
+      "copyButton": "نسخ المتطلبات",
+      "saveButton": "حفظ المتطلبات",
+      "caption": "مصفوفة الوثائق المطلوبة",
+      "emptyTitle": "لا توجد أنواع وثائق نشطة",
+      "emptyDescription": "فعّل أو أضف أنواع وثائق أولاً.",
+      "openFilesNotice": "سيتم تحديث {count} ملفاً مفتوحاً عند الحفظ. تبقى الملفات المكتملة والمؤرشفة دون تغيير.",
+      "toggleRequired": "تعيين {name} مطلوباً",
+      "toggleTranslation": "طلب ترجمة لوثيقة {name}",
+      "columns": {
+        "document": "نوع الوثيقة",
+        "required": "مطلوب",
+        "needsTranslation": "يحتاج ترجمة"
+      },
+      "toasts": {
+        "savedTitle": "تم حفظ المتطلبات",
+        "savedDescription": "تمت مزامنة القوائم لـ {count} ملفاً مفتوحاً."
+      }
+    },
+    "copy": {
+      "title": "نسخ المتطلبات",
+      "description": "انسخ المتطلبات بين الدول أو المستويات في عملية واحدة.",
+      "scopeLabel": "نطاق النسخ",
+      "sourceCountryLabel": "الدولة المصدر",
+      "sourceLevelLabel": "المستوى المصدر",
+      "modeLabel": "وضع النسخ",
+      "targetsLabel": "الوجهات المستهدفة",
+      "confirmButton": "تأكيد والنسخ",
+      "scopes": {
+        "country_level": "دولة + مستوى واحد إلى وجهة أو عدة وجهات",
+        "same_country_level": "مستوى إلى مستويات أخرى في نفس الدولة",
+        "whole_country": "دولة كاملة (كل المستويات) إلى دول أخرى"
+      },
+      "modes": {
+        "add": {
+          "title": "إضافة الناقص فقط",
+          "description": "يحافظ على الوثائق وإعداداتها الموجودة في الوجهة، ويضيف المفقود فقط."
+        },
+        "replace": {
+          "title": "استبدال",
+          "description": "تحصل الوجهة على نفس قائمة المصدر تماماً (إضافة وحذف وتحديث الترجمة)."
+        }
+      },
+      "preview": {
+        "title": "معاينة ({count} وجهة)",
+        "totalOpenFiles": "{count} ملفاً مفتوحاً متأثراً",
+        "openFiles": "{count} ملف مفتوح",
+        "noChanges": "مطابق بالفعل للمصدر.",
+        "selectTargetsHint": "اختر وجهة واحدة على الأقل أعلاه لمعاينة التغييرات.",
+        "addedDoc": "إضافة: {name}",
+        "removedDoc": "حذف: {name}",
+        "withTranslation": "مع ترجمة",
+        "yes": "ترجمة مطلوبة",
+        "no": "بدون ترجمة"
+      },
+      "toasts": {
+        "doneTitle": "تم نسخ المتطلبات",
+        "doneDescription": "تم تحديث {count} وجهة، وتحديث {open} ملفاً مفتوحاً."
+      }
+    },
+    "settings": {
+      "title": "إعدادات الوكالة",
+      "description": "الحدود والقيم الافتراضية للمرحلة الأولى.",
+      "summaryLanguageLabel": "اللغة الافتراضية لملخصات البريد",
+      "summaryLanguageHint": "اللغة المستخدمة في الملخص اليومي للرسائل.",
+      "passportWarningLabel": "تنبيه انتهاء صلاحية الجواز (أشهر)",
+      "passportWarningHint": "تنبيه الفريق عند قرب انتهاء صلاحية جواز السفر بهذه المدة.",
+      "emailRetentionLabel": "مدة الاحتفاظ بنص البريد (أشهر)",
+      "emailRetentionHint": "عدد الأشهر للاحتفاظ بنصوص البريد المتزامنة قبل الحذف.",
+      "aiDailyLimitLabel": "الحد اليومي لطلبات المساعد لكل مستخدم",
+      "aiDailyLimitHint": "أقصى عدد من طلبات المساعد الذكي يومياً لكل موظف.",
+      "toasts": {
+        "savedTitle": "تم حفظ الإعدادات"
+      }
     }
   }
 }

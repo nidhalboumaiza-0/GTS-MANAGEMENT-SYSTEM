@@ -64,7 +64,10 @@ export function ComboboxOptionsList({
                   index === activeIndex ? "bg-muted" : "hover:bg-muted",
                 )}
               >
-                <span className="truncate">{option.label}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {option.icon ?? null}
+                  <span className="truncate">{option.label}</span>
+                </span>
                 {isSelected ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
               </button>
             </li>

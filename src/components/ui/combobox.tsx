@@ -10,6 +10,8 @@ import { ComboboxOptionsList, ComboboxSearchBox } from "./combobox-options";
 export interface ComboboxOption {
   value: string;
   label: string;
+  icon?: React.ReactNode;
+  keywords?: string;
 }
 
 interface ComboboxProps {
@@ -33,7 +35,7 @@ function ComboboxTriggerRow(p: {
   hasError: boolean;
   disabled: boolean;
   clearable: boolean;
-  selectedLabel?: string;
+  selectedOption?: ComboboxOption;
   placeholder: string;
   clearLabel: string;
   className?: string;
@@ -55,13 +57,14 @@ function ComboboxTriggerRow(p: {
             p.hasError ? "border-danger" : "border-input",
           )}
         >
-          <span className={cn("truncate", p.selectedLabel ? "text-foreground" : "text-muted-foreground")}>
-            {p.selectedLabel ?? p.placeholder}
+          <span className={cn("flex min-w-0 items-center gap-2", p.selectedOption ? "text-foreground" : "text-muted-foreground")}>
+            {p.selectedOption?.icon ?? null}
+            <span className="truncate">{p.selectedOption?.label ?? p.placeholder}</span>
           </span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
       </PopoverPrimitive.Trigger>
-      {p.clearable && p.selectedLabel && !p.disabled ? (
+      {p.clearable && p.selectedOption && !p.disabled ? (
         <button
           type="button"
           aria-label={p.clearLabel}
@@ -81,7 +84,9 @@ function useComboboxState(options: ComboboxOption[], onValueChange: (val: string
   const [activeIndex, setActiveIndex] = React.useState(0);
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+    return q
+      ? options.filter((o) => (o.keywords ?? o.label).toLowerCase().includes(q))
+      : options;
   }, [options, query]);
 
   function handleSelect(optionValue: string) {
@@ -123,7 +128,7 @@ export function Combobox(props: ComboboxProps) {
         hasError={props.hasError ?? false}
         disabled={props.disabled ?? false}
         clearable={props.clearable ?? true}
-        selectedLabel={selected?.label}
+        selectedOption={selected}
         placeholder={props.placeholder ?? t("placeholder")}
         clearLabel={tCommon("clear")}
         className={props.className}

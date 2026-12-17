@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { IllustrationSlot } from "@/components/ui/illustration-slot";
 import { LoginForm } from "@/features/auth";
 import { redirect } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -67,6 +68,7 @@ export default async function LoginPage({
 
       <Card className="w-full max-w-md">
         <CardHeader>
+          <IllustrationSlot name="login" />
           <CardTitle className="text-xl">{t("title")}</CardTitle>
           <CardDescription>{t("subtitle")}</CardDescription>
         </CardHeader>

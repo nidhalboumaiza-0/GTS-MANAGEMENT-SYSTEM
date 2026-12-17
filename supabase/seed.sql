@@ -1,13 +1,15 @@
 -- Idempotent Phase 1 configuration seed (safe for development & initial setup)
 
--- Countries
+-- Countries (7 agency countries)
 insert into public.countries (code, name_fr, name_en, name_ar, is_active, sort_order)
 values
   ('fr', 'France', 'France', 'فرنسا', true, 1),
   ('es', 'Espagne', 'Spain', 'إسبانيا', true, 2),
   ('it', 'Italie', 'Italy', 'إيطاليا', true, 3),
   ('ro', 'Roumanie', 'Romania', 'رومانيا', true, 4),
-  ('ch', 'Suisse', 'Switzerland', 'سويسرا', true, 5)
+  ('ch', 'Suisse', 'Switzerland', 'سويسرا', true, 5),
+  ('de', 'Allemagne', 'Germany', 'ألمانيا', true, 6),
+  ('pt', 'Portugal', 'Portugal', 'البرتغال', true, 7)
 on conflict (code) do update set
   name_fr = excluded.name_fr,
   name_en = excluded.name_en,
@@ -15,11 +17,13 @@ on conflict (code) do update set
   is_active = excluded.is_active,
   sort_order = excluded.sort_order;
 
--- Study levels
+-- Study levels (4 agency levels)
 insert into public.levels (code, name_fr, name_en, name_ar, is_active, sort_order)
 values
   ('licence', 'Licence', 'Bachelor', 'إجازة', true, 1),
-  ('master', 'Master', 'Master', 'ماجستير', true, 2)
+  ('master', 'Master', 'Master', 'ماجستير', true, 2),
+  ('ingenieur', 'Ingénieur', 'Engineering', 'هندسة', true, 3),
+  ('doctorat', 'Doctorat', 'Doctorate', 'دكتوراه', true, 4)
 on conflict (code) do update set
   name_fr = excluded.name_fr,
   name_en = excluded.name_en,
@@ -28,19 +32,20 @@ on conflict (code) do update set
   sort_order = excluded.sort_order;
 
 -- Document types
-insert into public.document_types (code, name_fr, name_en, name_ar, is_active)
+insert into public.document_types (code, name_fr, name_en, name_ar, is_active, sort_order)
 values
-  ('baccalaureate', 'Diplôme du Baccalauréat', 'Baccalaureate diploma', 'شهادة البكالوريا', true),
-  ('id_card', 'Carte d''identité nationale', 'National ID card', 'بطاقة التعريف الوطنية', true),
-  ('passport', 'Passeport', 'Passport', 'جواز السفر', true),
-  ('licence_diploma', 'Diplôme de Licence', 'Bachelor diploma', 'شهادة الإجازة', true)
+  ('baccalaureate', 'Diplôme du Baccalauréat', 'Baccalaureate diploma', 'شهادة البكالوريا', true, 1),
+  ('id_card', 'Carte d''identité nationale', 'National ID card', 'بطاقة التعريف الوطنية', true, 2),
+  ('passport', 'Passeport', 'Passport', 'جواز السفر', true, 3),
+  ('licence_diploma', 'Diplôme de Licence', 'Bachelor diploma', 'شهادة الإجازة', true, 4)
 on conflict (code) do update set
   name_fr = excluded.name_fr,
   name_en = excluded.name_en,
   name_ar = excluded.name_ar,
-  is_active = excluded.is_active;
+  is_active = excluded.is_active,
+  sort_order = excluded.sort_order;
 
--- Requirements: Baccalaureate, ID card, Passport for both Licence & Master in all 5 countries
+-- Requirements: Baccalaureate, ID card, Passport for Licence & Master in initial 5 countries
 insert into public.requirements (country_id, level_id, document_type_id, needs_translation)
 select c.id, l.id, dt.id, false
 from public.countries c
@@ -52,7 +57,7 @@ where c.code in ('fr', 'es', 'it', 'ro', 'ch')
 on conflict (country_id, level_id, document_type_id) do update set
   needs_translation = excluded.needs_translation;
 
--- Plus Licence diploma with translation for Master in all 5 countries
+-- Plus Licence diploma with translation for Master in initial 5 countries
 insert into public.requirements (country_id, level_id, document_type_id, needs_translation)
 select c.id, l.id, dt.id, true
 from public.countries c

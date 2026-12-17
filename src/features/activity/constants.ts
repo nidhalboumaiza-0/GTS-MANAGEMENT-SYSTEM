@@ -23,6 +23,7 @@ export const KNOWN_ACTION_KEYS = new Set([
   "requirement_insert",
   "requirement_update",
   "requirement_delete",
+  "requirements_copied",
   "countries_insert",
   "countries_update",
   "levels_insert",
@@ -80,5 +81,6 @@ export const KNOWN_FIELD_KEYS = new Set([
   "code",
   "name_fr",
   "name_en",
+  "sort_order",
   "value",
 ]);

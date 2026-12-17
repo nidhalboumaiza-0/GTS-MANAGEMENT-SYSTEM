@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { DatePicker } from "@/components/ui/date-picker";
 import { FormField, Input } from "@/components/ui/input";
 import {
@@ -95,6 +96,7 @@ function PickerInputsGroup({
   const countryOptions = ["fr", "es", "it", "ro", "ch"].map((code) => ({
     value: code,
     label: t(`countries.${code}`),
+    icon: <CountryFlag code={code} size="sm" />,
   }));
 
   return (

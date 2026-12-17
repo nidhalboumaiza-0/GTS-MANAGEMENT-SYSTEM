@@ -7,7 +7,8 @@
     "loginTitle": "GTS Management — Sign in",
     "changePasswordTitle": "GTS Management — Change password",
     "staffTitle": "GTS Management — Staff",
-    "staffDetailTitle": "GTS Management — Staff member"
+    "staffDetailTitle": "GTS Management — Staff member",
+    "configTitle": "GTS Management — Agency configuration"
   },
   "auth": {
     "logout": "Sign out",
@@ -55,6 +56,11 @@
   "forbidden": {
     "title": "Access denied",
     "description": "You do not have permission to view this page.",
+    "backHome": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
     "backHome": "Back to home"
   },
   "languageSwitcher": {
@@ -437,6 +443,7 @@
       "requirement_insert": "Requirement added",
       "requirement_update": "Requirement updated",
       "requirement_delete": "Requirement removed",
+      "requirements_copied": "Requirements copied",
       "countries_insert": "Country added",
       "countries_update": "Country updated",
       "levels_insert": "Level added",
@@ -473,6 +480,7 @@
       "code": "Code",
       "name_fr": "French name",
       "name_en": "English name",
+      "sort_order": "Display order",
       "value": "Value"
     },
     "messages": {
@@ -494,7 +502,218 @@
       "sign_in": "{actor} signed in",
       "sign_out": "{actor} signed out",
       "password_changed": "{actor} changed their password",
+      "requirements_copied": "{actor} copied requirements ({mode}) to {count} target(s)",
       "generic": "{actor} performed {action} ({target})"
+    }
+  },
+  "config": {
+    "title": "Agency configuration",
+    "subtitle": "Manage destination countries, study levels, document types, required documents, and global settings.",
+    "tabsAriaLabel": "Configuration sections",
+    "tabs": {
+      "countries": "Countries",
+      "levels": "Levels",
+      "documentTypes": "Document types",
+      "requirements": "Requirements matrix",
+      "settings": "Settings"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "columns": {
+      "country": "Country",
+      "name": "Name",
+      "translations": "French · English · Arabic",
+      "order": "Order",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "fields": {
+      "nameFr": "French name",
+      "nameEn": "English name",
+      "nameAr": "Arabic name",
+      "sortOrder": "Display order"
+    },
+    "actions": {
+      "save": "Save",
+      "saving": "Saving...",
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "activate": "Activate",
+      "activateLabel": "Activate {name}",
+      "deactivate": "Deactivate",
+      "deactivateLabel": "Deactivate {name}",
+      "moveUpLabel": "Move {name} up",
+      "moveDownLabel": "Move {name} down"
+    },
+    "toasts": {
+      "activatedTitle": "Item activated",
+      "deactivatedTitle": "Item deactivated"
+    },
+    "errors": {
+      "invalidInput": "Please check the entered fields.",
+      "alreadyExists": "This item already exists.",
+      "notFound": "Item not found.",
+      "noTargetSelected": "Select at least one target.",
+      "invalidTarget": "Choose a target different from the source.",
+      "actionFailed": "Unable to complete the action. Please try again.",
+      "countryRequired": "Select a country from the list."
+    },
+    "errorBoundary": {
+      "title": "Unable to load configuration",
+      "description": "An error occurred while loading agency settings.",
+      "retry": "Try again"
+    },
+    "countries": {
+      "description": "Destination countries appear across the agency with their flag and localized name.",
+      "addButton": "Add country",
+      "emptyTitle": "No countries configured",
+      "emptyDescription": "Add a destination country from the ISO list.",
+      "addDialog": {
+        "title": "Add country",
+        "description": "Search for a country by name. Its ISO code, flag, and 3 language names are prefilled automatically.",
+        "isoLabel": "Country (ISO list)",
+        "isoHint": "Type a country name in French, English, or Arabic.",
+        "isoPlaceholder": "Select a country...",
+        "isoSearchPlaceholder": "Type a country name...",
+        "submit": "Add country"
+      },
+      "editDialog": {
+        "title": "Edit country",
+        "description": "Adjust the country names or display order."
+      },
+      "deactivateConfirm": {
+        "title": "Deactivate {name}?",
+        "description": "Existing student files stay intact, and the country is hidden from new selections."
+      },
+      "toasts": {
+        "addedTitle": "Country added",
+        "addedDescription": "{name} is now available.",
+        "updatedTitle": "Country updated",
+        "updatedDescription": "Country details have been saved."
+      }
+    },
+    "levels": {
+      "description": "Configure available study levels (Bachelor, Master, Engineering, Doctorate...).",
+      "addButton": "Add level",
+      "emptyTitle": "No levels configured",
+      "emptyDescription": "Add a study level in French, English, and Arabic.",
+      "createDialog": {
+        "title": "Add study level",
+        "description": "Enter the level name in all three languages."
+      },
+      "editDialog": {
+        "title": "Edit study level",
+        "description": "Update the level names or display order."
+      },
+      "deactivateConfirm": {
+        "title": "Deactivate {name}?",
+        "description": "Existing student files stay intact, and this level will no longer appear for new files."
+      },
+      "toasts": {
+        "createdTitle": "Level added",
+        "updatedTitle": "Level updated"
+      }
+    },
+    "documentTypes": {
+      "description": "Manage document types used in student checklists across the three languages.",
+      "addButton": "Add document type",
+      "emptyTitle": "No document types configured",
+      "emptyDescription": "Add a document type to use it in the requirements matrix.",
+      "createDialog": {
+        "title": "Add document type",
+        "description": "Enter the document type name in French, English, and Arabic."
+      },
+      "editDialog": {
+        "title": "Edit document type",
+        "description": "Update the document type names or display order."
+      },
+      "deactivateConfirm": {
+        "title": "Deactivate {name}?",
+        "description": "Existing checklists and uploaded files are preserved."
+      },
+      "toasts": {
+        "createdTitle": "Document type added",
+        "updatedTitle": "Document type updated"
+      }
+    },
+    "matrix": {
+      "countryLabel": "Destination country",
+      "levelLabel": "Study level",
+      "copyButton": "Copy requirements",
+      "saveButton": "Save requirements",
+      "caption": "Required documents matrix",
+      "emptyTitle": "No active document types",
+      "emptyDescription": "Activate or add document types first.",
+      "openFilesNotice": "{count} open student file(s) will update on save. Completed and archived files remain unchanged.",
+      "toggleRequired": "Require {name}",
+      "toggleTranslation": "Require translation for {name}",
+      "columns": {
+        "document": "Document type",
+        "required": "Required",
+        "needsTranslation": "Needs translation"
+      },
+      "toasts": {
+        "savedTitle": "Requirements saved",
+        "savedDescription": "Checklists synced for {count} open student file(s)."
+      }
+    },
+    "copy": {
+      "title": "Copy requirements",
+      "description": "Duplicate document requirements across countries or levels in a single transaction.",
+      "scopeLabel": "What to copy",
+      "sourceCountryLabel": "Source country",
+      "sourceLevelLabel": "Source level",
+      "modeLabel": "Copy mode",
+      "targetsLabel": "Targets",
+      "confirmButton": "Confirm and copy",
+      "scopes": {
+        "country_level": "One country + level to one or more targets",
+        "same_country_level": "One level to other levels in the same country",
+        "whole_country": "Whole country (all levels) to other countries"
+      },
+      "modes": {
+        "add": {
+          "title": "Add missing only",
+          "description": "Keep each target's existing documents and translation settings; add only missing ones."
+        },
+        "replace": {
+          "title": "Replace",
+          "description": "Target receives the exact source list (adds, removes, and updates translation flags)."
+        }
+      },
+      "preview": {
+        "title": "Preview ({count} target pair(s))",
+        "totalOpenFiles": "{count} open file(s) affected",
+        "openFiles": "{count} open file(s)",
+        "noChanges": "Already matches the source requirements.",
+        "selectTargetsHint": "Select at least one target above to preview changes.",
+        "addedDoc": "Add: {name}",
+        "removedDoc": "Remove: {name}",
+        "withTranslation": "with translation",
+        "yes": "Translation required",
+        "no": "No translation"
+      },
+      "toasts": {
+        "doneTitle": "Requirements copied",
+        "doneDescription": "Updated {count} target(s); {open} open file(s) refreshed."
+      }
+    },
+    "settings": {
+      "title": "Agency settings",
+      "description": "Phase 1 operational thresholds and defaults.",
+      "summaryLanguageLabel": "Default email summary language",
+      "summaryLanguageHint": "Language used by the daily email digest.",
+      "passportWarningLabel": "Passport expiry warning (months)",
+      "passportWarningHint": "Warn staff when a passport expires within this many months.",
+      "emailRetentionLabel": "Email text retention (months)",
+      "emailRetentionHint": "Number of months synchronized email text is kept before cleanup.",
+      "aiDailyLimitLabel": "Daily AI requests per user",
+      "aiDailyLimitHint": "Daily assistant request cap per staff member.",
+      "toasts": {
+        "savedTitle": "Settings saved"
+      }
     }
   }
 }

@@ -63,13 +63,13 @@ const FILE_ACTIONS = new Set([
   "document_file_uploaded",
   "document_file_deleted",
 ]);
-const CONFIG_ENTITIES = new Set([
-  "countries",
-  "levels",
-  "document_types",
-  "requirements",
-  "app_settings",
-]);
+const CONFIG_ENTITY_PATHS: Record<string, string> = {
+  countries: "/config/countries",
+  levels: "/config/levels",
+  document_types: "/config/document-types",
+  requirements: "/config/requirements",
+  app_settings: "/config/settings",
+};
 
 function resolveItemLink(
   item: ActivityLogItem,
@@ -93,8 +93,11 @@ function resolveItemLink(
       itemLabel: `${helpers.itemLabelStaff}: ${targetStaffName}`,
     };
   }
-  if (CONFIG_ENTITIES.has(item.entity)) {
-    return { itemHref: null, itemLabel: helpers.itemLabelConfig };
+  if (item.entity in CONFIG_ENTITY_PATHS) {
+    return {
+      itemHref: CONFIG_ENTITY_PATHS[item.entity],
+      itemLabel: helpers.itemLabelConfig,
+    };
   }
   return { itemHref: null, itemLabel: null };
 }
@@ -168,6 +171,17 @@ function buildSummaryAndTransition(
   }
   if (SELF_AUTH_ACTIONS.has(item.action)) {
     return { summary: helpers.message(item.action, { actor: names.actor }) };
+  }
+  if (item.action === "requirements_copied") {
+    const count = String(Number(item.details.targets_count ?? 0));
+    const mode = asString(item.details.mode) ?? "add";
+    return {
+      summary: helpers.message("requirements_copied", {
+        actor: names.actor,
+        mode,
+        count,
+      }),
+    };
   }
   return {
     summary: helpers.message("generic", { actor: names.actor, action: item.action, target: names.config }),

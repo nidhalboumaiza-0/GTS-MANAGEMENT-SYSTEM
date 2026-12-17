@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"document_types": {
                   Row: {
-                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"updated_at": string
+                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"updated_at"?: string
+                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"updated_at"?: string
+                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -245,6 +245,9 @@ isOneToOne: false
 "complete_password_change":
 { Args: { "target_user_id": string }; Returns: undefined
                            },
+"copy_requirements":
+{ Args: { "p_mode": string,"p_source_country_id": string,"p_source_level_id": string,"p_targets": Json }; Returns: Json
+                           },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -265,6 +268,9 @@ isOneToOne: false
                            },
 "recompute_student_status":
 { Args: { "target_student_id": string }; Returns: undefined
+                           },
+"save_country_level_requirements":
+{ Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
                            }
           }
           Enums: {

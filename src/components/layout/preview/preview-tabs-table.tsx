@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ChartWrapper } from "@/components/ui/chart-wrapper";
+import { CountryLabel } from "@/components/ui/country-flag";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -24,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 interface SampleStudentRow {
   id: string;
   name: string;
+  countryCode: string;
   country: string;
   level: string;
   validatedCount: number;
@@ -96,16 +98,16 @@ export function PreviewTabsCard() {
 
 function buildSampleRows(t: (key: string) => string): SampleStudentRow[] {
   return [
-    { id: "1", name: t("sampleRows.row1Name"), country: t("countries.fr"), level: t("levels.master"), validatedCount: 5, requiredCount: 7, status: "open" },
-    { id: "2", name: t("sampleRows.row2Name"), country: t("countries.ch"), level: t("levels.master"), validatedCount: 7, requiredCount: 7, status: "completed" },
-    { id: "3", name: t("sampleRows.row3Name"), country: t("countries.es"), level: t("levels.licence"), validatedCount: 6, requiredCount: 6, status: "archived" },
+    { id: "1", name: t("sampleRows.row1Name"), countryCode: "fr", country: t("countries.fr"), level: t("levels.master"), validatedCount: 5, requiredCount: 7, status: "open" },
+    { id: "2", name: t("sampleRows.row2Name"), countryCode: "ch", country: t("countries.ch"), level: t("levels.master"), validatedCount: 7, requiredCount: 7, status: "completed" },
+    { id: "3", name: t("sampleRows.row3Name"), countryCode: "es", country: t("countries.es"), level: t("levels.licence"), validatedCount: 6, requiredCount: 6, status: "archived" },
   ];
 }
 
 function buildSampleColumns(t: (key: string) => string): DataTableColumn<SampleStudentRow>[] {
   return [
     { key: "name", header: t("labels.colStudent"), cell: (r) => r.name, hideLabelOnMobile: true },
-    { key: "country", header: t("labels.colCountry"), cell: (r) => r.country },
+    { key: "country", header: t("labels.colCountry"), cell: (r) => <CountryLabel code={r.countryCode} name={r.country} size="sm" /> },
     { key: "level", header: t("labels.colLevel"), cell: (r) => r.level },
     { key: "progress", header: t("labels.colProgress"), numeric: true, cell: (r) => `${r.validatedCount}/${r.requiredCount}` },
     { key: "status", header: t("labels.colStatus"), cell: (r) => <FileStatusBadge status={r.status} /> },
