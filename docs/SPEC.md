@@ -77,6 +77,8 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 18. **Application fees are paid by the agency**, then charged to the student. Each paid fee records the amount, currency, date paid, who paid and an optional receipt file. The student reimburses the agency with one or more payments (amount, currency, date, note); one payment can cover several fees. Each student shows the total paid by the agency, the total received from the student and the balance still owed, per currency.
 19. **Every action is traced to the person who did it.** The activity log records who, when, what (action, student or item) and, for changes, the value before and after (sensitive values such as passport numbers are masked). It covers creating, editing, reassigning, archiving and deleting students; document uploads, downloads, removals and status changes; applications, fees and payments; configuration and staff changes; sign-in, sign-out and password changes. Nobody, not even the admin, can edit or delete log entries. The admin sees the full history of each employee and of each student, so a mistake can always be traced to its author.
 20. **University Explorer (learning space for staff).** Every staff member can browse countries, then universities, filter them by level (licence, master, doctorate), specialty, city or region and teaching language, open a university page with how to apply, the language requirement and the required documents for each level, compare universities and save favourites. The aim is that employees learn in their free time and can advise students confidently. Imported information is reference information: each university shows where it comes from and when it was last checked, warns that deadlines and fees change every year and must be confirmed on the official website, and has a "Report outdated information" button. Imported texts stay in their original language (English); a translation into French or Arabic is offered by the AI in Phase 2.
+21. **Three kinds of files per student.** Besides the **application file** (required documents per country + level, rules 3 to 9), each student can have, only when needed, a **visa file** (per destination country and visa type) and one or more **scholarship files** (per scholarship programme). Visa and scholarship files are optional: they are created with one click, have their own checklist built from the visa or scholarship requirements, the same document statuses and progress, and never block the application file from being completed. A document already in the student file (for example the passport) is reused, never uploaded twice.
+22. **Document types cover the real dossier:** transcripts (relevés de notes) for the Baccalaureate and each year of Licence, Master or Engineering; Licence, Master and Engineering diplomas; birth certificate; CV; motivation letter; recommendation letters; language certificates (TCF, DELF, IELTS, TestDaF...); ID photo; acceptance letter; Campus France / platform certificate; proof of financial means (parents' or guarantor's income declaration, bank statement, blocked account, scholarship letter); proof of accommodation; health insurance; criminal record extract (bulletin n°3); medical certificate. Each type can be marked "one per year" (transcripts) so several files of the same type are kept apart. Income and bank documents are sensitive financial data: visible to staff only, never sent to the AI.
 
 ## A4. Student fields
 
@@ -145,7 +147,7 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `requirements` | country_id, level_id, document_type_id, needs_translation (unique on the three ids) |
 | `app_settings` | key, value (for example summary_language, email_retention_months, ai_daily_limit_per_user) |
 | `students` | fields of A4, search_text (normalised), created_by, assigned_to |
-| `student_documents` | student_id, document_type_id (unique together), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
+| `student_documents` | student_id, student_file_id, document_type_id, year_label (for one-per-year types), (unique per file, type and year), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
 | `document_files` | student_document_id, student_id, kind (`original`/`translation`), storage_path, mime_type, size, uploaded_by |
 | `activity_log` | actor_id, action, entity, entity_id, student_id (nullable), changes (before and after per field, sensitive values masked), details, created_at; append-only |
 | `study_fields` | code, name_fr, name_en, name_ar, parent_id (nullable, for grouping), is_active |
@@ -156,6 +158,10 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `university_levels` | university_id, level_id |
 | `university_study_fields` | university_id, study_field_id, source_label |
 | `university_favourites` | university_id, user_id |
+| `visa_requirements` | country_id, visa_type (for example long-stay student visa), document_type_id, needs_translation, notes, source, last_checked_at |
+| `scholarships` | name, provider, country_id, university_id (nullable), levels, fields, amount_text, deadline_text, url, eligibility_for_tunisians, how_to_apply, source, last_checked_at, is_active |
+| `scholarship_requirements` | scholarship_id, document_type_id, needs_translation, notes |
+| `student_files` | student_id, kind (`application`, `visa`, `scholarship`), country_id, visa_type (visa), scholarship_id (scholarship), status, created_by |
 | `university_reports` | university_id, reported_by, message, status (open, fixed, dismissed), handled_by |
 | `applications` | student_id, university_id, program_id (nullable), platform_id (nullable, a catalog entry of kind platform), applied_on, is_free, expected_fee_amount, expected_fee_currency, status, note, created_by (unique student + university + program, with NULLS NOT DISTINCT) |
 | `application_fees` | application_id, student_id, amount, currency, paid_on, paid_by, receipt_path, recorded_by |
@@ -555,6 +561,21 @@ Task: student applications and fees, using the catalog of Module 8B.
 - Log creations, status changes and fee changes in activity_log.
 - Tests: RLS, the cascading filters, the prefill, the inline creation, the totals.
 Done when: creating an application for a university already in the catalog takes at most 3 clicks plus the university name; the cascading choices only show matching universities; a new university or program created inline is available for the next student; paid, received and owed totals per currency are correct (including TND with 3 decimals); lint, typecheck, test and build pass.
+```
+
+## Module 8D: Visa and scholarship files
+
+```text
+Read AGENTS.md and docs/SPEC.md (rules 21 and 22, A8).
+Task: optional visa and scholarship files per student, and the full list of document types.
+- Migration: add the document types of rule 22 (names in fr, en and ar), with a "one per year" option for transcripts; existing data keeps working.
+- Migrations and RLS for visa_requirements, scholarships, scholarship_requirements, student_files; existing checklists become the "application" file of each student, without losing anything.
+- Import supabase/data/visa_scholarships_research.json (if present) with an idempotent script like the universities import: visa requirements per country, scholarships with their documents. Unknown document names are listed for me to map, never created silently.
+- Student file: tabs "Application", "Visa" (button "Create visa file", country and visa type prefilled) and "Scholarships" (button "Add scholarship file", choose a scholarship filtered by the student's country, level and field). Each tab shows its checklist, progress and missing documents; a document already uploaded for the student is reused with one click.
+- University Explorer: a "Scholarships" tab per country and per university; a "Visa" page per country with the required documents and how to apply, with source and last check date and the "confirm on the official website" warning.
+- Financial documents (income, bank) are excluded from every AI tool and export.
+- Tests: RLS, reuse of documents between files, visa and scholarship files never block the application file.
+Done when: a student can have an application file, a visa file and two scholarship files with separate checklists; the passport is uploaded once and counts in all of them; lint, typecheck, test, build and test:e2e pass.
 ```
 
 ## Module 9: Search, filters and monthly groups
