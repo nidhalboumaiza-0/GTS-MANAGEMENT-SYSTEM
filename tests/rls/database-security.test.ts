@@ -35,6 +35,29 @@ function createAnonClient(): SupabaseClient<Database> {
   });
 }
 
+async function attachFileRecord(
+  client: SupabaseClient<Database>,
+  opts: {
+    studentId: string;
+    docId: string;
+    uploadedBy: string;
+    kind: "original" | "translation";
+  },
+) {
+  const { error } = await client.from("document_files").insert({
+    student_id: opts.studentId,
+    student_document_id: opts.docId,
+    kind: opts.kind,
+    storage_path: `${opts.studentId}/${opts.docId}/${crypto.randomUUID()}.pdf`,
+    mime_type: "application/pdf",
+    size: 1024,
+    uploaded_by: opts.uploadedBy,
+  });
+  if (error) {
+    throw new Error(`Failed attaching ${opts.kind} file record: ${error.message}`);
+  }
+}
+
 async function createStaffUser(
   adminClient: SupabaseClient<Database>,
   opts: {
@@ -43,6 +66,7 @@ async function createStaffUser(
     fullName: string;
     role: "admin" | "employee";
     isActive: boolean;
+    mustChangePassword?: boolean;
   },
 ): Promise<{ id: string; client: SupabaseClient<Database> }> {
   const { data: userData, error: userErr } =
@@ -61,7 +85,7 @@ async function createStaffUser(
     full_name: opts.fullName,
     role: opts.role,
     is_active: opts.isActive,
-    must_change_password: false,
+    must_change_password: opts.mustChangePassword ?? false,
   });
   if (profErr) {
     throw new Error(`Failed creating profile ${opts.email}: ${profErr.message}`);
@@ -124,6 +148,7 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
       fullName: "Test Employee 1",
       role: "employee",
       isActive: true,
+      mustChangePassword: true,
     });
     createdUserIds.push(emp1.id);
 
@@ -395,6 +420,13 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
     const translationDoc = docs!.find((d) => d.needs_translation)!;
     const regularDocs = docs!.filter((d) => !d.needs_translation);
 
+    // Forbidden: missing -> received without an original file
+    const { error: noFileRecErr } = await emp1.client
+      .from("student_documents")
+      .update({ status: "received" })
+      .eq("id", regularDocs[0].id);
+    expect(noFileRecErr).not.toBeNull();
+
     // Forbidden: missing -> validated
     const { error: skipToValErr } = await emp1.client
       .from("student_documents")
@@ -402,20 +434,49 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
       .eq("id", regularDocs[0].id);
     expect(skipToValErr).not.toBeNull();
 
-    // Forbidden: received -> validated when needs_translation=true
-    await emp1.client
+    // Attach original file to translationDoc, then move to received
+    await attachFileRecord(emp1.client, {
+      studentId: student!.id,
+      docId: translationDoc.id,
+      uploadedBy: emp1.id,
+      kind: "original",
+    });
+
+    const { error: transRecErr } = await emp1.client
       .from("student_documents")
       .update({ status: "received" })
       .eq("id", translationDoc.id);
+    expect(transRecErr).toBeNull();
 
+    // Forbidden: received -> validated when needs_translation=true
     const { error: directValErr } = await emp1.client
       .from("student_documents")
       .update({ status: "validated" })
       .eq("id", translationDoc.id);
     expect(directValErr).not.toBeNull();
 
-    // Valid path for translation doc: received -> to_translate -> translated -> validated
-    for (const nextStatus of ["to_translate", "translated", "validated"] as const) {
+    // Move to to_translate, then verify to_translate -> translated fails without translation file
+    const { error: toTransErr } = await emp1.client
+      .from("student_documents")
+      .update({ status: "to_translate" })
+      .eq("id", translationDoc.id);
+    expect(toTransErr).toBeNull();
+
+    const { error: noTransFileErr } = await emp1.client
+      .from("student_documents")
+      .update({ status: "translated" })
+      .eq("id", translationDoc.id);
+    expect(noTransFileErr).not.toBeNull();
+
+    // Attach translation file, then translated -> validated succeeds
+    await attachFileRecord(emp1.client, {
+      studentId: student!.id,
+      docId: translationDoc.id,
+      uploadedBy: emp1.id,
+      kind: "translation",
+    });
+
+    for (const nextStatus of ["translated", "validated"] as const) {
       const { error } = await emp1.client
         .from("student_documents")
         .update({ status: nextStatus })
@@ -423,8 +484,14 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
       expect(error).toBeNull();
     }
 
-    // Validate all non-translation docs: missing -> received -> validated
+    // Validate all non-translation docs: attach original -> received -> validated
     for (const doc of regularDocs) {
+      await attachFileRecord(emp1.client, {
+        studentId: student!.id,
+        docId: doc.id,
+        uploadedBy: emp1.id,
+        kind: "original",
+      });
       await emp1.client
         .from("student_documents")
         .update({ status: "received" })
@@ -494,6 +561,12 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
       .select("id")
       .eq("student_id", compStu!.id);
     for (const d of compDocs!) {
+      await attachFileRecord(emp1.client, {
+        studentId: compStu!.id,
+        docId: d.id,
+        uploadedBy: emp1.id,
+        kind: "original",
+      });
       await emp1.client
         .from("student_documents")
         .update({ status: "received" })
@@ -655,5 +728,59 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
     expect(logErr).toBeNull();
     expect(logs!.length).toBeGreaterThan(0);
     expect(JSON.stringify(logs)).not.toContain("SECRET_PASSPORT_123");
+  }, 30000);
+
+  it("protects must_change_password and enforces log_activity() allow-list", async () => {
+    // Non-admin cannot update must_change_password directly
+    const { error: directPwdFlagErr } = await emp1.client
+      .from("profiles")
+      .update({ must_change_password: false })
+      .eq("id", emp1.id);
+    expect(directPwdFlagErr).not.toBeNull();
+
+    // complete_password_change() clears must_change_password for caller
+    const { error: completeErr } = await emp1.client.rpc(
+      "complete_password_change",
+    );
+    expect(completeErr).toBeNull();
+
+    const { data: profAfter } = await emp1.client
+      .from("profiles")
+      .select("must_change_password")
+      .eq("id", emp1.id)
+      .single();
+    expect(profAfter!.must_change_password).toBe(false);
+
+    // Direct INSERT into activity_log is denied for authenticated users
+    const { error: directInsertErr } = await emp1.client
+      .from("activity_log")
+      .insert({
+        actor_id: emp1.id,
+        action: "file_download",
+        entity: "document_files",
+      });
+    expect(directInsertErr).not.toBeNull();
+
+    // Disallowed action in log_activity() is rejected
+    const { error: badActionErr } = await emp1.client.rpc("log_activity", {
+      p_action: "arbitrary_fake_action",
+      p_entity: "students",
+    });
+    expect(badActionErr).not.toBeNull();
+
+    // Allow-listed action succeeds and records auth.uid() as actor_id
+    const { error: goodLogErr } = await emp1.client.rpc("log_activity", {
+      p_action: "file_download",
+      p_entity: "document_files",
+      p_details: { kind: "original" },
+    });
+    expect(goodLogErr).toBeNull();
+
+    const { data: dlLogs } = await adminUser.client
+      .from("activity_log")
+      .select("actor_id, action, entity")
+      .eq("actor_id", emp1.id)
+      .eq("action", "file_download");
+    expect(dlLogs!.length).toBeGreaterThanOrEqual(1);
   }, 30000);
 });

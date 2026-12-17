@@ -248,6 +248,9 @@ isOneToOne: false
             "can_edit_student":
 { Args: { "target_student_id": string }; Returns: boolean
                            },
+"complete_password_change":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -256,6 +259,9 @@ isOneToOne: false
                            },
 "is_valid_student_file_path":
 { Args: { "object_name": string }; Returns: boolean
+                           },
+"log_activity":
+{ Args: { "p_action": string,"p_details"?: Json,"p_entity": string,"p_entity_id"?: string }; Returns: undefined
                            },
 "normalize_search_text":
 { Args: { "input": string }; Returns: string
