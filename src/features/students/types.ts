@@ -78,16 +78,6 @@ export interface StudentListResult {
   currentUserId: string;
 }
 
-export interface StudentChecklistItem {
-  id: string;
-  documentTypeId: string;
-  documentName: string;
-  isRequired: boolean;
-  needsTranslation: boolean;
-  status: DocumentChecklistStatus;
-  rejectionReason: string | null;
-}
-
 export interface StudentDetail {
   id: string;
   firstName: string;
@@ -118,9 +108,6 @@ export interface StudentDetail {
   canEditRegisteredOn: boolean;
   isAdmin: boolean;
   isOwnStudent: boolean;
-  checklist: StudentChecklistItem[];
-  requiredCount: number;
-  validatedCount: number;
   staffMembers: StudentStaffOption[];
 }
 

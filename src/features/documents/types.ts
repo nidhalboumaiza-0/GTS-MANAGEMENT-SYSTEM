@@ -1,0 +1,87 @@
+export type DocumentChecklistStatus =
+  | "missing"
+  | "received"
+  | "to_translate"
+  | "translated"
+  | "validated"
+  | "rejected";
+
+export type DocumentFileKind = "original" | "translation";
+
+export type ChecklistTargetStatus = "validated" | "to_translate" | "rejected";
+
+export type StudentFileStatus = "open" | "completed" | "archived";
+
+export interface DocumentFileItem {
+  id: string;
+  studentDocumentId: string;
+  studentId: string;
+  kind: DocumentFileKind;
+  storagePath: string;
+  mimeType: string;
+  size: number;
+  uploadedById: string;
+  uploadedByName: string;
+  createdAt: string;
+}
+
+export interface ChecklistDocumentItem {
+  id: string;
+  studentId: string;
+  studentFileId?: string | null;
+  documentTypeId: string;
+  documentCode: string;
+  documentName: string;
+  isRequired: boolean;
+  needsTranslation: boolean;
+  status: DocumentChecklistStatus;
+  rejectionReason: string | null;
+  statusChangedAt: string;
+  note: string | null;
+  files: DocumentFileItem[];
+}
+
+export interface ChecklistGroup {
+  status: DocumentChecklistStatus;
+  items: ChecklistDocumentItem[];
+}
+
+export type DocumentActionErrorKey =
+  | "invalidInput"
+  | "forbiddenEdit"
+  | "notFound"
+  | "invalidTransition"
+  | "missingOriginalFile"
+  | "missingTranslationFile"
+  | "rejectionReasonRequired"
+  | "unsupportedFileType"
+  | "heicNotSupported"
+  | "fileTooLarge"
+  | "storageError"
+  | "actionFailed";
+
+export interface PrepareUploadResult {
+  ok?: boolean;
+  errorKey?: DocumentActionErrorKey;
+  signedUrl?: string;
+  storagePath?: string;
+}
+
+export interface FinalizeUploadResult {
+  ok?: boolean;
+  errorKey?: DocumentActionErrorKey;
+  fileId?: string;
+}
+
+export interface DocumentMutationResult {
+  ok?: boolean;
+  errorKey?: DocumentActionErrorKey;
+}
+
+export interface SignedAccessResult {
+  ok?: boolean;
+  errorKey?: DocumentActionErrorKey;
+  signedUrl?: string;
+  mimeType?: string;
+  fileName?: string;
+}

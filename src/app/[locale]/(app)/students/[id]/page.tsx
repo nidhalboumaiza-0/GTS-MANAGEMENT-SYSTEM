@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getActivityHistory } from "@/features/activity/queries";
+import { getStudentChecklist } from "@/features/documents/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -45,13 +46,17 @@ export default async function StudentDetailPage({
     toDate: typeof sp.to === "string" ? sp.to : "",
   };
 
-  const activityData = detail.isAdmin
-    ? await getActivityHistory(activeLocale, { ...activityFilters, limit: 50 })
-    : null;
+  const [checklist, activityData] = await Promise.all([
+    getStudentChecklist(activeLocale, detail.id),
+    detail.isAdmin
+      ? getActivityHistory(activeLocale, { ...activityFilters, limit: 50 })
+      : Promise.resolve(null),
+  ]);
 
   return (
     <StudentDetailView
       detail={detail}
+      checklist={checklist}
       initialTab={initialTab}
       activityData={activityData}
       activityFilters={activityFilters}

@@ -493,6 +493,8 @@
       "document_updated": "{actor} updated {document} of {student}",
       "document_file_uploaded": "{actor} uploaded {kind} file for {document} of {student}",
       "document_file_deleted": "{actor} removed {kind} file for {document} of {student}",
+      "file_download": "{actor} downloaded {kind} file for {document} of {student}",
+      "file_view": "{actor} previewed {kind} file for {document} of {student}",
       "student_created": "{actor} registered {student}",
       "student_updated": "{actor} updated {student}",
       "student_reassigned": "{actor} reassigned {student}",
@@ -907,6 +909,94 @@
       "title": "Unable to load students",
       "description": "An error occurred while loading student data.",
       "retry": "Try again"
+    }
+  },
+  "documents": {
+    "checklist": {
+      "title": "Document checklist",
+      "progressLabel": "Validated required documents",
+      "emptyTitle": "No required documents",
+      "emptyDescription": "No documents are currently configured for this dossier.",
+      "missingSummary": "{count} missing document(s)",
+      "sinceDate": "Since {date}",
+      "rejectionReasonLabel": "Rejection reason"
+    },
+    "badges": {
+      "optional": "Optional",
+      "translationNeeded": "Translation required"
+    },
+    "files": {
+      "none": "No files uploaded yet.",
+      "fileLabel": "File {index}",
+      "unitKb": "KB",
+      "unitMb": "MB",
+      "kinds": {
+        "original": "Original files",
+        "translation": "Translation files"
+      }
+    },
+    "actions": {
+      "upload": "Upload",
+      "uploadOriginal": "Upload original",
+      "uploadTranslation": "Upload translation",
+      "takePhoto": "Take a photo",
+      "validate": "Validate",
+      "needsTranslation": "Needs translation",
+      "reject": "Reject",
+      "preview": "Preview",
+      "download": "Download",
+      "replace": "Replace",
+      "remove": "Remove",
+      "openInNewTab": "Open in new tab"
+    },
+    "upload": {
+      "pickerAria": "Upload files for {name}",
+      "cameraAria": "Take a photo for {name}",
+      "translationPickerAria": "Upload translation files for {name}",
+      "translationCameraAria": "Take a photo of translation for {name}",
+      "dropHint": "or drop PDF, JPG, or PNG (max 10 MB)",
+      "progressLabel": "Uploading {name} ({current}/{total})"
+    },
+    "hints": {
+      "translationRequiredBeforeValidate": "Upload a translation file before validating."
+    },
+    "dialogs": {
+      "reject": {
+        "title": "Reject {name}?",
+        "description": "Provide a clear reason so staff know what to re-upload.",
+        "reasonLabel": "Rejection reason",
+        "reasonPlaceholder": "For example: blurry scan, expired document, missing page...",
+        "confirm": "Reject document",
+        "submitting": "Saving..."
+      },
+      "remove": {
+        "title": "Remove this file?",
+        "description": "The file will be permanently deleted from Storage."
+      },
+      "preview": {
+        "title": "Document preview",
+        "description": "Short-lived signed preview link (60 seconds)."
+      }
+    },
+    "toasts": {
+      "uploadedTitle": "{count} file(s) uploaded",
+      "replacedTitle": "File replaced",
+      "removedTitle": "File removed",
+      "statusUpdatedTitle": "Document status updated"
+    },
+    "errors": {
+      "invalidInput": "Invalid request.",
+      "forbiddenEdit": "You can only edit documents on your own non-archived students.",
+      "notFound": "Document or file not found.",
+      "invalidTransition": "This status change is not allowed.",
+      "missingOriginalFile": "Upload at least one original file first.",
+      "missingTranslationFile": "Upload a translation file before validating this document.",
+      "rejectionReasonRequired": "A rejection reason is required.",
+      "unsupportedFileType": "Unsupported file type. Upload PDF, JPG, or PNG only.",
+      "heicNotSupported": "HEIC photos are not supported here: export them as JPG or PDF, or upload directly from the iPhone.",
+      "fileTooLarge": "File exceeds the 10 MB limit even after compression.",
+      "storageError": "Storage service error. Please try again.",
+      "actionFailed": "Unable to complete the action. Please try again."
     }
   }
 }

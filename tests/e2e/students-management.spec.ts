@@ -92,7 +92,7 @@ test.describe("Module 7: student management", () => {
       createdStudentIds.push(student1Id);
 
       await expect(page1.getByText(/Passeport expire dans moins de 6 mois/i)).toBeVisible();
-      await expect(page1.getByText("Diplôme de Licence")).toBeVisible();
+      await expect(page1.getByRole("heading", { name: "Diplôme de Licence" })).toBeVisible();
 
       // Verify in "Mes étudiants" and filtered by sidebar country France
       await page1.goto("/fr/students?tab=mine");
@@ -120,7 +120,9 @@ test.describe("Module 7: student management", () => {
       await page2.waitForURL("**/fr");
 
       await page2.goto(`/fr/students/${student1Id}`);
-      await expect(page2.getByText(/Lecture seule : ce dossier est assigné à un autre employé/i)).toBeVisible();
+      await expect(
+        page2.locator("#main-content").getByText(/Lecture seule : ce dossier est assigné à un autre employé/i),
+      ).toBeVisible();
       await expect(page2.getByRole("link", { name: "Modifier" })).toHaveCount(0);
 
       await page2.goto(`/fr/students/${student1Id}/edit`);

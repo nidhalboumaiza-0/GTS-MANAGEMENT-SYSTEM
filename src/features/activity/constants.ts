@@ -53,6 +53,8 @@ export const DEFAULT_FILTER_ACTIONS = [
   "document_status_changed",
   "document_file_uploaded",
   "document_file_deleted",
+  "file_download",
+  "file_view",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([

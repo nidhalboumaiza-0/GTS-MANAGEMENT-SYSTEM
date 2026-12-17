@@ -5,7 +5,6 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
 import { getPassportExpiryState, getTodayInTunis } from "./passport-expiry";
 import type {
-  StudentChecklistItem,
   StudentCountryOption,
   StudentDetail,
   StudentFormOptions,
@@ -178,26 +177,12 @@ export async function getStudentsList(
   return { items, totalCount, page, pageSize: PAGE_SIZE, totalPages: Math.max(1, Math.ceil(totalCount / PAGE_SIZE)), tab, activeCountry, staffMembers: isAdmin ? maps.staffMembers : [], isAdmin, currentUserId: session.user.id };
 }
 
-function buildChecklistItems(
-  docs: Array<{ id: string; document_type_id: string; is_required: boolean; needs_translation: boolean; status: StudentChecklistItem["status"]; rejection_reason: string | null }>,
-  docTypes: Array<{ id: string; name_fr: string; name_en: string; name_ar: string; sort_order: number }>,
-  col: "name_fr" | "name_en" | "name_ar",
-): StudentChecklistItem[] {
-  const map = new Map(docTypes.map((dt) => [dt.id, dt]));
-  return docs
-    .map((d) => ({ id: d.id, documentTypeId: d.document_type_id, documentName: map.get(d.document_type_id)?.[col] ?? "", sortOrder: map.get(d.document_type_id)?.sort_order ?? 0, isRequired: d.is_required, needsTranslation: d.needs_translation, status: d.status, rejectionReason: d.rejection_reason }))
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map(({ sortOrder: _order, ...item }) => { void _order; return item; });
-}
-
 function assembleStudentDetail(
   s: StudentRow,
-  checklist: StudentChecklistItem[],
   maps: ListMaps,
   meta: { warningMonths: number; userId: string; isAdmin: boolean },
 ): StudentDetail {
   const country = maps.countryById.get(s.country_id);
-  const requiredDocs = checklist.filter((i) => i.isRequired);
   const isOwnStudent = s.assigned_to === meta.userId;
 
   return {
@@ -208,8 +193,7 @@ function assembleStudentDetail(
     levelId: s.level_id, levelName: maps.levelById.get(s.level_id) ?? "", status: s.status, registeredOn: s.registered_on, note: s.note,
     assignedToId: s.assigned_to, assignedToName: maps.profileById.get(s.assigned_to) ?? "", createdByName: maps.profileById.get(s.created_by) ?? "",
     createdAt: s.created_at, updatedAt: s.updated_at, canEdit: meta.isAdmin || (isOwnStudent && s.status !== "archived"),
-    canEditRegisteredOn: meta.isAdmin, isAdmin: meta.isAdmin, isOwnStudent, checklist, requiredCount: requiredDocs.length,
-    validatedCount: requiredDocs.filter((i) => i.status === "validated").length,
+    canEditRegisteredOn: meta.isAdmin, isAdmin: meta.isAdmin, isOwnStudent,
     staffMembers: meta.isAdmin ? maps.staffMembers : [],
   };
 }
@@ -220,16 +204,13 @@ export async function getStudentDetail(locale: AppLocale, studentId: string): Pr
 
   const isAdmin = session.profile.role === "admin";
   const col = localeNameCol(locale);
-  const [studentRes, docsRes, docTypesRes, refBundle] = await Promise.all([
+  const [studentRes, refBundle] = await Promise.all([
     session.supabase.from("students").select("*").eq("id", studentId).maybeSingle(),
-    session.supabase.from("student_documents").select("id, document_type_id, is_required, needs_translation, status, rejection_reason").eq("student_id", studentId),
-    session.supabase.from("document_types").select("id, name_fr, name_en, name_ar, sort_order").order("sort_order", { ascending: true }),
     fetchListReferenceBundle(session.supabase),
   ]);
 
   if (studentRes.error || !studentRes.data) return null;
   const [countriesRes, levelsRes, profilesRes, warningMonths] = refBundle;
-  const checklist = buildChecklistItems(docsRes.data ?? [], docTypesRes.data ?? [], col);
   const maps = buildLookupMaps(countriesRes.data ?? [], levelsRes.data ?? [], profilesRes.data ?? [], col);
-  return assembleStudentDetail(studentRes.data, checklist, maps, { warningMonths, userId: session.user.id, isAdmin });
+  return assembleStudentDetail(studentRes.data, maps, { warningMonths, userId: session.user.id, isAdmin });
 }

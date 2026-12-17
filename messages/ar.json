@@ -493,6 +493,8 @@
       "document_updated": "حدّث {actor} {document} للطالب {student}",
       "document_file_uploaded": "رفع {actor} ملفاً ({kind}) لوثيقة {document} للطالب {student}",
       "document_file_deleted": "حذف {actor} ملفاً ({kind}) لوثيقة {document} للطالب {student}",
+      "file_download": "قام {actor} بتنزيل ملف ({kind}) لوثيقة {document} للطالب {student}",
+      "file_view": "قام {actor} بمعاينة ملف ({kind}) لوثيقة {document} للطالب {student}",
       "student_created": "سجّل {actor} الطالب {student}",
       "student_updated": "عدّل {actor} ملف الطالب {student}",
       "student_reassigned": "أعاد {actor} إسناد الطالب {student}",
@@ -907,6 +909,94 @@
       "title": "تعذّر تحميل الطلبة",
       "description": "حدث خطأ أثناء تحميل بيانات الطلبة.",
       "retry": "إعادة المحاولة"
+    }
+  },
+  "documents": {
+    "checklist": {
+      "title": "قائمة الوثائق",
+      "progressLabel": "الوثائق المطلوبة المصادق عليها",
+      "emptyTitle": "لا توجد وثائق مطلوبة",
+      "emptyDescription": "لم يتم تحديد وثائق لهذا الملف حالياً.",
+      "missingSummary": "{count} وثيقة ناقصة",
+      "sinceDate": "منذ {date}",
+      "rejectionReasonLabel": "سبب الرفض"
+    },
+    "badges": {
+      "optional": "اختياري",
+      "translationNeeded": "يتطلب ترجمة"
+    },
+    "files": {
+      "none": "لم يتم رفع أي ملف بعد.",
+      "fileLabel": "ملف {index}",
+      "unitKb": "ك.ب",
+      "unitMb": "م.ب",
+      "kinds": {
+        "original": "الملفات الأصلية",
+        "translation": "ملفات الترجمة"
+      }
+    },
+    "actions": {
+      "upload": "رفع ملف",
+      "uploadOriginal": "رفع الأصل",
+      "uploadTranslation": "رفع الترجمة",
+      "takePhoto": "التقاط صورة",
+      "validate": "مصادقة",
+      "needsTranslation": "يحتاج ترجمة",
+      "reject": "رفض",
+      "preview": "معاينة",
+      "download": "تنزيل",
+      "replace": "استبدال",
+      "remove": "حذف",
+      "openInNewTab": "فتح في تبويب جديد"
+    },
+    "upload": {
+      "pickerAria": "رفع ملفات لـ {name}",
+      "cameraAria": "التقاط صورة لـ {name}",
+      "translationPickerAria": "رفع ملفات الترجمة لـ {name}",
+      "translationCameraAria": "التقاط صورة للترجمة لـ {name}",
+      "dropHint": "أو اسحب PDF أو JPG أو PNG هنا (بحد أقصى 10 م.ب)",
+      "progressLabel": "جاري رفع {name} ({current}/{total})"
+    },
+    "hints": {
+      "translationRequiredBeforeValidate": "يرجى رفع ملف الترجمة قبل المصادقة."
+    },
+    "dialogs": {
+      "reject": {
+        "title": "رفض {name}؟",
+        "description": "اذكر سبباً واضحاً لمعرفة ما يجب إعادة رفعه.",
+        "reasonLabel": "سبب الرفض",
+        "reasonPlaceholder": "مثال: صورة غير واضحة، وثيقة منتهية الصلاحية، صفحة ناقصة...",
+        "confirm": "تأكيد الرفض",
+        "submitting": "جاري الحفظ..."
+      },
+      "remove": {
+        "title": "حذف هذا الملف؟",
+        "description": "سيتم حذف الملف نهائياً من التخزين."
+      },
+      "preview": {
+        "title": "معاينة الوثيقة",
+        "description": "رابط معاينة مؤقت صالح لمدة 60 ثانية."
+      }
+    },
+    "toasts": {
+      "uploadedTitle": "تم رفع {count} ملف(ات)",
+      "replacedTitle": "تم استبدال الملف",
+      "removedTitle": "تم حذف الملف",
+      "statusUpdatedTitle": "تم تحديث حالة الوثيقة"
+    },
+    "errors": {
+      "invalidInput": "طلب غير صالح.",
+      "forbiddenEdit": "يمكنك تعديل وثائق طلبتك غير المؤرشفة فقط.",
+      "notFound": "الوثيقة أو الملف غير موجود.",
+      "invalidTransition": "تغيير الحالة هذا غير مسموح به.",
+      "missingOriginalFile": "يرجى رفع ملف أصلي واحد على الأقل أولاً.",
+      "missingTranslationFile": "يرجى رفع ملف الترجمة قبل المصادقة على هذه الوثيقة.",
+      "rejectionReasonRequired": "سبب الرفض مطلوب.",
+      "unsupportedFileType": "صيغة غير مدعومة. استخدم PDF أو JPG أو PNG فقط.",
+      "heicNotSupported": "صور HEIC غير مدعومة هنا: قم بتصديرها بصيغة JPG أو PDF، أو ارفعها مباشرة من الآيفون.",
+      "fileTooLarge": "حجم الملف يتجاوز حد 10 م.ب حتى بعد الضغط.",
+      "storageError": "خطأ في خدمة التخزين. يرجى المحاولة مرة أخرى.",
+      "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى."
     }
   }
 }

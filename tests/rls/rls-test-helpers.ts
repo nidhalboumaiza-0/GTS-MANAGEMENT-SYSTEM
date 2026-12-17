@@ -145,11 +145,21 @@ async function createStaffUser(
   }
 
   const client = createAnonClient();
-  const { error: signInErr } = await client.auth.signInWithPassword({
-    email: opts.email,
-    password: opts.password,
-  });
+  let signInErr: { message: string } | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const res = await client.auth.signInWithPassword({
+      email: opts.email,
+      password: opts.password,
+    });
+    signInErr = res.error;
+    if (!signInErr) break;
+    if (!signInErr.message.toLowerCase().includes("rate limit") || attempt === 2) {
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
   if (signInErr) {
+    await adminClient.auth.admin.deleteUser(userId);
     throw new Error(`Failed signing in ${opts.email}: ${signInErr.message}`);
   }
 
@@ -162,42 +172,18 @@ export async function setupRlsContext(tag: string): Promise<RlsTestContext> {
   const adminService = createAdminServiceClient();
   const createdUserIds: string[] = [];
 
-  const adminUser = await createStaffUser(adminService, {
-    email: `rls-${tag}-admin-${runId}@example.com`,
-    password: testPassword,
-    fullName: "Test Admin",
-    role: "admin",
-    isActive: true,
-  });
-  createdUserIds.push(adminUser.id);
-
-  const emp1 = await createStaffUser(adminService, {
-    email: `rls-${tag}-emp1-${runId}@example.com`,
-    password: testPassword,
-    fullName: "Test Employee 1",
-    role: "employee",
-    isActive: true,
-    mustChangePassword: true,
-  });
-  createdUserIds.push(emp1.id);
-
-  const emp2 = await createStaffUser(adminService, {
-    email: `rls-${tag}-emp2-${runId}@example.com`,
-    password: testPassword,
-    fullName: "Test Employee 2",
-    role: "employee",
-    isActive: true,
-  });
-  createdUserIds.push(emp2.id);
-
-  const disabledEmp = await createStaffUser(adminService, {
-    email: `rls-${tag}-disabled-${runId}@example.com`,
-    password: testPassword,
-    fullName: "Test Disabled Employee",
-    role: "employee",
-    isActive: false,
-  });
-  createdUserIds.push(disabledEmp.id);
+  const staffSpecs = [
+    { key: "admin", email: `rls-${tag}-admin-${runId}@example.com`, fullName: "Test Admin", role: "admin" as const, isActive: true },
+    { key: "emp1", email: `rls-${tag}-emp1-${runId}@example.com`, fullName: "Test Employee 1", role: "employee" as const, isActive: true, mustChangePassword: true },
+    { key: "emp2", email: `rls-${tag}-emp2-${runId}@example.com`, fullName: "Test Employee 2", role: "employee" as const, isActive: true },
+    { key: "disabled", email: `rls-${tag}-disabled-${runId}@example.com`, fullName: "Test Disabled Employee", role: "employee" as const, isActive: false },
+  ];
+  const handles: Record<string, RlsStaffHandle> = {};
+  for (const spec of staffSpecs) {
+    const handle = await createStaffUser(adminService, { ...spec, password: testPassword });
+    handles[spec.key] = handle;
+    createdUserIds.push(handle.id);
+  }
 
   const [{ data: countries }, { data: levels }] = await Promise.all([
     adminService.from("countries").select("id, code"),
@@ -205,21 +191,13 @@ export async function setupRlsContext(tag: string): Promise<RlsTestContext> {
   ]);
 
   return {
-    runId,
-    adminService,
-    adminUser,
-    emp1,
-    emp2,
-    disabledEmp,
+    runId, adminService,
+    adminUser: handles.admin, emp1: handles.emp1, emp2: handles.emp2, disabledEmp: handles.disabled,
     franceId: countries?.find((c) => c.code === "fr")?.id ?? "",
     swissId: countries?.find((c) => c.code === "ch")?.id ?? "",
     licenceId: levels?.find((l) => l.code === "licence")?.id ?? "",
     masterId: levels?.find((l) => l.code === "master")?.id ?? "",
-    createdUserIds,
-    createdStudentIds: [],
-    createdStoragePaths: [],
-    tempDocTypeId: null,
-    tempRequirementId: null,
+    createdUserIds, createdStudentIds: [], createdStoragePaths: [], tempDocTypeId: null, tempRequirementId: null,
   };
 }
 

@@ -21,13 +21,13 @@ import { CountryLabel } from "@/components/ui/country-flag";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { ActivityHistoryPanel, type ActivityHistoryResult } from "@/features/activity";
+import { DocumentChecklist, type ChecklistDocumentItem } from "@/features/documents";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setArchiveStudentAction } from "../admin-actions";
 import type { StudentDetail } from "../types";
 import { PassportExpiryBadge } from "./passport-expiry-badge";
 import { DeleteStudentDialog, ReassignStudentsDialog } from "./student-admin-dialogs";
-import { StudentChecklistSummary } from "./student-checklist-summary";
 
 function DetailField({ label, value, dir }: { label: string; value: string | null | undefined; dir?: "ltr" | "rtl" }) {
   const t = useTranslations("students");
@@ -137,7 +137,7 @@ function StudentHeaderCard({ detail, onOpenReassign, onOpenArchive, onOpenDelete
   );
 }
 
-function StudentDetailTabs({ detail, initialTab, activityData, activityFilters }: { detail: StudentDetail; initialTab: "overview" | "history"; activityData: ActivityHistoryResult | null; activityFilters: { action: string; studentId: string; fromDate: string; toDate: string } }) {
+function StudentDetailTabs({ detail, checklist, initialTab, activityData, activityFilters }: { detail: StudentDetail; checklist: ChecklistDocumentItem[]; initialTab: "overview" | "history"; activityData: ActivityHistoryResult | null; activityFilters: { action: string; studentId: string; fromDate: string; toDate: string } }) {
   const t = useTranslations("students");
   const showHistory = detail.isAdmin && activityData !== null;
   return (
@@ -148,7 +148,14 @@ function StudentDetailTabs({ detail, initialTab, activityData, activityFilters }
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <StudentInfoGrid detail={detail} />
-        <StudentChecklistSummary checklist={detail.checklist} requiredCount={detail.requiredCount} validatedCount={detail.validatedCount} />
+        <DocumentChecklist
+          title={t("detail.checklist.title")}
+          items={checklist}
+          fileStatus={detail.status}
+          canEdit={detail.canEdit}
+          emptyTitle={t("detail.checklist.emptyTitle")}
+          emptyDescription={t("detail.checklist.emptyDescription")}
+        />
       </TabsContent>
       {showHistory ? (
         <TabsContent value="history">
@@ -159,7 +166,7 @@ function StudentDetailTabs({ detail, initialTab, activityData, activityFilters }
   );
 }
 
-export function StudentDetailView({ detail, initialTab, activityData, activityFilters }: { detail: StudentDetail; initialTab: "overview" | "history"; activityData: ActivityHistoryResult | null; activityFilters: { action: string; studentId: string; fromDate: string; toDate: string } }) {
+export function StudentDetailView({ detail, checklist, initialTab, activityData, activityFilters }: { detail: StudentDetail; checklist: ChecklistDocumentItem[]; initialTab: "overview" | "history"; activityData: ActivityHistoryResult | null; activityFilters: { action: string; studentId: string; fromDate: string; toDate: string } }) {
   const t = useTranslations("students");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
@@ -190,7 +197,7 @@ export function StudentDetailView({ detail, initialTab, activityData, activityFi
         </div>
       ) : null}
       <StudentHeaderCard detail={detail} onOpenReassign={() => setDialog("reassign")} onOpenArchive={() => setDialog("archive")} onOpenDelete={() => setDialog("delete")} />
-      <StudentDetailTabs detail={detail} initialTab={initialTab} activityData={activityData} activityFilters={activityFilters} />
+      <StudentDetailTabs detail={detail} checklist={checklist} initialTab={initialTab} activityData={activityData} activityFilters={activityFilters} />
       {detail.isAdmin ? (
         <>
           <ReassignStudentsDialog open={dialog === "reassign"} studentIds={[detail.id]} staffMembers={detail.staffMembers} defaultAssigneeId={detail.assignedToId} onOpenChange={(o) => setDialog(o ? "reassign" : null)} />

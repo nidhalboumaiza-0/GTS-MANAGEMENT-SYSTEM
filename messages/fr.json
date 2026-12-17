@@ -493,6 +493,8 @@
       "document_updated": "{actor} a mis à jour {document} de {student}",
       "document_file_uploaded": "{actor} a téléversé un fichier ({kind}) pour {document} de {student}",
       "document_file_deleted": "{actor} a supprimé un fichier ({kind}) pour {document} de {student}",
+      "file_download": "{actor} a téléchargé le fichier ({kind}) pour {document} de {student}",
+      "file_view": "{actor} a consulté le fichier ({kind}) pour {document} de {student}",
       "student_created": "{actor} a inscrit {student}",
       "student_updated": "{actor} a modifié {student}",
       "student_reassigned": "{actor} a réassigné {student}",
@@ -907,6 +909,94 @@
       "title": "Impossible de charger les étudiants",
       "description": "Une erreur est survenue lors du chargement des dossiers étudiants.",
       "retry": "Réessayer"
+    }
+  },
+  "documents": {
+    "checklist": {
+      "title": "Liste des documents",
+      "progressLabel": "Documents requis validés",
+      "emptyTitle": "Aucun document requis",
+      "emptyDescription": "Aucun document n'est actuellement configuré pour ce dossier.",
+      "missingSummary": "{count} document(s) manquant(s)",
+      "sinceDate": "Depuis le {date}",
+      "rejectionReasonLabel": "Motif de refus"
+    },
+    "badges": {
+      "optional": "Optionnel",
+      "translationNeeded": "Traduction requise"
+    },
+    "files": {
+      "none": "Aucun fichier téléversé pour le moment.",
+      "fileLabel": "Fichier {index}",
+      "unitKb": "Ko",
+      "unitMb": "Mo",
+      "kinds": {
+        "original": "Fichiers originaux",
+        "translation": "Fichiers de traduction"
+      }
+    },
+    "actions": {
+      "upload": "Téléverser",
+      "uploadOriginal": "Téléverser l'original",
+      "uploadTranslation": "Téléverser la traduction",
+      "takePhoto": "Prendre une photo",
+      "validate": "Valider",
+      "needsTranslation": "À traduire",
+      "reject": "Refuser",
+      "preview": "Aperçu",
+      "download": "Télécharger",
+      "replace": "Remplacer",
+      "remove": "Supprimer",
+      "openInNewTab": "Ouvrir dans un nouvel onglet"
+    },
+    "upload": {
+      "pickerAria": "Téléverser des fichiers pour {name}",
+      "cameraAria": "Prendre une photo pour {name}",
+      "translationPickerAria": "Téléverser des traductions pour {name}",
+      "translationCameraAria": "Prendre une photo de la traduction pour {name}",
+      "dropHint": "ou déposez PDF, JPG ou PNG (10 Mo max)",
+      "progressLabel": "Envoi de {name} ({current}/{total})"
+    },
+    "hints": {
+      "translationRequiredBeforeValidate": "Téléversez d'abord une traduction pour valider ce document."
+    },
+    "dialogs": {
+      "reject": {
+        "title": "Refuser {name} ?",
+        "description": "Indiquez un motif précis pour savoir quel document renvoyer.",
+        "reasonLabel": "Motif du refus",
+        "reasonPlaceholder": "Ex. : scan flou, passeport expiré, page manquante...",
+        "confirm": "Confirmer le refus",
+        "submitting": "Enregistrement..."
+      },
+      "remove": {
+        "title": "Supprimer ce fichier ?",
+        "description": "Le fichier sera supprimé définitivement du stockage."
+      },
+      "preview": {
+        "title": "Aperçu du document",
+        "description": "Lien signé temporaire valable 60 secondes."
+      }
+    },
+    "toasts": {
+      "uploadedTitle": "{count} fichier(s) téléversé(s)",
+      "replacedTitle": "Fichier remplacé",
+      "removedTitle": "Fichier supprimé",
+      "statusUpdatedTitle": "Statut du document mis à jour"
+    },
+    "errors": {
+      "invalidInput": "Requête invalide.",
+      "forbiddenEdit": "Vous ne pouvez modifier que les documents de vos propres étudiants non archivés.",
+      "notFound": "Document ou fichier introuvable.",
+      "invalidTransition": "Ce changement de statut n'est pas autorisé.",
+      "missingOriginalFile": "Téléversez d'abord au moins un fichier original.",
+      "missingTranslationFile": "Téléversez un fichier de traduction avant de valider ce document.",
+      "rejectionReasonRequired": "Le motif de refus est obligatoire.",
+      "unsupportedFileType": "Format non pris en charge. Utilisez uniquement PDF, JPG ou PNG.",
+      "heicNotSupported": "Les photos HEIC ne sont pas prises en charge ici : exportez-les en JPG ou PDF, ou téléversez directement depuis l'iPhone.",
+      "fileTooLarge": "Le fichier dépasse la limite de 10 Mo même après compression.",
+      "storageError": "Erreur du service de stockage. Veuillez réessayer.",
+      "actionFailed": "Impossible de terminer l'action. Veuillez réessayer."
     }
   }
 }

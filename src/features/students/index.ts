@@ -20,7 +20,6 @@ export { isValidStudentPhone, normalizeStudentPhone } from "./phone-utils";
 export type {
   DuplicateStudentMatch,
   PassportExpiryState,
-  StudentChecklistItem,
   StudentCountryOption,
   StudentDetail,
   StudentDuplicateReason,
