@@ -249,7 +249,7 @@ isOneToOne: false
 { Args: { "target_student_id": string }; Returns: boolean
                            },
 "complete_password_change":
-{ Args: Record<PropertyKey, never>; Returns: undefined
+{ Args: { "target_user_id": string }; Returns: undefined
                            },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean

@@ -738,9 +738,24 @@ describe("Module 3: RLS, triggers, and Storage policies", () => {
       .eq("id", emp1.id);
     expect(directPwdFlagErr).not.toBeNull();
 
-    // complete_password_change() clears must_change_password for caller
-    const { error: completeErr } = await emp1.client.rpc(
+    // Direct RPC call by authenticated user must fail (revoked from authenticated and anon)
+    const { error: directRpcErr } = await emp1.client.rpc(
       "complete_password_change",
+      { target_user_id: emp1.id },
+    );
+    expect(directRpcErr).not.toBeNull();
+
+    const { data: profStillPending } = await emp1.client
+      .from("profiles")
+      .select("must_change_password")
+      .eq("id", emp1.id)
+      .single();
+    expect(profStillPending!.must_change_password).toBe(true);
+
+    // Server-only admin call clears must_change_password after password update
+    const { error: completeErr } = await adminService.rpc(
+      "complete_password_change",
+      { target_user_id: emp1.id },
     );
     expect(completeErr).toBeNull();
 

@@ -3,6 +3,7 @@
 import { redirect } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   changePasswordSchema,
@@ -87,8 +88,10 @@ export async function changePasswordAction(
     return { errorKey: "passwordUpdateFailed" };
   }
 
-  const { error: rpcError } = await session.supabase.rpc(
+  const adminClient = createAdminClient();
+  const { error: rpcError } = await adminClient.rpc(
     "complete_password_change",
+    { target_user_id: session.user.id },
   );
 
   if (rpcError) {

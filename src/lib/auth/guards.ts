@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getLocale } from "next-intl/server";
 import { forbidden } from "next/navigation";
@@ -53,30 +54,32 @@ async function safeSignOut(
   }
 }
 
-export async function getStaffSession(): Promise<StaffSession | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
+export const getStaffSession = cache(
+  async (): Promise<StaffSession | null> => {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
 
-  if (userError || !user) {
-    return null;
-  }
+    if (userError || !user) {
+      return null;
+    }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("id, full_name, role, is_active, must_change_password")
-    .eq("id", user.id)
-    .maybeSingle();
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, full_name, role, is_active, must_change_password")
+      .eq("id", user.id)
+      .maybeSingle();
 
-  if (profileError || !profile || !profile.is_active) {
-    await safeSignOut(supabase);
-    return null;
-  }
+    if (profileError || !profile || !profile.is_active) {
+      await safeSignOut(supabase);
+      return null;
+    }
 
-  return { user, profile, supabase };
-}
+    return { user, profile, supabase };
+  },
+);
 
 export interface GuardOptions {
   locale?: AppLocale;
