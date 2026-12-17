@@ -18,7 +18,7 @@ Version 2, 17 December 2026.
 
 ## A1. Goal
 
-An internal web app for a Tunisian agency that helps students study abroad (France, Spain, Italy, Romania, Switzerland, and any country the director adds). It replaces paper files. Staff register students, store their documents, see what is missing, track the universities each student applied to (fees, dates, documents sent), follow emails from universities and get help drafting replies. **Students do not log in.**
+An internal web app for a Tunisian agency that helps students study abroad (France, Germany, Spain, Italy, Portugal, Romania, Switzerland, and any country the director adds). It replaces paper files. Staff register students, store their documents, see what is missing, track the universities each student applied to (fees, dates, documents sent), explore and learn about the universities of each country through a built-in **University Explorer**, follow emails from universities and get help drafting replies. **Students do not log in.**
 
 ## A2. Roles
 
@@ -37,7 +37,9 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 | Correct a student's notes | All students | Own students only |
 | Add and edit a student's applications | All students | Own students only |
 | Add universities to the catalog and edit them | Yes | Yes |
-| Deactivate or merge universities and programs, manage fields of study | Yes | No |
+| Browse the University Explorer, save favourites, compare universities | Yes | Yes |
+| Deactivate or merge universities and programs, manage fields of study, import or update the universities file | Yes | No |
+| Report outdated information on a university | Yes | Yes |
 | Record a fee payment or a student reimbursement | Yes | Own students only |
 | Manage reply templates | Yes | No (uses them) |
 
@@ -70,10 +72,11 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 13. Accepted files: PDF, JPG, PNG (iPhone photos converted to JPEG), maximum 10 MB each, several files per document (front and back of an ID card). Large images are compressed in the browser.
 14. Permanent deletion (admin only) removes the database rows and the stored files.
 15. Each student can have several **applications**, one per university and program. An application records: university, program (faculty or specialty, from the catalog), the platform it went through if any (for example Campus France / Études en France, Universitaly, uni-assist), date applied (default today), expected fee (free, or amount + currency), the documents sent (ticked from a list, never typed), status (`preparing`, `submitted`, `accepted`, `refused`, `withdrawn`) and a note.
-16. Universities live in a shared **catalog**, so each one is typed only once: kind (university, school, or application platform such as Campus France), name, country, city, website, application portal link, usual fee (free or amount + currency), documents usually requested, email domains (for example `u-bordeaux.fr`), notes, and its **programs** (faculties and specialties: name, field of study such as Computer science or Medicine, level, teaching language, fee if different). Fields of study are a managed list with names in fr, en and ar. When an application is created, the fee and the requested documents are prefilled from the catalog, and the documents the student already has are ticked automatically. A university or program missing from the catalog is created inline from the application form. The catalog grows with every application, so it becomes the agency's own knowledge base.
+16. Universities live in a shared **catalog**, pre-filled from the agency's universities file (`universities_tunisian_students.json`: about 411 universities in France, Germany, Italy, Romania, Spain, Switzerland and Portugal, with levels, specialties, how to apply, language requirements and required documents per level, including doctorate). Each one is stored only once: kind (university, school, or application platform such as Campus France), name, country, city, website, application portal link, usual fee (free or amount + currency), documents usually requested, email domains (for example `u-bordeaux.fr`), notes, and its **programs** (faculties and specialties: name, field of study such as Computer science or Medicine, level, teaching language, fee if different). Fields of study are a managed list with names in fr, en and ar. When an application is created, the fee and the requested documents are prefilled from the catalog, and the documents the student already has are ticked automatically. A university or program missing from the catalog is created inline from the application form. The catalog grows with every application, so it becomes the agency's own knowledge base.
 17. Amounts are stored as integer minor units with an ISO currency code, using each currency's own number of decimals (2 for EUR, CHF, RON; 3 for TND); never as floating numbers.
 18. **Application fees are paid by the agency**, then charged to the student. Each paid fee records the amount, currency, date paid, who paid and an optional receipt file. The student reimburses the agency with one or more payments (amount, currency, date, note); one payment can cover several fees. Each student shows the total paid by the agency, the total received from the student and the balance still owed, per currency.
 19. **Every action is traced to the person who did it.** The activity log records who, when, what (action, student or item) and, for changes, the value before and after (sensitive values such as passport numbers are masked). It covers creating, editing, reassigning, archiving and deleting students; document uploads, downloads, removals and status changes; applications, fees and payments; configuration and staff changes; sign-in, sign-out and password changes. Nobody, not even the admin, can edit or delete log entries. The admin sees the full history of each employee and of each student, so a mistake can always be traced to its author.
+20. **University Explorer (learning space for staff).** Every staff member can browse countries, then universities, filter them by level (licence, master, doctorate), specialty, city or region and teaching language, open a university page with how to apply, the language requirement and the required documents for each level, compare universities and save favourites. The aim is that employees learn in their free time and can advise students confidently. Imported information is reference information: each university shows where it comes from and when it was last checked, warns that deadlines and fees change every year and must be confirmed on the official website, and has a "Report outdated information" button. Imported texts stay in their original language (English); a translation into French or Arabic is offered by the AI in Phase 2.
 
 ## A4. Student fields
 
@@ -82,6 +85,7 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 - Phone, personal email, postal address
 - Application email: the Gmail address used for applications and forwarded to the agency inbox (Phase 2). It can be the same as the personal email.
 - Passport number and passport expiry date (optional; warning when it expires within 6 months)
+- Desired field of study (optional, from the list of fields; used to suggest universities)
 - Destination country, level, responsible employee, `registered_on`, file status (`open`, `completed`, `archived`), free-text note
 
 ## A5. Screens
@@ -92,7 +96,13 @@ Staff:
 - Country pages, listed in the sidebar from the active countries
 - Add / edit student
 - Student file: information, checklist with progress, files, history (who did what on this student), **applications** (count, list, programs, fees paid by the agency, amount still owed by the student, status, link to each university's site), emails and notes (Phase 2), history
-- Universities catalog: search by name, country and field of study; university page with its programs and the agency's history (students who applied, results)
+- **University Explorer** (all staff):
+  - Home: one card per country (flag, name, number of universities, number offering a doctorate, most common specialties).
+  - Country page: universities as cards or a table, with filters that combine (level, specialty, city or region, doctorate yes or no, teaching language, "already used by the agency") and sorting; filters kept in the URL.
+  - University page: identity (city, region, website, contact), levels offered, specialties, one tab per level (Licence, Master, Doctorate) with how to apply, language requirement and required documents, the agency's history (students who applied, results), staff notes, source and last check date, "Report outdated information", "Start an application for a student".
+  - Specialty page: for example Computer science, the universities teaching it in every country, grouped by country.
+  - Compare: 2 or 3 universities side by side (levels, languages, documents, how to apply).
+  - Favourites: each employee's saved universities.
 - Global search in the header
 - Email digest (Phase 2)
 - Assistant: side panel on every page and a full page (Phase 2)
@@ -100,6 +110,10 @@ Staff:
 Admin only:
 - Dashboard, staff (each employee with a **History** tab showing everything they did), countries, levels, document types, requirements matrix, settings, activity log (filters by employee, student, action and date)
 - Unassigned emails and reply templates (Phase 2)
+
+**Countries always with their flag:** wherever a country appears (sidebar, country pages, pick-lists, student lists and cards, student file, applications, universities catalog, dashboard charts and filters), it is shown as **flag + name** in the current language. Flags are SVG images bundled with the app (emoji flags do not display on Windows), with the country name as text so the flag is never the only information.
+
+**Illustrations:** the app uses illustrations from Storyset (through the Storyset MCP available in Antigravity) to look friendly and professional, never to decorate dense work screens. One single Storyset style for the whole app, recoloured to the design system's colors. Used on: login and password pages, empty states (no student yet, no document, no application), error pages (403, 404, offline), success moments (file completed, application accepted) and first-use screens. SVG files kept in the project, optimised, small, decorative (empty alt) unless they carry meaning, never mirrored in RTL unless they show a direction. Free Storyset illustrations require attribution: an "Illustrations by Storyset" link on a Credits / About page and in the README.
 
 **Design quality:** every screen is designed with the UI UX Pro Max skill, follows one design system (`design-system/MASTER.md`), is clean and professional, and works on phone and desktop, in French, English and Arabic (RTL).
 
@@ -125,7 +139,7 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | Table | Main columns |
 |---|---|
 | `profiles` | id (= auth user), full_name, role (`admin`/`employee`), is_active, must_change_password |
-| `countries` | id, code, name_fr, name_en, name_ar, is_active, sort_order |
+| `countries` | id, code (ISO 3166-1 alpha-2, lowercase, used for the flag), name_fr, name_en, name_ar, is_active, sort_order |
 | `levels` | id, code, name_fr, name_en, name_ar, is_active, sort_order |
 | `document_types` | id, code, name_fr, name_en, name_ar, is_active |
 | `requirements` | country_id, level_id, document_type_id, needs_translation (unique on the three ids) |
@@ -134,10 +148,15 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `student_documents` | student_id, document_type_id (unique together), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
 | `document_files` | student_document_id, student_id, kind (`original`/`translation`), storage_path, mime_type, size, uploaded_by |
 | `activity_log` | actor_id, action, entity, entity_id, student_id (nullable), changes (before and after per field, sensitive values masked), details, created_at; append-only |
-| `study_fields` | code, name_fr, name_en, name_ar, is_active |
+| `study_fields` | code, name_fr, name_en, name_ar, parent_id (nullable, for grouping), is_active |
+| `study_field_aliases` | label (as written in the source file, unique), study_field_id |
 | `university_programs` | university_id, name, study_field_id, level_id, teaching_language, is_free, fee_amount, fee_currency, url, notes, is_active |
-| `universities` | kind (university, school, platform), name, country_id, city, website_url, application_url, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active, created_by |
+| `universities` | kind (university, school, platform), source_key (unique, for re-imports), name, country_id, region, contact_email, phone, accepts_tunisian, how_to_apply, language_requirement, teaching_languages (detected, editable), offers_doctorate, doctorate_how_to_apply, doctorate_language_requirement, required_documents (text per level: licence, master, doctorate), source, last_checked_at,  city, website_url, application_url, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active, created_by |
 | `university_document_types` | university_id, document_type_id, needs_translation |
+| `university_levels` | university_id, level_id |
+| `university_study_fields` | university_id, study_field_id, source_label |
+| `university_favourites` | university_id, user_id |
+| `university_reports` | university_id, reported_by, message, status (open, fixed, dismissed), handled_by |
 | `applications` | student_id, university_id, program_id (nullable), platform_id (nullable, a catalog entry of kind platform), applied_on, is_free, expected_fee_amount, expected_fee_currency, status, note, created_by (unique student + university + program, with NULLS NOT DISTINCT) |
 | `application_fees` | application_id, student_id, amount, currency, paid_on, paid_by, receipt_path, recorded_by |
 | `student_payments` | student_id, amount, currency, received_on, note, recorded_by |
@@ -210,6 +229,21 @@ The model remembers nothing by itself. For each question the server collects onl
 
 ---
 
+## A12. Code quality and maintainability
+
+The code must stay easy to read, change and extend for years, by a person or an AI agent who did not write it.
+
+- **Structure:** feature folders as in AGENTS.md. Each feature has a short `README.md` (what it does, its public functions, its tables) and exposes only its `index.ts`. Features never reach into each other's files.
+- **Size:** files about 200 lines, maximum 300; functions under 50 lines; components do one thing. A file that grows is split by responsibility, not by line count alone.
+- **Readability:** clear English names (`getStudentChecklist`, not `getData`), early returns, no nesting deeper than 3 levels, no magic numbers or strings (constants or tokens), comments only to explain why.
+- **One way to do each thing:** one data-fetching pattern, one form pattern, one error pattern, one way to log activity. New code copies the existing pattern instead of inventing another.
+- **Business rules in one place:** in the database (rules that must always hold) or in the feature's server code, never repeated in components.
+- **Enforced automatically:** ESLint rules for file length, function length, complexity, unused code and forbidden imports between features; Prettier for formatting; TypeScript strict. Lint must pass with zero warnings.
+- **Safe to change:** tests next to the rules they protect; a change to a rule changes its test. Every module report lists files over 250 lines and why.
+- **Refactoring:** when a module touches messy code, clean it in the same module and say so in the report. Never leave temporary code, commented-out code or TODOs without a reason and a module number.
+
+---
+
 # Part B: `AGENTS.md` (same text as the separate file)
 
 ````markdown
@@ -275,6 +309,9 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Database types generated with the Supabase CLI, never written by hand.
 - Every input validated on the server with Zod, even when validated in the browser.
 - Small components, clear names, no duplicated logic, no dead code.
+- Files: about 200 lines, never over 300 (ESLint enforces it); functions under 50 lines; one component per file. Split by responsibility before a file grows.
+- Readable first: early returns, no deep nesting, no magic numbers or strings, comments explain why, not what.
+- Leave code cleaner than you found it; follow `docs/SPEC.md` A12.
 
 ## Supabase and security
 - Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
@@ -304,6 +341,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Priority when advice conflicts: `docs/SPEC.md`, this file, `design-system/MASTER.md`, then the skill's general suggestions.
 - Colors, fonts and sizes from the skill go into `tokens.css`, never into components.
 - Do not install other skills without asking.
+- Illustrations come only from Storyset through its MCP, in the single style chosen in docs/SPEC.md A5, recoloured to the design tokens, with the Storyset attribution kept on the Credits page.
 
 ## Design tokens
 - All tokens are defined once in `src/styles/tokens.css` with Tailwind `@theme`.
@@ -445,13 +483,16 @@ Done when: a new employee must change the password at first login; a disabled em
 ```text
 Read AGENTS.md and docs/SPEC.md (A3).
 Task: admin configuration.
-- Manage countries, levels and document types (3 language names, order, activate/deactivate).
-- Add the level "Ingénieur / Engineering / هندسة" to the levels if it does not exist (migration or seed), so there are Licence, Master and Engineering.
+- First, code quality setup (A12) in its own commit "chore: code quality rules": add ESLint rules for max file length (warn at 250, error at 300 lines, excluding generated files such as database types), max function length (50), complexity, no unused code, and forbidden imports between features (only through index.ts). Run them on the whole project, fix what they find, add a short README.md to each existing feature, and set lint to fail on warnings.
+- CountryFlag component (and CountryLabel = flag + localised name), with SVG flags from a small open-source package such as country-flag-icons (approved dependency; check its current version and licence), same size and rounded corners everywhere, decorative for screen readers since the name is shown next to it. Use it in every place listed in A5 that already exists (sidebar, pick-lists, student lists) and in all later modules.
+- Illustrations (A5): choose one Storyset style with me (show 2 or 3 options first), recolour it to the design tokens, store the SVGs in public/illustrations/ (optimised), and add them to the existing login, change-password, 403 and 404 pages and to the EmptyState component. Add the Storyset attribution on a Credits page linked from the footer of the app shell, and in the README.
+- Manage countries, levels and document types (3 language names, order, activate/deactivate). Adding a country: pick it from the ISO list by typing its name; the code, the flag and the names in fr, en and ar are prefilled (editable). Never type a country code by hand.
+- Add the levels "Ingénieur / Engineering / هندسة" and "Doctorat / Doctorate / دكتوراه" if they do not exist, and the countries Germany (de) and Portugal (pt), with names in fr, en and ar (migration), so the agency's 7 countries and 4 levels exist.
 - Requirements matrix: choose country + level, tick required documents and "needs translation".
 - Copy requirements (rule 3): one country + level to another; one level to another in the same country; a whole country with all its levels; to several targets at once. Mode "add" or "replace". Before confirming, show a preview per target (documents added, removed, translation changes) and the number of open files affected. Done in one database transaction, recorded in activity_log.
 - Before any save, show how many open files will change.
 - Settings page for the Phase 1 settings.
-Done when: adding a country needs no code; copying Italy (all levels) to Romania in "replace" mode gives Romania exactly Italy's lists; "add" mode keeps the target's existing documents; open files get the new requirements, completed files do not.
+Done when: every country shows its flag and name in the three languages, on Windows too; adding a country takes one search and one click and needs no code; copying Italy (all levels) to Romania in "replace" mode gives Romania exactly Italy's lists; "add" mode keeps the target's existing documents; open files get the new requirements, completed files do not.
 ```
 
 ## Module 7: Students
@@ -459,7 +500,7 @@ Done when: adding a country needs no code; copying Italy (all levels) to Romania
 ```text
 Read AGENTS.md and docs/SPEC.md (A2, A3, A4).
 Task: student management.
-- Add and edit students with the fields of A4. registered_on defaults to today and can be typed at creation; the admin chooses the responsible employee when the admin creates a student.
+- Add and edit students with the fields of A4 (the desired field of study comes in Module 8B, when the list of fields exists; leave the column ready). registered_on defaults to today and can be typed at creation; the admin chooses the responsible employee when the admin creates a student.
 - Warn about possible duplicates (same email, phone, passport number or similar name).
 - Tabs "All" and "My students". Other employees' students are read-only for employees.
 - Admin: reassign, archive, unarchive, permanently delete (with confirmation, also deletes files).
@@ -480,24 +521,40 @@ Task: student file page.
 Done when: a download link stops working after expiry; a document that needs translation cannot be validated without a translation file; a rejected document reopens a completed file.
 ```
 
-## Module 8B: Universities and applications
+## Module 8B: University catalog and Explorer
+
+```text
+Read AGENTS.md and docs/SPEC.md (A2, A5 University Explorer, rules 16 and 20, A8).
+Task: import the universities file and build the University Explorer.
+- Move universities_tunisian_students.json from the project root to supabase/data/ and commit it.
+- Migrations and RLS for study_fields, study_field_aliases, universities, university_levels, university_study_fields, university_programs, university_document_types, university_favourites, university_reports (all active staff read; staff add and edit; admin deactivates, merges and imports; favourites are private to each user).
+- Study fields: the file has about 270 different specialty labels, many meaning the same thing ("Health" and "Health Sciences", "Sports" and "Sport Sciences"). Create a clean list of about 30 to 40 fields with names in fr, en and ar (grouped where useful), and map every label of the file to one field in study_field_aliases. Show me the mapping table in the report; unmapped labels are listed, never silently dropped.
+- Import script scripts/import-universities.ts (non-interactive, idempotent by source_key = country + name, safe to run again when the file is updated): creates or updates universities, their levels (Licence, Master, Doctorate), fields, how to apply, language requirements and required documents per level; detects teaching languages from the language requirement text (French, English, German, Italian, Spanish, Portuguese, Romanian), editable later; never deletes data added by staff; prints a summary (created, updated, unchanged, problems). Admin page "Import universities file" that runs the same logic from an uploaded file with a preview of the changes before applying.
+- Seed the application platforms (Campus France / Études en France for France, Universitaly for Italy, uni-assist for Germany) as entries of kind platform.
+- University Explorer screens from A5: countries home, country page with combined filters (level, field, city or region, doctorate, teaching language, already used by the agency) and sorting, university page with one tab per level, specialty page, compare (2 or 3), favourites. Flags on every country. Fast with 411 universities: server-side filtering and pagination, indexes on the filter columns.
+- On every university page: source, last check date, the warning that deadlines and fees change and must be confirmed on the official website (link), and "Report outdated information"; the admin sees open reports and marks them fixed.
+- Students: add the optional desired field of study to the student form.
+- Use the ui-ux-pro-max skill and an illustration for empty results; fewest clicks rule.
+- Tests: import idempotency (running it twice changes nothing), mapping coverage, filters, RLS.
+Done when: the 411 universities are imported in the development database with their levels and fields; running the import twice changes nothing; "Germany + Master + Computer science" and "France + Doctorate" return the right universities; every specialty label of the file is mapped or listed; lint, typecheck, test and build pass.
+```
+
+## Module 8C: Applications and fees
 
 ```text
 Read AGENTS.md and docs/SPEC.md (A2, rules 15 to 18, A8).
-Task: universities catalog and student applications.
-- Migrations and RLS for study_fields, universities, university_programs, university_document_types, applications, application_documents, application_fees, student_payments (A2: staff add and edit universities, admin deactivates and merges; applications follow the student's edit rights). Amounts as integer minor units + ISO currency.
-- Seed the main application platforms as catalog entries of kind platform (Campus France / Études en France for France, Universitaly for Italy), to be completed by the admin.
-- Seed study_fields with common fields (computer science, engineering, medicine, pharmacy, business, law, languages, architecture...) in fr, en and ar; the admin can add more.
-- Universities catalog page: search by name, country, city and field of study; create and edit (name, country, city, website, application portal link, usual fee or free, documents usually requested as checkboxes, email domains, notes) and its programs (name, field of study, level, language, fee if different). University page shows its programs and the agency's history: how many students applied, accepted, refused. Warn about duplicates (similar name in the same country). Admin can merge two universities or two programs.
+Task: student applications and fees, using the catalog of Module 8B.
+- Migrations and RLS for applications, application_documents, application_fees, student_payments (applications follow the student's edit rights). Amounts as integer minor units + ISO currency.
 - Student file, "Applications" tab: count of applications, list with university, program, date, fee (or "free"), paid or not, status, number of documents sent, and buttons to open the university website and application portal.
-- New application in as few steps as possible: one autocomplete field for the university (filtered on the student's country first), then its programs filtered on the student's level; if missing, "create university" or "create program" inline in a small dialog without leaving the form. Date defaults to today. Fee, currency and requested documents are prefilled from the catalog. Documents the student already has are ticked automatically; the employee only ticks or unticks. Saving with Enter works.
+- New application in as few steps as possible, with cascading choices: country (the student's by default) → level (the student's) → field of study (the student's desired field by default) → university, filtered by these choices, with a short preview of the university (how to apply, language requirement, required documents for that level). Then its programs; if missing, "create university" or "create program" inline in a small dialog without leaving the form. Date defaults to today. Fee, currency and requested documents are prefilled from the catalog. Documents the student already has are ticked automatically; the employee only ticks or unticks. Saving with Enter works.
+- "Suggested universities" on the student file: universities matching the student's country, level and desired field, those already used by the agency first.
 - "Same as previous application" shortcut that copies the documents sent from the student's last application.
 - Change status in one click from the list.
 - Fees (rule 18): "Mark as paid by the agency" in one click (amount prefilled from the expected fee, date today, optional receipt upload to Storage at {student_id}/fees/{application_fee_id}/{uuid}.{ext}, with matching Storage policies). "Record a payment from the student" (amount prefilled with the balance owed, date today). Per student: total paid by the agency, total received, balance owed, per currency.
 - Permanently deleting a student also deletes its applications, fees, payments and receipt files.
 - Log creations, status changes and fee changes in activity_log.
-- Tests: RLS, the prefill, the inline creation, the totals.
-Done when: creating an application for a university already in the catalog takes at most 3 clicks plus the university name; a new university or program created inline is available for the next student; paid, received and owed totals per currency are correct (including TND with 3 decimals); lint, typecheck, test and build pass.
+- Tests: RLS, the cascading filters, the prefill, the inline creation, the totals.
+Done when: creating an application for a university already in the catalog takes at most 3 clicks plus the university name; the cascading choices only show matching universities; a new university or program created inline is available for the next student; paid, received and owed totals per currency are correct (including TND with 3 decimals); lint, typecheck, test and build pass.
 ```
 
 ## Module 9: Search, filters and monthly groups
@@ -548,7 +605,7 @@ Task: make sure the base app is solid before any AI work. Use local or free tool
 - scripts/fake-data.ts creating 500 fake students with documents, to test speed and pagination.
 - Playwright tests: login, add student, upload, validate, reject, add an application with a new university inline, record a fee and a student payment, filter, search, permission refusal, one Arabic RTL screen, one phone-size screen.
 - Security review: RLS on all tables, no secret in the browser bundle, security headers, login rate limits.
-- Accessibility review with the ui-ux-pro-max checklist.
+- Accessibility review with the ui-ux-pro-max checklist, and a visual polish pass on every screen: spacing, alignment, illustrations on empty and error states, consistent flags and badges, French and Arabic.
 - README: setup, environment variables, migrations, first admin.
 Report every problem found before fixing it.
 Done when: all tests pass; lists stay fast with 500 students; you have used the whole app yourself.
@@ -610,7 +667,7 @@ Task: build the memory before the chatbot.
 - Migrations and RLS for student_notes, chat_threads, chat_messages, reply_templates. A conversation is private to its owner.
 - After summaries, update the notes once per student with new emails (one request per student, not per email). Each item keeps its source email id. Never overwrite items edited by a person.
 - Staff who can edit the student can correct the notes; a "rebuild" action recreates them from the emails.
-- Read-only tools returning compact data: find_student (Latin and Arabic names, fuzzy), get_student_file, list_emails, get_email, search_emails (Postgres full-text), get_student_notes, get_reply_templates, list_applications, get_university, search_catalog (universities and programs by country, field of study, level, with the agency's application counts and results). Restricted emails are never returned.
+- Read-only tools returning compact data: find_student (Latin and Arabic names, fuzzy), get_student_file, list_emails, get_email, search_emails (Postgres full-text), get_student_notes, get_reply_templates, list_applications, get_university, search_catalog (universities and programs by country, field of study, level, doctorate, teaching language, with how to apply, required documents and the agency's application counts and results). Restricted emails are never returned.
 - Admin page for reply templates.
 - Tests proving each tool respects permissions.
 Done when: notes show the right pending actions with sources; tools return nothing the user cannot see.
@@ -639,6 +696,7 @@ Task: let the AI help fill the catalog, always with a person confirming.
 - On the university form, "Fill from text": paste text copied from a university or program web page; the model extracts name, city, website, application link, fees, requested documents, programs and fields of study into the form as a draft. Nothing is saved until the person reviews and saves. Unknown values stay empty, never invented.
 - From the email digest, when an email comes from a domain not in the catalog, suggest "Add this university" with a draft filled from the email.
 - Duplicate check before saving a draft (similar name in the same country).
+- On university pages, "Translate" shows how to apply, language requirements and required documents in French or Arabic, generated once and stored with the date; the original English stays the reference.
 Done when: pasting a real program page gives a correct draft; empty fields stay empty; nothing is saved without a click.
 ```
 

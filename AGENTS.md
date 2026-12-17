@@ -60,6 +60,9 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Database types generated with the Supabase CLI, never written by hand.
 - Every input validated on the server with Zod, even when validated in the browser.
 - Small components, clear names, no duplicated logic, no dead code.
+- Files: about 200 lines, never over 300 (ESLint enforces it); functions under 50 lines; one component per file. Split by responsibility before a file grows.
+- Readable first: early returns, no deep nesting, no magic numbers or strings, comments explain why, not what.
+- Leave code cleaner than you found it; follow `docs/SPEC.md` A12.
 
 ## Supabase and security
 - Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
@@ -89,6 +92,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Priority when advice conflicts: `docs/SPEC.md`, this file, `design-system/MASTER.md`, then the skill's general suggestions.
 - Colors, fonts and sizes from the skill go into `tokens.css`, never into components.
 - Do not install other skills without asking.
+- Illustrations come only from Storyset through its MCP, in the single style chosen in docs/SPEC.md A5, recoloured to the design tokens, with the Storyset attribution kept on the Credits page.
 
 ## Design tokens
 - All tokens are defined once in `src/styles/tokens.css` with Tailwind `@theme`.
