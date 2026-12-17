@@ -8,9 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
+import {
+  SidebarCountriesList,
+  type SidebarCountryLink,
+} from "./sidebar-countries-list";
 import { SidebarNavList, type NavItem } from "./sidebar-nav-list";
 
-export type { NavItem };
+export type { NavItem, SidebarCountryLink };
 
 export function DefaultSearchSlot() {
   const t = useTranslations("shell");
@@ -32,10 +36,12 @@ export function DefaultSearchSlot() {
 
 function DesktopSidebar({
   items,
+  countryLinks,
   pathname,
   sidebarFooter,
 }: {
   items: NavItem[];
+  countryLinks?: SidebarCountryLink[];
   pathname: string;
   sidebarFooter?: React.ReactNode;
 }) {
@@ -53,8 +59,9 @@ function DesktopSidebar({
           {t("appName")}
         </span>
       </div>
-      <nav className="flex-1 p-3">
+      <nav className="flex-1 overflow-y-auto p-3">
         <SidebarNavList items={items} pathname={pathname} />
+        <SidebarCountriesList countries={countryLinks} pathname={pathname} />
       </nav>
       {sidebarFooter ? (
         <div className="border-t border-sidebar-border p-3">{sidebarFooter}</div>
@@ -119,11 +126,13 @@ function getDefaultNavItems(): NavItem[] {
 export function AppShell({
   children,
   navItems,
+  countryLinks,
   searchSlot,
   sidebarFooter,
 }: {
   children: React.ReactNode;
   navItems?: NavItem[];
+  countryLinks?: SidebarCountryLink[];
   searchSlot?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
 }) {
@@ -141,7 +150,7 @@ export function AppShell({
       >
         {t("skipToContent")}
       </a>
-      <DesktopSidebar items={items} pathname={pathname} sidebarFooter={sidebarFooter} />
+      <DesktopSidebar items={items} countryLinks={countryLinks} pathname={pathname} sidebarFooter={sidebarFooter} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader
           resolvedSearch={resolvedSearch}
@@ -156,6 +165,7 @@ export function AppShell({
         open={mobileMenuOpen}
         onOpenChange={setMobileMenuOpen}
         items={items}
+        countryLinks={countryLinks}
         pathname={pathname}
         sidebarFooter={sidebarFooter}
       />

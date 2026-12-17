@@ -11,6 +11,7 @@ interface DatePickerProps {
   value?: string;
   onValueChange: (isoDate: string) => void;
   placeholder?: string;
+  clearable?: boolean;
   hasError?: boolean;
   disabled?: boolean;
   className?: string;
@@ -129,18 +130,11 @@ function ClearDateButton({ onClear }: { onClear: () => void }) {
   );
 }
 
-function DatePickerTriggerRow({
-  id,
-  selectedDate,
-  placeholder,
-  hasError,
-  disabled,
-  className,
-  onClear,
-}: {
+function DatePickerTriggerRow(p: {
   id?: string;
   selectedDate: Date | null;
   placeholder: string;
+  clearable: boolean;
   hasError: boolean;
   disabled: boolean;
   className?: string;
@@ -149,26 +143,24 @@ function DatePickerTriggerRow({
   const format = useFormatter();
 
   return (
-    <div className={cn("flex w-full items-center gap-2", className)}>
+    <div className={cn("flex w-full items-center gap-2", p.className)}>
       <PopoverPrimitive.Trigger asChild>
         <button
-          id={id}
+          id={p.id}
           type="button"
-          disabled={disabled}
+          disabled={p.disabled}
           className={cn(
             "flex min-h-touch min-w-0 flex-1 items-center justify-between gap-2 rounded-control border bg-surface px-3 py-2 text-start text-sm shadow-sm transition-[border-color,box-shadow] duration-fast ease-out focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 sm:min-h-control",
-            hasError ? "border-danger" : "border-input",
+            p.hasError ? "border-danger" : "border-input",
           )}
         >
-          <span className={cn("truncate tabular-nums", selectedDate ? "text-foreground" : "text-muted-foreground")}>
-            {selectedDate
-              ? format.dateTime(selectedDate, { day: "2-digit", month: "short", year: "numeric" })
-              : placeholder}
+          <span className={cn("truncate tabular-nums", p.selectedDate ? "text-foreground" : "text-muted-foreground")}>
+            {p.selectedDate ? format.dateTime(p.selectedDate, { day: "2-digit", month: "short", year: "numeric" }) : p.placeholder}
           </span>
           <Calendar className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
       </PopoverPrimitive.Trigger>
-      {selectedDate && !disabled ? <ClearDateButton onClear={onClear} /> : null}
+      {p.clearable && p.selectedDate && !p.disabled ? <ClearDateButton onClear={p.onClear} /> : null}
     </div>
   );
 }
@@ -207,13 +199,28 @@ export function DatePicker(props: DatePickerProps) {
         id={props.id}
         selectedDate={s.selectedDate}
         placeholder={props.placeholder ?? t("placeholder")}
+        clearable={props.clearable ?? true}
         hasError={props.hasError ?? false}
         disabled={props.disabled ?? false}
         className={props.className}
         onClear={() => props.onValueChange("")}
       />
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content align="start" sideOffset={4} className="z-dropdown w-72 rounded-card border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+        <PopoverPrimitive.Content align="start" sideOffset={4} className="z-dropdown w-72 space-y-3 rounded-card border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+          <input
+            type="date"
+            aria-label={props.placeholder ?? t("placeholder")}
+            value={props.value ?? ""}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (next === "" || parseIsoDate(next)) {
+                props.onValueChange(next);
+                const parsed = parseIsoDate(next);
+                if (parsed) s.setViewMonth(new Date(parsed.getFullYear(), parsed.getMonth(), 1));
+              }
+            }}
+            className="min-h-touch w-full rounded-sm border border-input bg-surface px-2.5 py-1.5 text-sm text-foreground tabular-nums focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-control-sm"
+          />
           <DatePickerCalendarHeader
             monthLabel={format.dateTime(s.viewMonth, { month: "long", year: "numeric" })}
             onShift={(d) => s.setViewMonth((p) => new Date(p.getFullYear(), p.getMonth() + d, 1))}

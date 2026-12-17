@@ -8,7 +8,11 @@
     "changePasswordTitle": "GTS Management — Changement de mot de passe",
     "staffTitle": "GTS Management — Équipe",
     "staffDetailTitle": "GTS Management — Membre de l'équipe",
-    "configTitle": "GTS Management — Configuration de l'agence"
+    "configTitle": "GTS Management — Configuration de l'agence",
+    "studentsTitle": "GTS Management — Étudiants",
+    "newStudentTitle": "GTS Management — Nouvel étudiant",
+    "studentDetailTitle": "GTS Management — Dossier étudiant",
+    "editStudentTitle": "GTS Management — Modifier l'étudiant"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -132,6 +136,7 @@
     "navigation": "Navigation principale",
     "searchPlaceholder": "Rechercher un dossier, passeport, téléphone...",
     "searchLabel": "Recherche globale",
+    "destinations": "Destinations",
     "nav": {
       "home": "Accueil",
       "students": "Étudiants",
@@ -714,6 +719,194 @@
       "toasts": {
         "savedTitle": "Paramètres enregistrés"
       }
+    }
+  },
+  "students": {
+    "title": "Étudiants",
+    "subtitle": "Gérez les dossiers étudiants, affectations, listes de documents et alertes passeport.",
+    "actions": {
+      "create": "Ajouter un étudiant",
+      "view": "Ouvrir",
+      "edit": "Modifier",
+      "reassign": "Réassigner",
+      "reassignSelected": "Réassigner la sélection",
+      "archive": "Archiver",
+      "unarchive": "Désarchiver",
+      "delete": "Supprimer définitivement",
+      "backToList": "Retour aux étudiants"
+    },
+    "fields": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "nameAr": "Nom en arabe",
+      "phone": "Téléphone",
+      "email": "E-mail personnel",
+      "applicationEmail": "E-mail de candidature",
+      "address": "Adresse postale",
+      "passportNumber": "Numéro de passeport",
+      "passportExpiry": "Expiration du passeport",
+      "country": "Pays de destination",
+      "level": "Niveau d'études",
+      "registeredOn": "Date d'inscription",
+      "assignedTo": "Employé responsable",
+      "createdBy": "Créé par",
+      "status": "État du dossier",
+      "note": "Notes"
+    },
+    "hints": {
+      "latinName": "En caractères latins, comme sur le passeport.",
+      "phone": "Numéro tunisien (+216) ou international ; 8 chiffres locaux préfixés en +216.",
+      "applicationEmail": "Adresse Gmail utilisée pour les candidatures universitaires.",
+      "registeredOn": "Aujourd'hui (Tunis) par défaut. Modifiable à la création pour les dossiers papier existants.",
+      "registeredOnLocked": "Seul un administrateur peut modifier la date d'inscription après création."
+    },
+    "placeholders": {
+      "country": "Choisir un pays...",
+      "level": "Choisir un niveau...",
+      "assignedTo": "Choisir un membre..."
+    },
+    "form": {
+      "createTitle": "Nouveau dossier étudiant",
+      "createSubtitle": "La liste de documents requis est générée automatiquement selon le pays et le niveau.",
+      "editTitle": "Modifier le dossier étudiant",
+      "editSubtitle": "Changer le pays ou le niveau recalcule la liste tout en conservant les fichiers existants.",
+      "save": "Enregistrer",
+      "saveChanges": "Enregistrer les modifications",
+      "saveAndAddAnother": "Enregistrer et en ajouter un autre",
+      "saving": "Enregistrement..."
+    },
+    "passportWarning": {
+      "expired": "Passeport expiré",
+      "expiringSoon": "Passeport expire dans moins de 6 mois"
+    },
+    "duplicates": {
+      "title": "Doublon potentiel détecté",
+      "description": "Un étudiant existant partage les mêmes coordonnées, passeport ou un nom proche. Vérifiez avant d'enregistrer ou continuez.",
+      "confirmHint": "Vous pouvez ouvrir la fiche existante ou confirmer l'ajout d'un nouvel étudiant.",
+      "continueAnyway": "Enregistrer quand même",
+      "reasons": {
+        "passport": "Même numéro de passeport",
+        "email": "Même e-mail",
+        "phone": "Même téléphone",
+        "name_latin": "Nom latin proche",
+        "name_ar": "Nom arabe proche"
+      }
+    },
+    "list": {
+      "tabs": {
+        "all": "Tous",
+        "mine": "Mes étudiants"
+      },
+      "totalCount": "{count} étudiant(s)",
+      "filteredByCountry": "Filtré par pays :",
+      "clearCountryFilter": "Effacer le filtre",
+      "readOnlyBadge": "Lecture seule",
+      "selectStudent": "Sélectionner {name}",
+      "paginationLabel": "Pagination",
+      "pageIndicator": "Page {page} sur {totalPages}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "columns": {
+        "select": "Sélection",
+        "student": "Étudiant",
+        "country": "Pays",
+        "level": "Niveau",
+        "assignedTo": "Responsable",
+        "progress": "Progression",
+        "status": "Statut",
+        "actions": "Actions"
+      }
+    },
+    "empty": {
+      "title": "Aucun étudiant",
+      "description": "Aucun dossier étudiant ne correspond à cette vue.",
+      "mineDescription": "Vous n'avez aucun dossier étudiant assigné pour le moment."
+    },
+    "detail": {
+      "emptyValue": "—",
+      "archivedState": "Archivé",
+      "readOnlyNotice": "Lecture seule : ce dossier est assigné à un autre employé.",
+      "archivedReadOnlyNotice": "Ce dossier est archivé et ne peut pas être modifié par un employé.",
+      "tabs": {
+        "overview": "Aperçu",
+        "history": "Historique"
+      },
+      "sections": {
+        "identityAndContact": "Identité et contact",
+        "dossierAndPassport": "Dossier et passeport"
+      },
+      "checklist": {
+        "title": "Résumé des documents requis",
+        "module8Hint": "Le téléversement et les changements de statut arrivent au Module 8.",
+        "progressLabel": "Documents requis validés",
+        "emptyTitle": "Aucun document requis",
+        "emptyDescription": "Aucun document n'est actuellement configuré pour ce pays et ce niveau.",
+        "optional": "Optionnel",
+        "translationNeeded": "Traduction requise"
+      }
+    },
+    "dialogs": {
+      "reassign": {
+        "title": "Réassigner le(s) dossier(s)",
+        "description": "Choisissez l'employé actif responsable pour {count} dossier(s) sélectionné(s).",
+        "assigneeLabel": "Employé responsable",
+        "confirm": "Réassigner"
+      },
+      "archive": {
+        "title": "Archiver {name} ?",
+        "description": "Les dossiers archivés restent visibles pour l'historique et passent en lecture seule pour les employés."
+      },
+      "unarchive": {
+        "title": "Désarchiver {name} ?",
+        "description": "Le dossier retrouvera le statut ouvert ou terminé selon ses documents validés."
+      },
+      "delete": {
+        "title": "Supprimer définitivement {name} ?",
+        "description": "Cette action supprime l'étudiant, sa liste de documents et tous ses fichiers stockés. Action irréversible.",
+        "typeLabel": "Tapez « {name} » pour confirmer la suppression",
+        "confirm": "Supprimer définitivement",
+        "deleting": "Suppression..."
+      }
+    },
+    "toasts": {
+      "createdTitle": "Étudiant enregistré",
+      "createdDescription": "{name} a été inscrit(e) avec sa liste de documents.",
+      "updatedTitle": "Étudiant mis à jour",
+      "updatedDescription": "Les modifications pour {name} ont été enregistrées.",
+      "reassignedTitle": "Réassignation effectuée",
+      "reassignedDescription": "{count} dossier(s) réassigné(s).",
+      "archivedTitle": "Étudiant archivé",
+      "unarchivedTitle": "Étudiant désarchivé",
+      "deletedTitle": "Étudiant supprimé",
+      "deletedDescription": "{name} et tous ses fichiers ont été supprimés."
+    },
+    "errors": {
+      "firstNameRequired": "Le prénom est requis.",
+      "lastNameRequired": "Le nom est requis.",
+      "nameTooLong": "Le nom est trop long.",
+      "invalidPhone": "Saisissez un numéro de téléphone tunisien ou international valide.",
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "emailTooLong": "L'adresse e-mail est trop longue.",
+      "addressTooLong": "L'adresse est trop longue.",
+      "passportTooLong": "Le numéro de passeport est trop long.",
+      "invalidDate": "Date invalide.",
+      "countryRequired": "Choisissez un pays de destination.",
+      "levelRequired": "Choisissez un niveau d'études.",
+      "noteTooLong": "La note est trop longue.",
+      "selectStudents": "Sélectionnez au moins un étudiant.",
+      "staffRequired": "Choisissez un membre actif de l'équipe.",
+      "confirmNameMismatch": "Le nom saisi ne correspond pas.",
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "invalidAssignee": "Choisissez un membre actif de l'équipe.",
+      "forbiddenEdit": "Vous ne pouvez modifier que vos propres dossiers non archivés.",
+      "notFound": "Étudiant introuvable.",
+      "storageDeleteFailed": "Impossible de supprimer les fichiers du stockage.",
+      "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer."
+    },
+    "errorBoundary": {
+      "title": "Impossible de charger les étudiants",
+      "description": "Une erreur est survenue lors du chargement des dossiers étudiants.",
+      "retry": "Réessayer"
     }
   }
 }

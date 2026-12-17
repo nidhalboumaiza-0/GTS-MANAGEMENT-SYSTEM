@@ -5,6 +5,10 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { GraduationCap, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import {
+  SidebarCountriesList,
+  type SidebarCountryLink,
+} from "./sidebar-countries-list";
 import { SidebarNavList, type NavItem } from "./sidebar-nav-list";
 
 function MobileDrawerHeader({
@@ -37,12 +41,14 @@ export function MobileNavDrawer({
   open,
   onOpenChange,
   items,
+  countryLinks,
   pathname,
   sidebarFooter,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: NavItem[];
+  countryLinks?: SidebarCountryLink[];
   pathname: string;
   sidebarFooter?: React.ReactNode;
 }) {
@@ -60,6 +66,11 @@ export function MobileNavDrawer({
           <nav className="flex-1 overflow-y-auto p-3">
             <SidebarNavList
               items={items}
+              pathname={pathname}
+              onNavigate={() => onOpenChange(false)}
+            />
+            <SidebarCountriesList
+              countries={countryLinks}
               pathname={pathname}
               onNavigate={() => onOpenChange(false)}
             />

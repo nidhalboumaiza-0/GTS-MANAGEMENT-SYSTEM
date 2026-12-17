@@ -8,7 +8,11 @@
     "changePasswordTitle": "GTS Management — Change password",
     "staffTitle": "GTS Management — Staff",
     "staffDetailTitle": "GTS Management — Staff member",
-    "configTitle": "GTS Management — Agency configuration"
+    "configTitle": "GTS Management — Agency configuration",
+    "studentsTitle": "GTS Management — Students",
+    "newStudentTitle": "GTS Management — New student",
+    "studentDetailTitle": "GTS Management — Student file",
+    "editStudentTitle": "GTS Management — Edit student"
   },
   "auth": {
     "logout": "Sign out",
@@ -132,6 +136,7 @@
     "navigation": "Main navigation",
     "searchPlaceholder": "Search student, passport, phone...",
     "searchLabel": "Global search",
+    "destinations": "Destinations",
     "nav": {
       "home": "Home",
       "students": "Students",
@@ -714,6 +719,194 @@
       "toasts": {
         "savedTitle": "Settings saved"
       }
+    }
+  },
+  "students": {
+    "title": "Students",
+    "subtitle": "Manage student files, assignments, checklists, and passport alerts.",
+    "actions": {
+      "create": "Add student",
+      "view": "Open",
+      "edit": "Edit",
+      "reassign": "Reassign",
+      "reassignSelected": "Reassign selected",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "delete": "Delete permanently",
+      "backToList": "Back to students"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "nameAr": "Name in Arabic",
+      "phone": "Phone",
+      "email": "Personal email",
+      "applicationEmail": "Application email",
+      "address": "Postal address",
+      "passportNumber": "Passport number",
+      "passportExpiry": "Passport expiry",
+      "country": "Destination country",
+      "level": "Study level",
+      "registeredOn": "Registration date",
+      "assignedTo": "Responsible employee",
+      "createdBy": "Created by",
+      "status": "File state",
+      "note": "Notes"
+    },
+    "hints": {
+      "latinName": "Latin letters, as written on the passport.",
+      "phone": "Tunisian (+216) or international format; 8 local digits auto-prefix +216.",
+      "applicationEmail": "Gmail address used for university applications.",
+      "registeredOn": "Defaults to today (Tunis). Editable at creation for existing paper files.",
+      "registeredOnLocked": "Only an administrator can change the registration date after creation."
+    },
+    "placeholders": {
+      "country": "Select a country...",
+      "level": "Select a level...",
+      "assignedTo": "Select a staff member..."
+    },
+    "form": {
+      "createTitle": "New student file",
+      "createSubtitle": "The document checklist is created automatically from the destination country and study level.",
+      "editTitle": "Edit student file",
+      "editSubtitle": "Changing country or level rebuilds the checklist while preserving existing files.",
+      "save": "Save student",
+      "saveChanges": "Save changes",
+      "saveAndAddAnother": "Save and add another",
+      "saving": "Saving..."
+    },
+    "passportWarning": {
+      "expired": "Passport expired",
+      "expiringSoon": "Passport expires within 6 months"
+    },
+    "duplicates": {
+      "title": "Possible duplicate student found",
+      "description": "An existing student matches entered contact, passport, or name details. Review before saving or continue anyway.",
+      "confirmHint": "You can open the existing file or confirm saving a new student.",
+      "continueAnyway": "Save anyway",
+      "reasons": {
+        "passport": "Same passport number",
+        "email": "Same email",
+        "phone": "Same phone",
+        "name_latin": "Similar Latin name",
+        "name_ar": "Similar Arabic name"
+      }
+    },
+    "list": {
+      "tabs": {
+        "all": "All students",
+        "mine": "My students"
+      },
+      "totalCount": "{count} student(s)",
+      "filteredByCountry": "Filtered by country:",
+      "clearCountryFilter": "Clear filter",
+      "readOnlyBadge": "Read-only",
+      "selectStudent": "Select {name}",
+      "paginationLabel": "Pagination",
+      "pageIndicator": "Page {page} of {totalPages}",
+      "previous": "Previous",
+      "next": "Next",
+      "columns": {
+        "select": "Select",
+        "student": "Student",
+        "country": "Country",
+        "level": "Level",
+        "assignedTo": "Responsible",
+        "progress": "Progress",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "empty": {
+      "title": "No students yet",
+      "description": "No student file matches this view.",
+      "mineDescription": "You do not have any assigned student files yet."
+    },
+    "detail": {
+      "emptyValue": "—",
+      "archivedState": "Archived",
+      "readOnlyNotice": "Read-only view: this file is assigned to another employee.",
+      "archivedReadOnlyNotice": "This file is archived and cannot be edited by employees.",
+      "tabs": {
+        "overview": "Overview",
+        "history": "History"
+      },
+      "sections": {
+        "identityAndContact": "Identity and contact",
+        "dossierAndPassport": "File and passport"
+      },
+      "checklist": {
+        "title": "Required documents summary",
+        "module8Hint": "Document uploads and status changes will be available in Module 8.",
+        "progressLabel": "Validated required documents",
+        "emptyTitle": "No required documents",
+        "emptyDescription": "No documents are currently configured for this country and level.",
+        "optional": "Optional",
+        "translationNeeded": "Translation required"
+      }
+    },
+    "dialogs": {
+      "reassign": {
+        "title": "Reassign student(s)",
+        "description": "Choose the active staff member responsible for {count} selected student(s).",
+        "assigneeLabel": "Responsible employee",
+        "confirm": "Reassign"
+      },
+      "archive": {
+        "title": "Archive {name}?",
+        "description": "Archived files stay visible for history and become read-only for employees."
+      },
+      "unarchive": {
+        "title": "Unarchive {name}?",
+        "description": "The file will return to open or completed based on its validated documents."
+      },
+      "delete": {
+        "title": "Permanently delete {name}?",
+        "description": "This removes the student record, checklist, and all stored files in Storage. This cannot be undone.",
+        "typeLabel": "Type \"{name}\" to confirm deletion",
+        "confirm": "Delete permanently",
+        "deleting": "Deleting..."
+      }
+    },
+    "toasts": {
+      "createdTitle": "Student saved",
+      "createdDescription": "{name} has been registered with their checklist.",
+      "updatedTitle": "Student updated",
+      "updatedDescription": "Changes for {name} have been saved.",
+      "reassignedTitle": "Reassignment complete",
+      "reassignedDescription": "{count} student(s) reassigned.",
+      "archivedTitle": "Student archived",
+      "unarchivedTitle": "Student unarchived",
+      "deletedTitle": "Student deleted",
+      "deletedDescription": "{name} and all stored files have been removed."
+    },
+    "errors": {
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "nameTooLong": "Name is too long.",
+      "invalidPhone": "Enter a valid Tunisian or international phone number.",
+      "invalidEmail": "Enter a valid email address.",
+      "emailTooLong": "Email address is too long.",
+      "addressTooLong": "Address is too long.",
+      "passportTooLong": "Passport number is too long.",
+      "invalidDate": "Invalid date.",
+      "countryRequired": "Select a destination country.",
+      "levelRequired": "Select a study level.",
+      "noteTooLong": "Note is too long.",
+      "selectStudents": "Select at least one student.",
+      "staffRequired": "Select an active staff member.",
+      "confirmNameMismatch": "Entered name does not match.",
+      "invalidInput": "Please check the entered fields.",
+      "invalidAssignee": "Choose an active staff member.",
+      "forbiddenEdit": "You can only edit your own non-archived students.",
+      "notFound": "Student not found.",
+      "storageDeleteFailed": "Unable to remove stored files from Storage.",
+      "actionFailed": "Unable to complete the action. Please try again."
+    },
+    "errorBoundary": {
+      "title": "Unable to load students",
+      "description": "An error occurred while loading student data.",
+      "retry": "Try again"
     }
   }
 }

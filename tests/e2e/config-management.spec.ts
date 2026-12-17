@@ -111,7 +111,7 @@ test.describe("Module 6: agency configuration & country flags", () => {
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto("/ar/config/countries");
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-      await expect(page.locator('ul [data-slot="country-flag"][data-country-code="de"] svg').first()).toBeVisible();
+      await expect(page.locator('main ul [data-slot="country-flag"][data-country-code="de"] svg').first()).toBeVisible();
       const hasOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       );

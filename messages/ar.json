@@ -8,7 +8,11 @@
     "changePasswordTitle": "GTS Management — تغيير كلمة المرور",
     "staffTitle": "GTS Management — الفريق",
     "staffDetailTitle": "GTS Management — عضو الفريق",
-    "configTitle": "GTS Management — إعدادات الوكالة"
+    "configTitle": "GTS Management — إعدادات الوكالة",
+    "studentsTitle": "GTS Management — الطلبة",
+    "newStudentTitle": "GTS Management — طالب جديد",
+    "studentDetailTitle": "GTS Management — ملف الطالب",
+    "editStudentTitle": "GTS Management — تعديل ملف الطالب"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -132,6 +136,7 @@
     "navigation": "التنقل الرئيسي",
     "searchPlaceholder": "ابحث عن طالب، جواز سفر، هاتف...",
     "searchLabel": "البحث الشامل",
+    "destinations": "الوجهات",
     "nav": {
       "home": "الرئيسية",
       "students": "الطلبة",
@@ -714,6 +719,194 @@
       "toasts": {
         "savedTitle": "تم حفظ الإعدادات"
       }
+    }
+  },
+  "students": {
+    "title": "الطلبة",
+    "subtitle": "إدارة ملفات الطلبة، الإسناد، قوائم الوثائق، وتنبيهات الجواز.",
+    "actions": {
+      "create": "إضافة طالب",
+      "view": "فتح",
+      "edit": "تعديل",
+      "reassign": "إعادة إسناد",
+      "reassignSelected": "إعادة إسناد المحدد",
+      "archive": "أرشفة",
+      "unarchive": "إلغاء الأرشفة",
+      "delete": "حذف نهائي",
+      "backToList": "العودة إلى الطلبة"
+    },
+    "fields": {
+      "firstName": "الاسم الشخصي",
+      "lastName": "اللقب",
+      "nameAr": "الاسم بالعربية",
+      "phone": "الهاتف",
+      "email": "البريد الشخصي",
+      "applicationEmail": "بريد الترشح",
+      "address": "العنوان البريدي",
+      "passportNumber": "رقم جواز السفر",
+      "passportExpiry": "تاريخ انتهاء الجواز",
+      "country": "دولة الوجهة",
+      "level": "المستوى الدراسي",
+      "registeredOn": "تاريخ التسجيل",
+      "assignedTo": "الموظف المسؤول",
+      "createdBy": "أنشئ بواسطة",
+      "status": "حالة الملف",
+      "note": "ملاحظات"
+    },
+    "hints": {
+      "latinName": "بالأحرف اللاتينية كما هو مكتوب في جواز السفر.",
+      "phone": "رقم تونسي (+216) أو دولي؛ الأرقام المحلية ذات 8 أرقام تُسبق تلقائياً بـ +216.",
+      "applicationEmail": "عنوان Gmail المستخدم للتقديم في الجامعات.",
+      "registeredOn": "تاريخ اليوم (تونس) افتراضياً. يمكن تعديله عند الإنشاء للملفات الورقية السابقة.",
+      "registeredOnLocked": "المدير فقط يمكنه تعديل تاريخ التسجيل بعد الإنشاء."
+    },
+    "placeholders": {
+      "country": "اختر دولة...",
+      "level": "اختر مستوى...",
+      "assignedTo": "اختر عضواً..."
+    },
+    "form": {
+      "createTitle": "ملف طالب جديد",
+      "createSubtitle": "يتم إنشاء قائمة الوثائق المطلوبة تلقائياً حسب الدولة والمستوى.",
+      "editTitle": "تعديل ملف الطالب",
+      "editSubtitle": "تغيير الدولة أو المستوى يعيد بناء القائمة مع الحفاظ على الملفات المرفوعة.",
+      "save": "حفظ الطالب",
+      "saveChanges": "حفظ التغييرات",
+      "saveAndAddAnother": "حفظ وإضافة طالب آخر",
+      "saving": "جارٍ الحفظ..."
+    },
+    "passportWarning": {
+      "expired": "جواز السفر منتهي الصلاحية",
+      "expiringSoon": "ينتهي الجواز خلال 6 أشهر"
+    },
+    "duplicates": {
+      "title": "احتمال وجود ملف مكرر",
+      "description": "يتطابق طالب مسجل مسبقاً مع بيانات الاتصال أو الجواز أو الاسم. تحقق قبل الحفظ أو واصل.",
+      "confirmHint": "يمكنك فتح الملف الحالي أو تأكيد حفظ طالب جديد.",
+      "continueAnyway": "الحفظ على أي حال",
+      "reasons": {
+        "passport": "نفس رقم الجواز",
+        "email": "نفس البريد الإلكتروني",
+        "phone": "نفس رقم الهاتف",
+        "name_latin": "اسم لاتيني مشابه",
+        "name_ar": "اسم عربي مشابه"
+      }
+    },
+    "list": {
+      "tabs": {
+        "all": "الجميع",
+        "mine": "طلبتي"
+      },
+      "totalCount": "{count} طالب(ة)",
+      "filteredByCountry": "مصفّى حسب الدولة:",
+      "clearCountryFilter": "إزالة التصفية",
+      "readOnlyBadge": "للقراءة فقط",
+      "selectStudent": "تحديد {name}",
+      "paginationLabel": "ترقيم الصفحات",
+      "pageIndicator": "صفحة {page} من {totalPages}",
+      "previous": "السابق",
+      "next": "التالي",
+      "columns": {
+        "select": "تحديد",
+        "student": "الطالب",
+        "country": "الدولة",
+        "level": "المستوى",
+        "assignedTo": "المسؤول",
+        "progress": "التقدم",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      }
+    },
+    "empty": {
+      "title": "لا يوجد طلبة",
+      "description": "لا يطابق أي ملف طالب هذا العرض.",
+      "mineDescription": "ليس لديك أي ملفات طلبة مسندة إليك حالياً."
+    },
+    "detail": {
+      "emptyValue": "—",
+      "archivedState": "مؤرشف",
+      "readOnlyNotice": "عرض للقراءة فقط: هذا الملف مسند إلى موظف آخر.",
+      "archivedReadOnlyNotice": "هذا الملف مؤرشف ولا يمكن للموظف تعديله.",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "history": "السجل"
+      },
+      "sections": {
+        "identityAndContact": "الهوية والاتصال",
+        "dossierAndPassport": "الملف وجواز السفر"
+      },
+      "checklist": {
+        "title": "ملخص الوثائق المطلوبة",
+        "module8Hint": "سيتم توفير رفع الملفات وتغيير الحالة في الوحدة 8.",
+        "progressLabel": "الوثائق المطلوبة المصادق عليها",
+        "emptyTitle": "لا توجد وثائق مطلوبة",
+        "emptyDescription": "لم يتم تحديد وثائق لهذه الدولة والمستوى بعد.",
+        "optional": "اختياري",
+        "translationNeeded": "يحتاج ترجمة"
+      }
+    },
+    "dialogs": {
+      "reassign": {
+        "title": "إعادة إسناد الطلبة",
+        "description": "اختر الموظف النشط المسؤول عن {count} ملفاً محدداً.",
+        "assigneeLabel": "الموظف المسؤول",
+        "confirm": "إعادة الإسناد"
+      },
+      "archive": {
+        "title": "أرشفة {name}؟",
+        "description": "تبقى الملفات المؤرشفة مرئية للسجل وتصبح للقراءة فقط بالنسبة للموظفين."
+      },
+      "unarchive": {
+        "title": "إلغاء أرشفة {name}؟",
+        "description": "سيعود الملف إلى حالة مفتوح أو مكتمل حسب الوثائق المصادق عليها."
+      },
+      "delete": {
+        "title": "حذف {name} نهائياً؟",
+        "description": "سيؤدي هذا إلى حذف ملف الطالب وقائمة الوثائق وجميع الملفات المخزنة. لا يمكن التراجع عن هذا الإجراء.",
+        "typeLabel": "اكتب \"{name}\" لتأكيد الحذف",
+        "confirm": "حذف نهائي",
+        "deleting": "جارٍ الحذف..."
+      }
+    },
+    "toasts": {
+      "createdTitle": "تم حفظ الطالب",
+      "createdDescription": "تم تسجيل {name} مع قائمة الوثائق الخاصة به.",
+      "updatedTitle": "تم تحديث الطالب",
+      "updatedDescription": "تم حفظ التعديلات لـ {name}.",
+      "reassignedTitle": "تمت إعادة الإسناد",
+      "reassignedDescription": "تمت إعادة إسناد {count} طالب(ة).",
+      "archivedTitle": "تمت أرشفة الطالب",
+      "unarchivedTitle": "تم إلغاء أرشفة الطالب",
+      "deletedTitle": "تم حذف الطالب",
+      "deletedDescription": "تم حذف {name} وجميع ملفاته المخزنة."
+    },
+    "errors": {
+      "firstNameRequired": "الاسم الشخصي مطلوب.",
+      "lastNameRequired": "اللقب مطلوب.",
+      "nameTooLong": "الاسم طويل جداً.",
+      "invalidPhone": "أدخل رقم هاتف تونسي أو دولي صالح.",
+      "invalidEmail": "أدخل بريداً إلكترونياً صالحاً.",
+      "emailTooLong": "البريد الإلكتروني طويل جداً.",
+      "addressTooLong": "العنوان طويل جداً.",
+      "passportTooLong": "رقم الجواز طويل جداً.",
+      "invalidDate": "تاريخ غير صالح.",
+      "countryRequired": "اختر دولة الوجهة.",
+      "levelRequired": "اختر المستوى الدراسي.",
+      "noteTooLong": "الملاحظة طويلة جداً.",
+      "selectStudents": "اختر طالباً واحداً على الأقل.",
+      "staffRequired": "اختر موظفاً نشطاً.",
+      "confirmNameMismatch": "الاسم المدخل غير مطابق.",
+      "invalidInput": "يرجى التحقق من الحقول المدخلة.",
+      "invalidAssignee": "اختر موظفاً نشطاً.",
+      "forbiddenEdit": "يمكنك تعديل ملفاتك غير المؤرشفة فقط.",
+      "notFound": "الطالب غير موجود.",
+      "storageDeleteFailed": "تعذّر حذف الملفات من التخزين.",
+      "actionFailed": "تعذّر إتمام الإجراء. يرجى المحاولة مجدداً."
+    },
+    "errorBoundary": {
+      "title": "تعذّر تحميل الطلبة",
+      "description": "حدث خطأ أثناء تحميل بيانات الطلبة.",
+      "retry": "إعادة المحاولة"
     }
   }
 }

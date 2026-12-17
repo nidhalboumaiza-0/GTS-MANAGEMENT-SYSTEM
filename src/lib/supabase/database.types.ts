@@ -197,14 +197,14 @@ isOneToOne: false
                   ]
                 },"students": {
                   Row: {
-                    "address": string | null,"application_email": string | null,"assigned_to": string,"country_id": string,"created_at": string,"created_by": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"registered_on": string,"search_text": string,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
+                    "address": string | null,"application_email": string | null,"assigned_to": string,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"registered_on": string,"search_text": string,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"country_id": string,"created_at"?: string,"created_by": string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: string,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: string,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"country_id"?: string,"created_at"?: string,"created_by"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: string,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: string,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -248,6 +248,11 @@ isOneToOne: false
 "copy_requirements":
 { Args: { "p_mode": string,"p_source_country_id": string,"p_source_level_id": string,"p_targets": Json }; Returns: Json
                            },
+"find_student_duplicates":
+{ Args: { "p_application_email"?: string,"p_email"?: string,"p_exclude_student_id"?: string,"p_first_name"?: string,"p_last_name"?: string,"p_name_ar"?: string,"p_passport_number"?: string,"p_phone"?: string }; Returns: {
+              "country_id": string,"first_name": string,"id": string,"last_name": string,"level_id": string,"match_reasons": (string)[],"name_ar": string,"status": Database["public"]['Enums']["student_file_status"]
+            }[]
+                           },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -263,6 +268,9 @@ isOneToOne: false
 "mask_sensitive_text":
 { Args: { "p_val": string }; Returns: string
                            },
+"normalize_phone_digits":
+{ Args: { "input": string }; Returns: string
+                           },
 "normalize_search_text":
 { Args: { "input": string }; Returns: string
                            },
@@ -271,6 +279,9 @@ isOneToOne: false
                            },
 "save_country_level_requirements":
 { Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
+                           },
+"set_student_archive_state":
+{ Args: { "p_archived": boolean,"p_student_id": string }; Returns: Database["public"]['Enums']["student_file_status"]
                            }
           }
           Enums: {
