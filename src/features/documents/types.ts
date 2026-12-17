@@ -17,6 +17,7 @@ export interface DocumentFileItem {
   studentDocumentId: string;
   studentId: string;
   kind: DocumentFileKind;
+  originalName: string | null;
   storagePath: string;
   mimeType: string;
   size: number;

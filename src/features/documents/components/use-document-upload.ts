@@ -10,6 +10,7 @@ import {
   prepareDocumentUploadAction,
 } from "../actions";
 import { prepareFileForUpload } from "../client-image";
+import { sanitizeOriginalFileName } from "../schemas";
 import { uploadFileToSignedUrl } from "../signed-upload";
 import type { DocumentActionErrorKey, DocumentFileKind } from "../types";
 
@@ -24,6 +25,7 @@ export interface UploadProgressState {
 async function transferPreparedFile(opts: {
   studentDocumentId: string;
   kind: DocumentFileKind;
+  originalName: string;
   replaceFileId?: string;
   locale: AppLocale;
   prepared: Extract<Awaited<ReturnType<typeof prepareFileForUpload>>, { ok: true }>;
@@ -52,6 +54,7 @@ async function transferPreparedFile(opts: {
   const finalized = await finalizeDocumentUploadAction({
     studentDocumentId: opts.studentDocumentId,
     kind: opts.kind,
+    originalName: opts.originalName,
     storagePath: ticket.storagePath,
     mimeType: opts.prepared.mimeType,
     size: opts.prepared.size,
@@ -90,7 +93,11 @@ async function runSingleFileUpload(opts: {
     currentIndex: opts.index + 1,
     totalFiles: opts.total,
   });
-  return transferPreparedFile({ ...opts, prepared });
+  return transferPreparedFile({
+    ...opts,
+    originalName: sanitizeOriginalFileName(opts.file.name),
+    prepared,
+  });
 }
 
 function omitKey(record: Record<string, string>, key: string): Record<string, string> {

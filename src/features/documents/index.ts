@@ -18,6 +18,7 @@ export {
   getAllowedStatusActions,
   groupChecklistItems,
   isHeicFile,
+  sanitizeOriginalFileName,
 } from "./schemas";
 export type {
   ChecklistDocumentItem,

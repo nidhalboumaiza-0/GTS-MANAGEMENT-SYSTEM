@@ -31,6 +31,7 @@ interface RawFileRow {
   student_document_id: string;
   student_id: string;
   kind: "original" | "translation";
+  original_name: string | null;
   storage_path: string;
   mime_type: string;
   size: number;
@@ -58,6 +59,7 @@ function groupFilesByDocument(
       studentDocumentId: f.student_document_id,
       studentId: f.student_id,
       kind: f.kind,
+      originalName: f.original_name,
       storagePath: f.storage_path,
       mimeType: f.mime_type,
       size: f.size,
@@ -119,7 +121,7 @@ async function fetchChecklistRows(
     supabase
       .from("document_files")
       .select(
-        "id, student_document_id, student_id, kind, storage_path, mime_type, size, uploaded_by, created_at",
+        "id, student_document_id, student_id, kind, original_name, storage_path, mime_type, size, uploaded_by, created_at",
       )
       .eq("student_id", studentId)
       .order("created_at", { ascending: true }),

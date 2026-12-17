@@ -18,6 +18,7 @@ import {
   finalizeUploadSchema,
   prepareUploadSchema,
   removeFileSchema,
+  sanitizeOriginalFileName,
   signedAccessSchema,
   updateDocumentStatusSchema,
 } from "./schemas";
@@ -59,6 +60,7 @@ export async function prepareDocumentUploadAction(input: {
 export async function finalizeDocumentUploadAction(input: {
   studentDocumentId: string;
   kind: DocumentFileKind;
+  originalName: string;
   storagePath: string;
   mimeType: "application/pdf" | "image/jpeg" | "image/png";
   size: number;
@@ -69,12 +71,8 @@ export async function finalizeDocumentUploadAction(input: {
   if (!parsed.success) return { errorKey: "invalidInput" };
 
   const session = await requireUser({ mode: "action", locale: parsed.data.locale });
-  const access = await loadEditableStudentDocument(
-    session,
-    parsed.data.studentDocumentId,
-  );
+  const access = await loadEditableStudentDocument(session, parsed.data.studentDocumentId);
   if (!access.ok) return { errorKey: access.errorKey };
-
   if (!parsed.data.storagePath.startsWith(`${access.doc.student_id}/${access.doc.id}/`)) {
     return { errorKey: "invalidInput" };
   }
@@ -85,6 +83,7 @@ export async function finalizeDocumentUploadAction(input: {
       student_id: access.doc.student_id,
       student_document_id: access.doc.id,
       kind: parsed.data.kind,
+      original_name: sanitizeOriginalFileName(parsed.data.originalName),
       storage_path: parsed.data.storagePath,
       mime_type: parsed.data.mimeType,
       size: parsed.data.size,
@@ -189,7 +188,7 @@ export async function createDocumentFileSignedUrlAction(input: {
   const session = await requireUser({ mode: "action", locale: parsed.data.locale });
   const { data: fileRow, error: fileErr } = await session.supabase
     .from("document_files")
-    .select("id, student_id, student_document_id, kind, storage_path, mime_type, size")
+    .select("id, student_id, student_document_id, kind, original_name, storage_path, mime_type, size")
     .eq("id", parsed.data.fileId)
     .maybeSingle();
   if (fileErr || !fileRow) return { errorKey: "notFound" };
@@ -199,6 +198,7 @@ export async function createDocumentFileSignedUrlAction(input: {
     documentCode,
     fileRow.kind,
     fileRow.mime_type,
+    fileRow.original_name,
   );
   const { data: signedData, error: signErr } = await session.supabase.storage
     .from(STORAGE_BUCKET)

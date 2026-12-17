@@ -7,7 +7,7 @@ Implemented document checklists, browser-direct signed uploads, short-lived sign
 - **Lifecycle & audit trail:** Separate **Original** and **Translation** file sections; short-lived signed preview (images/PDF) and download logged through `log_activity('file_view' | 'file_download')`; upload-first safe replacement and confirmed removal; automatic status transitions on upload (`missing`/`rejected` -> `received`, `to_translate` -> `translated`) plus one-click **Validate**, **Needs translation**, and **Reject** (with required reason) backed by existing database triggers.
 
 ## 2. Files Created, Changed, or Deleted & Migrations Added
-- **Migrations:** None added (existing Module 3 & 5 schema, triggers, Storage policies, `status_changed_at`, and `log_activity()` RPC already covered all requirements).
+- **Migrations:** Added `supabase/migrations/20261218000100_document_files_original_name.sql` (`document_files.original_name` to save and display the uploaded filename and use it for previews/downloads) and regenerated `src/lib/supabase/database.types.ts`.
 - **Created in `src/features/documents/`:** `types.ts`, `schemas.ts`, `client-image.ts`, `signed-upload.ts`, `queries.ts`, `action-helpers.ts`, `actions.ts`, `index.ts`, and `components/`: `checklist-sections.tsx`, `document-checklist.tsx`, `document-checklist-item-card.tsx`, `document-dialogs.tsx`, `document-file-list.tsx`, `document-status-actions.tsx`, `document-upload-controls.tsx`, `use-checklist-actions.ts`, `use-document-upload.ts`.
 - **Modified:** `src/features/documents/README.md`, `src/app/[locale]/(app)/students/[id]/page.tsx`, `src/features/students/components/student-detail-view.tsx`, `src/features/students/queries.ts`, `src/features/students/types.ts`, `src/features/students/index.ts`, `src/features/activity/constants.ts`, `src/features/activity/format-activity.ts`, `messages/fr.json`, `messages/en.json`, `messages/ar.json`.
 - **Deleted:** `src/features/students/components/student-checklist-summary.tsx` (replaced by `<DocumentChecklist>`).
@@ -20,7 +20,7 @@ All commands ran after the final edit to source and test files:
 - `npm run typecheck` (`next typegen && tsc --noEmit`): exited `0`.
 - `npm run test` (`vitest run`): exited `0` (`13` test files, `37` tests passed).
 - `npm run build` (`next build`): exited `0` (`45/45` static pages generated).
-- `npm run test:e2e` (`playwright test`): exited `0` (`5` Playwright specs passed in `40.5s`: `first-login-password`, `config-management`, `staff-audit`, `students-management`, `documents-checklist`).
+- `npm run test:e2e` (`playwright test`): exited `0` (`5` Playwright specs passed in `38.2s`: `first-login-password`, `config-management`, `staff-audit`, `students-management`, `documents-checklist`).
 
 ## 4. "Done When" Checklist
 - **Download link stops working after expiry:** Done — verified in `tests/rls/documents-module8.test.ts` (`createSignedUrl(path, 1)` returns HTTP `200` immediately and `res.ok === false` after `2.2s`).
@@ -41,7 +41,7 @@ All commands ran after the final edit to source and test files:
 - Note: Existing uncommitted changes in `docs/SPEC.md` were present before Module 8 and left untouched outside this commit.
 
 ## 8. Manual Steps Required
-- None for Module 8 (no new environment variables, packages, or migrations).
+- None for Module 8 (`20261218000100_document_files_original_name.sql` is already applied to the development project).
 
 ## 9. How to Test It Yourself
 1. Start `npm run dev` and sign in as an **employee** at `/fr/login`.

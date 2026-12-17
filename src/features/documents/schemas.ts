@@ -44,6 +44,7 @@ export const prepareUploadSchema = z.object({
 export const finalizeUploadSchema = z.object({
   studentDocumentId: z.string().uuid(),
   kind: kindEnum,
+  originalName: z.string().trim().min(1).max(255),
   storagePath: z.string().regex(STUDENT_FILE_PATH_REGEX),
   mimeType: mimeEnum,
   size: z.number().int().positive().max(DOCUMENT_MAX_BYTES),
@@ -180,18 +181,43 @@ export function groupChecklistItems(
   })).filter((group) => group.items.length > 0);
 }
 
+export function sanitizeOriginalFileName(rawName: string): string {
+  const baseName = rawName.split(/[\\/]/).pop() ?? rawName;
+  const cleaned = baseName
+    .replace(/[\u0000-\u001f\u007f<>:"|?*]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned || cleaned === "." || cleaned === "..") {
+    return "document";
+  }
+  return cleaned.slice(0, 255);
+}
+
+function matchesMimeExtension(fileName: string, mimeType: string): boolean {
+  if (mimeType === "application/pdf") return /\.pdf$/i.test(fileName);
+  if (mimeType === "image/png") return /\.png$/i.test(fileName);
+  return /\.jpe?g$/i.test(fileName);
+}
+
 export function buildSuggestedDownloadName(
   documentCode: string,
   kind: DocumentFileKind,
   mimeType: string,
+  originalName?: string | null,
 ): string {
-  const safeCode =
-    documentCode.replace(/[^a-z0-9_-]/gi, "-").toLowerCase() || "document";
   const ext =
     mimeType === "application/pdf"
       ? "pdf"
       : mimeType === "image/png"
         ? "png"
         : "jpg";
+  if (originalName && originalName.trim().length > 0) {
+    const clean = sanitizeOriginalFileName(originalName);
+    if (matchesMimeExtension(clean, mimeType)) return clean;
+    const stem = clean.replace(/\.[^.]+$/, "").trim() || "document";
+    return `${stem}.${ext}`.slice(0, 255);
+  }
+  const safeCode =
+    documentCode.replace(/[^a-z0-9_-]/gi, "-").toLowerCase() || "document";
   return `${safeCode}-${kind}.${ext}`;
 }

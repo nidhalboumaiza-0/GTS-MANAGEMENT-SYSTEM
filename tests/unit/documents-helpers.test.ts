@@ -6,6 +6,7 @@ import {
   DOCUMENT_MAX_BYTES,
   getAllowedStatusActions,
   groupChecklistItems,
+  sanitizeOriginalFileName,
 } from "@/features/documents/schemas";
 import type { ChecklistDocumentItem } from "@/features/documents/types";
 
@@ -112,6 +113,7 @@ describe("Module 8: documents pure helpers", () => {
               studentDocumentId: "3",
               studentId: "s1",
               kind: "translation",
+              originalName: "licence-fr.pdf",
               storagePath: "a/b/c.pdf",
               mimeType: "application/pdf",
               size: 100,
@@ -130,6 +132,25 @@ describe("Module 8: documents pure helpers", () => {
 
     expect(buildSuggestedDownloadName("passport", "translation", "image/jpeg")).toBe(
       "passport-translation.jpg",
+    );
+    expect(
+      buildSuggestedDownloadName(
+        "passport",
+        "original",
+        "application/pdf",
+        "Relevé notes S1.pdf",
+      ),
+    ).toBe("Relevé notes S1.pdf");
+    expect(
+      buildSuggestedDownloadName(
+        "passport",
+        "original",
+        "image/jpeg",
+        "C:\\fakepath\\scan_bac.png",
+      ),
+    ).toBe("scan_bac.jpg");
+    expect(sanitizeOriginalFileName("C:\\Users\\test\\mon<doc>?.pdf")).toBe(
+      "mondoc.pdf",
     );
   });
 });

@@ -8,29 +8,18 @@ import { Button } from "@/components/ui/button";
 import { DOCUMENT_INPUT_ACCEPT } from "../schemas";
 import type { DocumentFileItem, DocumentFileKind } from "../types";
 
-function formatFileSize(
-  bytes: number,
-  formatNumber: (n: number) => string,
-  kbUnit: string,
-  mbUnit: string,
-): string {
-  if (bytes >= 1024 * 1024) {
-    return `${formatNumber(Number((bytes / (1024 * 1024)).toFixed(1)))} ${mbUnit}`;
-  }
-  return `${formatNumber(Math.max(1, Math.round(bytes / 1024)))} ${kbUnit}`;
+function formatFileSize(bytes: number, fmt: (n: number) => string, kb: string, mb: string) {
+  if (bytes >= 1024 * 1024) return `${fmt(Number((bytes / (1024 * 1024)).toFixed(1)))} ${mb}`;
+  return `${fmt(Math.max(1, Math.round(bytes / 1024)))} ${kb}`;
 }
 
-function FileRowMetadata({
-  file,
-  index,
-}: {
-  file: DocumentFileItem;
-  index: number;
-}) {
+function FileRowMetadata({ file, index }: { file: DocumentFileItem; index: number }) {
   const t = useTranslations("documents");
   const format = useFormatter();
   const isPdf = file.mimeType === "application/pdf";
   const formatTag = isPdf ? "PDF" : file.mimeType === "image/png" ? "PNG" : "JPG";
+
+  const displayName = file.originalName ?? t("files.fileLabel", { index: index + 1 });
 
   return (
     <div className="flex min-w-0 items-start gap-2.5">
@@ -40,10 +29,12 @@ function FileRowMetadata({
         <FileImage className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
       )}
       <div className="min-w-0 space-y-0.5">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-foreground">
-          <span>{t("files.fileLabel", { index: index + 1 })}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-medium text-foreground">
+          <span className="max-w-full truncate" title={displayName}>
+            {displayName}
+          </span>
           <Badge tone="neutral">{formatTag}</Badge>
-          <span className="tabular-nums text-muted-foreground">
+          <span className="shrink-0 tabular-nums text-muted-foreground">
             {formatFileSize(file.size, format.number, t("files.unitKb"), t("files.unitMb"))}
           </span>
         </div>

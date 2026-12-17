@@ -103,17 +103,21 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       ]);
 
       await expect(passportCard.getByText("Fichiers originaux (2)")).toBeVisible({ timeout: 15_000 });
+      await expect(passportCard.getByText("passport.pdf", { exact: true })).toBeVisible();
+      await expect(passportCard.getByText("passport-photo.png", { exact: true })).toBeVisible();
       await expect(passportCard.getByText("Reçu", { exact: true })).toBeVisible();
 
-      // Preview signed URL opens dialog cleanly & Download triggers signed download
+      // Preview signed URL opens dialog cleanly & Download uses the saved upload filename
       await passportCard.getByRole("button", { name: "Aperçu" }).first().click();
       const previewDialog = page.getByRole("dialog");
       await expect(previewDialog).toBeVisible();
+      await expect(previewDialog.getByText("passport.pdf")).toBeVisible();
       await previewDialog.getByRole("button", { name: "Fermer" }).last().click();
 
       const downloadPromise = page.waitForEvent("download");
       await passportCard.getByRole("button", { name: "Télécharger" }).first().click();
-      await downloadPromise;
+      const download = await downloadPromise;
+      expect(download.suggestedFilename()).toBe("passport.pdf");
 
       // Remove second file (PNG) with confirmation dialog -> leaves PDF intact
       await passportCard.getByRole("button", { name: "Supprimer" }).nth(1).click();

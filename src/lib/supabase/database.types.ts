@@ -71,14 +71,14 @@ export type Database = {
                   ]
                 },"document_files": {
                   Row: {
-                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name": string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name"?: string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"original_name"?: string | null,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string
                   }
                   Relationships: [
                     {
