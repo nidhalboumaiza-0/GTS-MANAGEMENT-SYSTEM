@@ -27,16 +27,245 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            [_ in never]: never
+            "activity_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"details": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"entity": string,"entity_id"?: string | null,"id"?: string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"entity"?: string,"entity_id"?: string | null,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_settings": {
+                  Row: {
+                    "created_at": string,"key": string,"updated_at": string,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"key": string,"updated_at"?: string,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "created_at"?: string,"key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"countries": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"document_files": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_files_student_document_id_student_id_fkey"
+      columns: ["student_document_id","student_id"]
+isOneToOne: false
+      referencedRelation: "student_documents"
+      referencedColumns: ["id","student_id"]
+    },{
+      foreignKeyName: "document_files_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"document_types": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"levels": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"full_name": string,"id": string,"is_active": boolean,"must_change_password": boolean,"role": Database["public"]['Enums']["staff_role"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"full_name": string,"id": string,"is_active"?: boolean,"must_change_password"?: boolean,"role"?: Database["public"]['Enums']["staff_role"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"must_change_password"?: boolean,"role"?: Database["public"]['Enums']["staff_role"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"requirements": {
+                  Row: {
+                    "country_id": string,"created_at": string,"document_type_id": string,"id": string,"level_id": string,"needs_translation": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"level_id": string,"needs_translation"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "country_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"level_id"?: string,"needs_translation"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "requirements_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requirements_document_type_id_fkey"
+      columns: ["document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "requirements_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_documents": {
+                  Row: {
+                    "created_at": string,"document_type_id": string,"id": string,"is_required": boolean,"needs_translation": boolean,"note": string | null,"rejection_reason": string | null,"status": Database["public"]['Enums']["document_status"],"status_changed_at": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"document_type_id": string,"id"?: string,"is_required"?: boolean,"needs_translation"?: boolean,"note"?: string | null,"rejection_reason"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"status_changed_at"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"document_type_id"?: string,"id"?: string,"is_required"?: boolean,"needs_translation"?: boolean,"note"?: string | null,"rejection_reason"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"status_changed_at"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_documents_document_type_id_fkey"
+      columns: ["document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_documents_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"students": {
+                  Row: {
+                    "address": string | null,"application_email": string | null,"assigned_to": string,"country_id": string,"created_at": string,"created_by": string,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"registered_on": string,"search_text": string,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"country_id": string,"created_at"?: string,"created_by": string,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: string,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"country_id"?: string,"created_at"?: string,"created_by"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: string,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "students_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "students_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "students_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "students_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "can_edit_student":
+{ Args: { "target_student_id": string }; Returns: boolean
+                           },
+"is_active_staff":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_valid_student_file_path":
+{ Args: { "object_name": string }; Returns: boolean
+                           },
+"normalize_search_text":
+{ Args: { "input": string }; Returns: string
+                           },
+"recompute_student_status":
+{ Args: { "target_student_id": string }; Returns: undefined
+                           }
           }
           Enums: {
-            [_ in never]: never
+            "document_file_kind": "original"|"translation","document_status": "missing"|"received"|"to_translate"|"translated"|"validated"|"rejected","staff_role": "admin"|"employee","student_file_status": "open"|"completed"|"archived"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -156,7 +385,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "document_file_kind": ["original", "translation"],"document_status": ["missing", "received", "to_translate", "translated", "validated", "rejected"],"staff_role": ["admin", "employee"],"student_file_status": ["open", "completed", "archived"]
           }
         }
 } as const

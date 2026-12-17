@@ -109,6 +109,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Labels on all fields, keyboard navigation, visible focus, WCAG AA contrast.
 - Status is shown with text and icon, never with color alone.
 - Confirm destructive actions.
+- Fewest clicks and typing: sensible defaults (today's date, the user's own students, the student's country), autocomplete and pick-lists instead of free text, prefill from data the app already has, create a missing item inline without leaving the form, checkboxes instead of typing lists, keyboard friendly forms. Never ask the user to type something the app already knows.
 
 ## AI (Phase 2)
 - All model calls go through `lib/ai/`, using the AI SDK with the Groq provider. Env: `GROQ_API_KEY`, `GROQ_SUMMARY_MODEL`, `GROQ_CHAT_MODEL`, `GROQ_STT_MODEL`.
@@ -121,6 +122,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Restricted emails (verification codes, password resets) never go to the AI and are returned by no tool.
 - Token budget per request, at most 5 tool steps per question, per-user daily limits, usage stored in `ai_usage`.
 - No fine-tuning and no vector database unless the SPEC changes.
+- Do not build the student portal (later phase) now, but do not assume that only staff will ever log in.
 
 ## Cost
 - Development uses free tools only: the free Supabase development project, local Next.js, Groq free tier.

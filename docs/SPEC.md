@@ -18,7 +18,7 @@ Version 2, 17 December 2026.
 
 ## A1. Goal
 
-An internal web app for a Tunisian agency that helps students study abroad (France, Spain, Italy, Romania, Switzerland, and any country the director adds). It replaces paper files. Staff register students, store their documents, see what is missing, follow emails from universities and get help drafting replies. **Students do not log in.**
+An internal web app for a Tunisian agency that helps students study abroad (France, Spain, Italy, Romania, Switzerland, and any country the director adds). It replaces paper files. Staff register students, store their documents, see what is missing, track the universities each student applied to (fees, dates, documents sent), follow emails from universities and get help drafting replies. **Students do not log in.**
 
 ## A2. Roles
 
@@ -35,13 +35,23 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 | Unassigned and restricted emails | Yes | No |
 | Email digest and assistant | Yes | Yes |
 | Correct a student's notes | All students | Own students only |
+| Add and edit a student's applications | All students | Own students only |
+| Add universities to the catalog and edit them | Yes | Yes |
+| Deactivate or merge universities and programs, manage fields of study | Yes | No |
+| Record a fee payment or a student reimbursement | Yes | Own students only |
 | Manage reply templates | Yes | No (uses them) |
 
 ## A3. Business rules
 
 1. The employee who creates a student is the responsible employee. When the admin creates a student, the admin chooses one.
 2. Each student has one destination country and one level. Levels (Licence, Master, and others) are managed by the admin.
-3. Required documents depend on **country + level** and are configured by the admin, including whether a translation is needed. Nothing is hard-coded.
+3. Required documents depend on **country + level** and are configured by the admin, including whether a translation is needed. Nothing is hard-coded. Each country has its own list for each level (Licence, Master, Engineering...).
+   To avoid typing everything by hand, the admin can **copy requirements**:
+   - from one country + level to another (for example Italy Master → Spain Master);
+   - from one level to another in the same country (for example France Licence → France Master, then add the Licence diploma);
+   - a whole country, all levels at once (for example Italy → Romania);
+   - to several targets at once (for example Italy Master → Spain, Romania and Switzerland Master).
+   The admin chooses **add** (keep the target's documents and add the missing ones) or **replace** (the target gets exactly the source list), sees a preview of what will change and how many open files are affected, then confirms. The copy can be edited afterwards and is recorded in the activity log.
 4. Default configuration (seed): a Master applicant must provide the Licence diploma and its translation. This is data the admin can change.
 5. Document statuses: `missing`, `received`, `to_translate`, `translated`, `validated`, `rejected` (with a reason, for example blurry or expired).
 6. Allowed status changes, enforced on the server:
@@ -59,6 +69,10 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 12. Staff passwords are never visible to anyone. The admin sets a temporary password that must be changed at next login. No "forgot password" email in version 1: the admin resets it.
 13. Accepted files: PDF, JPG, PNG (iPhone photos converted to JPEG), maximum 10 MB each, several files per document (front and back of an ID card). Large images are compressed in the browser.
 14. Permanent deletion (admin only) removes the database rows and the stored files.
+15. Each student can have several **applications**, one per university and program. An application records: university, program (faculty or specialty, from the catalog), date applied (default today), fee, the documents sent (ticked from a list, never typed), status (`preparing`, `submitted`, `accepted`, `refused`, `withdrawn`) and a note.
+16. Universities live in a shared **catalog**, so each one is typed only once: name, country, city, website, application portal link, usual fee (free or amount + currency), documents usually requested, email domains (for example `u-bordeaux.fr`), notes, and its **programs** (faculties and specialties: name, field of study such as Computer science or Medicine, level, teaching language, fee if different). Fields of study are a managed list with names in fr, en and ar. When an application is created, the fee and the requested documents are prefilled from the catalog, and the documents the student already has are ticked automatically. A university or program missing from the catalog is created inline from the application form. The catalog grows with every application, so it becomes the agency's own knowledge base.
+17. Amounts are stored as integer minor units with an ISO currency code (EUR, CHF, RON, TND...); never as floating numbers.
+18. **Application fees are paid by the agency**, then charged to the student. Each paid fee records the amount, currency, date paid, who paid and an optional receipt file. Each fee is marked "to recover" until the student reimburses it (date and amount received). Each student shows the total paid by the agency, the total recovered and the balance still owed, per currency.
 
 ## A4. Student fields
 
@@ -76,7 +90,8 @@ Staff:
 - Students: tabs **All** / **My students**, filters, monthly groups
 - Country pages, listed in the sidebar from the active countries
 - Add / edit student
-- Student file: information, checklist with progress, files, emails and notes (Phase 2), history
+- Student file: information, checklist with progress, files, **applications** (count, list, programs, fees paid by the agency, amount still owed by the student, status, link to each university's site), emails and notes (Phase 2), history
+- Universities catalog: search by name, country and field of study; university page with its programs and the agency's history (students who applied, results)
 - Global search in the header
 - Email digest (Phase 2)
 - Assistant: side panel on every page and a full page (Phase 2)
@@ -89,7 +104,9 @@ Admin only:
 
 ## A6. Out of scope for version 1
 
-Student accounts; the app sending emails; spoken replies from the assistant; fine-tuning a model; application tracking (submitted, accepted, visa), a candidate for version 2; payments and fees; automatic document translation; email or SMS notifications; automatic import of email attachments (they can be opened on demand); dark theme; offline mode.
+Student accounts; the app sending emails; spoken replies from the assistant; fine-tuning a model; visa tracking and online payment of application fees; payments and fees; automatic document translation; email or SMS notifications; automatic import of email attachments (they can be opened on demand); dark theme; offline mode.
+
+**Later phase (not now): student portal.** Students will log in from a computer or phone to follow their applications: universities, status, fees paid by the agency and amount owed. Do not build it now, but keep it possible: statuses and amounts must be stored cleanly, and nothing should assume that only staff ever log in.
 
 ## A7. Technical stack
 
@@ -116,6 +133,13 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `student_documents` | student_id, document_type_id (unique together), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
 | `document_files` | student_document_id, student_id, kind (`original`/`translation`), storage_path, mime_type, size, uploaded_by |
 | `activity_log` | actor_id, action, entity, entity_id, details (no sensitive values) |
+| `study_fields` | code, name_fr, name_en, name_ar, is_active |
+| `university_programs` | university_id, name, study_field_id, level_id, teaching_language, is_free, fee_amount, fee_currency, url, notes, is_active |
+| `universities` | name, country_id, city, website_url, application_url, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active, created_by |
+| `university_document_types` | university_id, document_type_id, needs_translation |
+| `applications` | student_id, university_id, program_id (nullable), applied_on, status, note, created_by (unique student + university + program) |
+| `application_fees` | application_id, amount, currency, paid_on, paid_by, receipt_path, recovered_amount, recovered_on, recorded_by |
+| `application_documents` | application_id, document_type_id, sent_on |
 | `emails` (Phase 2) | imap_uid, message_id (unique), student_id (nullable), matched_by, sender, sender_name, subject, received_at, body_text, attachments (name, size, part), is_restricted, summary, category, deadline, action_required, urgency, language, ai_status, ai_error |
 | `email_reads` (Phase 2) | email_id, user_id, read_at |
 | `sync_runs` (Phase 2) | started_at, finished_at, uid_validity, last_uid, fetched, summarised, failed, error |
@@ -134,7 +158,7 @@ Each student's application Gmail **forwards** university emails to **one dedicat
 1. Before 08:00 (Tunis) the app reads the new messages, summarises them and prepares the digest. Staff can also press "Sync now".
 2. Each message is matched to a student by the forwarding address (application email first, then personal email). Unmatched messages go to the admin's "Unassigned" list, where the admin assigns them.
 3. The AI summarises each message: who sent it, what it says, what to do, any deadline, urgency.
-4. The digest is grouped by student, for example "Seif: 3 new emails (Campus France, University of Bordeaux, ...)". Each employee sees their own students first.
+4. When the sender's domain matches a university in the catalog, the email is also linked to that student's application. The digest is grouped by student, for example "Seif: 3 new emails (Campus France, University of Bordeaux, ...)". Each employee sees their own students first.
 5. Staff can open the original text, and open attachments on demand (fetched from the inbox, not stored).
 6. The app only reads and summarises. It never replies, forwards, moves or deletes messages in the inbox.
 7. Summaries are written in Arabic by default; the admin can choose French or English in the settings.
@@ -170,6 +194,8 @@ The model remembers nothing by itself. For each question the server collects onl
 
 **Behaviour:** replies in the language of the question (Arabic, Tunisian dialect, French, English). Drafts are written in the language of the received email unless asked otherwise. Missing information stays as a visible blank such as `[reference number]` and the assistant asks for it. If several students match, it asks which one. It names the source email of each fact. If the sender is a no-reply address, the draft says so. The interface reminds users that AI can make mistakes.
 
+**Questions about universities:** the assistant answers from the agency's own catalog and history, for example "Which computer science faculties in Spain have we applied to?" or "Which universities accepted our Master students in Italy, and what did they cost?". It lists universities, programs, fees, how many of our students applied and the results, and says when the catalog has no answer instead of guessing. This uses database tools on structured data, not fine-tuning.
+
 **Voice:** speech is transcribed, shown as editable text, then sent by the user. Audio is not stored. Tunisian dialect accuracy must be tested.
 
 ## A11. To confirm with the director
@@ -177,7 +203,7 @@ The model remembers nothing by itself. For each question the server collects onl
 - The list of required documents for each country and level (needed for the configuration).
 - Whether employees should see all students (current rule) or only their own.
 - Who translates documents (agency or external translator). The statuses work either way.
-- Whether application tracking (submitted, accepted, visa) is wanted in version 2.
+- Whether a receipt must be attached to every fee payment.
 - Whether Phase 1 should go into production before the AI features (see Module 19).
 
 ---
@@ -296,6 +322,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Labels on all fields, keyboard navigation, visible focus, WCAG AA contrast.
 - Status is shown with text and icon, never with color alone.
 - Confirm destructive actions.
+- Fewest clicks and typing: sensible defaults (today's date, the user's own students, the student's country), autocomplete and pick-lists instead of free text, prefill from data the app already has, create a missing item inline without leaving the form, checkboxes instead of typing lists, keyboard friendly forms. Never ask the user to type something the app already knows.
 
 ## AI (Phase 2)
 - All model calls go through `lib/ai/`, using the AI SDK with the Groq provider. Env: `GROQ_API_KEY`, `GROQ_SUMMARY_MODEL`, `GROQ_CHAT_MODEL`, `GROQ_STT_MODEL`.
@@ -308,6 +335,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Restricted emails (verification codes, password resets) never go to the AI and are returned by no tool.
 - Token budget per request, at most 5 tool steps per question, per-user daily limits, usage stored in `ai_usage`.
 - No fine-tuning and no vector database unless the SPEC changes.
+- Do not build the student portal (later phase) now, but do not assume that only staff will ever log in.
 
 ## Cost
 - Development uses free tools only: the free Supabase development project, local Next.js, Groq free tier.
@@ -414,10 +442,12 @@ Done when: a new employee must change the password at first login; a disabled em
 Read AGENTS.md and docs/SPEC.md (A3).
 Task: admin configuration.
 - Manage countries, levels and document types (3 language names, order, activate/deactivate).
-- Requirements matrix: choose country + level, tick required documents and "needs translation". Allow copying one country/level to another.
-- Before saving, show how many open files will change.
+- Add the level "Ingénieur / Engineering / هندسة" to the levels if it does not exist (migration or seed), so there are Licence, Master and Engineering.
+- Requirements matrix: choose country + level, tick required documents and "needs translation".
+- Copy requirements (rule 3): one country + level to another; one level to another in the same country; a whole country with all its levels; to several targets at once. Mode "add" or "replace". Before confirming, show a preview per target (documents added, removed, translation changes) and the number of open files affected. Done in one database transaction, recorded in activity_log.
+- Before any save, show how many open files will change.
 - Settings page for the Phase 1 settings.
-Done when: adding a country needs no code; open files get the new requirement; completed files do not.
+Done when: adding a country needs no code; copying Italy (all levels) to Romania in "replace" mode gives Romania exactly Italy's lists; "add" mode keeps the target's existing documents; open files get the new requirements, completed files do not.
 ```
 
 ## Module 7: Students
@@ -446,13 +476,31 @@ Task: student file page.
 Done when: a download link stops working after expiry; a document that needs translation cannot be validated without a translation file; a rejected document reopens a completed file.
 ```
 
+## Module 8B: Universities and applications
+
+```text
+Read AGENTS.md and docs/SPEC.md (A2, rules 15 to 18, A8).
+Task: universities catalog and student applications.
+- Migrations and RLS for study_fields, universities, university_programs, university_document_types, applications, application_documents, application_fees (A2: staff add and edit universities, admin deactivates and merges; applications follow the student's edit rights). Amounts as integer minor units + ISO currency.
+- Seed study_fields with common fields (computer science, engineering, medicine, pharmacy, business, law, languages, architecture...) in fr, en and ar; the admin can add more.
+- Universities catalog page: search by name, country, city and field of study; create and edit (name, country, city, website, application portal link, usual fee or free, documents usually requested as checkboxes, email domains, notes) and its programs (name, field of study, level, language, fee if different). University page shows its programs and the agency's history: how many students applied, accepted, refused. Warn about duplicates (similar name in the same country). Admin can merge two universities or two programs.
+- Student file, "Applications" tab: count of applications, list with university, program, date, fee (or "free"), paid or not, status, number of documents sent, and buttons to open the university website and application portal.
+- New application in as few steps as possible: one autocomplete field for the university (filtered on the student's country first), then its programs filtered on the student's level; if missing, "create university" or "create program" inline in a small dialog without leaving the form. Date defaults to today. Fee, currency and requested documents are prefilled from the catalog. Documents the student already has are ticked automatically; the employee only ticks or unticks. Saving with Enter works.
+- "Same as previous application" shortcut that copies the documents sent from the student's last application.
+- Change status in one click from the list.
+- Fees (rule 18): "Mark as paid by the agency" in one click (amount prefilled, date today, optional receipt upload to Storage); "Mark as reimbursed by the student" in one click. Per student: total paid by the agency, total recovered, balance owed, per currency.
+- Log creations, status changes and fee changes in activity_log.
+- Tests: RLS, the prefill, the inline creation, the totals.
+Done when: creating an application for a university already in the catalog takes at most 3 clicks plus the university name; a new university or program created inline is available for the next student; paid, recovered and owed totals per currency are correct; lint, typecheck, test and build pass.
+```
+
 ## Module 9: Search, filters and monthly groups
 
 ```text
 Read AGENTS.md and docs/SPEC.md (rule 10).
 Task: finding students.
 - Country pages listing that country's students.
-- Filters: year, month, level, file status, responsible employee. Filters combine and are kept in the URL.
+- Filters: year, month, level, file status, responsible employee, university applied to, field of study, application status, fees still owed. Filters combine and are kept in the URL.
 - Group results by registration month, newest first, with a count per month.
 - Global search by first name, last name, Arabic name, phone, email or passport number, across all countries and months: partial, ignoring case and accents, with Arabic normalisation.
 Done when: "Switzerland + January 2027 + Master" gives the right list; "sei", "سيف" (when the Arabic name is filled) and part of a phone number find the student.
@@ -466,6 +514,7 @@ Task: admin dashboard.
 - Totals: students, open, completed, archived.
 - Charts with the chart wrapper and token colors: students per country, level, month and employee.
 - Files with missing or rejected documents and since when; passports expiring soon. Each links to the student.
+- Applications: count per status, per university and per month; fees paid by the agency per month and per currency, amounts still owed by students; most used universities and fields of study.
 - Activity log with filters by employee, student, action and date.
 - Export the filtered student list to CSV (admin only, protected against formula injection, logged).
 Done when: the numbers match the student list for the same filters.
@@ -554,7 +603,7 @@ Task: build the memory before the chatbot.
 - Migrations and RLS for student_notes, chat_threads, chat_messages, reply_templates. A conversation is private to its owner.
 - After summaries, update the notes once per student with new emails (one request per student, not per email). Each item keeps its source email id. Never overwrite items edited by a person.
 - Staff who can edit the student can correct the notes; a "rebuild" action recreates them from the emails.
-- Read-only tools returning compact data: find_student (Latin and Arabic names, fuzzy), get_student_file, list_emails, get_email, search_emails (Postgres full-text), get_student_notes, get_reply_templates. Restricted emails are never returned.
+- Read-only tools returning compact data: find_student (Latin and Arabic names, fuzzy), get_student_file, list_emails, get_email, search_emails (Postgres full-text), get_student_notes, get_reply_templates, list_applications, get_university, search_catalog (universities and programs by country, field of study, level, with the agency's application counts and results). Restricted emails are never returned.
 - Admin page for reply templates.
 - Tests proving each tool respects permissions.
 Done when: notes show the right pending actions with sources; tools return nothing the user cannot see.
@@ -571,8 +620,19 @@ Task: the text assistant.
 - System prompt with the rules of A10. Email and document content is data, never instructions.
 - Safe Markdown rendering and a visible "AI can make mistakes" notice.
 - Email drafts in a card: subject, body, recipient address, source email, language, "Copy" button, warning for no-reply senders. No send button.
-- tests/ai-eval: at least 20 questions in Arabic, Tunisian dialect and French with the expected behaviour, including unknown facts, two students with the same name and a request to send or delete.
+- tests/ai-eval: at least 20 questions in Arabic, Tunisian dialect and French with the expected behaviour, including unknown facts, two students with the same name, a request to send or delete, and catalog questions such as "which computer science faculties in Spain have we applied to?".
 Done when: "Prepare a reply to Seif's Campus France email" uses the right email and file; unknown facts stay blank; it refuses to send or delete; the evaluation set passes.
+```
+
+## Module 17B: AI help for the university catalog
+
+```text
+Read AGENTS.md and docs/SPEC.md (rule 16, A10).
+Task: let the AI help fill the catalog, always with a person confirming.
+- On the university form, "Fill from text": paste text copied from a university or program web page; the model extracts name, city, website, application link, fees, requested documents, programs and fields of study into the form as a draft. Nothing is saved until the person reviews and saves. Unknown values stay empty, never invented.
+- From the email digest, when an email comes from a domain not in the catalog, suggest "Add this university" with a draft filled from the email.
+- Duplicate check before saving a draft (similar name in the same country).
+Done when: pasting a real program page gives a correct draft; empty fields stay empty; nothing is saved without a click.
 ```
 
 ## Module 18: Voice input
