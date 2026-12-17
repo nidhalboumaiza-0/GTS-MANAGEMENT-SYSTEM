@@ -51,7 +51,7 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
    - from one level to another in the same country (for example France Licence → France Master, then add the Licence diploma);
    - a whole country, all levels at once (for example Italy → Romania);
    - to several targets at once (for example Italy Master → Spain, Romania and Switzerland Master).
-   The admin chooses **add** (keep the target's documents and add the missing ones) or **replace** (the target gets exactly the source list), sees a preview of what will change and how many open files are affected, then confirms. The copy can be edited afterwards and is recorded in the activity log.
+   The admin chooses **add** (keep the target's documents and their settings, add only the missing ones) or **replace** (the target gets exactly the source list), sees a preview of what will change and how many open files are affected, then confirms. The copy can be edited afterwards and is recorded in the activity log.
 4. Default configuration (seed): a Master applicant must provide the Licence diploma and its translation. This is data the admin can change.
 5. Document statuses: `missing`, `received`, `to_translate`, `translated`, `validated`, `rejected` (with a reason, for example blurry or expired).
 6. Allowed status changes, enforced on the server:
@@ -69,10 +69,11 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 12. Staff passwords are never visible to anyone. The admin sets a temporary password that must be changed at next login. No "forgot password" email in version 1: the admin resets it.
 13. Accepted files: PDF, JPG, PNG (iPhone photos converted to JPEG), maximum 10 MB each, several files per document (front and back of an ID card). Large images are compressed in the browser.
 14. Permanent deletion (admin only) removes the database rows and the stored files.
-15. Each student can have several **applications**, one per university and program. An application records: university, program (faculty or specialty, from the catalog), date applied (default today), fee, the documents sent (ticked from a list, never typed), status (`preparing`, `submitted`, `accepted`, `refused`, `withdrawn`) and a note.
-16. Universities live in a shared **catalog**, so each one is typed only once: name, country, city, website, application portal link, usual fee (free or amount + currency), documents usually requested, email domains (for example `u-bordeaux.fr`), notes, and its **programs** (faculties and specialties: name, field of study such as Computer science or Medicine, level, teaching language, fee if different). Fields of study are a managed list with names in fr, en and ar. When an application is created, the fee and the requested documents are prefilled from the catalog, and the documents the student already has are ticked automatically. A university or program missing from the catalog is created inline from the application form. The catalog grows with every application, so it becomes the agency's own knowledge base.
-17. Amounts are stored as integer minor units with an ISO currency code (EUR, CHF, RON, TND...); never as floating numbers.
-18. **Application fees are paid by the agency**, then charged to the student. Each paid fee records the amount, currency, date paid, who paid and an optional receipt file. Each fee is marked "to recover" until the student reimburses it (date and amount received). Each student shows the total paid by the agency, the total recovered and the balance still owed, per currency.
+15. Each student can have several **applications**, one per university and program. An application records: university, program (faculty or specialty, from the catalog), the platform it went through if any (for example Campus France / Études en France, Universitaly, uni-assist), date applied (default today), expected fee (free, or amount + currency), the documents sent (ticked from a list, never typed), status (`preparing`, `submitted`, `accepted`, `refused`, `withdrawn`) and a note.
+16. Universities live in a shared **catalog**, so each one is typed only once: kind (university, school, or application platform such as Campus France), name, country, city, website, application portal link, usual fee (free or amount + currency), documents usually requested, email domains (for example `u-bordeaux.fr`), notes, and its **programs** (faculties and specialties: name, field of study such as Computer science or Medicine, level, teaching language, fee if different). Fields of study are a managed list with names in fr, en and ar. When an application is created, the fee and the requested documents are prefilled from the catalog, and the documents the student already has are ticked automatically. A university or program missing from the catalog is created inline from the application form. The catalog grows with every application, so it becomes the agency's own knowledge base.
+17. Amounts are stored as integer minor units with an ISO currency code, using each currency's own number of decimals (2 for EUR, CHF, RON; 3 for TND); never as floating numbers.
+18. **Application fees are paid by the agency**, then charged to the student. Each paid fee records the amount, currency, date paid, who paid and an optional receipt file. The student reimburses the agency with one or more payments (amount, currency, date, note); one payment can cover several fees. Each student shows the total paid by the agency, the total received from the student and the balance still owed, per currency.
+19. **Every action is traced to the person who did it.** The activity log records who, when, what (action, student or item) and, for changes, the value before and after (sensitive values such as passport numbers are masked). It covers creating, editing, reassigning, archiving and deleting students; document uploads, downloads, removals and status changes; applications, fees and payments; configuration and staff changes; sign-in, sign-out and password changes. Nobody, not even the admin, can edit or delete log entries. The admin sees the full history of each employee and of each student, so a mistake can always be traced to its author.
 
 ## A4. Student fields
 
@@ -90,14 +91,14 @@ Staff:
 - Students: tabs **All** / **My students**, filters, monthly groups
 - Country pages, listed in the sidebar from the active countries
 - Add / edit student
-- Student file: information, checklist with progress, files, **applications** (count, list, programs, fees paid by the agency, amount still owed by the student, status, link to each university's site), emails and notes (Phase 2), history
+- Student file: information, checklist with progress, files, history (who did what on this student), **applications** (count, list, programs, fees paid by the agency, amount still owed by the student, status, link to each university's site), emails and notes (Phase 2), history
 - Universities catalog: search by name, country and field of study; university page with its programs and the agency's history (students who applied, results)
 - Global search in the header
 - Email digest (Phase 2)
 - Assistant: side panel on every page and a full page (Phase 2)
 
 Admin only:
-- Dashboard, staff, countries, levels, document types, requirements matrix, settings, activity log
+- Dashboard, staff (each employee with a **History** tab showing everything they did), countries, levels, document types, requirements matrix, settings, activity log (filters by employee, student, action and date)
 - Unassigned emails and reply templates (Phase 2)
 
 **Design quality:** every screen is designed with the UI UX Pro Max skill, follows one design system (`design-system/MASTER.md`), is clean and professional, and works on phone and desktop, in French, English and Arabic (RTL).
@@ -132,15 +133,16 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `students` | fields of A4, search_text (normalised), created_by, assigned_to |
 | `student_documents` | student_id, document_type_id (unique together), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
 | `document_files` | student_document_id, student_id, kind (`original`/`translation`), storage_path, mime_type, size, uploaded_by |
-| `activity_log` | actor_id, action, entity, entity_id, details (no sensitive values) |
+| `activity_log` | actor_id, action, entity, entity_id, student_id (nullable), changes (before and after per field, sensitive values masked), details, created_at; append-only |
 | `study_fields` | code, name_fr, name_en, name_ar, is_active |
 | `university_programs` | university_id, name, study_field_id, level_id, teaching_language, is_free, fee_amount, fee_currency, url, notes, is_active |
-| `universities` | name, country_id, city, website_url, application_url, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active, created_by |
+| `universities` | kind (university, school, platform), name, country_id, city, website_url, application_url, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active, created_by |
 | `university_document_types` | university_id, document_type_id, needs_translation |
-| `applications` | student_id, university_id, program_id (nullable), applied_on, status, note, created_by (unique student + university + program) |
-| `application_fees` | application_id, amount, currency, paid_on, paid_by, receipt_path, recovered_amount, recovered_on, recorded_by |
+| `applications` | student_id, university_id, program_id (nullable), platform_id (nullable, a catalog entry of kind platform), applied_on, is_free, expected_fee_amount, expected_fee_currency, status, note, created_by (unique student + university + program, with NULLS NOT DISTINCT) |
+| `application_fees` | application_id, student_id, amount, currency, paid_on, paid_by, receipt_path, recorded_by |
+| `student_payments` | student_id, amount, currency, received_on, note, recorded_by |
 | `application_documents` | application_id, document_type_id, sent_on |
-| `emails` (Phase 2) | imap_uid, message_id (unique), student_id (nullable), matched_by, sender, sender_name, subject, received_at, body_text, attachments (name, size, part), is_restricted, summary, category, deadline, action_required, urgency, language, ai_status, ai_error |
+| `emails` (Phase 2) | imap_uid, message_id (unique), student_id (nullable), application_id (nullable), matched_by, sender, sender_name, subject, received_at, body_text, attachments (name, size, part), is_restricted, summary, category, deadline, action_required, urgency, language, ai_status, ai_error |
 | `email_reads` (Phase 2) | email_id, user_id, read_at |
 | `sync_runs` (Phase 2) | started_at, finished_at, uid_validity, last_uid, fetched, summarised, failed, error |
 | `student_notes` (Phase 2) | student_id (unique), items (text, type, date, source_email_id, edited_by_person), updated_at |
@@ -282,7 +284,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Use `getClaims()` or `getUser()` on the server; never trust `getSession()`.
 - Disabling an employee sets `is_active = false` and bans the auth user, so access stops immediately.
 - Public sign-up is disabled. Only the admin creates staff accounts.
-- Private Storage bucket `student-files`, object path `{student_id}/{student_document_id}/{uuid}.{ext}`. Storage policies use this path. Files are reached only through short-lived signed URLs.
+- Private Storage bucket `student-files`, object paths `{student_id}/{student_document_id}/{uuid}.{ext}` for documents and `{student_id}/fees/{application_fee_id}/{uuid}.{ext}` for fee receipts. Storage policies use this path. Files are reached only through short-lived signed URLs.
 - Uploads go from the browser with signed upload URLs, never through a Server Action.
 - Deleting a student also deletes its Storage objects through the Storage API.
 - Every schema change is a migration file. Never edit a database by hand. Never reset a remote database.
@@ -433,7 +435,9 @@ Task: admin screens for staff.
 - Create accounts and reset passwords on the server only, with the secret key, after requireAdmin. The temporary password is shown once and never stored or logged by the app.
 - Disabling bans the auth user. If the employee has students, propose to reassign them.
 - Show the number of students per employee.
-Done when: a new employee must change the password at first login; a disabled employee is logged out at the next request.
+- Audit trail (rule 19), in a new migration: make activity_log append-only for everyone (no UPDATE or DELETE policy, and a trigger that rejects updates and deletes even with the secret key, except the retention job if one is added later); add student_id and changes (before and after values per changed field, passport_number and other sensitive fields masked) to the logging triggers; log sign-in, sign-out and password changes through log_activity().
+- Employee page with a "History" tab: everything that employee did, newest first, filters by action, student and date, each line readable in the three languages ("Amine changed Passport of Seif: received → validated") with a link to the item.
+Done when: a new employee must change the password at first login; a disabled employee is logged out at the next request; every action of a test employee appears in their History with the right before and after values; nobody can edit or delete a log entry, not even the admin.
 ```
 
 ## Module 6: Agency configuration
@@ -472,7 +476,7 @@ Task: student file page.
 - Upload with signed upload URLs: drag and drop and phone camera, HEIC converted to JPEG, large images compressed, progress bar. Preview and download with signed URLs. Replace and remove.
 - Separate "original" and "translation" files.
 - Status changes on the server, following rule 6; rejection asks for a reason.
-- Log uploads, downloads, removals and status changes.
+- Log uploads, downloads, removals and status changes, and show the student's history (who did what, when) on the student file.
 Done when: a download link stops working after expiry; a document that needs translation cannot be validated without a translation file; a rejected document reopens a completed file.
 ```
 
@@ -481,17 +485,19 @@ Done when: a download link stops working after expiry; a document that needs tra
 ```text
 Read AGENTS.md and docs/SPEC.md (A2, rules 15 to 18, A8).
 Task: universities catalog and student applications.
-- Migrations and RLS for study_fields, universities, university_programs, university_document_types, applications, application_documents, application_fees (A2: staff add and edit universities, admin deactivates and merges; applications follow the student's edit rights). Amounts as integer minor units + ISO currency.
+- Migrations and RLS for study_fields, universities, university_programs, university_document_types, applications, application_documents, application_fees, student_payments (A2: staff add and edit universities, admin deactivates and merges; applications follow the student's edit rights). Amounts as integer minor units + ISO currency.
+- Seed the main application platforms as catalog entries of kind platform (Campus France / Études en France for France, Universitaly for Italy), to be completed by the admin.
 - Seed study_fields with common fields (computer science, engineering, medicine, pharmacy, business, law, languages, architecture...) in fr, en and ar; the admin can add more.
 - Universities catalog page: search by name, country, city and field of study; create and edit (name, country, city, website, application portal link, usual fee or free, documents usually requested as checkboxes, email domains, notes) and its programs (name, field of study, level, language, fee if different). University page shows its programs and the agency's history: how many students applied, accepted, refused. Warn about duplicates (similar name in the same country). Admin can merge two universities or two programs.
 - Student file, "Applications" tab: count of applications, list with university, program, date, fee (or "free"), paid or not, status, number of documents sent, and buttons to open the university website and application portal.
 - New application in as few steps as possible: one autocomplete field for the university (filtered on the student's country first), then its programs filtered on the student's level; if missing, "create university" or "create program" inline in a small dialog without leaving the form. Date defaults to today. Fee, currency and requested documents are prefilled from the catalog. Documents the student already has are ticked automatically; the employee only ticks or unticks. Saving with Enter works.
 - "Same as previous application" shortcut that copies the documents sent from the student's last application.
 - Change status in one click from the list.
-- Fees (rule 18): "Mark as paid by the agency" in one click (amount prefilled, date today, optional receipt upload to Storage); "Mark as reimbursed by the student" in one click. Per student: total paid by the agency, total recovered, balance owed, per currency.
+- Fees (rule 18): "Mark as paid by the agency" in one click (amount prefilled from the expected fee, date today, optional receipt upload to Storage at {student_id}/fees/{application_fee_id}/{uuid}.{ext}, with matching Storage policies). "Record a payment from the student" (amount prefilled with the balance owed, date today). Per student: total paid by the agency, total received, balance owed, per currency.
+- Permanently deleting a student also deletes its applications, fees, payments and receipt files.
 - Log creations, status changes and fee changes in activity_log.
 - Tests: RLS, the prefill, the inline creation, the totals.
-Done when: creating an application for a university already in the catalog takes at most 3 clicks plus the university name; a new university or program created inline is available for the next student; paid, recovered and owed totals per currency are correct; lint, typecheck, test and build pass.
+Done when: creating an application for a university already in the catalog takes at most 3 clicks plus the university name; a new university or program created inline is available for the next student; paid, received and owed totals per currency are correct (including TND with 3 decimals); lint, typecheck, test and build pass.
 ```
 
 ## Module 9: Search, filters and monthly groups
@@ -515,7 +521,7 @@ Task: admin dashboard.
 - Charts with the chart wrapper and token colors: students per country, level, month and employee.
 - Files with missing or rejected documents and since when; passports expiring soon. Each links to the student.
 - Applications: count per status, per university and per month; fees paid by the agency per month and per currency, amounts still owed by students; most used universities and fields of study.
-- Activity log with filters by employee, student, action and date.
+- Activity log with filters by employee, student, action and date, showing before → after for each change; export of the filtered log to CSV (admin only).
 - Export the filtered student list to CSV (admin only, protected against formula injection, logged).
 Done when: the numbers match the student list for the same filters.
 ```
@@ -540,7 +546,7 @@ Done when: the database holds only encrypted values; an employee cannot reveal i
 Read AGENTS.md and docs/SPEC.md.
 Task: make sure the base app is solid before any AI work. Use local or free tools and fake data only.
 - scripts/fake-data.ts creating 500 fake students with documents, to test speed and pagination.
-- Playwright tests: login, add student, upload, validate, reject, filter, search, permission refusal, one Arabic RTL screen, one phone-size screen.
+- Playwright tests: login, add student, upload, validate, reject, add an application with a new university inline, record a fee and a student payment, filter, search, permission refusal, one Arabic RTL screen, one phone-size screen.
 - Security review: RLS on all tables, no secret in the browser bundle, security headers, login rate limits.
 - Accessibility review with the ui-ux-pro-max checklist.
 - README: setup, environment variables, migrations, first admin.
@@ -571,6 +577,7 @@ Task: bring forwarded emails into the app.
 - Migrations and RLS for emails, email_reads and sync_runs. Restricted and unassigned emails are visible to the admin only.
 - Read the agency inbox over IMAP with imapflow (imap.gmail.com, port 993, TLS), read-only: never delete, move or change flags. Fetch new UIDs since the last run and check UIDVALIDITY.
 - Parse with mailparser; turn HTML-only emails into plain text; store attachment metadata only.
+- When the sender's domain matches a catalog entry's email_domains, set application_id to that student's application for it (or leave it empty if there is none).
 - Match to students.application_email, then students.email, using the forwarding headers (X-Forwarded-For, Delivered-To, To). Verify with real test messages which headers Gmail sends.
 - Detect restricted emails (codes, password resets, Gmail forwarding confirmations) in French, English and Arabic.
 - Idempotent by Message-ID; small batches that resume where they stopped.

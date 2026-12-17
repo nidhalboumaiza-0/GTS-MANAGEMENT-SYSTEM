@@ -69,7 +69,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Use `getClaims()` or `getUser()` on the server; never trust `getSession()`.
 - Disabling an employee sets `is_active = false` and bans the auth user, so access stops immediately.
 - Public sign-up is disabled. Only the admin creates staff accounts.
-- Private Storage bucket `student-files`, object path `{student_id}/{student_document_id}/{uuid}.{ext}`. Storage policies use this path. Files are reached only through short-lived signed URLs.
+- Private Storage bucket `student-files`, object paths `{student_id}/{student_document_id}/{uuid}.{ext}` for documents and `{student_id}/fees/{application_fee_id}/{uuid}.{ext}` for fee receipts. Storage policies use this path. Files are reached only through short-lived signed URLs.
 - Uploads go from the browser with signed upload URLs, never through a Server Action.
 - Deleting a student also deletes its Storage objects through the Storage API.
 - Every schema change is a migration file. Never edit a database by hand. Never reset a remote database.
