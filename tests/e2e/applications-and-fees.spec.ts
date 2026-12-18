@@ -77,7 +77,7 @@ test.describe("Module 8C: applications and fees", () => {
       await page.getByLabel(/Adresse e-mail/i).fill(empEmail);
       await page.getByLabel(/Mot de passe/i).fill(password);
       await page.getByRole("button", { name: /Se connecter/i }).click();
-      await page.waitForURL("**/fr");
+      await page.waitForURL("**/fr/dashboard");
 
       await page.goto(`/fr/students/${studentId}?tab=applications`);
       await expect(page.getByRole("heading", { name: /Candidatures/i })).toBeVisible();

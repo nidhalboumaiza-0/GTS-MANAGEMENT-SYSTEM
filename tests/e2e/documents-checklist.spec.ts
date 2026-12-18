@@ -74,7 +74,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       await page.getByLabel(/Adresse e-mail/i).fill(empEmail);
       await page.getByLabel(/Mot de passe/i).fill(password);
       await page.getByRole("button", { name: /Se connecter/i }).click();
-      await page.waitForURL("**/fr");
+      await page.waitForURL("**/fr/dashboard");
 
       await page.goto(`/fr/students/${studentId}`);
       await expect(page.getByText("0/4").first()).toBeVisible();
@@ -183,7 +183,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       await adminPage.getByLabel(/Adresse e-mail/i).fill(adminEmail);
       await adminPage.getByLabel(/Mot de passe/i).fill(password);
       await adminPage.getByRole("button", { name: /Se connecter/i }).click();
-      await adminPage.waitForURL("**/fr");
+      await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/students/${studentId}?tab=history`);
       await expect(adminPage.getByText(/a téléversé un fichier/i).first()).toBeVisible();

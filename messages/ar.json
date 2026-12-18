@@ -201,7 +201,7 @@
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
     "navigation": "التنقل الرئيسي",
-    "searchPlaceholder": "ابحث بالاسم أو جواز السفر أو الهاتف أو البريد...",
+    "searchPlaceholder": "ابحث عن طالب أو جامعة…",
     "searchLabel": "البحث الشامل",
     "destinations": "الوجهات",
     "nav": {
@@ -211,10 +211,20 @@
       "dashboard": "لوحة التحكم",
       "statistics": "الإحصائيات",
       "myStatistics": "إحصائياتي",
+      "activity": "سجل النشاط",
       "config": "الإعدادات",
       "preview": "معاينة الواجهة",
       "universities": "الجامعات",
       "registrations": "التسجيلات"
+    },
+    "palette": {
+      "recentSearches": "عمليات البحث الأخيرة",
+      "recentStudents": "تم فتحهم مؤخراً",
+      "studentsGroup": "الطلبة",
+      "universitiesGroup": "الجامعات",
+      "pagesGroup": "الصفحات",
+      "viewAllStudents": "عرض كل الطلبة المطابقين",
+      "empty": "لا توجد نتائج مطابقة."
     },
     "searchSearching": "جاري البحث…",
     "searchEmpty": "لم يتم العثور على أي طالب",

@@ -102,7 +102,7 @@ test.describe("First-login password change for script-created admin", () => {
     await page
       .getByRole("button", { name: "Enregistrer le mot de passe" })
       .click();
-    await page.waitForURL("**/fr");
+    await page.waitForURL("**/fr/dashboard");
 
     // Resolve created admin ID and check History shows password_changed
     const { data } = await adminService.auth.admin.listUsers({

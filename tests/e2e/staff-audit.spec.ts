@@ -66,7 +66,7 @@ test.describe("Module 5: staff management & audit trail", () => {
     await adminPage.getByLabel("Email address").fill(adminEmail);
     await adminPage.getByLabel("Password").fill(adminPassword);
     await adminPage.getByRole("button", { name: "Sign in" }).click();
-    await adminPage.waitForURL("**/en");
+    await adminPage.waitForURL("**/en/dashboard");
 
     await adminPage.getByRole("link", { name: "Staff" }).click();
     await adminPage.waitForURL("**/en/staff");
@@ -102,7 +102,7 @@ test.describe("Module 5: staff management & audit trail", () => {
     await empPage.getByLabel("New password").fill(empNewPassword);
     await empPage.getByLabel("Confirm password").fill(empNewPassword);
     await empPage.getByRole("button", { name: "Save password" }).click();
-    await empPage.waitForURL("**/en");
+    await empPage.waitForURL("**/en/dashboard");
 
     await expect(empPage.getByRole("link", { name: "Staff" })).toHaveCount(0);
     await empPage.goto("/en/staff");

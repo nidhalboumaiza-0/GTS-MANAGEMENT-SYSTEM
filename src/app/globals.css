@@ -58,6 +58,12 @@
   gap: 0.25rem;
 }
 
+@media (min-width: 640px) {
+  .gts-search-pill {
+    width: 26.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

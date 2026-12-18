@@ -58,7 +58,7 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
       await page.getByLabel("Email").fill(empEmail);
       await page.getByLabel("Password").fill(password);
       await page.getByRole("button", { name: "Sign in" }).click();
-      await page.waitForURL("**/en");
+      await page.waitForURL("**/en/dashboard");
 
       // 1. Open Student File & upload Passport once inside Application file
       await page.goto(`/en/students/${student!.id}`);
@@ -98,7 +98,7 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
 
       // 4. Verify Explorer Visa Guide & Country Scholarships tab
       await page.goto("/en/universities/country/fr/visa");
-      await expect(page.getByText(/Deadlines and amounts change every year/i)).toBeVisible();
+      await expect(page.locator("#main-content").getByText(/Deadlines and amounts change every year/i).first()).toBeVisible();
       await expect(page.getByText("Long-stay student visa").first()).toBeVisible();
 
       await page.goto("/en/universities/country/fr?tab=scholarships");

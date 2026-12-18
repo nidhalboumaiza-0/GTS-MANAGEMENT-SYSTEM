@@ -69,7 +69,7 @@ test.describe("Module 6: agency configuration & country flags", () => {
       await empPage.getByLabel(/Adresse e-mail/i).fill(empEmail);
       await empPage.getByLabel(/Mot de passe/i).fill(password);
       await empPage.getByRole("button", { name: /Se connecter/i }).click();
-      await empPage.waitForURL("**/fr");
+      await empPage.waitForURL("**/fr/dashboard");
 
       await empPage.goto("/fr/config");
       await expect(empPage.getByText(/Accès refusé/i)).toBeVisible();
@@ -83,7 +83,7 @@ test.describe("Module 6: agency configuration & country flags", () => {
       await page.getByLabel(/Adresse e-mail/i).fill(adminEmail);
       await page.getByLabel(/Mot de passe/i).fill(password);
       await page.getByRole("button", { name: /Se connecter/i }).click();
-      await page.waitForURL("**/fr");
+      await page.waitForURL("**/fr/dashboard");
 
       await page.getByRole("link", { name: /Configuration/i }).first().click();
       await page.waitForURL("**/fr/config");

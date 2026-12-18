@@ -201,7 +201,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "navigation": "Main navigation",
-    "searchPlaceholder": "Search: name, passport, phone, email...",
+    "searchPlaceholder": "Search a student, a university…",
     "searchLabel": "Global search",
     "destinations": "Destinations",
     "nav": {
@@ -211,10 +211,20 @@
       "dashboard": "Dashboard",
       "statistics": "Statistics",
       "myStatistics": "My statistics",
+      "activity": "Activity log",
       "config": "Configuration",
       "preview": "UI Preview",
       "universities": "Universities",
       "registrations": "Registrations"
+    },
+    "palette": {
+      "recentSearches": "Recent searches",
+      "recentStudents": "Recently opened",
+      "studentsGroup": "Students",
+      "universitiesGroup": "Universities",
+      "pagesGroup": "Pages",
+      "viewAllStudents": "See all matching students",
+      "empty": "No matching results."
     },
     "searchSearching": "Searching…",
     "searchEmpty": "No students found",

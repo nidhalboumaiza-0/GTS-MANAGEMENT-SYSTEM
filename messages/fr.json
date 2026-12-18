@@ -201,7 +201,7 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "navigation": "Navigation principale",
-    "searchPlaceholder": "Rechercher : nom, passeport, téléphone, e-mail...",
+    "searchPlaceholder": "Rechercher un étudiant, une université…",
     "searchLabel": "Recherche globale",
     "destinations": "Destinations",
     "nav": {
@@ -211,10 +211,20 @@
       "dashboard": "Tableau de bord",
       "statistics": "Statistiques",
       "myStatistics": "Mes statistiques",
+      "activity": "Journal d'activité",
       "config": "Configuration",
       "preview": "Aperçu UI",
       "universities": "Universités",
       "registrations": "Inscriptions"
+    },
+    "palette": {
+      "recentSearches": "Recherches récentes",
+      "recentStudents": "Consultés récemment",
+      "studentsGroup": "Étudiants",
+      "universitiesGroup": "Universités",
+      "pagesGroup": "Pages",
+      "viewAllStudents": "Voir tous les étudiants correspondants",
+      "empty": "Aucun résultat trouvé."
     },
     "searchSearching": "Recherche…",
     "searchEmpty": "Aucun étudiant trouvé",

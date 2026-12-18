@@ -99,7 +99,7 @@ export async function loginAction(
     redirect({ href: "/change-password", locale });
   }
 
-  redirect({ href: "/", locale });
+  redirect({ href: "/dashboard", locale });
   return {};
 }
 
@@ -194,7 +194,7 @@ export async function changePasswordAction(
   }
 
   cookieStore.delete(PENDING_PWD_FLAG_COOKIE);
-  redirect({ href: "/", locale });
+  redirect({ href: "/dashboard", locale });
   return {};
 }
 

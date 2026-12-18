@@ -76,7 +76,7 @@ test.describe("Module 9: search, combined filters, monthly groups, and top-bar g
       await page.getByLabel(/Adresse e-mail/i).fill(empEmail);
       await page.getByLabel(/Mot de passe/i).fill(password);
       await page.getByRole("button", { name: /Se connecter/i }).click();
-      await page.waitForURL("**/fr");
+      await page.waitForURL("**/fr/dashboard");
 
       await page.getByRole("link", { name: "Étudiants", exact: true }).first().click();
       await page.waitForURL("**/fr/students");

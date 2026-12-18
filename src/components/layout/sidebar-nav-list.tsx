@@ -4,8 +4,6 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
-  Eye,
-  Home,
   LayoutDashboard,
   Settings,
   UserCog,
@@ -16,15 +14,14 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "home" | "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "preview";
+  key: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config";
   href: string;
-  icon: "home" | "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "config" | "preview";
+  icon: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "config";
   active?: boolean;
   subItem?: boolean;
 }
 
 const iconMap = {
-  home: Home,
   students: Users,
   registrations: CalendarDays,
   universities: Building2,
@@ -32,12 +29,10 @@ const iconMap = {
   dashboard: LayoutDashboard,
   statistics: BarChart3,
   config: Settings,
-  preview: Eye,
 };
 
 function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.active !== undefined) return item.active;
-  if (item.href === "/") return pathname === "/";
   if (item.href === "/students") {
     return pathname === "/students" || (pathname.startsWith("/students/") && !pathname.startsWith("/students/registrations"));
   }

@@ -31,9 +31,9 @@ function buildRegistrationsSeries(months: DashboardMonthCount[], format: ReturnT
 
 function buildFileStatusSeries(totals: DashboardTotals, tab: "all" | "mine", tStu: (k: string) => string) {
   return [
-    { id: "open", label: tStu("filters.statusValues.open"), value: totals.open, href: buildStudentsHref({ tab, status: "open" }) },
-    { id: "completed", label: tStu("filters.statusValues.completed"), value: totals.completed, href: buildStudentsHref({ tab, status: "completed" }) },
-    { id: "archived", label: tStu("filters.statusValues.archived"), value: totals.archived, href: buildStudentsHref({ tab, status: "archived" }) },
+    { id: "open", label: tStu("filters.fileStatusValues.open"), value: totals.open, href: buildStudentsHref({ tab, status: "open" }) },
+    { id: "completed", label: tStu("filters.fileStatusValues.completed"), value: totals.completed, href: buildStudentsHref({ tab, status: "completed" }) },
+    { id: "archived", label: tStu("filters.fileStatusValues.archived"), value: totals.archived, href: buildStudentsHref({ tab, status: "archived" }) },
   ];
 }
 

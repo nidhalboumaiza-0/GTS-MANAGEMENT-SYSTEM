@@ -48,7 +48,7 @@ export function StatisticsVisaScholarshipsTab({ data, isAdmin }: { data: VisaSch
         <BarChartCard
           figureRef={statusRef}
           title={t("visaScholarships.visaByStatus")}
-          data={data.visa_by_status.map((v) => ({ id: v.status, label: tStu(`filters.statusValues.${v.status}`), value: v.count, href: buildStudentsHref({ tab: baseTab, hasVisa: "yes", visaStatus: v.status }) }))}
+          data={data.visa_by_status.map((v) => ({ id: v.status, label: tStu(`filters.fileStatusValues.${v.status}`), value: v.count, href: buildStudentsHref({ tab: baseTab, hasVisa: "yes", visaStatus: v.status }) }))}
           seriesLabel={t("visaScholarships.filesCount")}
           emptyText={t("empty")}
           action={<ChartPngButton figureRef={statusRef} filename="visa-by-status.png" />}

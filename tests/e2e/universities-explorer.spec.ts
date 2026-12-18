@@ -39,7 +39,7 @@ test.describe("Module 8B: University Explorer", () => {
       await page.getByLabel(/Adresse e-mail/i).fill(empEmail);
       await page.getByLabel(/Mot de passe/i).fill(password);
       await page.getByRole("button", { name: /Se connecter/i }).click();
-      await page.waitForURL("**/fr");
+      await page.waitForURL("**/fr/dashboard");
 
       // 1. Navigate via sidebar and check explorer home
       await page.getByRole("link", { name: "Universités", exact: true }).first().click();

@@ -76,7 +76,7 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
       await adminPage.getByLabel(/Adresse e-mail/i).fill(adminEmail);
       await adminPage.getByLabel(/Mot de passe/i).fill(password);
       await adminPage.getByRole("button", { name: /Se connecter/i }).click();
-      await adminPage.waitForURL("**/fr");
+      await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.getByRole("link", { name: "Tableau de bord", exact: true }).first().click();
       await adminPage.waitForURL("**/fr/dashboard");
@@ -91,7 +91,7 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
       await adminPage.waitForURL(`**${currentMonthHref}`);
       const studentCell = adminPage.locator("tbody tr", { hasText: `Amine Mod10${runId}` }).first();
       await expect(studentCell).toBeVisible();
-      await studentCell.click();
+      await studentCell.locator("td").nth(5).click();
       await adminPage.waitForURL(`**/fr/students/${student!.id}`);
       await adminPage.getByRole("button", { name: /Retour aux étudiants/i }).click();
       await adminPage.waitForURL(`**${currentMonthHref}`);
@@ -99,9 +99,16 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
       await adminPage.getByRole("link", { name: "Tableau de bord", exact: true }).first().click();
       await adminPage.waitForURL("**/fr/dashboard");
 
-      const openCard = adminPage.locator('a[href*="/students?status=open"]');
+      const openCard = adminPage.locator('a[href*="/students?status=open"]').first();
       await expect(openCard).toBeVisible();
-      const openText = (await openCard.locator("p.text-2xl").textContent()) ?? "0";
+      let openText = "0";
+      await expect.poll(async () => {
+        const a = (await openCard.locator("p.text-2xl").textContent()) ?? "0";
+        await adminPage.waitForTimeout(150);
+        const b = (await openCard.locator("p.text-2xl").textContent()) ?? "0";
+        openText = b;
+        return a === b && Number.parseInt(b.replace(/\D/g, ""), 10) >= 1;
+      }).toBe(true);
       const dashboardOpenCount = Number.parseInt(openText.replace(/\D/g, ""), 10);
       expect(dashboardOpenCount).toBeGreaterThanOrEqual(1);
 
@@ -139,13 +146,13 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
       await empPage.getByLabel(/Adresse e-mail/i).fill(empEmail);
       await empPage.getByLabel(/Mot de passe/i).fill(password);
       await empPage.getByRole("button", { name: /Se connecter/i }).click();
-      await empPage.waitForURL("**/fr");
+      await empPage.waitForURL("**/fr/dashboard");
 
       await empPage.getByRole("link", { name: "Tableau de bord", exact: true }).first().click();
       await empPage.waitForURL("**/fr/dashboard");
       await expect(empPage.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
-      await expect(empPage.getByRole("link", { name: /Mes statistiques/i })).toBeVisible();
-      await expect(empPage.getByRole("link", { name: /Documents manquants/i })).toBeVisible();
+      await expect(empPage.locator("#main-content").getByRole("link", { name: /Mes statistiques/i })).toBeVisible();
+      await expect(empPage.locator("#main-content").getByRole("link", { name: /Documents manquants/i })).toBeVisible();
       await expect(empPage.getByRole("link", { name: /Exporter les étudiants/i })).toHaveCount(0);
 
       const empExportStatus = await empPage.evaluate(async () => {

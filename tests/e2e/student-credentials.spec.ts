@@ -81,7 +81,7 @@ test.describe("Module 11: student application email password E2E", () => {
       await empPage.getByLabel(/Adresse e-mail/i).fill(emp2Email);
       await empPage.getByLabel(/Mot de passe/i).fill(staffPassword);
       await empPage.getByRole("button", { name: /Se connecter/i }).click();
-      await empPage.waitForURL("**/fr");
+      await empPage.waitForURL("**/fr/dashboard");
 
       await empPage.goto(`/fr/students/${student!.id}`);
       await expect(empPage.getByRole("heading", { name: "E-mail de candidature", exact: true })).toBeVisible();
@@ -123,7 +123,7 @@ test.describe("Module 11: student application email password E2E", () => {
       await adminPage.getByLabel(/Adresse e-mail/i).fill(adminEmail);
       await adminPage.getByLabel(/Mot de passe/i).fill(staffPassword);
       await adminPage.getByRole("button", { name: /Se connecter/i }).click();
-      await adminPage.waitForURL("**/fr");
+      await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/students/${student!.id}?tab=history`);
       await expect(adminPage.getByText(/a défini le mot de passe e-mail de candidature/i)).toBeVisible();

@@ -61,7 +61,7 @@ test.describe("Module 7: student management", () => {
       await page1.getByLabel(/Adresse e-mail/i).fill(emp1Email);
       await page1.getByLabel(/Mot de passe/i).fill(password);
       await page1.getByRole("button", { name: /Se connecter/i }).click();
-      await page1.waitForURL("**/fr");
+      await page1.waitForURL("**/fr/dashboard");
 
       await page1.getByRole("link", { name: "Étudiants", exact: true }).first().click();
       await page1.waitForURL("**/fr/students");
@@ -117,7 +117,7 @@ test.describe("Module 7: student management", () => {
       await page2.getByLabel(/Adresse e-mail/i).fill(emp2Email);
       await page2.getByLabel(/Mot de passe/i).fill(password);
       await page2.getByRole("button", { name: /Se connecter/i }).click();
-      await page2.waitForURL("**/fr");
+      await page2.waitForURL("**/fr/dashboard");
 
       await page2.goto(`/fr/students/${student1Id}`);
       await expect(
@@ -134,7 +134,7 @@ test.describe("Module 7: student management", () => {
       await adminPage.getByLabel(/Adresse e-mail/i).fill(adminEmail);
       await adminPage.getByLabel(/Mot de passe/i).fill(password);
       await adminPage.getByRole("button", { name: /Se connecter/i }).click();
-      await adminPage.waitForURL("**/fr");
+      await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/students/${student1Id}?tab=history`);
       await expect(adminPage.getByText(/a inscrit/i).first()).toBeVisible();

@@ -12,7 +12,6 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 
 function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
   const navItems: NavItem[] = [
-    { key: "home", href: "/", icon: "home" },
     { key: "dashboard", href: "/dashboard", icon: "dashboard" },
     { key: role === "admin" ? "statistics" : "myStatistics", href: "/statistics", icon: "statistics" },
     { key: "students", href: "/students", icon: "students" },
@@ -24,9 +23,6 @@ function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
       { key: "staff", href: "/staff", icon: "staff" },
       { key: "config", href: "/config", icon: "config" },
     );
-  }
-  if (process.env.NODE_ENV === "development") {
-    navItems.push({ key: "preview", href: "/dev/preview", icon: "preview" });
   }
   return navItems;
 }
@@ -76,7 +72,7 @@ export default async function ProtectedAppLayout({
     <AppShell
       navItems={buildNavItems(session.profile.role)}
       countryLinks={countryLinks}
-      searchSlot={<GlobalStudentSearch />}
+      searchSlot={<GlobalStudentSearch isAdmin={session.profile.role === "admin"} />}
       sidebarFooter={sidebarFooter}
     >
       {children}

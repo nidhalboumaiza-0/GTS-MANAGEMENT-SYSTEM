@@ -201,7 +201,8 @@ export async function setupRlsContext(tag: string): Promise<RlsTestContext> {
   };
 }
 
-export async function teardownRlsContext(ctx: RlsTestContext) {
+export async function teardownRlsContext(ctx: RlsTestContext | undefined) {
+  if (!ctx) return;
   try {
     if (ctx.createdStoragePaths.length > 0) {
       await ctx.adminService.storage.from("student-files").remove(ctx.createdStoragePaths);
