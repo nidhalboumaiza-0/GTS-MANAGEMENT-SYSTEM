@@ -33,6 +33,14 @@ export const KNOWN_ACTION_KEYS = new Set([
   "setting_insert",
   "setting_update",
   "setting_delete",
+  "university_created",
+  "university_updated",
+  "university_enabled",
+  "university_disabled",
+  "university_import",
+  "university_merge",
+  "university_report_created",
+  "university_report_updated",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -69,6 +77,7 @@ export const KNOWN_FIELD_KEYS = new Set([
   "passport_expiry",
   "country_id",
   "level_id",
+  "desired_study_field_id",
   "status",
   "registered_on",
   "note",

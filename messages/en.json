@@ -12,7 +12,15 @@
     "studentsTitle": "GTS Management — Students",
     "newStudentTitle": "GTS Management — New student",
     "studentDetailTitle": "GTS Management — Student file",
-    "editStudentTitle": "GTS Management — Edit student"
+    "editStudentTitle": "GTS Management — Edit student",
+    "universitiesTitle": "GTS Management — Universities",
+    "newUniversityTitle": "GTS Management — New university",
+    "editUniversityTitle": "GTS Management — Edit university",
+    "studyFieldsTitle": "GTS Management — Study fields",
+    "compareUniversitiesTitle": "GTS Management — Compare universities",
+    "favouritesTitle": "GTS Management — Favourite universities",
+    "universitiesImportTitle": "GTS Management — Import universities",
+    "universitiesReportsTitle": "GTS Management — Catalog reports"
   },
   "auth": {
     "logout": "Sign out",
@@ -143,7 +151,8 @@
       "staff": "Staff",
       "dashboard": "Dashboard",
       "config": "Configuration",
-      "preview": "UI Preview"
+      "preview": "UI Preview",
+      "universities": "Universities"
     }
   },
   "home": {
@@ -457,7 +466,15 @@
       "document_types_update": "Document type updated",
       "setting_insert": "Setting added",
       "setting_update": "Setting updated",
-      "setting_delete": "Setting removed"
+      "setting_delete": "Setting removed",
+      "university_created": "University added",
+      "university_updated": "University updated",
+      "university_enabled": "University re-enabled",
+      "university_disabled": "University disabled",
+      "university_import": "University catalog import",
+      "university_merge": "Universities merged",
+      "university_report_created": "Outdated info reported",
+      "university_report_updated": "Report handled"
     },
     "fields": {
       "first_name": "First name",
@@ -486,7 +503,8 @@
       "name_fr": "French name",
       "name_en": "English name",
       "sort_order": "Display order",
-      "value": "Value"
+      "value": "Value",
+      "desired_study_field_id": "Desired study field"
     },
     "messages": {
       "document_status_changed": "{actor} changed {document} of {student}:",
@@ -522,7 +540,8 @@
       "levels": "Levels",
       "documentTypes": "Document types",
       "requirements": "Requirements matrix",
-      "settings": "Settings"
+      "settings": "Settings",
+      "studyFields": "Study fields"
     },
     "statuses": {
       "active": "Active",
@@ -753,7 +772,8 @@
       "assignedTo": "Responsible employee",
       "createdBy": "Created by",
       "status": "File state",
-      "note": "Notes"
+      "note": "Notes",
+      "desiredStudyField": "Desired study field"
     },
     "hints": {
       "latinName": "Latin letters, as written on the passport.",
@@ -765,7 +785,8 @@
     "placeholders": {
       "country": "Select a country...",
       "level": "Select a level...",
-      "assignedTo": "Select a staff member..."
+      "assignedTo": "Select a staff member...",
+      "desiredStudyField": "Select a study field (optional)..."
     },
     "form": {
       "createTitle": "New student file",
@@ -903,7 +924,8 @@
       "forbiddenEdit": "You can only edit your own non-archived students.",
       "notFound": "Student not found.",
       "storageDeleteFailed": "Unable to remove stored files from Storage.",
-      "actionFailed": "Unable to complete the action. Please try again."
+      "actionFailed": "Unable to complete the action. Please try again.",
+      "invalidStudyField": "Select a valid study field."
     },
     "errorBoundary": {
       "title": "Unable to load students",
@@ -997,6 +1019,298 @@
       "fileTooLarge": "File exceeds the 10 MB limit even after compression.",
       "storageError": "Storage service error. Please try again.",
       "actionFailed": "Unable to complete the action. Please try again."
+    }
+  },
+  "universities": {
+    "nav": {
+      "favourites": "My favourites",
+      "compare": "Compare",
+      "specialties": "Specialties",
+      "import": "Import file",
+      "reports": "Reports",
+      "studyFields": "Study fields"
+    },
+    "home": {
+      "title": "University Explorer",
+      "subtitle": "Browse universities, application platforms, and admission rules by country or field.",
+      "univCount": "{count} institution(s)",
+      "doctorateCount": "{count} offering doctorate",
+      "topFields": "Top fields",
+      "browseCountry": "Explore country"
+    },
+    "country": {
+      "totalCount": "{count} institution(s)"
+    },
+    "actions": {
+      "backToExplorer": "Back to explorer",
+      "backToCountry": "Back to {country}",
+      "add": "Add",
+      "compare": "Compare",
+      "compareNow": "Compare selected",
+      "website": "Official site",
+      "open": "Open",
+      "edit": "Edit",
+      "reportOutdated": "Report outdated info",
+      "startApplication": "Start application",
+      "merge": "Merge",
+      "deactivate": "Deactivate",
+      "activate": "Reactivate",
+      "favourite": "Favourite",
+      "favourited": "Favourited",
+      "addFavouriteLabel": "Add {name} to favourites",
+      "removeFavouriteLabel": "Remove {name} from favourites",
+      "addedFavourite": "Added to favourites",
+      "removedFavourite": "Removed from favourites"
+    },
+    "kinds": {
+      "university": "University",
+      "school": "School",
+      "platform": "Platform"
+    },
+    "statuses": {
+      "inactive": "Inactive"
+    },
+    "badges": {
+      "doctorate": "Doctorate"
+    },
+    "columns": {
+      "university": "Institution",
+      "city": "City / Region",
+      "languages": "Languages",
+      "actions": "Actions"
+    },
+    "languages": {
+      "french": "French",
+      "english": "English",
+      "german": "German",
+      "italian": "Italian",
+      "spanish": "Spanish",
+      "portuguese": "Portuguese",
+      "romanian": "Romanian"
+    },
+    "filters": {
+      "searchLabel": "Search universities",
+      "searchPlaceholder": "Name, city, or region...",
+      "levelLabel": "Study level",
+      "allLevels": "All levels",
+      "fieldLabel": "Study field",
+      "allFields": "All fields",
+      "cityLabel": "City or region",
+      "allCities": "All cities",
+      "doctorateLabel": "Doctorate",
+      "doctorateAll": "Doctorate: all",
+      "doctorateYes": "With doctorate",
+      "doctorateNo": "No doctorate",
+      "languageLabel": "Teaching language",
+      "allLanguages": "All languages",
+      "sortLabel": "Sort",
+      "sortNameAsc": "Name (A → Z)",
+      "sortNameDesc": "Name (Z → A)",
+      "sortCityAsc": "City (A → Z)",
+      "usedByAgency": "Already used by agency",
+      "viewCards": "Cards",
+      "viewTable": "Table",
+      "reset": "Reset"
+    },
+    "empty": {
+      "title": "No universities found",
+      "description": "No institution matches the selected filters.",
+      "usedPlaceholder": "Filtering by universities with past agency applications will activate in Module 8C."
+    },
+    "detail": {
+      "referenceWarningTitle": "Reference information: deadlines and fees change — always verify on the official website.",
+      "sourceMeta": "Source: {source} · Last checked: {date}",
+      "manualSource": "Internal entry",
+      "notSpecified": "Not specified",
+      "confirmOfficialSite": "Verify on official website",
+      "identityTitle": "Institution profile",
+      "startApplicationModule8cHint": "Starting a student application directly from a university will unlock in Module 8C.",
+      "howToApply": "How to apply",
+      "languageRequirement": "Language requirements",
+      "requiredDocuments": "Required documents",
+      "programsTitle": "Programs & degrees",
+      "addProgram": "Add program",
+      "noProgramsYet": "No specific programs recorded yet.",
+      "tabs": {
+        "programs": "Programs ({count})",
+        "agencyAndNotes": "Agency & notes"
+      },
+      "staffNotesTitle": "Staff notes",
+      "noNotesYet": "No notes recorded yet.",
+      "agencyHistoryTitle": "Agency history",
+      "agencyHistoryModule8cHint": "Past student applications to this university will appear here starting in Module 8C.",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "specialties": {
+      "indexTitle": "Explore by specialty",
+      "indexSubtitle": "Choose a study field to see institutions across all countries.",
+      "backToIndex": "All specialties"
+    },
+    "compare": {
+      "title": "Compare universities",
+      "subtitle": "Compare up to 3 institutions side by side (levels, languages, documents, and application process).",
+      "selectTitle": "Select up to 3 institutions",
+      "slotLabel": "University {index}",
+      "pickPlaceholder": "Select a university...",
+      "clearSlot": "Clear",
+      "selectedHint": "{count}/3 selected to compare",
+      "emptyTitle": "No university selected",
+      "emptyDescription": "Choose at least one university above or from a country page.",
+      "rows": {
+        "attribute": "Attribute",
+        "country": "Country",
+        "levels": "Levels",
+        "docs": "Required documents count"
+      }
+    },
+    "favourites": {
+      "title": "My favourite universities",
+      "subtitle": "Your personal shortlist saved for quick access.",
+      "emptyTitle": "No favourites yet",
+      "emptyDescription": "Click the star button on any institution to add it to your favourites."
+    },
+    "form": {
+      "createTitle": "Add university",
+      "editTitle": "Edit institution",
+      "kindLabel": "Kind",
+      "countryLabel": "Country",
+      "nameLabel": "Institution name",
+      "cityLabel": "City",
+      "cityPlaceholder": "City",
+      "regionLabel": "Region",
+      "regionPlaceholder": "Region / State",
+      "websiteLabel": "Official website",
+      "websitePlaceholder": "https://...",
+      "applicationUrlLabel": "Application portal",
+      "applicationUrlPlaceholder": "Application portal URL (https://...)",
+      "emailLabel": "Contact email",
+      "emailPlaceholder": "admissions@...",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+33 ...",
+      "offersDoctorate": "Offers a doctorate program",
+      "levelsLabel": "Available levels",
+      "teachingLanguagesLabel": "Teaching languages",
+      "fieldsLabel": "Study fields",
+      "saving": "Saving...",
+      "save": "Save"
+    },
+    "dialogs": {
+      "report": {
+        "title": "Report outdated information — {name}",
+        "description": "Describe what changed (deadlines, fees, official link, procedure). An administrator will review it.",
+        "placeholder": "e.g., updated deadline or broken official link...",
+        "messageLabel": "Report details",
+        "submitting": "Submitting...",
+        "confirm": "Submit report"
+      },
+      "merge": {
+        "title": "Merge \"{name}\" into another university",
+        "description": "Programs, fields, document rules, and favourites will move to the target university, and this entry will be deactivated.",
+        "targetLabel": "Target university (kept)",
+        "targetPlaceholder": "Search target university...",
+        "submitting": "Merging...",
+        "confirm": "Confirm merge"
+      },
+      "program": {
+        "title": "Add program",
+        "description": "Record a specific degree or program offered by this institution.",
+        "nameLabel": "Program name",
+        "namePlaceholder": "e.g., Master in Data Science",
+        "languageLabel": "Teaching language",
+        "languagePlaceholder": "e.g., English / French",
+        "confirm": "Add program"
+      },
+      "deactivate": {
+        "title": "Deactivate {name}?",
+        "description": "The institution stays in the database but is hidden from the explorer."
+      },
+      "activate": {
+        "title": "Reactivate {name}?",
+        "description": "The institution will become visible to staff again."
+      }
+    },
+    "toasts": {
+      "reportedTitle": "Report submitted",
+      "mergedTitle": "Universities merged",
+      "programAddedTitle": "Program added",
+      "deactivatedTitle": "University deactivated",
+      "activatedTitle": "University reactivated",
+      "createdTitle": "University saved",
+      "updatedTitle": "University updated"
+    },
+    "import": {
+      "title": "Import university catalog",
+      "subtitle": "Upload a JSON file to preview additions and updates before applying.",
+      "chooseJson": "Choose a .json file",
+      "previewing": "Analyzing...",
+      "previewButton": "Preview changes",
+      "previewTitle": "Import preview",
+      "previewSubtitle": "{count} institution(s) parsed",
+      "created": "{count} created",
+      "updated": "{count} updated",
+      "unchanged": "{count} unchanged",
+      "problems": "{count} issue(s)",
+      "unmappedTitle": "Unmapped specialty labels",
+      "applying": "Applying...",
+      "confirmApply": "Apply import",
+      "appliedToast": "Import applied successfully"
+    },
+    "reports": {
+      "title": "Catalog reports",
+      "subtitle": "Review outdated information reported by staff.",
+      "emptyTitle": "No reports",
+      "emptyDescription": "All catalog entries are up to date.",
+      "statuses": {
+        "open": "Open",
+        "fixed": "Fixed",
+        "dismissed": "Dismissed"
+      },
+      "markFixed": "Mark fixed",
+      "dismiss": "Dismiss",
+      "updatedToast": "Report updated"
+    },
+    "studyFields": {
+      "title": "Study fields",
+      "subtitle": "Manage standardized academic specialties and their translations.",
+      "addButton": "New study field",
+      "emptyTitle": "No study fields configured",
+      "codeLabel": "Code",
+      "translationsLabel": "French · English · Arabic",
+      "aliasesLabel": "Mapped aliases",
+      "statusLabel": "Status",
+      "actionsLabel": "Actions",
+      "active": "Active",
+      "inactive": "Inactive",
+      "editButton": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "createTitle": "New study field",
+      "editTitle": "Edit study field",
+      "dialogDescription": "Set the unique code and localized labels in all three languages.",
+      "nameFrLabel": "French name",
+      "nameEnLabel": "English name",
+      "nameArLabel": "Arabic name",
+      "orderLabel": "Order",
+      "saveButton": "Save",
+      "savedToast": "Study field saved",
+      "errors": {
+        "actionFailed": "Unable to save study field.",
+        "invalidInput": "Please check entered values.",
+        "duplicateCode": "This code already exists."
+      }
+    },
+    "errors": {
+      "actionFailed": "Unable to complete action. Please try again.",
+      "invalidInput": "Please check the entered fields.",
+      "sameTarget": "Choose a different target university.",
+      "duplicateCode": "This code already exists.",
+      "invalidJson": "The JSON file is invalid or unreadable."
+    },
+    "errorBoundary": {
+      "title": "Unable to load university catalog",
+      "description": "An error occurred while loading catalog data.",
+      "retry": "Try again"
     }
   }
 }

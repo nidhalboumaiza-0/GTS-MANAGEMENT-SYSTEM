@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   CheckSquare,
   Globe,
   GraduationCap,
@@ -16,6 +17,7 @@ const CONFIG_TABS = [
   { key: "levels", href: "/config/levels", icon: GraduationCap },
   { key: "documentTypes", href: "/config/document-types", icon: FileText },
   { key: "requirements", href: "/config/requirements", icon: CheckSquare },
+  { key: "studyFields", href: "/config/study-fields", icon: BookOpen },
   { key: "settings", href: "/config/settings", icon: SlidersHorizontal },
 ] as const;
 

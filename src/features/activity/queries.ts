@@ -82,6 +82,7 @@ function buildLookups(
   profiles: Array<{ id: string; full_name: string }>,
   countries: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
   levels: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
+  studyFields: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
 ): ActivityLookupMaps {
   const col = toLocaleCol(locale);
   const staffNames: Record<string, string> = {};
@@ -90,7 +91,9 @@ function buildLookups(
   for (const c of countries) countryNames[c.id] = c[col];
   const levelNames: Record<string, string> = {};
   for (const l of levels) levelNames[l.id] = l[col];
-  return { staffNames, countryNames, levelNames };
+  const studyFieldNames: Record<string, string> = {};
+  for (const f of studyFields) studyFieldNames[f.id] = f[col];
+  return { staffNames, countryNames, levelNames, studyFieldNames };
 }
 
 function mapLogItems(
@@ -135,13 +138,14 @@ export async function getActivityHistory(
     .limit(300);
   if (filters.actorId) metaQuery = metaQuery.eq("actor_id", filters.actorId);
 
-  const [logsRes, metaRes, profilesRes, countriesRes, levelsRes, studentsRes] =
+  const [logsRes, metaRes, profilesRes, countriesRes, levelsRes, studyFieldsRes, studentsRes] =
     await Promise.all([
       buildFilteredLogQuery(supabase, filters),
       metaQuery,
       supabase.from("profiles").select("id, full_name"),
       supabase.from("countries").select("id, name_fr, name_en, name_ar"),
       supabase.from("levels").select("id, name_fr, name_en, name_ar"),
+      supabase.from("study_fields").select("id, name_fr, name_en, name_ar"),
       supabase.from("students").select("id, first_name, last_name").order("first_name", { ascending: true }).limit(500),
     ]);
 
@@ -149,7 +153,7 @@ export async function getActivityHistory(
     throw new Error(`Failed loading activity log: ${logsRes.error.message}`);
   }
 
-  const lookups = buildLookups(locale, profilesRes.data ?? [], countriesRes.data ?? [], levelsRes.data ?? []);
+  const lookups = buildLookups(locale, profilesRes.data ?? [], countriesRes.data ?? [], levelsRes.data ?? [], studyFieldsRes.data ?? []);
   const existingStudents = new Map((studentsRes.data ?? []).map((s) => [s.id, `${s.first_name} ${s.last_name}`.trim()]));
   const items = mapLogItems(logsRes.data ?? [], lookups.staffNames, existingStudents);
   const meta = collectMeta(metaRes.data ?? [], existingStudents);

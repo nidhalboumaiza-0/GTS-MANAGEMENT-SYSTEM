@@ -34,9 +34,16 @@ export interface StudentStaffOption {
   fullName: string;
 }
 
+export interface StudentStudyFieldOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
 export interface StudentFormOptions {
   countries: StudentCountryOption[];
   levels: StudentLevelOption[];
+  studyFields: StudentStudyFieldOption[];
   staffMembers: StudentStaffOption[];
   defaultCountryId: string;
   todayTunis: string;
@@ -96,6 +103,8 @@ export interface StudentDetail {
   countryName: string;
   levelId: string;
   levelName: string;
+  desiredStudyFieldId: string | null;
+  desiredStudyFieldName: string | null;
   status: StudentFileStatus;
   registeredOn: string;
   note: string | null;

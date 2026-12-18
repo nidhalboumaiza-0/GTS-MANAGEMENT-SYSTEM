@@ -18,6 +18,26 @@ export async function generateMetadata({
   return { title: t("editStudentTitle"), description: t("description") };
 }
 
+function buildEditInitialValues(detail: NonNullable<Awaited<ReturnType<typeof getStudentDetail>>>) {
+  return {
+    firstName: detail.firstName,
+    lastName: detail.lastName,
+    nameAr: detail.nameAr ?? "",
+    phone: detail.phone ?? "",
+    email: detail.email ?? "",
+    applicationEmail: detail.applicationEmail ?? "",
+    address: detail.address ?? "",
+    passportNumber: detail.passportNumber ?? "",
+    passportExpiry: detail.passportExpiry ?? "",
+    countryId: detail.countryId,
+    levelId: detail.levelId,
+    desiredStudyFieldId: detail.desiredStudyFieldId ?? "",
+    registeredOn: detail.registeredOn,
+    assignedTo: detail.assignedToId,
+    note: detail.note ?? "",
+  };
+}
+
 export default async function EditStudentPage({
   params,
 }: {
@@ -43,22 +63,7 @@ export default async function EditStudentPage({
       options={options}
       studentId={detail.id}
       canEditRegisteredOn={detail.canEditRegisteredOn}
-      initialValues={{
-        firstName: detail.firstName,
-        lastName: detail.lastName,
-        nameAr: detail.nameAr ?? "",
-        phone: detail.phone ?? "",
-        email: detail.email ?? "",
-        applicationEmail: detail.applicationEmail ?? "",
-        address: detail.address ?? "",
-        passportNumber: detail.passportNumber ?? "",
-        passportExpiry: detail.passportExpiry ?? "",
-        countryId: detail.countryId,
-        levelId: detail.levelId,
-        registeredOn: detail.registeredOn,
-        assignedTo: detail.assignedToId,
-        note: detail.note ?? "",
-      }}
+      initialValues={buildEditInitialValues(detail)}
     />
   );
 }

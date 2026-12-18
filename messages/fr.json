@@ -12,7 +12,15 @@
     "studentsTitle": "GTS Management — Étudiants",
     "newStudentTitle": "GTS Management — Nouvel étudiant",
     "studentDetailTitle": "GTS Management — Dossier étudiant",
-    "editStudentTitle": "GTS Management — Modifier l'étudiant"
+    "editStudentTitle": "GTS Management — Modifier l'étudiant",
+    "universitiesTitle": "GTS Management — Universités",
+    "newUniversityTitle": "GTS Management — Nouvelle université",
+    "editUniversityTitle": "GTS Management — Modifier l'université",
+    "studyFieldsTitle": "GTS Management — Domaines d'études",
+    "compareUniversitiesTitle": "GTS Management — Comparer des universités",
+    "favouritesTitle": "GTS Management — Universités favorites",
+    "universitiesImportTitle": "GTS Management — Importer le catalogue",
+    "universitiesReportsTitle": "GTS Management — Signalements catalogue"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -143,7 +151,8 @@
       "staff": "Équipe",
       "dashboard": "Tableau de bord",
       "config": "Configuration",
-      "preview": "Aperçu UI"
+      "preview": "Aperçu UI",
+      "universities": "Universités"
     }
   },
   "home": {
@@ -457,7 +466,15 @@
       "document_types_update": "Type de document modifié",
       "setting_insert": "Paramètre ajouté",
       "setting_update": "Paramètre modifié",
-      "setting_delete": "Paramètre supprimé"
+      "setting_delete": "Paramètre supprimé",
+      "university_created": "Université ajoutée",
+      "university_updated": "Université modifiée",
+      "university_enabled": "Université réactivée",
+      "university_disabled": "Université désactivée",
+      "university_import": "Import catalogue universités",
+      "university_merge": "Fusion d'universités",
+      "university_report_created": "Signalement créé",
+      "university_report_updated": "Signalement traité"
     },
     "fields": {
       "first_name": "Prénom",
@@ -486,7 +503,8 @@
       "name_fr": "Nom français",
       "name_en": "Nom anglais",
       "sort_order": "Ordre d'affichage",
-      "value": "Valeur"
+      "value": "Valeur",
+      "desired_study_field_id": "Domaine d'études souhaité"
     },
     "messages": {
       "document_status_changed": "{actor} a modifié {document} de {student} :",
@@ -522,7 +540,8 @@
       "levels": "Niveaux",
       "documentTypes": "Types de documents",
       "requirements": "Matrice des exigences",
-      "settings": "Paramètres"
+      "settings": "Paramètres",
+      "studyFields": "Domaines d'études"
     },
     "statuses": {
       "active": "Actif",
@@ -753,7 +772,8 @@
       "assignedTo": "Employé responsable",
       "createdBy": "Créé par",
       "status": "État du dossier",
-      "note": "Notes"
+      "note": "Notes",
+      "desiredStudyField": "Domaine d'études souhaité"
     },
     "hints": {
       "latinName": "En caractères latins, comme sur le passeport.",
@@ -765,7 +785,8 @@
     "placeholders": {
       "country": "Choisir un pays...",
       "level": "Choisir un niveau...",
-      "assignedTo": "Choisir un membre..."
+      "assignedTo": "Choisir un membre...",
+      "desiredStudyField": "Sélectionner un domaine (optionnel)..."
     },
     "form": {
       "createTitle": "Nouveau dossier étudiant",
@@ -903,7 +924,8 @@
       "forbiddenEdit": "Vous ne pouvez modifier que vos propres dossiers non archivés.",
       "notFound": "Étudiant introuvable.",
       "storageDeleteFailed": "Impossible de supprimer les fichiers du stockage.",
-      "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer."
+      "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer.",
+      "invalidStudyField": "Sélectionnez un domaine d'études valide."
     },
     "errorBoundary": {
       "title": "Impossible de charger les étudiants",
@@ -997,6 +1019,298 @@
       "fileTooLarge": "Le fichier dépasse la limite de 10 Mo même après compression.",
       "storageError": "Erreur du service de stockage. Veuillez réessayer.",
       "actionFailed": "Impossible de terminer l'action. Veuillez réessayer."
+    }
+  },
+  "universities": {
+    "nav": {
+      "favourites": "Mes favoris",
+      "compare": "Comparer",
+      "specialties": "Spécialités",
+      "import": "Importer un fichier",
+      "reports": "Signalements",
+      "studyFields": "Domaines d'études"
+    },
+    "home": {
+      "title": "Explorateur d'universités",
+      "subtitle": "Parcourez les établissements, plateformes et conditions d'admission par pays ou spécialité.",
+      "univCount": "{count} établissement(s)",
+      "doctorateCount": "{count} avec doctorat",
+      "topFields": "Domaines fréquents",
+      "browseCountry": "Explorer le pays"
+    },
+    "country": {
+      "totalCount": "{count} établissement(s)"
+    },
+    "actions": {
+      "backToExplorer": "Retour à l'explorateur",
+      "backToCountry": "Retour à {country}",
+      "add": "Ajouter",
+      "compare": "Comparer",
+      "compareNow": "Comparer la sélection",
+      "website": "Site officiel",
+      "open": "Ouvrir",
+      "edit": "Modifier",
+      "reportOutdated": "Signaler une info obsolète",
+      "startApplication": "Démarrer une candidature",
+      "merge": "Fusionner",
+      "deactivate": "Désactiver",
+      "activate": "Réactiver",
+      "favourite": "Favori",
+      "favourited": "En favori",
+      "addFavouriteLabel": "Ajouter {name} aux favoris",
+      "removeFavouriteLabel": "Retirer {name} des favoris",
+      "addedFavourite": "Ajouté aux favoris",
+      "removedFavourite": "Retiré des favoris"
+    },
+    "kinds": {
+      "university": "Université",
+      "school": "École",
+      "platform": "Plateforme"
+    },
+    "statuses": {
+      "inactive": "Désactivée"
+    },
+    "badges": {
+      "doctorate": "Doctorat"
+    },
+    "columns": {
+      "university": "Établissement",
+      "city": "Ville / Région",
+      "languages": "Langues",
+      "actions": "Actions"
+    },
+    "languages": {
+      "french": "Français",
+      "english": "Anglais",
+      "german": "Allemand",
+      "italian": "Italien",
+      "spanish": "Espagnol",
+      "portuguese": "Portugais",
+      "romanian": "Roumain"
+    },
+    "filters": {
+      "searchLabel": "Rechercher une université",
+      "searchPlaceholder": "Nom, ville ou région...",
+      "levelLabel": "Niveau d'études",
+      "allLevels": "Tous les niveaux",
+      "fieldLabel": "Domaine d'études",
+      "allFields": "Tous les domaines",
+      "cityLabel": "Ville ou région",
+      "allCities": "Toutes les villes",
+      "doctorateLabel": "Doctorat",
+      "doctorateAll": "Doctorat : tous",
+      "doctorateYes": "Avec doctorat",
+      "doctorateNo": "Sans doctorat",
+      "languageLabel": "Langue d'enseignement",
+      "allLanguages": "Toutes les langues",
+      "sortLabel": "Tri",
+      "sortNameAsc": "Nom (A → Z)",
+      "sortNameDesc": "Nom (Z → A)",
+      "sortCityAsc": "Ville (A → Z)",
+      "usedByAgency": "Déjà utilisée par l'agence",
+      "viewCards": "Cartes",
+      "viewTable": "Tableau",
+      "reset": "Réinitialiser"
+    },
+    "empty": {
+      "title": "Aucun établissement trouvé",
+      "description": "Aucune université ne correspond à ces critères.",
+      "usedPlaceholder": "Le suivi des universités déjà utilisées par l'agence sera disponible avec les candidatures (Module 8C)."
+    },
+    "detail": {
+      "referenceWarningTitle": "Information de référence : les délais et frais évoluent — vérifiez toujours sur le site officiel.",
+      "sourceMeta": "Source : {source} · Dernière vérification : {date}",
+      "manualSource": "Saisie interne",
+      "notSpecified": "Non précisé",
+      "confirmOfficialSite": "Vérifier sur le site officiel",
+      "identityTitle": "Fiche établissement",
+      "startApplicationModule8cHint": "La création directe d'une candidature sera activée au Module 8C.",
+      "howToApply": "Comment postuler",
+      "languageRequirement": "Exigences linguistiques",
+      "requiredDocuments": "Documents requis",
+      "programsTitle": "Filières & programmes",
+      "addProgram": "Ajouter une filière",
+      "noProgramsYet": "Aucune filière spécifique enregistrée pour cet établissement.",
+      "tabs": {
+        "programs": "Programmes ({count})",
+        "agencyAndNotes": "Agence & notes"
+      },
+      "staffNotesTitle": "Notes de l'équipe",
+      "noNotesYet": "Aucune note enregistrée.",
+      "agencyHistoryTitle": "Historique agence",
+      "agencyHistoryModule8cHint": "Les candidatures passées de l'agence vers cette université apparaîtront ici à partir du Module 8C.",
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "specialties": {
+      "indexTitle": "Explorer par spécialité",
+      "indexSubtitle": "Choisissez un domaine d'études pour voir les établissements dans tous les pays.",
+      "backToIndex": "Toutes les spécialités"
+    },
+    "compare": {
+      "title": "Comparer des universités",
+      "subtitle": "Comparez jusqu'à 3 établissements côte à côte (niveaux, langues, documents et procédure).",
+      "selectTitle": "Sélectionner jusqu'à 3 établissements",
+      "slotLabel": "Université {index}",
+      "pickPlaceholder": "Choisir une université...",
+      "clearSlot": "Effacer",
+      "selectedHint": "{count}/3 sélectionnée(s) pour comparer",
+      "emptyTitle": "Aucune université sélectionnée",
+      "emptyDescription": "Choisissez au moins une université ci-dessus ou depuis un pays.",
+      "rows": {
+        "attribute": "Critère",
+        "country": "Pays",
+        "levels": "Niveaux",
+        "docs": "Nombre de documents"
+      }
+    },
+    "favourites": {
+      "title": "Mes universités favorites",
+      "subtitle": "Liste personnelle conservée pour un accès rapide.",
+      "emptyTitle": "Aucun favori pour le moment",
+      "emptyDescription": "Cliquez sur l'étoile d'un établissement pour l'ajouter à vos favoris."
+    },
+    "form": {
+      "createTitle": "Ajouter une université",
+      "editTitle": "Modifier l'établissement",
+      "kindLabel": "Type",
+      "countryLabel": "Pays",
+      "nameLabel": "Nom de l'établissement",
+      "cityLabel": "Ville",
+      "cityPlaceholder": "Ville",
+      "regionLabel": "Région",
+      "regionPlaceholder": "Région / Land",
+      "websiteLabel": "Site officiel",
+      "websitePlaceholder": "https://...",
+      "applicationUrlLabel": "Portail de candidature",
+      "applicationUrlPlaceholder": "URL de candidature (https://...)",
+      "emailLabel": "E-mail de contact",
+      "emailPlaceholder": "admissions@...",
+      "phoneLabel": "Téléphone",
+      "phonePlaceholder": "+33 ...",
+      "offersDoctorate": "Propose un programme de doctorat",
+      "levelsLabel": "Niveaux proposés",
+      "teachingLanguagesLabel": "Langues d'enseignement",
+      "fieldsLabel": "Domaines d'études",
+      "saving": "Enregistrement...",
+      "save": "Enregistrer"
+    },
+    "dialogs": {
+      "report": {
+        "title": "Signaler une information obsolète — {name}",
+        "description": "Décrivez ce qui a changé (délais, frais, lien, procédure). L'administrateur traitera ce signalement.",
+        "placeholder": "Ex. : nouvelle date limite de candidature ou nouveau lien officiel...",
+        "messageLabel": "Détails du signalement",
+        "submitting": "Envoi...",
+        "confirm": "Envoyer le signalement"
+      },
+      "merge": {
+        "title": "Fusionner « {name} » vers une autre université",
+        "description": "Les programmes, domaines, documents et favoris seront transférés vers l'université cible, puis celle-ci sera désactivée.",
+        "targetLabel": "Université cible (conservée)",
+        "targetPlaceholder": "Rechercher l'université cible...",
+        "submitting": "Fusion...",
+        "confirm": "Confirmer la fusion"
+      },
+      "program": {
+        "title": "Ajouter une filière ou un programme",
+        "description": "Enregistrez un programme précis proposé par cet établissement.",
+        "nameLabel": "Nom du programme",
+        "namePlaceholder": "Ex. : Master Data Science",
+        "languageLabel": "Langue d'enseignement",
+        "languagePlaceholder": "Ex. : Anglais / Français",
+        "confirm": "Ajouter le programme"
+      },
+      "deactivate": {
+        "title": "Désactiver {name} ?",
+        "description": "L'établissement restera dans la base mais sera masqué dans l'explorateur."
+      },
+      "activate": {
+        "title": "Réactiver {name} ?",
+        "description": "L'établissement redeviendra visible pour toute l'équipe."
+      }
+    },
+    "toasts": {
+      "reportedTitle": "Signalement envoyé",
+      "mergedTitle": "Universités fusionnées",
+      "programAddedTitle": "Programme ajouté",
+      "deactivatedTitle": "Université désactivée",
+      "activatedTitle": "Université réactivée",
+      "createdTitle": "Université enregistrée",
+      "updatedTitle": "Université mise à jour"
+    },
+    "import": {
+      "title": "Importer le catalogue d'universités",
+      "subtitle": "Chargez un fichier JSON pour prévisualiser les créations et mises à jour avant application.",
+      "chooseJson": "Choisir un fichier .json",
+      "previewing": "Analyse...",
+      "previewButton": "Prévisualiser les changements",
+      "previewTitle": "Aperçu de l'import",
+      "previewSubtitle": "{count} établissement(s) analysé(s)",
+      "created": "{count} créé(s)",
+      "updated": "{count} mis à jour",
+      "unchanged": "{count} inchangé(s)",
+      "problems": "{count} problème(s)",
+      "unmappedTitle": "Spécialités non associées",
+      "applying": "Application...",
+      "confirmApply": "Appliquer l'import",
+      "appliedToast": "Import appliqué avec succès"
+    },
+    "reports": {
+      "title": "Signalements du catalogue",
+      "subtitle": "Vérifiez les informations signalées comme obsolètes par l'équipe.",
+      "emptyTitle": "Aucun signalement",
+      "emptyDescription": "Tout le catalogue est à jour.",
+      "statuses": {
+        "open": "Ouvert",
+        "fixed": "Corrigé",
+        "dismissed": "Ignoré"
+      },
+      "markFixed": "Marquer corrigé",
+      "dismiss": "Ignorer",
+      "updatedToast": "Signalement mis à jour"
+    },
+    "studyFields": {
+      "title": "Domaines d'études",
+      "subtitle": "Gérez la liste normalisée des spécialités et leurs traductions.",
+      "addButton": "Nouveau domaine",
+      "emptyTitle": "Aucun domaine d'études",
+      "codeLabel": "Code",
+      "translationsLabel": "Français · Anglais · Arabe",
+      "aliasesLabel": "Alias mappés",
+      "statusLabel": "Statut",
+      "actionsLabel": "Actions",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "editButton": "Modifier",
+      "activate": "Activer",
+      "deactivate": "Désactiver",
+      "createTitle": "Nouveau domaine d'études",
+      "editTitle": "Modifier le domaine d'études",
+      "dialogDescription": "Définissez le code unique et les libellés dans les trois langues.",
+      "nameFrLabel": "Nom en français",
+      "nameEnLabel": "Nom en anglais",
+      "nameArLabel": "Nom en arabe",
+      "orderLabel": "Ordre",
+      "saveButton": "Enregistrer",
+      "savedToast": "Domaine enregistré",
+      "errors": {
+        "actionFailed": "Impossible d'enregistrer le domaine.",
+        "invalidInput": "Vérifiez les champs saisis.",
+        "duplicateCode": "Ce code existe déjà."
+      }
+    },
+    "errors": {
+      "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer.",
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "sameTarget": "Choisissez une université cible différente.",
+      "duplicateCode": "Ce code existe déjà.",
+      "invalidJson": "Le fichier JSON est invalide ou illisible."
+    },
+    "errorBoundary": {
+      "title": "Impossible de charger le catalogue",
+      "description": "Une erreur est survenue lors du chargement des universités.",
+      "retry": "Réessayer"
     }
   }
 }

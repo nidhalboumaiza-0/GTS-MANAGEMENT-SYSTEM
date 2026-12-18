@@ -95,6 +95,13 @@ function resolveItemLink(
       itemLabel: `${helpers.itemLabelStaff}: ${targetStaffName}`,
     };
   }
+  if (item.entity === "universities" && item.entity_id) {
+    const uniName = asString(item.details.name) ?? asString(item.details.target_name) ?? helpers.itemLabelConfig;
+    return { itemHref: `/universities/${item.entity_id}`, itemLabel: uniName };
+  }
+  if (item.entity === "university_reports") {
+    return { itemHref: "/universities/reports", itemLabel: helpers.itemLabelConfig };
+  }
   if (item.entity in CONFIG_ENTITY_PATHS) {
     return {
       itemHref: CONFIG_ENTITY_PATHS[item.entity],

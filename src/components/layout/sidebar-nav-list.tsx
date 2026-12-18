@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Building2,
   Eye,
   Home,
   LayoutDashboard,
@@ -13,15 +14,16 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "home" | "students" | "staff" | "dashboard" | "config" | "preview";
+  key: "home" | "students" | "universities" | "staff" | "dashboard" | "config" | "preview";
   href: string;
-  icon: "home" | "students" | "staff" | "dashboard" | "config" | "preview";
+  icon: "home" | "students" | "universities" | "staff" | "dashboard" | "config" | "preview";
   active?: boolean;
 }
 
 const iconMap = {
   home: Home,
   students: Users,
+  universities: Building2,
   staff: UserCog,
   dashboard: LayoutDashboard,
   config: Settings,

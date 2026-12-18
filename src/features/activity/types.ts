@@ -37,6 +37,7 @@ export interface ActivityLookupMaps {
   staffNames: Record<string, string>;
   countryNames: Record<string, string>;
   levelNames: Record<string, string>;
+  studyFieldNames?: Record<string, string>;
 }
 
 export interface ActivityHistoryResult {

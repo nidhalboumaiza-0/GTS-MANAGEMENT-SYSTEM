@@ -26,10 +26,12 @@ interface ComboboxProps {
   hasError?: boolean;
   disabled?: boolean;
   className?: string;
+  "aria-label"?: string;
 }
 
 function ComboboxTriggerRow(p: {
   id?: string;
+  ariaLabel?: string;
   open: boolean;
   listboxId: string;
   hasError: boolean;
@@ -45,13 +47,8 @@ function ComboboxTriggerRow(p: {
     <div className={cn("flex w-full items-center gap-2", p.className)}>
       <PopoverPrimitive.Trigger asChild>
         <button
-          id={p.id}
-          type="button"
-          role="combobox"
-          aria-expanded={p.open}
-          aria-controls={p.listboxId}
-          aria-invalid={p.hasError}
-          disabled={p.disabled}
+          id={p.id} type="button" role="combobox" aria-label={p.ariaLabel}
+          aria-expanded={p.open} aria-controls={p.listboxId} aria-invalid={p.hasError} disabled={p.disabled}
           className={cn(
             "flex min-h-touch min-w-0 flex-1 items-center justify-between gap-2 rounded-control border bg-surface px-3 py-2 text-start text-sm shadow-sm transition-[border-color,box-shadow] duration-fast ease-out focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60 sm:min-h-control",
             p.hasError ? "border-danger" : "border-input",
@@ -123,6 +120,7 @@ export function Combobox(props: ComboboxProps) {
     <PopoverPrimitive.Root open={s.open} onOpenChange={handleOpenChange}>
       <ComboboxTriggerRow
         id={props.id}
+        ariaLabel={props["aria-label"]}
         open={s.open}
         listboxId={listboxId}
         hasError={props.hasError ?? false}

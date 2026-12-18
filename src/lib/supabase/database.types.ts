@@ -226,10 +226,250 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "students_desired_study_field_fkey"
+      columns: ["desired_study_field_id"]
+isOneToOne: false
+      referencedRelation: "study_fields"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "students_level_id_fkey"
       columns: ["level_id"]
 isOneToOne: false
       referencedRelation: "levels"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"study_field_aliases": {
+                  Row: {
+                    "created_at": string,"id": string,"label": string,"study_field_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"label": string,"study_field_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"label"?: string,"study_field_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "study_field_aliases_study_field_id_fkey"
+      columns: ["study_field_id"]
+isOneToOne: false
+      referencedRelation: "study_fields"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"study_fields": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"parent_id": string | null,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"parent_id"?: string | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"parent_id"?: string | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "study_fields_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "study_fields"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"universities": {
+                  Row: {
+                    "accepts_tunisian": boolean,"application_url": string | null,"city": string | null,"contact_email": string | null,"country_id": string,"created_at": string,"created_by": string | null,"default_fee_amount": number | null,"doctorate_how_to_apply": string | null,"doctorate_language_requirement": string | null,"email_domains": (string)[],"fee_currency": string | null,"how_to_apply": string | null,"id": string,"is_active": boolean,"is_free": boolean,"kind": string,"language_requirement": string | null,"last_checked_at": string | null,"name": string,"notes": string | null,"offers_doctorate": boolean,"phone": string | null,"region": string | null,"required_documents": NonNullable<Json>,"search_text": string,"source": string | null,"source_key": string | null,"teaching_languages": (string)[],"updated_at": string,"website_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepts_tunisian"?: boolean,"application_url"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country_id": string,"created_at"?: string,"created_by"?: string | null,"default_fee_amount"?: number | null,"doctorate_how_to_apply"?: string | null,"doctorate_language_requirement"?: string | null,"email_domains"?: (string)[],"fee_currency"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"kind"?: string,"language_requirement"?: string | null,"last_checked_at"?: string | null,"name": string,"notes"?: string | null,"offers_doctorate"?: boolean,"phone"?: string | null,"region"?: string | null,"required_documents"?: NonNullable<Json>,"search_text"?: string,"source"?: string | null,"source_key"?: string | null,"teaching_languages"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Update: {
+                    "accepts_tunisian"?: boolean,"application_url"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string | null,"default_fee_amount"?: number | null,"doctorate_how_to_apply"?: string | null,"doctorate_language_requirement"?: string | null,"email_domains"?: (string)[],"fee_currency"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"kind"?: string,"language_requirement"?: string | null,"last_checked_at"?: string | null,"name"?: string,"notes"?: string | null,"offers_doctorate"?: boolean,"phone"?: string | null,"region"?: string | null,"required_documents"?: NonNullable<Json>,"search_text"?: string,"source"?: string | null,"source_key"?: string | null,"teaching_languages"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "universities_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "universities_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_document_types": {
+                  Row: {
+                    "document_type_id": string,"needs_translation": boolean,"university_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "document_type_id": string,"needs_translation"?: boolean,"university_id": string
+                  }
+                  Update: {
+                    "document_type_id"?: string,"needs_translation"?: boolean,"university_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_document_types_document_type_id_fkey"
+      columns: ["document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_document_types_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_favourites": {
+                  Row: {
+                    "created_at": string,"university_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"university_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"university_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_favourites_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_favourites_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_levels": {
+                  Row: {
+                    "level_id": string,"university_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "level_id": string,"university_id": string
+                  }
+                  Update: {
+                    "level_id"?: string,"university_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_levels_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_levels_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_programs": {
+                  Row: {
+                    "created_at": string,"fee_amount": number | null,"fee_currency": string | null,"id": string,"is_active": boolean,"is_free": boolean,"level_id": string | null,"name": string,"notes": string | null,"study_field_id": string | null,"teaching_language": string | null,"university_id": string,"updated_at": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name": string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id": string,"updated_at"?: string,"url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name"?: string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id"?: string,"updated_at"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_programs_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_programs_study_field_id_fkey"
+      columns: ["study_field_id"]
+isOneToOne: false
+      referencedRelation: "study_fields"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_programs_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_reports": {
+                  Row: {
+                    "created_at": string,"handled_at": string | null,"handled_by": string | null,"id": string,"message": string,"reported_by": string,"status": string,"university_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message": string,"reported_by": string,"status"?: string,"university_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message"?: string,"reported_by"?: string,"status"?: string,"university_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_reports_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_reports_reported_by_fkey"
+      columns: ["reported_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_reports_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_study_fields": {
+                  Row: {
+                    "id": string,"source_label": string | null,"study_field_id": string,"university_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"source_label"?: string | null,"study_field_id": string,"university_id": string
+                  }
+                  Update: {
+                    "id"?: string,"source_label"?: string | null,"study_field_id"?: string,"university_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_study_fields_study_field_id_fkey"
+      columns: ["study_field_id"]
+isOneToOne: false
+      referencedRelation: "study_fields"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_study_fields_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
       referencedColumns: ["id"]
     }
                   ]
@@ -267,6 +507,9 @@ isOneToOne: false
                            },
 "mask_sensitive_text":
 { Args: { "p_val": string }; Returns: string
+                           },
+"merge_universities":
+{ Args: { "p_source_id": string,"p_target_id": string }; Returns: undefined
                            },
 "normalize_phone_digits":
 { Args: { "input": string }; Returns: string

@@ -26,6 +26,7 @@ export interface StudentFormValues {
   passportExpiry: string;
   countryId: string;
   levelId: string;
+  desiredStudyFieldId: string;
   registeredOn: string;
   assignedTo: string;
   note: string;
@@ -99,6 +100,38 @@ export function StudentPassportFields(p: {
   );
 }
 
+function StudyFieldComboboxField({
+  value,
+  studyFields,
+  error,
+  onChange,
+}: {
+  value: string;
+  studyFields: StudentFormOptions["studyFields"];
+  error?: string;
+  onChange: SetFieldFn;
+}) {
+  const t = useTranslations("students");
+  const fieldOptions: ComboboxOption[] = studyFields.map((f) => ({
+    value: f.id,
+    label: f.name,
+    keywords: `${f.name} ${f.code}`,
+  }));
+  return (
+    <FormField id="student-study-field" label={t("fields.desiredStudyField")} error={error}>
+      <Combobox
+        id="student-study-field"
+        clearable
+        options={fieldOptions}
+        value={value}
+        hasError={Boolean(error)}
+        onValueChange={(v) => onChange("desiredStudyFieldId", v)}
+        placeholder={t("placeholders.desiredStudyField")}
+      />
+    </FormField>
+  );
+}
+
 export function StudentDossierFields(p: {
   values: StudentFormValues;
   options: StudentFormOptions;
@@ -127,6 +160,7 @@ export function StudentDossierFields(p: {
             <SelectContent>{p.options.levels.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent>
           </Select>
         </FormField>
+        <StudyFieldComboboxField value={p.values.desiredStudyFieldId} studyFields={p.options.studyFields} error={p.fieldErrors.desiredStudyFieldId} onChange={p.onChange} />
         <FormField id="student-registered-on" label={t("fields.registeredOn")} hint={p.isEdit && !p.canEditRegisteredOn ? t("hints.registeredOnLocked") : t("hints.registeredOn")} error={p.fieldErrors.registeredOn} required>
           <DatePicker id="student-registered-on" value={p.values.registeredOn} clearable={false} disabled={p.isEdit && !p.canEditRegisteredOn} hasError={Boolean(p.fieldErrors.registeredOn)} onValueChange={(v) => { if (v) p.onChange("registeredOn", v); }} />
         </FormField>

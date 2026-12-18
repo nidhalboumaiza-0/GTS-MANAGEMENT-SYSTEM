@@ -39,6 +39,7 @@ function buildStudentBaseFields(d: CreateStudentInput) {
     passport_expiry: cleanOptionalText(d.passportExpiry),
     country_id: d.countryId,
     level_id: d.levelId,
+    desired_study_field_id: cleanOptionalText(d.desiredStudyFieldId),
     note: cleanOptionalText(d.note),
   };
 }

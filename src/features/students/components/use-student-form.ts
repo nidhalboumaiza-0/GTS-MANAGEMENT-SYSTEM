@@ -23,6 +23,7 @@ export function buildInitialStudentValues(options: StudentFormOptions, initial?:
     passportExpiry: "",
     countryId: options.defaultCountryId,
     levelId: options.levels[0]?.id ?? "",
+    desiredStudyFieldId: "",
     registeredOn: options.todayTunis,
     assignedTo: options.currentUserId,
     note: "",

@@ -98,6 +98,7 @@ export function formatActivityValue(
     assigned_to: lookups.staffNames[str],
     country_id: lookups.countryNames[str],
     level_id: lookups.levelNames[str],
+    desired_study_field_id: lookups.studyFieldNames?.[str],
     role: t.roleLabel(str),
     status: formatStatusValue(str, t),
   };

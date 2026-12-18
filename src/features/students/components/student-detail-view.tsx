@@ -70,6 +70,7 @@ function StudentInfoGrid({ detail }: { detail: StudentDetail }) {
             <DetailField label={t("fields.passportExpiry")} value={detail.passportExpiry ? format.dateTime(new Date(`${detail.passportExpiry}T12:00:00Z`), { dateStyle: "medium" }) : null} />
             <DetailField label={t("fields.registeredOn")} value={format.dateTime(new Date(`${detail.registeredOn}T12:00:00Z`), { dateStyle: "medium" })} />
             <DetailField label={t("fields.assignedTo")} value={detail.assignedToName} />
+            <DetailField label={t("fields.desiredStudyField")} value={detail.desiredStudyFieldName} />
             <DetailField label={t("fields.createdBy")} value={detail.createdByName} />
             <DetailField label={t("fields.status")} value={isArchived ? t("detail.archivedState") : undefined} />
           </dl>

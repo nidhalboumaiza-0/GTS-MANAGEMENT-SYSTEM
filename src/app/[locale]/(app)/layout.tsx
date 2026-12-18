@@ -13,6 +13,7 @@ function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
   const navItems: NavItem[] = [
     { key: "home", href: "/", icon: "home" },
     { key: "students", href: "/students", icon: "students" },
+    { key: "universities", href: "/universities", icon: "universities" },
   ];
   if (role === "admin") {
     navItems.push(

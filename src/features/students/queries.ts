@@ -12,6 +12,7 @@ import type {
   StudentListItem,
   StudentListResult,
   StudentStaffOption,
+  StudentStudyFieldOption,
 } from "./types";
 
 const PAGE_SIZE = 20;
@@ -40,9 +41,10 @@ export async function getStudentFormOptions(locale: AppLocale): Promise<StudentF
   const isAdmin = session.profile.role === "admin";
   const col = localeNameCol(locale);
 
-  const [countriesRes, levelsRes, lastStudentRes, staffMembers, passportWarningMonths] = await Promise.all([
+  const [countriesRes, levelsRes, studyFieldsRes, lastStudentRes, staffMembers, passportWarningMonths] = await Promise.all([
     session.supabase.from("countries").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     session.supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
+    session.supabase.from("study_fields").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     session.supabase.from("students").select("country_id").eq("created_by", session.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     isAdmin ? fetchActiveStaff(session.supabase) : Promise.resolve([]),
     fetchPassportWarningMonths(session.supabase),
@@ -50,10 +52,11 @@ export async function getStudentFormOptions(locale: AppLocale): Promise<StudentF
 
   const countries: StudentCountryOption[] = (countriesRes.data ?? []).map((c) => ({ id: c.id, code: c.code, name: c[col] }));
   const levels: StudentLevelOption[] = (levelsRes.data ?? []).map((l) => ({ id: l.id, code: l.code, name: l[col] }));
+  const studyFields: StudentStudyFieldOption[] = (studyFieldsRes.data ?? []).map((f) => ({ id: f.id, code: f.code, name: f[col] }));
   const lastId = lastStudentRes.data?.country_id ?? "";
   const defaultCountryId = countries.some((c) => c.id === lastId) ? lastId : (countries[0]?.id ?? "");
 
-  return { countries, levels, staffMembers, defaultCountryId, todayTunis: getTodayInTunis(), passportWarningMonths, isAdmin, currentUserId: session.user.id };
+  return { countries, levels, studyFields, staffMembers, defaultCountryId, todayTunis: getTodayInTunis(), passportWarningMonths, isAdmin, currentUserId: session.user.id };
 }
 
 function buildDocProgressMap(rows: Array<{ student_id: string; is_required: boolean; status: string }>) {
@@ -190,7 +193,9 @@ function assembleStudentDetail(
     phone: s.phone, email: s.email, applicationEmail: s.application_email, address: s.address, passportNumber: s.passport_number,
     passportExpiry: s.passport_expiry, passportExpiryState: getPassportExpiryState(s.passport_expiry, meta.warningMonths, getTodayInTunis()),
     countryId: s.country_id, countryCode: country ? country.code : "", countryName: country ? country.name : "",
-    levelId: s.level_id, levelName: maps.levelById.get(s.level_id) ?? "", status: s.status, registeredOn: s.registered_on, note: s.note,
+    levelId: s.level_id, levelName: maps.levelById.get(s.level_id) ?? "",
+    desiredStudyFieldId: s.desired_study_field_id, desiredStudyFieldName: null,
+    status: s.status, registeredOn: s.registered_on, note: s.note,
     assignedToId: s.assigned_to, assignedToName: maps.profileById.get(s.assigned_to) ?? "", createdByName: maps.profileById.get(s.created_by) ?? "",
     createdAt: s.created_at, updatedAt: s.updated_at, canEdit: meta.isAdmin || (isOwnStudent && s.status !== "archived"),
     canEditRegisteredOn: meta.isAdmin, isAdmin: meta.isAdmin, isOwnStudent,
@@ -204,13 +209,20 @@ export async function getStudentDetail(locale: AppLocale, studentId: string): Pr
 
   const isAdmin = session.profile.role === "admin";
   const col = localeNameCol(locale);
-  const [studentRes, refBundle] = await Promise.all([
+  const [studentRes, refBundle, studyFieldRes] = await Promise.all([
     session.supabase.from("students").select("*").eq("id", studentId).maybeSingle(),
     fetchListReferenceBundle(session.supabase),
+    session.supabase.from("study_fields").select("id, name_fr, name_en, name_ar"),
   ]);
 
   if (studentRes.error || !studentRes.data) return null;
   const [countriesRes, levelsRes, profilesRes, warningMonths] = refBundle;
   const maps = buildLookupMaps(countriesRes.data ?? [], levelsRes.data ?? [], profilesRes.data ?? [], col);
-  return assembleStudentDetail(studentRes.data, maps, { warningMonths, userId: session.user.id, isAdmin });
+  const studyFieldMap = new Map((studyFieldRes.data ?? []).map((f) => [f.id, f[col]]));
+  const detail = assembleStudentDetail(studentRes.data, maps, { warningMonths, userId: session.user.id, isAdmin });
+  return {
+    ...detail,
+    desiredStudyFieldId: studentRes.data.desired_study_field_id,
+    desiredStudyFieldName: studentRes.data.desired_study_field_id ? (studyFieldMap.get(studentRes.data.desired_study_field_id) ?? null) : null,
+  };
 }

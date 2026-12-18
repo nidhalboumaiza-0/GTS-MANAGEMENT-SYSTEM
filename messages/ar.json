@@ -12,7 +12,15 @@
     "studentsTitle": "GTS Management — الطلبة",
     "newStudentTitle": "GTS Management — طالب جديد",
     "studentDetailTitle": "GTS Management — ملف الطالب",
-    "editStudentTitle": "GTS Management — تعديل ملف الطالب"
+    "editStudentTitle": "GTS Management — تعديل ملف الطالب",
+    "universitiesTitle": "GTS Management — الجامعات",
+    "newUniversityTitle": "GTS Management — جامعة جديدة",
+    "editUniversityTitle": "GTS Management — تعديل الجامعة",
+    "studyFieldsTitle": "GTS Management — مجالات الدراسة",
+    "compareUniversitiesTitle": "GTS Management — مقارنة الجامعات",
+    "favouritesTitle": "GTS Management — الجامعات المفضلة",
+    "universitiesImportTitle": "GTS Management — استيراد دليل الجامعات",
+    "universitiesReportsTitle": "GTS Management — بلاغات الدليل"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -143,7 +151,8 @@
       "staff": "الفريق",
       "dashboard": "لوحة التحكم",
       "config": "الإعدادات",
-      "preview": "معاينة الواجهة"
+      "preview": "معاينة الواجهة",
+      "universities": "الجامعات"
     }
   },
   "home": {
@@ -457,7 +466,15 @@
       "document_types_update": "تعديل نوع وثيقة",
       "setting_insert": "إضافة إعداد",
       "setting_update": "تعديل إعداد",
-      "setting_delete": "حذف إعداد"
+      "setting_delete": "حذف إعداد",
+      "university_created": "إضافة جامعة",
+      "university_updated": "تحديث جامعة",
+      "university_enabled": "إعادة تفعيل جامعة",
+      "university_disabled": "تعطيل جامعة",
+      "university_import": "استيراد دليل الجامعات",
+      "university_merge": "دمج جامعتين",
+      "university_report_created": "إنشاء بلاغ",
+      "university_report_updated": "معالجة بلاغ"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -486,7 +503,8 @@
       "name_fr": "الاسم بالفرنسية",
       "name_en": "الاسم بالإنجليزية",
       "sort_order": "الترتيب",
-      "value": "القيمة"
+      "value": "القيمة",
+      "desired_study_field_id": "مجال الدراسة المطلوب"
     },
     "messages": {
       "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
@@ -522,7 +540,8 @@
       "levels": "المستويات",
       "documentTypes": "أنواع الوثائق",
       "requirements": "مصفوفة المتطلبات",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "studyFields": "مجالات الدراسة"
     },
     "statuses": {
       "active": "نشط",
@@ -753,7 +772,8 @@
       "assignedTo": "الموظف المسؤول",
       "createdBy": "أنشئ بواسطة",
       "status": "حالة الملف",
-      "note": "ملاحظات"
+      "note": "ملاحظات",
+      "desiredStudyField": "مجال الدراسة المطلوب"
     },
     "hints": {
       "latinName": "بالأحرف اللاتينية كما هو مكتوب في جواز السفر.",
@@ -765,7 +785,8 @@
     "placeholders": {
       "country": "اختر دولة...",
       "level": "اختر مستوى...",
-      "assignedTo": "اختر عضواً..."
+      "assignedTo": "اختر عضواً...",
+      "desiredStudyField": "اختر مجال الدراسة (اختياري)..."
     },
     "form": {
       "createTitle": "ملف طالب جديد",
@@ -903,7 +924,8 @@
       "forbiddenEdit": "يمكنك تعديل ملفاتك غير المؤرشفة فقط.",
       "notFound": "الطالب غير موجود.",
       "storageDeleteFailed": "تعذّر حذف الملفات من التخزين.",
-      "actionFailed": "تعذّر إتمام الإجراء. يرجى المحاولة مجدداً."
+      "actionFailed": "تعذّر إتمام الإجراء. يرجى المحاولة مجدداً.",
+      "invalidStudyField": "يرجى اختيار مجال دراسة صحيح."
     },
     "errorBoundary": {
       "title": "تعذّر تحميل الطلبة",
@@ -997,6 +1019,298 @@
       "fileTooLarge": "حجم الملف يتجاوز حد 10 م.ب حتى بعد الضغط.",
       "storageError": "خطأ في خدمة التخزين. يرجى المحاولة مرة أخرى.",
       "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "universities": {
+    "nav": {
+      "favourites": "المفضلة",
+      "compare": "مقارنة",
+      "specialties": "التخصصات",
+      "import": "استيراد ملف",
+      "reports": "البلاغات",
+      "studyFields": "مجالات الدراسة"
+    },
+    "home": {
+      "title": "مستكشف الجامعات",
+      "subtitle": "استعرض الجامعات ومنصات التقديم وشروط القبول حسب البلد أو التخصص.",
+      "univCount": "{count} مؤسسة",
+      "doctorateCount": "{count} توفر الدكتوراه",
+      "topFields": "التخصصات الشائعة",
+      "browseCountry": "استكشاف البلد"
+    },
+    "country": {
+      "totalCount": "{count} مؤسسة"
+    },
+    "actions": {
+      "backToExplorer": "العودة إلى المستكشف",
+      "backToCountry": "العودة إلى {country}",
+      "add": "إضافة",
+      "compare": "مقارنة",
+      "compareNow": "مقارنة المحدد",
+      "website": "الموقع الرسمي",
+      "open": "فتح",
+      "edit": "تعديل",
+      "reportOutdated": "الإبلاغ عن معلومة قديمة",
+      "startApplication": "بدء ترشح",
+      "merge": "دمج",
+      "deactivate": "تعطيل",
+      "activate": "إعادة تفعيل",
+      "favourite": "مفضلة",
+      "favourited": "في المفضلة",
+      "addFavouriteLabel": "إضافة {name} إلى المفضلة",
+      "removeFavouriteLabel": "إزالة {name} من المفضلة",
+      "addedFavourite": "تمت الإضافة إلى المفضلة",
+      "removedFavourite": "تمت الإزالة من المفضلة"
+    },
+    "kinds": {
+      "university": "جامعة",
+      "school": "مدرسة عليا",
+      "platform": "منصة"
+    },
+    "statuses": {
+      "inactive": "معطلة"
+    },
+    "badges": {
+      "doctorate": "دكتوراه"
+    },
+    "columns": {
+      "university": "المؤسسة",
+      "city": "المدينة / المنطقة",
+      "languages": "اللغات",
+      "actions": "إجراءات"
+    },
+    "languages": {
+      "french": "الفرنسية",
+      "english": "الإنجليزية",
+      "german": "الألمانية",
+      "italian": "الإيطالية",
+      "spanish": "الإسبانية",
+      "portuguese": "البرتغالية",
+      "romanian": "الرومانية"
+    },
+    "filters": {
+      "searchLabel": "البحث عن جامعة",
+      "searchPlaceholder": "الاسم أو المدينة أو المنطقة...",
+      "levelLabel": "المستوى الدراسي",
+      "allLevels": "كل المستويات",
+      "fieldLabel": "مجال الدراسة",
+      "allFields": "كل المجالات",
+      "cityLabel": "المدينة أو المنطقة",
+      "allCities": "كل المدن",
+      "doctorateLabel": "الدكتوراه",
+      "doctorateAll": "الدكتوراه: الكل",
+      "doctorateYes": "توفر الدكتوراه",
+      "doctorateNo": "بدون دكتوراه",
+      "languageLabel": "لغة التدريس",
+      "allLanguages": "كل اللغات",
+      "sortLabel": "الترتيب",
+      "sortNameAsc": "الاسم (أ → ي)",
+      "sortNameDesc": "الاسم (ي → أ)",
+      "sortCityAsc": "المدينة (أ → ي)",
+      "usedByAgency": "مستخدمة سابقاً من الوكالة",
+      "viewCards": "بطاقات",
+      "viewTable": "جدول",
+      "reset": "إعادة ضبط"
+    },
+    "empty": {
+      "title": "لا توجد مؤسسات مطابقة",
+      "description": "لا توجد جامعة تطابق معايير البحث المحددة.",
+      "usedPlaceholder": "سيتوفر عرض الجامعات ذات الترشحات السابقة مع نظام الترشحات (الوحدة 8C)."
+    },
+    "detail": {
+      "referenceWarningTitle": "معلومة مرجعية: تتغير الآجال والرسوم باستمرار — تحقق دائماً من الموقع الرسمي.",
+      "sourceMeta": "المصدر: {source} · آخر مراجعة: {date}",
+      "manualSource": "إدخال داخلي",
+      "notSpecified": "غير محدد",
+      "confirmOfficialSite": "التحقق من الموقع الرسمي",
+      "identityTitle": "بطاقة المؤسسة",
+      "startApplicationModule8cHint": "سيتم تفعيل إنشاء الترشح مباشرة انطلاقاً من الجامعة في الوحدة 8C.",
+      "howToApply": "طريقة التقديم",
+      "languageRequirement": "شروط اللغة",
+      "requiredDocuments": "الوثائق المطلوبة",
+      "programsTitle": "الشعب والبرامج",
+      "addProgram": "إضافة برنامج",
+      "noProgramsYet": "لم يتم تسجيل برامج خاصة لهذه المؤسسة بعد.",
+      "tabs": {
+        "programs": "البرامج ({count})",
+        "agencyAndNotes": "الوكالة والملاحظات"
+      },
+      "staffNotesTitle": "ملاحظات الفريق",
+      "noNotesYet": "لا توجد ملاحظات مسجلة بعد.",
+      "agencyHistoryTitle": "سجل الوكالة",
+      "agencyHistoryModule8cHint": "ستظهر الترشحات السابقة للوكالة نحو هذه الجامعة هنا بدءاً من الوحدة 8C.",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "specialties": {
+      "indexTitle": "الاستكشاف حسب التخصص",
+      "indexSubtitle": "اختر مجال دراسة لعرض الجامعات المتاحة في جميع البلدان.",
+      "backToIndex": "كل التخصصات"
+    },
+    "compare": {
+      "title": "مقارنة الجامعات",
+      "subtitle": "قارن بين ما يصل إلى 3 مؤسسات جنباً إلى جنب (المستويات واللغات والوثائق وإجراءات التقديم).",
+      "selectTitle": "اختر حتى 3 مؤسسات",
+      "slotLabel": "الجامعة {index}",
+      "pickPlaceholder": "اختر جامعة...",
+      "clearSlot": "مسح",
+      "selectedHint": "تم تحديد {count}/3 للمقارنة",
+      "emptyTitle": "لم يتم تحديد أي جامعة",
+      "emptyDescription": "اختر جامعة واحدة على الأقل أعلاه أو من صفحة بلد.",
+      "rows": {
+        "attribute": "المعيار",
+        "country": "البلد",
+        "levels": "المستويات",
+        "docs": "عدد الوثائق"
+      }
+    },
+    "favourites": {
+      "title": "الجامعات المفضلة",
+      "subtitle": "قائمتك الشخصية المحفوظة للوصول السريع.",
+      "emptyTitle": "لا توجد جامعات مفضلة بعد",
+      "emptyDescription": "اضغط على أيقونة النجمة في أي جامعة لإضافتها إلى مفضلتك."
+    },
+    "form": {
+      "createTitle": "إضافة جامعة",
+      "editTitle": "تعديل المؤسسة",
+      "kindLabel": "النوع",
+      "countryLabel": "البلد",
+      "nameLabel": "اسم المؤسسة",
+      "cityLabel": "المدينة",
+      "cityPlaceholder": "المدينة",
+      "regionLabel": "المنطقة",
+      "regionPlaceholder": "المنطقة / الولاية",
+      "websiteLabel": "الموقع الرسمي",
+      "websitePlaceholder": "https://...",
+      "applicationUrlLabel": "بوابة التقديم",
+      "applicationUrlPlaceholder": "رابط التقديم (https://...)",
+      "emailLabel": "البريد الإلكتروني للتواصل",
+      "emailPlaceholder": "admissions@...",
+      "phoneLabel": "الهاتف",
+      "phonePlaceholder": "+33 ...",
+      "offersDoctorate": "توفر برنامج دكتوراه",
+      "levelsLabel": "المستويات المتاحة",
+      "teachingLanguagesLabel": "لغات التدريس",
+      "fieldsLabel": "مجالات الدراسة",
+      "saving": "جاري الحفظ...",
+      "save": "حفظ"
+    },
+    "dialogs": {
+      "report": {
+        "title": "الإبلاغ عن معلومة قديمة — {name}",
+        "description": "اشرح ما تغير (الآجال، الرسوم، الرابط، الإجراءات). سيقوم المدير بمراجعة البلاغ.",
+        "placeholder": "مثال: تغيير موعد التقديم أو رابط جديد...",
+        "messageLabel": "تفاصيل البلاغ",
+        "submitting": "جاري الإرسال...",
+        "confirm": "إرسال البلاغ"
+      },
+      "merge": {
+        "title": "دمج \"{name}\" في جامعة أخرى",
+        "description": "سيتم نقل البرامج والمجالات وقواعد الوثائق والمفضلة إلى الجامعة الهدف ثم تعطيل هذه الجامعة.",
+        "targetLabel": "الجامعة الهدف (المحتفظ بها)",
+        "targetPlaceholder": "ابحث عن الجامعة الهدف...",
+        "submitting": "جاري الدمج...",
+        "confirm": "تأكيد الدمج"
+      },
+      "program": {
+        "title": "إضافة برنامج أو شعبة",
+        "description": "سجل برنامجاً دراسياً محدداً توفره هذه المؤسسة.",
+        "nameLabel": "اسم البرنامج",
+        "namePlaceholder": "مثال: ماستر علم البيانات",
+        "languageLabel": "لغة التدريس",
+        "languagePlaceholder": "مثال: الإنجليزية / الفرنسية",
+        "confirm": "إضافة البرنامج"
+      },
+      "deactivate": {
+        "title": "تعطيل {name}؟",
+        "description": "تبقى المؤسسة في قاعدة البيانات لكنها تُخفى من المستكشف."
+      },
+      "activate": {
+        "title": "إعادة تفعيل {name}؟",
+        "description": "ستظهر المؤسسة مجدداً لجميع أفراد الفريق."
+      }
+    },
+    "toasts": {
+      "reportedTitle": "تم إرسال البلاغ",
+      "mergedTitle": "تم دمج الجامعتين",
+      "programAddedTitle": "تمت إضافة البرنامج",
+      "deactivatedTitle": "تم تعطيل الجامعة",
+      "activatedTitle": "تمت إعادة تفعيل الجامعة",
+      "createdTitle": "تم حفظ الجامعة",
+      "updatedTitle": "تم تحديث الجامعة"
+    },
+    "import": {
+      "title": "استيراد دليل الجامعات",
+      "subtitle": "ارفع ملف JSON لمعاينة الإضافات والتحديثات قبل تطبيقها.",
+      "chooseJson": "اختر ملف .json",
+      "previewing": "جاري التحليل...",
+      "previewButton": "معاينة التغييرات",
+      "previewTitle": "معاينة الاستيراد",
+      "previewSubtitle": "تم تحليل {count} مؤسسة",
+      "created": "{count} إضافة",
+      "updated": "{count} تحديث",
+      "unchanged": "{count} دون تغيير",
+      "problems": "{count} مشكلة",
+      "unmappedTitle": "تسميات تخصصات غير مرتبطة",
+      "applying": "جاري التطبيق...",
+      "confirmApply": "تطبيق الاستيراد",
+      "appliedToast": "تم تطبيق الاستيراد بنجاح"
+    },
+    "reports": {
+      "title": "بلاغات الدليل",
+      "subtitle": "راجع المعلومات التي أبلغ الفريق عن تقادمها.",
+      "emptyTitle": "لا توجد بلاغات",
+      "emptyDescription": "جميع بيانات الدليل محدثة.",
+      "statuses": {
+        "open": "مفتوح",
+        "fixed": "تم التصحيح",
+        "dismissed": "مرفوض"
+      },
+      "markFixed": "تم التصحيح",
+      "dismiss": "رفض",
+      "updatedToast": "تم تحديث البلاغ"
+    },
+    "studyFields": {
+      "title": "مجالات الدراسة",
+      "subtitle": "إدارة القائمة الموحدة للتخصصات وترجماتها.",
+      "addButton": "مجال جديد",
+      "emptyTitle": "لا توجد مجالات دراسة",
+      "codeLabel": "الرمز",
+      "translationsLabel": "الفرنسية · الإنجليزية · العربية",
+      "aliasesLabel": "التسميات المرتبطة",
+      "statusLabel": "الحالة",
+      "actionsLabel": "إجراءات",
+      "active": "مفعل",
+      "inactive": "معطل",
+      "editButton": "تعديل",
+      "activate": "تفعيل",
+      "deactivate": "تعطيل",
+      "createTitle": "مجال دراسة جديد",
+      "editTitle": "تعديل مجال الدراسة",
+      "dialogDescription": "حدد الرمز الفريد والتسميات باللغات الثلاث.",
+      "nameFrLabel": "الاسم بالفرنسية",
+      "nameEnLabel": "الاسم بالإنجليزية",
+      "nameArLabel": "الاسم بالعربية",
+      "orderLabel": "الترتيب",
+      "saveButton": "حفظ",
+      "savedToast": "تم حفظ المجال",
+      "errors": {
+        "actionFailed": "تعذر حفظ مجال الدراسة.",
+        "invalidInput": "تحقق من الحقول المدخلة.",
+        "duplicateCode": "هذا الرمز موجود بالفعل."
+      }
+    },
+    "errors": {
+      "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مجدداً.",
+      "invalidInput": "يرجى التحقق من الحقول المدخلة.",
+      "sameTarget": "اختر جامعة هدف مختلفة.",
+      "duplicateCode": "هذا الرمز موجود بالفعل.",
+      "invalidJson": "ملف JSON غير صالح أو تعذرت قراءته."
+    },
+    "errorBoundary": {
+      "title": "تعذر تحميل دليل الجامعات",
+      "description": "حدث خطأ أثناء تحميل بيانات الجامعات.",
+      "retry": "إعادة المحاولة"
     }
   }
 }

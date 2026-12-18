@@ -13,6 +13,11 @@ const optionalIsoDate = z
   .trim()
   .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "invalidDate");
 
+const optionalUuid = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || z.string().uuid().safeParse(v).success, "invalidStudyField");
+
 export const studentFieldsSchema = z.object({
   firstName: z.string().trim().min(1, "firstNameRequired").max(100, "nameTooLong"),
   lastName: z.string().trim().min(1, "lastNameRequired").max(100, "nameTooLong"),
@@ -31,6 +36,7 @@ export const studentFieldsSchema = z.object({
   passportExpiry: optionalIsoDate.optional().default(""),
   countryId: z.string().uuid("countryRequired"),
   levelId: z.string().uuid("levelRequired"),
+  desiredStudyFieldId: optionalUuid.optional().default(""),
   registeredOn: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "invalidDate"),
   assignedTo: z.string().uuid().optional(),
   note: z.string().trim().max(2000, "noteTooLong").optional().default(""),
