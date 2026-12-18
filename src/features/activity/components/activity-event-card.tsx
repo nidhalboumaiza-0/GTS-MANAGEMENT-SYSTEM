@@ -84,29 +84,42 @@ function EventChangesChips({ changes }: { changes: FormattedActivityChange[] }) 
 
 function EventFooterMeta({
   actionLabel,
+  item,
   itemHref,
   itemLabel,
 }: {
   actionLabel: string;
+  item: ActivityLogItem;
   itemHref: string | null;
   itemLabel: string | null;
 }) {
+  const universityId = typeof item.details.university_id === "string" ? item.details.university_id : null;
+  const universityName = typeof item.details.university_name === "string" ? item.details.university_name : null;
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Badge tone="neutral">{actionLabel}</Badge>
+      {item.actor_id && item.actor_name ? (
+        <Link href={`/staff/${item.actor_id}`} className="inline-flex min-h-touch items-center gap-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline sm:min-h-0">
+          <span>{item.actor_name}</span>
+        </Link>
+      ) : null}
       {itemHref && itemLabel ? (
         <Link
           href={itemHref}
           className="inline-flex min-h-touch items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline sm:min-h-0"
         >
           <span>{itemLabel}</span>
-          <ExternalLink
-            className="size-3 shrink-0 rtl:-scale-x-100"
-            aria-hidden="true"
-          />
+          <ExternalLink className="size-3 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
         </Link>
       ) : itemLabel ? (
         <span className="text-xs text-muted-foreground">{itemLabel}</span>
+      ) : null}
+      {universityId && universityName ? (
+        <Link href={`/universities/${universityId}`} className="inline-flex min-h-touch items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline sm:min-h-0">
+          <span>{universityName}</span>
+          <ExternalLink className="size-3 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+        </Link>
       ) : null}
     </div>
   );
@@ -156,7 +169,7 @@ export function ActivityEventCard({
               <div className="min-w-0 flex-1 space-y-2">
                 <EventSummaryHeadline summary={formatted.summary} inlineTransition={formatted.inlineTransition} />
                 <EventChangesChips changes={formatted.changes} />
-                <EventFooterMeta actionLabel={actionLabel} itemHref={formatted.itemHref} itemLabel={formatted.itemLabel} />
+                <EventFooterMeta actionLabel={actionLabel} item={item} itemHref={formatted.itemHref} itemLabel={formatted.itemLabel} />
               </div>
             </div>
             <time dateTime={item.created_at} className="shrink-0 text-xs text-muted-foreground tabular-nums">

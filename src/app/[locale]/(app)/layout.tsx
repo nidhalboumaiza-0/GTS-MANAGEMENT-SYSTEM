@@ -15,6 +15,7 @@ function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
     { key: "home", href: "/", icon: "home" },
     { key: "dashboard", href: "/dashboard", icon: "dashboard" },
     { key: "students", href: "/students", icon: "students" },
+    { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true },
     { key: "universities", href: "/universities", icon: "universities" },
   ];
   if (role === "admin") {

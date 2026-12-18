@@ -20,6 +20,7 @@ import { StudentsFilterChips } from "./students-filter-chips";
 import { StudentsFiltersBar } from "./students-filters-bar";
 import { StudentsMonthlyGroups } from "./students-monthly-groups";
 import { buildStudentsColumns } from "./students-table-columns";
+import { useRememberStudentsListUrl } from "./use-students-return-url";
 
 function StudentsHeaderBar({
   activeCountry,
@@ -182,6 +183,7 @@ export function StudentsListView({ data }: { data: StudentListResult }) {
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
   const [reassignOpen, setReassignOpen] = React.useState(false);
   const selectedSet = React.useMemo(() => new Set(selectedIds), [selectedIds]);
+  useRememberStudentsListUrl();
   const t = useTranslations("students");
   const columns = buildStudentsColumns({
     isAdmin: data.isAdmin,

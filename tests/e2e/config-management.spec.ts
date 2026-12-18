@@ -124,7 +124,7 @@ test.describe("Module 6: agency configuration & country flags", () => {
       await expect(page.getByText("Doctorat").first()).toBeVisible();
 
       await page.goto("/fr/config/requirements");
-      await expect(page.getByText(/dossier\(s\) ouvert\(s\) seront mis à jour/i)).toBeVisible();
+      await expect(page.locator("#main-content").getByText(/dossier\(s\) ouvert\(s\) seront mis à jour/i).first()).toBeVisible();
       await page.getByRole("button", { name: /Copier les exigences/i }).click();
       await expect(page.getByRole("dialog", { name: /Copier les exigences/i })).toBeVisible();
 

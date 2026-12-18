@@ -22,7 +22,8 @@
     "universitiesImportTitle": "GTS Management — Import universities",
     "universitiesReportsTitle": "GTS Management — Catalog reports",
     "dashboardTitle": "Dashboard",
-    "activityTitle": "Activity log"
+    "activityTitle": "Activity log",
+    "registrationsTitle": "Registrations by month"
   },
   "auth": {
     "logout": "Sign out",
@@ -162,7 +163,8 @@
       "dashboard": "Dashboard",
       "config": "Configuration",
       "preview": "UI Preview",
-      "universities": "Universities"
+      "universities": "Universities",
+      "registrations": "Registrations"
     },
     "searchSearching": "Searching…",
     "searchEmpty": "No students found",
@@ -1066,6 +1068,14 @@
     "groups": {
       "monthCount": "{count, plural, one {# student} other {# students}}",
       "passportMasked": "Passport: {masked}"
+    },
+    "registrations": {
+      "title": "Registrations by month",
+      "subtitle": "Browse every student registered during the selected month.",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "emptyTitle": "No registrations this month",
+      "emptyDescription": "No students were registered during the selected month."
     }
   },
   "documents": {
@@ -1757,7 +1767,9 @@
       "byMonth": "Registrations by month",
       "byEmployee": "Students by employee",
       "clickToFilter": "Click any bar to open filtered list",
-      "last12Months": "Last 12 months (click to filter)"
+      "last12Months": "Last 12 months (click to filter)",
+      "last5Months": "Last 5 months (click a bar to open that month)",
+      "seeAll": "See all"
     },
     "attention": {
       "sectionLabel": "Needs attention",

@@ -72,21 +72,20 @@ function TopUniversitiesCard({ data }: { data: AdminDashboardData["applications"
         ) : (
           <ul className="divide-y divide-border">
             {data.map((row) => (
-              <li key={row.university_id} className="py-2 first:pt-0 last:pb-0">
-                <Link
-                  href={buildStudentsHref({ universityId: row.university_id })}
-                  className="flex items-center justify-between gap-2 rounded-control px-1 py-1 hover:bg-muted/60"
-                >
-                  <span className="inline-flex min-w-0 items-center gap-2">
+              <li key={row.university_id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <Link href={buildStudentsHref({ countryCode: row.country_code })} aria-label={row.country_code.toUpperCase()} className="shrink-0 rounded-sm hover:opacity-80">
                     <CountryFlag code={row.country_code} size="sm" />
-                    <span className="truncate text-sm font-medium text-foreground">{row.university_name}</span>
+                  </Link>
+                  <Link href={`/universities/${row.university_id}`} className="truncate text-sm font-medium text-foreground hover:text-primary hover:underline">
+                    {row.university_name}
+                  </Link>
+                </span>
+                <Link href={buildStudentsHref({ universityId: row.university_id })} className="inline-flex shrink-0 items-center gap-2 tabular-nums hover:opacity-85">
+                  <span className="text-xs text-muted-foreground">
+                    {t("applications.appsCount", { count: row.applications_count })}
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-2 tabular-nums">
-                    <span className="text-xs text-muted-foreground">
-                      {t("applications.appsCount", { count: row.applications_count })}
-                    </span>
-                    <Badge tone="neutral">{format.number(row.students_count)}</Badge>
-                  </span>
+                  <Badge tone="neutral">{format.number(row.students_count)}</Badge>
                 </Link>
               </li>
             ))}
@@ -150,13 +149,19 @@ function ScholarshipsCard({ scholarships }: { scholarships: AdminDashboardData["
         ) : (
           <ul className="divide-y divide-border">
             {scholarships.map((row) => (
-              <li key={row.scholarship_id} className="py-2 first:pt-0 last:pb-0">
-                <Link href={buildStudentsHref({ scholarshipId: row.scholarship_id })} className="flex items-center justify-between gap-2 rounded-control px-1 py-1 hover:bg-muted/60">
-                  <span className="inline-flex min-w-0 items-center gap-2">
-                    {row.country_code ? <CountryFlag code={row.country_code} size="sm" /> : null}
-                    <span className="truncate text-sm font-medium text-foreground">{row.name}</span>
-                  </span>
-                  <Badge tone="neutral" className="shrink-0 tabular-nums">{format.number(row.students_count)}</Badge>
+              <li key={row.scholarship_id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  {row.country_code ? (
+                    <Link href={buildStudentsHref({ countryCode: row.country_code })} aria-label={row.country_code.toUpperCase()} className="shrink-0 rounded-sm hover:opacity-80">
+                      <CountryFlag code={row.country_code} size="sm" />
+                    </Link>
+                  ) : null}
+                  <Link href={buildStudentsHref({ scholarshipId: row.scholarship_id })} className="truncate text-sm font-medium text-foreground hover:text-primary hover:underline">
+                    {row.name}
+                  </Link>
+                </span>
+                <Link href={buildStudentsHref({ scholarshipId: row.scholarship_id })} className="shrink-0 rounded-badge hover:opacity-85">
+                  <Badge tone="neutral" className="tabular-nums">{format.number(row.students_count)}</Badge>
                 </Link>
               </li>
             ))}
@@ -171,7 +176,7 @@ export function DashboardApplicationsSection({ data }: { data: AdminDashboardDat
   const t = useTranslations("dashboard");
   const format = useFormatter();
 
-  const appMonthBars: ClickableBarDatum[] = data.applications.by_month.map((m) => ({
+  const appMonthBars: ClickableBarDatum[] = data.applications.by_month.slice(-5).map((m) => ({
     id: m.month,
     label: formatYearMonth(m.month, format),
     value: m.applications_count,
@@ -185,7 +190,7 @@ export function DashboardApplicationsSection({ data }: { data: AdminDashboardDat
         <ApplicationsStatusCard data={data.applications.by_status} />
         <TopUniversitiesCard data={data.applications.by_university} />
       </div>
-      <ChartWrapper title={t("applications.byMonth")} subtitle={t("charts.last12Months")}>
+      <ChartWrapper title={t("applications.byMonth")} subtitle={t("charts.last5Months")}>
         <ClickableChartBars rows={appMonthBars} emptyText={t("empty.chart")} fixedTone="chart-2" />
       </ChartWrapper>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

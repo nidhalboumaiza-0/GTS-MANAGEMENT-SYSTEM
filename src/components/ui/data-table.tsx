@@ -18,12 +18,18 @@ interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   rows: T[];
   getRowKey: (row: T) => string;
+  onRowClick?: (row: T) => void;
   loading?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: React.ReactNode;
   caption?: string;
   className?: string;
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest("a, button, input, select, textarea, label, [role='button']"));
 }
 
 function DesktopTableHead<T>({ columns }: { columns: DataTableColumn<T>[] }) {
@@ -51,11 +57,13 @@ function DesktopTable<T>({
   columns,
   rows,
   getRowKey,
+  onRowClick,
   caption,
 }: {
   columns: DataTableColumn<T>[];
   rows: T[];
   getRowKey: (row: T) => string;
+  onRowClick?: (row: T) => void;
   caption?: string;
 }) {
   return (
@@ -65,7 +73,11 @@ function DesktopTable<T>({
         <DesktopTableHead columns={columns} />
         <tbody className="divide-y divide-border">
           {rows.map((row) => (
-            <tr key={getRowKey(row)} className="transition-colors duration-fast hover:bg-muted/40">
+            <tr
+              key={getRowKey(row)}
+              onClick={onRowClick ? (e) => { if (!isInteractiveTarget(e.target)) onRowClick(row); } : undefined}
+              className={cn("transition-colors duration-fast hover:bg-muted/40", onRowClick && "cursor-pointer")}
+            >
               {columns.map((col) => (
                 <td key={col.key} className={cn("px-4 py-3 text-start align-middle text-foreground", col.numeric && "tabular-nums")}>
                   {col.cell(row)}
@@ -83,17 +95,20 @@ function MobileCardList<T>({
   columns,
   rows,
   getRowKey,
+  onRowClick,
 }: {
   columns: DataTableColumn<T>[];
   rows: T[];
   getRowKey: (row: T) => string;
+  onRowClick?: (row: T) => void;
 }) {
   return (
     <ul className="space-y-3 md:hidden">
       {rows.map((row) => (
         <li
           key={getRowKey(row)}
-          className="rounded-card border border-border bg-card p-4 shadow-sm"
+          onClick={onRowClick ? (e) => { if (!isInteractiveTarget(e.target)) onRowClick(row); } : undefined}
+          className={cn("rounded-card border border-border bg-card p-4 shadow-sm", onRowClick && "cursor-pointer hover:border-primary-border")}
         >
           <dl className="space-y-2.5">
             {columns.map((col) => (
@@ -128,6 +143,7 @@ export function DataTable<T>({
   columns,
   rows,
   getRowKey,
+  onRowClick,
   loading = false,
   emptyTitle,
   emptyDescription,
@@ -161,13 +177,8 @@ export function DataTable<T>({
 
   return (
     <div className={cn("w-full", className)}>
-      <DesktopTable
-        columns={columns}
-        rows={rows}
-        getRowKey={getRowKey}
-        caption={caption}
-      />
-      <MobileCardList columns={columns} rows={rows} getRowKey={getRowKey} />
+      <DesktopTable columns={columns} rows={rows} getRowKey={getRowKey} onRowClick={onRowClick} caption={caption} />
+      <MobileCardList columns={columns} rows={rows} getRowKey={getRowKey} onRowClick={onRowClick} />
     </div>
   );
 }

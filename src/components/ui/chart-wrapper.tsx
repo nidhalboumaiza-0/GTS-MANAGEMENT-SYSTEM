@@ -24,6 +24,7 @@ export interface ChartDatum {
 interface ChartWrapperProps {
   title: string;
   subtitle?: string;
+  action?: React.ReactNode;
   data?: ChartDatum[];
   loading?: boolean;
   emptyText?: string;
@@ -149,6 +150,7 @@ function ChartBody({
 export function ChartWrapper({
   title,
   subtitle,
+  action,
   data,
   loading = false,
   emptyText,
@@ -158,13 +160,16 @@ export function ChartWrapper({
   return (
     <Card className={cn("w-full", className)}>
       <figure className="m-0">
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          {subtitle ? (
-            <figcaption>
-              <CardDescription>{subtitle}</CardDescription>
-            </figcaption>
-          ) : null}
+        <CardHeader className="flex flex-row items-start justify-between gap-2">
+          <div className="space-y-1">
+            <CardTitle>{title}</CardTitle>
+            {subtitle ? (
+              <figcaption>
+                <CardDescription>{subtitle}</CardDescription>
+              </figcaption>
+            ) : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
         </CardHeader>
         <CardContent>
           <ChartBody loading={loading} data={data} emptyText={emptyText}>

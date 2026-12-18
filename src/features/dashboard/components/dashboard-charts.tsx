@@ -111,13 +111,15 @@ function buildStudentChartSeries(data: AdminDashboardData, format: ReturnType<ty
       value: l.count,
       href: buildStudentsHref({ levelCode: l.code }),
     })),
-    monthRows: data.by_month.map((m) => {
+    monthRows: data.by_month.slice(-5).map((m) => {
       const [yStr, mStr] = m.month.split("-");
+      const y = Number.parseInt(yStr ?? "", 10);
+      const mo = Number.parseInt(mStr ?? "", 10);
       return {
         id: m.month,
         label: formatYearMonth(m.month, format),
         value: m.count,
-        href: buildStudentsHref({ year: Number.parseInt(yStr, 10), month: Number.parseInt(mStr, 10) }),
+        href: Number.isInteger(y) && Number.isInteger(mo) ? `/students/registrations?year=${y}&month=${mo}` : "/students/registrations",
       };
     }),
     employeeRows: data.by_employee.map((e) => ({
@@ -142,7 +144,15 @@ export function DashboardStudentCharts({ data }: { data: AdminDashboardData }) {
       <ChartWrapper title={t("charts.byLevel")} subtitle={t("charts.clickToFilter")}>
         <ClickableChartBars rows={series.levelRows} emptyText={t("empty.chart")} />
       </ChartWrapper>
-      <ChartWrapper title={t("charts.byMonth")} subtitle={t("charts.last12Months")}>
+      <ChartWrapper
+        title={t("charts.byMonth")}
+        subtitle={t("charts.last5Months")}
+        action={
+          <Link href="/students/registrations" className="text-xs font-medium text-primary hover:underline">
+            {t("charts.seeAll")}
+          </Link>
+        }
+      >
         <ClickableChartBars rows={series.monthRows} emptyText={t("empty.chart")} fixedTone="chart-1" />
       </ChartWrapper>
       <ChartWrapper title={t("charts.byEmployee")} subtitle={t("charts.clickToFilter")}>

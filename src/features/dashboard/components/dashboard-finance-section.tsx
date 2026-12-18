@@ -29,16 +29,24 @@ function FeesPaidByMonthCard({ feesByMonth }: { feesByMonth: AdminDashboardData[
           <p className="py-4 text-sm text-muted-foreground">{t("empty.finance")}</p>
         ) : (
           <ul className="divide-y divide-border">
-            {feesByMonth.map((row) => (
-              <li key={`${row.month}-${row.currency}`} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                <span className="text-sm font-medium text-foreground">
-                  {formatYearMonth(row.month, format)} · {row.currency}
-                </span>
-                <span className="font-semibold tabular-nums text-foreground" dir="ltr">
-                  {formatCurrencyAmount(row.total_minor, row.currency, locale)}
-                </span>
-              </li>
-            ))}
+            {feesByMonth.map((row) => {
+              const [yStr, mStr] = row.month.split("-");
+              const y = Number.parseInt(yStr ?? "", 10);
+              const mo = Number.parseInt(mStr ?? "", 10);
+              const href = Number.isInteger(y) && Number.isInteger(mo)
+                ? `/students/registrations?year=${y}&month=${mo}`
+                : "/students/registrations";
+              return (
+                <li key={`${row.month}-${row.currency}`} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                  <Link href={href} className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+                    {formatYearMonth(row.month, format)} · {row.currency}
+                  </Link>
+                  <Link href={buildStudentsHref({ owedOnly: true })} className="font-semibold tabular-nums text-foreground hover:text-primary hover:underline" dir="ltr">
+                    {formatCurrencyAmount(row.total_minor, row.currency, locale)}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </CardContent>

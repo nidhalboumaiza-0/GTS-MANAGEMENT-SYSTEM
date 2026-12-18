@@ -87,6 +87,7 @@ export interface StudentListItem {
   nameAr: string | null;
   countryCode: string;
   countryName: string;
+  levelCode: string;
   levelName: string;
   assignedToId: string;
   assignedToName: string;

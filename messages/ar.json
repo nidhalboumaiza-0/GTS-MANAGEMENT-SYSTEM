@@ -22,7 +22,8 @@
     "universitiesImportTitle": "GTS Management — استيراد دليل الجامعات",
     "universitiesReportsTitle": "GTS Management — بلاغات الدليل",
     "dashboardTitle": "لوحة التحكم",
-    "activityTitle": "سجل النشاط"
+    "activityTitle": "سجل النشاط",
+    "registrationsTitle": "التسجيلات حسب الشهر"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -162,7 +163,8 @@
       "dashboard": "لوحة التحكم",
       "config": "الإعدادات",
       "preview": "معاينة الواجهة",
-      "universities": "الجامعات"
+      "universities": "الجامعات",
+      "registrations": "التسجيلات"
     },
     "searchSearching": "جاري البحث…",
     "searchEmpty": "لم يتم العثور على أي طالب",
@@ -1066,6 +1068,14 @@
     "groups": {
       "monthCount": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} other {# طالب}}",
       "passportMasked": "جواز السفر: {masked}"
+    },
+    "registrations": {
+      "title": "التسجيلات حسب الشهر",
+      "subtitle": "عرض جميع الطلبة المسجلين خلال الشهر المحدد.",
+      "prevMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "emptyTitle": "لا توجد تسجيلات في هذا الشهر",
+      "emptyDescription": "لم يتم تسجيل أي طالب خلال الشهر المحدد."
     }
   },
   "documents": {
@@ -1757,7 +1767,9 @@
       "byMonth": "التسجيلات حسب الشهر",
       "byEmployee": "الطلبة حسب الموظف",
       "clickToFilter": "انقر على أي عمود لتصفية القائمة",
-      "last12Months": "آخر 12 شهراً (انقر للتصفية)"
+      "last12Months": "آخر 12 شهراً (انقر للتصفية)",
+      "last5Months": "آخر 5 أشهر (انقر لفتح قائمة الشهر)",
+      "seeAll": "عرض الكل"
     },
     "attention": {
       "sectionLabel": "يتطلب المتابعة",

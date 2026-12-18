@@ -82,3 +82,64 @@ Implemented Module 10 (**dashboard, activity log enhancements, and admin CSV exp
 1. Log in as Admin and open **Dashboard** (`/fr/dashboard`): click any KPI card, country/level/month/employee chart bar, attention count, or application metric to open `/students` with matching filters and confirm identical counts.
 2. On `/students` (with any filters active) or `/activity`, click **Export CSV** and open the downloaded file in Excel to verify Arabic rendering, masked passports (`••••XX`), formula-prefix protection, and the new `export` row in `/activity`.
 3. Log in as an Employee and open **Dashboard**: verify only your own students' counts and needs-attention lists appear, and confirm `/api/exports/students` returns `403`.
+
+---
+
+## Follow-up: Registrations Page, 5-Month Dashboard, Universal Navigation & Test Cleanup
+
+### 1. Summary
+- **Docs commit (`e70c4aa`):** Committed updated `AGENTS.md`, `docs/SPEC.md`, and `.gitignore` as `"docs: plan update (navigation and test cleanup)"`.
+- **Dashboard 5-month chart:** Added SQL migration `20261218090000_dashboard_5_month_registrations.sql` so `v_by_month` (registrations) and `v_app_by_month` cover the last 5 months inclusive of the current month (`v_fees_by_month` stays 12 months). Updated `ChartWrapper` with an optional `action` header slot, made each registration month bar link to `/students/registrations?year=YYYY&month=M`, and added a `"See all"` link to `/students/registrations`.
+- **New Registrations page (`/students/registrations`):** Built `RegistrationsMonthView` with year and month pickers, previous/next month arrows, current month by default in URL params, monthly student count, `/students` table & mobile card layout (`customPageSize: 100`), clickable rows (`DataTable.onRowClick`), and `sessionStorage`-backed Back restoration (`use-students-return-url.ts`) returning to the exact month URL and scroll position. Added the `Registrations` sidebar sub-item under `Students`, and linked monthly group headers on `/students` to `/students/registrations?year=YYYY&month=M`.
+- **"Everything is reachable from anywhere":** Updated dashboard cards/lists/charts, `ActivityEventCard` (`actor_id` -> `/staff/[id]`, `details.university_id` -> `/universities/[id]`), `StudentsTableColumns`, `StudentDetailView` / `StudentDetailSections`, and `ApplicationCardRow` so countries, levels, fields of study, registration months, students, staff members, and universities are clickable links.
+- **Test cleanup & `scripts/cleanup-test-accounts.ts`:** Audited all `tests/e2e/*.spec.ts` (`finally` / `afterAll` cleanup) and `tests/rls/*.test.ts` (`afterAll` cleanup) to ensure every created user/row is removed even on failure, and added `scripts/cleanup-test-accounts.ts` (dry-run by default; `--confirm` deletes test admins and `E2E`/`Admin`/`Emp`/digit-named test accounts while keeping renamed demo employees).
+
+### 2. Files Created, Changed, and Migration Added
+- **Migration:**
+  - `supabase/migrations/20261218090000_dashboard_5_month_registrations.sql` (pushed via `npx supabase db push --remote --yes`)
+- **Files Created:**
+  - `scripts/cleanup-test-accounts.ts`
+  - `src/app/[locale]/(app)/students/registrations/page.tsx`
+  - `src/app/[locale]/(app)/students/registrations/loading.tsx`
+  - `src/features/students/components/registrations-month-view.tsx`
+  - `src/features/students/components/use-students-return-url.ts`
+- **Files Changed:**
+  - `src/components/ui/chart-wrapper.tsx`, `src/components/ui/data-table.tsx`
+  - `src/components/layout/sidebar-nav-list.tsx`, `src/app/[locale]/(app)/layout.tsx`
+  - `src/features/students/types.ts`, `src/features/students/search-queries-helpers.ts`, `src/features/students/queries.ts`, `src/features/students/index.ts`
+  - `src/features/students/components/students-table-columns.tsx`, `src/features/students/components/students-monthly-groups.tsx`, `src/features/students/components/students-list-view.tsx`, `src/features/students/components/student-detail-view.tsx`, `src/features/students/components/student-detail-sections.tsx`
+  - `src/features/dashboard/components/dashboard-charts.tsx`, `src/features/dashboard/components/dashboard-attention-lists.tsx`, `src/features/dashboard/components/dashboard-applications-section.tsx`, `src/features/dashboard/components/dashboard-finance-section.tsx`
+  - `src/features/activity/components/activity-event-card.tsx`, `src/features/applications/components/application-card-row.tsx`
+  - `messages/fr.json`, `messages/en.json`, `messages/ar.json`
+  - `tests/e2e/dashboard-and-exports.spec.ts`, `tests/e2e/config-management.spec.ts`
+  - `docs/reports/module-10.md`
+
+### 3. Commands Run & Verification Results
+- `npx supabase db push --remote --yes`: pushed `20261218090000_dashboard_5_month_registrations.sql` cleanly.
+- `npm run lint`: passed (`eslint --max-warnings 0`, `0` errors, `0` warnings).
+- `npm run typecheck`: passed (`next typegen && tsc --noEmit`).
+- `npm run test`: passed (`24` files, `70/70` tests).
+- `npm run build`: passed (`next build`, `80/80` outputs including `/[locale]/students/registrations`).
+- `npm run test:e2e`: passed (`10 passed` sequentially in `3.4m`, `workers: 1`), including clicking a dashboard month bar -> `/students/registrations?year=...&month=...` -> student row -> Back to exact month.
+- Line-count check across `src/`, `tests/`, `scripts/` (excluding generated `database.types.ts`): all files `<= 250` lines (under the 300-line limit).
+
+### 4. `scripts/cleanup-test-accounts.ts --confirm` Output (Before & After)
+```text
+Matching e2e-*@example.com accounts BEFORE (7):
+  [KEEP  ] e2e-app-emp-1797581133952@example.com | role=employee | full_name="Amira Ben Salah" | id=9b102938-f9a2-47a4-9750-cb2698b5eac0
+  [KEEP  ] e2e-cfg-emp-1797548075769@example.com | role=employee | full_name="Rania Mansouri" | id=db785e29-e3f8-4bd2-8eba-5543af68a3eb
+  [KEEP  ] e2e-doc-emp-1797585694253@example.com | role=employee | full_name="Youssef Trabelsi" | id=846c1995-a705-4f94-b1c2-79300a53837f
+  [DELETE] e2e-m10-adm-1797589748097@example.com | role=admin | full_name="Admin M10 1797589748097" | id=625eda3b-23b8-4f69-9d6c-3f438c257874
+  [DELETE] e2e-m10-emp-1797589748097@example.com | role=employee | full_name="Emp M10 1797589748097" | id=29f40d50-2846-4f6f-9222-14d6022d6fa8
+  [KEEP  ] e2e-stu-emp1-1797585910438@example.com | role=employee | full_name="Skander Gharbi" | id=94fd163d-50e9-41aa-a143-0698ebcf8879
+  [KEEP  ] e2e-stu-emp2-1797585910438@example.com | role=employee | full_name="Mariem Jaziri" | id=a63277e1-66fd-41d0-98e6-cbeb5abdf602
+
+Deleted 2 test account(s).
+
+Matching e2e-*@example.com accounts AFTER (5):
+  [KEEP  ] e2e-app-emp-1797581133952@example.com | role=employee | full_name="Amira Ben Salah" | id=9b102938-f9a2-47a4-9750-cb2698b5eac0
+  [KEEP  ] e2e-cfg-emp-1797548075769@example.com | role=employee | full_name="Rania Mansouri" | id=db785e29-e3f8-4bd2-8eba-5543af68a3eb
+  [KEEP  ] e2e-doc-emp-1797585694253@example.com | role=employee | full_name="Youssef Trabelsi" | id=846c1995-a705-4f94-b1c2-79300a53837f
+  [KEEP  ] e2e-stu-emp1-1797585910438@example.com | role=employee | full_name="Skander Gharbi" | id=94fd163d-50e9-41aa-a143-0698ebcf8879
+  [KEEP  ] e2e-stu-emp2-1797585910438@example.com | role=employee | full_name="Mariem Jaziri" | id=a63277e1-66fd-41d0-98e6-cbeb5abdf602
+```

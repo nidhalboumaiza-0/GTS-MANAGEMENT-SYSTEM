@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
 import type { DataTableColumn } from "@/components/ui/data-table";
 import { Link } from "@/i18n/navigation";
+import { buildStudentsHref } from "../search-filters";
 import type { StudentListItem } from "../types";
 import { PassportExpiryBadge } from "./passport-expiry-badge";
 
@@ -63,45 +64,35 @@ function StudentRowActions({ r, viewLabel, editLabel }: { r: StudentListItem; vi
   );
 }
 
+function buildCoreStudentColumns(
+  t: (key: string, values?: Record<string, string>) => string,
+): DataTableColumn<StudentListItem>[] {
+  return [
+    { key: "student", header: t("list.columns.student"), hideLabelOnMobile: true, cell: (r) => <StudentNameCell r={r} readOnlyLabel={t("list.readOnlyBadge")} formatPassport={(masked) => t("groups.passportMasked", { masked })} /> },
+    { key: "country", header: t("list.columns.country"), cell: (r) => <Link href={buildStudentsHref({ countryCode: r.countryCode })} className="inline-flex items-center hover:text-primary hover:underline"><CountryLabel code={r.countryCode} name={r.countryName} size="sm" /></Link> },
+    { key: "level", header: t("list.columns.level"), cell: (r) => <Link href={buildStudentsHref({ levelCode: r.levelCode })} className="hover:text-primary hover:underline">{r.levelName}</Link> },
+    { key: "assignee", header: t("list.columns.assignedTo"), cell: (r) => <Link href={buildStudentsHref({ assignedTo: r.assignedToId })} className="hover:text-primary hover:underline">{r.assignedToName}</Link> },
+    { key: "progress", header: t("list.columns.progress"), numeric: true, cell: (r) => <span className="font-medium tabular-nums">{r.validatedCount}/{r.requiredCount}</span> },
+    { key: "status", header: t("list.columns.status"), cell: (r) => <FileStatusBadge status={r.status} /> },
+    { key: "actions", header: t("list.columns.actions"), cell: (r) => <StudentRowActions r={r} viewLabel={t("actions.view")} editLabel={t("actions.edit")} /> },
+  ];
+}
+
 export function buildStudentsColumns(p: {
   isAdmin: boolean;
   selectedIds: Set<string>;
   onToggleRow: (id: string) => void;
   t: (key: string, values?: Record<string, string>) => string;
 }): DataTableColumn<StudentListItem>[] {
-  const { isAdmin, selectedIds, onToggleRow, t } = p;
   const cols: DataTableColumn<StudentListItem>[] = [];
-
-  if (isAdmin) {
+  if (p.isAdmin) {
     cols.push({
       key: "select",
-      header: t("list.columns.select"),
+      header: p.t("list.columns.select"),
       cell: (r) => (
-        <input type="checkbox" checked={selectedIds.has(r.id)} aria-label={t("list.selectStudent", { name: r.fullName })} onChange={() => onToggleRow(r.id)} className="size-4 rounded-sm border-border-strong accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        <input type="checkbox" checked={p.selectedIds.has(r.id)} aria-label={p.t("list.selectStudent", { name: r.fullName })} onChange={() => p.onToggleRow(r.id)} className="size-4 rounded-sm border-border-strong accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
       ),
     });
   }
-
-  cols.push(
-    {
-      key: "student",
-      header: t("list.columns.student"),
-      hideLabelOnMobile: true,
-      cell: (r) => (
-        <StudentNameCell
-          r={r}
-          readOnlyLabel={t("list.readOnlyBadge")}
-          formatPassport={(masked) => t("groups.passportMasked", { masked })}
-        />
-      ),
-    },
-    { key: "country", header: t("list.columns.country"), cell: (r) => <CountryLabel code={r.countryCode} name={r.countryName} size="sm" /> },
-    { key: "level", header: t("list.columns.level"), cell: (r) => r.levelName },
-    { key: "assignee", header: t("list.columns.assignedTo"), cell: (r) => r.assignedToName },
-    { key: "progress", header: t("list.columns.progress"), numeric: true, cell: (r) => <span className="font-medium tabular-nums">{r.validatedCount}/{r.requiredCount}</span> },
-    { key: "status", header: t("list.columns.status"), cell: (r) => <FileStatusBadge status={r.status} /> },
-    { key: "actions", header: t("list.columns.actions"), cell: (r) => <StudentRowActions r={r} viewLabel={t("actions.view")} editLabel={t("actions.edit")} /> },
-  );
-
-  return cols;
+  return [...cols, ...buildCoreStudentColumns(p.t)];
 }

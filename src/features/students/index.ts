@@ -1,4 +1,5 @@
 export { GlobalStudentSearch } from "./components/global-student-search";
+export { RegistrationsMonthView } from "./components/registrations-month-view";
 export { StudentDetailView } from "./components/student-detail-view";
 export { StudentFormView } from "./components/student-form-view";
 export { StudentsListView } from "./components/students-list-view";

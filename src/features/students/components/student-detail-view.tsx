@@ -19,12 +19,13 @@ import {
   StudentVisaTab,
   type StudentFilesBundle,
 } from "@/features/visa-scholarships";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setArchiveStudentAction } from "../admin-actions";
 import type { StudentDetail } from "../types";
 import { DeleteStudentDialog, ReassignStudentsDialog } from "./student-admin-dialogs";
 import { StudentHeaderCard, StudentInfoGrid } from "./student-detail-sections";
+import { navigateBackToStudentsList } from "./use-students-return-url";
 
 interface StudentDetailTabsProps {
   detail: StudentDetail;
@@ -100,8 +101,8 @@ export function StudentDetailView(props: StudentDetailTabsProps) {
 
   return (
     <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/students"><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("actions.backToList")}</span></Link>
+      <Button type="button" variant="ghost" size="sm" onClick={() => navigateBackToStudentsList(router)}>
+        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("actions.backToList")}</span>
       </Button>
       {!props.detail.canEdit ? (
         <div role="status" className="flex items-start gap-2.5 rounded-card border border-info-border bg-info-bg p-3.5 text-sm text-info-fg">

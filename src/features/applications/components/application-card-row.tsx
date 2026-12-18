@@ -114,7 +114,9 @@ function ApplicationRowSummary({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <CountryLabel code={app.countryCode} name={app.countryName} size="sm" />
+        <Link href={`/students?country=${app.countryCode}`} className="inline-flex items-center hover:text-primary hover:underline">
+          <CountryLabel code={app.countryCode} name={app.countryName} size="sm" />
+        </Link>
         <Link href={`/universities/${app.universityId}`} className="text-base font-semibold text-foreground hover:text-primary hover:underline">{app.universityName}</Link>
         {app.platformName ? <Badge tone="info">{app.platformName}</Badge> : null}
       </div>

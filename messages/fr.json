@@ -22,7 +22,8 @@
     "universitiesImportTitle": "GTS Management — Importer le catalogue",
     "universitiesReportsTitle": "GTS Management — Signalements catalogue",
     "dashboardTitle": "Tableau de bord",
-    "activityTitle": "Journal d'activité"
+    "activityTitle": "Journal d'activité",
+    "registrationsTitle": "Inscriptions par mois"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -162,7 +163,8 @@
       "dashboard": "Tableau de bord",
       "config": "Configuration",
       "preview": "Aperçu UI",
-      "universities": "Universités"
+      "universities": "Universités",
+      "registrations": "Inscriptions"
     },
     "searchSearching": "Recherche…",
     "searchEmpty": "Aucun étudiant trouvé",
@@ -1066,6 +1068,14 @@
     "groups": {
       "monthCount": "{count, plural, one {# étudiant} other {# étudiants}}",
       "passportMasked": "Passeport : {masked}"
+    },
+    "registrations": {
+      "title": "Inscriptions par mois",
+      "subtitle": "Consultez tous les étudiants inscrits sur le mois sélectionné.",
+      "prevMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "emptyTitle": "Aucune inscription ce mois-ci",
+      "emptyDescription": "Aucun dossier étudiant enregistré pour le mois sélectionné."
     }
   },
   "documents": {
@@ -1757,7 +1767,9 @@
       "byMonth": "Inscriptions par mois",
       "byEmployee": "Étudiants par employé",
       "clickToFilter": "Cliquez sur une barre pour filtrer la liste",
-      "last12Months": "12 derniers mois (cliquez pour filtrer)"
+      "last12Months": "12 derniers mois (cliquez pour filtrer)",
+      "last5Months": "5 derniers mois (cliquez pour ouvrir le mois)",
+      "seeAll": "Voir tout"
     },
     "attention": {
       "sectionLabel": "À traiter",

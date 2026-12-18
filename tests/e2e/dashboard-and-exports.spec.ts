@@ -81,6 +81,24 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
       await adminPage.getByRole("link", { name: "Tableau de bord", exact: true }).first().click();
       await adminPage.waitForURL("**/fr/dashboard");
 
+      // Verify 5-month registrations chart and click current month bar -> Registrations -> student row -> Back
+      const regChart = adminPage.locator("figure", { hasText: "Inscriptions par mois" });
+      const monthLinks = regChart.locator('a[href*="/students/registrations?year="]');
+      await expect(monthLinks).toHaveCount(5);
+      const currentMonthHref = await monthLinks.last().getAttribute("href");
+      expect(currentMonthHref).toBeTruthy();
+      await monthLinks.last().click();
+      await adminPage.waitForURL(`**${currentMonthHref}`);
+      const studentCell = adminPage.locator("tbody tr", { hasText: `Amine Mod10${runId}` }).first();
+      await expect(studentCell).toBeVisible();
+      await studentCell.click();
+      await adminPage.waitForURL(`**/fr/students/${student!.id}`);
+      await adminPage.getByRole("button", { name: /Retour aux étudiants/i }).click();
+      await adminPage.waitForURL(`**${currentMonthHref}`);
+
+      await adminPage.getByRole("link", { name: "Tableau de bord", exact: true }).first().click();
+      await adminPage.waitForURL("**/fr/dashboard");
+
       const openCard = adminPage.locator('a[href*="/students?status=open"]');
       await expect(openCard).toBeVisible();
       const openText = (await openCard.locator("p.text-2xl").textContent()) ?? "0";

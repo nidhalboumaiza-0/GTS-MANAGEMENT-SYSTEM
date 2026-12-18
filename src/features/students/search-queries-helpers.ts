@@ -134,13 +134,13 @@ export function buildDocProgressMap(rows: Array<{ student_id: string; is_require
 
 export function buildLookupMaps(
   countries: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
-  levels: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
+  levels: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
   profiles: Array<{ id: string; full_name: string; is_active: boolean }>,
   col: "name_fr" | "name_en" | "name_ar",
 ) {
   return {
     countryById: new Map(countries.map((c) => [c.id, { code: c.code, name: c[col] }])),
-    levelById: new Map(levels.map((l) => [l.id, l[col]])),
+    levelById: new Map(levels.map((l) => [l.id, { code: l.code, name: l[col] }])),
     profileById: new Map(profiles.map((p) => [p.id, p.full_name])),
     staffMembers: profiles.filter((p) => p.is_active).map((p) => ({ id: p.id, fullName: p.full_name })),
   };
@@ -155,6 +155,7 @@ export function mapStudentSearchRow(
   meta: { warningMonths: number; today: string; userId: string; isAdmin: boolean },
 ): StudentListItem {
   const country = maps.countryById.get(r.country_id);
+  const level = maps.levelById.get(r.level_id);
   const progress = progressMap.get(r.id);
   return {
     id: r.id,
@@ -164,7 +165,8 @@ export function mapStudentSearchRow(
     nameAr: r.name_ar,
     countryCode: country ? country.code : "",
     countryName: country ? country.name : "",
-    levelName: maps.levelById.get(r.level_id) ?? "",
+    levelCode: level ? level.code : "",
+    levelName: level ? level.name : "",
     assignedToId: r.assigned_to,
     assignedToName: maps.profileById.get(r.assigned_to) ?? "",
     registeredOn: r.registered_on,

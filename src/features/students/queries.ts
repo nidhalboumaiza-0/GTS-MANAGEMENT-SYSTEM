@@ -80,57 +80,46 @@ async function fetchListReferenceBundle(supabase: StaffSession["supabase"]) {
   ]);
 }
 
+function resolveFilterIds(
+  filters: StudentsFilterState,
+  countries: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
+  levels: Array<{ id: string; code: string }>,
+  col: "name_fr" | "name_en" | "name_ar",
+) {
+  const activeCountry = resolveActiveCountry(countries, filters.countryCode, col);
+  const countryId = filters.countryCode ? (activeCountry?.id ?? MISSING_FILTER_UUID) : undefined;
+  const targetLevel = filters.levelCode?.toLowerCase();
+  const levelMatch = targetLevel ? levels.find((l) => l.code.toLowerCase() === targetLevel) : undefined;
+  return { activeCountry, countryId, levelId: targetLevel ? (levelMatch?.id ?? MISSING_FILTER_UUID) : undefined };
+}
+
 export async function getStudentsList(
   locale: AppLocale,
   filters: StudentsFilterState,
+  customPageSize?: number,
 ): Promise<StudentListResult> {
   const session = await requireUser({ locale });
   const isAdmin = session.profile.role === "admin";
   const page = Math.max(1, filters.page);
+  const pageSize = Math.min(Math.max(customPageSize ?? PAGE_SIZE, 1), 100);
   const col = localeNameCol(locale);
 
-  const [bundle, warningMonths] = await Promise.all([
-    fetchStudentsSearchBundle(session.supabase),
-    fetchPassportWarningMonths(session.supabase),
-  ]);
+  const [bundle, warningMonths] = await Promise.all([fetchStudentsSearchBundle(session.supabase), fetchPassportWarningMonths(session.supabase)]);
   const [countriesRes, levelsRes, , profilesRes] = bundle;
   const countries = countriesRes.data ?? [];
   const levels = levelsRes.data ?? [];
-  const activeCountry = resolveActiveCountry(countries, filters.countryCode, col);
-  const countryId = filters.countryCode ? (activeCountry?.id ?? MISSING_FILTER_UUID) : undefined;
-  const levelId = filters.levelCode
-    ? (levels.find((l) => l.code.toLowerCase() === filters.levelCode?.toLowerCase())?.id ?? MISSING_FILTER_UUID)
-    : undefined;
-
-  const payload = await runStudentsSearchRpc(session.supabase, {
-    filters: { ...filters, page },
-    countryId,
-    levelId,
-    pageSize: PAGE_SIZE,
-  });
-
+  const { activeCountry, countryId, levelId } = resolveFilterIds(filters, countries, levels, col);
+  const payload = await runStudentsSearchRpc(session.supabase, { filters: { ...filters, page }, countryId, levelId, pageSize });
   const docs = await fetchApplicationDocsForPage(session.supabase, payload.items.map((r) => r.id));
   const progressMap = buildDocProgressMap(docs);
   const maps = buildLookupMaps(countries, levels, profilesRes.data ?? [], col);
-  const items = payload.items.map((r) =>
-    mapStudentSearchRow(r, progressMap, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }),
-  );
-  const filterOptions = buildStudentsFilterOptions(bundle, locale, payload.month_counts, filters.year);
+  const items = payload.items.map((r) => mapStudentSearchRow(r, progressMap, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }));
 
   return {
-    items,
-    totalCount: payload.total_count,
-    monthCounts: payload.month_counts,
-    page,
-    pageSize: PAGE_SIZE,
-    totalPages: Math.max(1, Math.ceil(payload.total_count / PAGE_SIZE)),
-    tab: filters.tab,
-    filters: { ...filters, page },
-    filterOptions,
-    activeCountry,
-    staffMembers: isAdmin ? maps.staffMembers : [],
-    isAdmin,
-    currentUserId: session.user.id,
+    items, totalCount: payload.total_count, monthCounts: payload.month_counts, page, pageSize,
+    totalPages: Math.max(1, Math.ceil(payload.total_count / pageSize)), tab: filters.tab,
+    filters: { ...filters, page }, filterOptions: buildStudentsFilterOptions(bundle, locale, payload.month_counts, filters.year),
+    activeCountry, staffMembers: isAdmin ? maps.staffMembers : [], isAdmin, currentUserId: session.user.id,
   };
 }
 
@@ -140,6 +129,7 @@ function assembleStudentDetail(
   meta: { warningMonths: number; userId: string; isAdmin: boolean },
 ): StudentDetail {
   const country = maps.countryById.get(s.country_id);
+  const level = maps.levelById.get(s.level_id);
   const isOwnStudent = s.assigned_to === meta.userId;
 
   return {
@@ -147,7 +137,7 @@ function assembleStudentDetail(
     phone: s.phone, email: s.email, applicationEmail: s.application_email, address: s.address, passportNumber: s.passport_number,
     passportExpiry: s.passport_expiry, passportExpiryState: getPassportExpiryState(s.passport_expiry, meta.warningMonths, getTodayInTunis()),
     countryId: s.country_id, countryCode: country ? country.code : "", countryName: country ? country.name : "",
-    levelId: s.level_id, levelCode: "", levelName: maps.levelById.get(s.level_id) ?? "",
+    levelId: s.level_id, levelCode: level ? level.code : "", levelName: level ? level.name : "",
     desiredStudyFieldId: s.desired_study_field_id, desiredStudyFieldName: null,
     status: s.status, registeredOn: s.registered_on, note: s.note,
     assignedToId: s.assigned_to, assignedToName: maps.profileById.get(s.assigned_to) ?? "", createdByName: maps.profileById.get(s.created_by) ?? "",
