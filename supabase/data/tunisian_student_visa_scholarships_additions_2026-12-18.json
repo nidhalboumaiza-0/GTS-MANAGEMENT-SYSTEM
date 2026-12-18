@@ -1,0 +1,2134 @@
+{
+  "generated_on": "2026-12-18",
+  "visa": [
+    {
+      "country": "Italy",
+      "visa_type": "doctorate",
+      "notes": "Same as the long-stay student visa entry for this country — no separate list published. Doctorate (PhD) students use the same national long-stay Type D study visa for university enrolment (Immatricolazione Università), with a validated Universitaly pre-enrolment for the PhD course and their Master degree documents. The Ministry of University and Research procedures for academic years 2026/2027 and 2027/2028 state that the same pre-enrolment procedure applies to PhDs, university Masters, specialisation schools, single courses, Italian language courses and foundation courses. The only difference is the deadline: for PhDs (and Masters, Erasmus, single and foundation courses) there is no national visa deadline, but the application must be lodged before teaching starts, whereas degree-level courses (Laurea / Laurea Magistrale) had a deadline of 30 November 2026 for 2026/2027 and 31 October 2027 for 2027/2028. The Embassy of Italy in Tunis information sheet (May 2026) publishes no separate doctorate document list.",
+      "source_urls": [
+        "https://ambtunisi.esteri.it/wp-content/uploads/2026/05/scheda_informativa_visto_studio-ENG-FRA.pdf",
+        "https://studyinitaly.esteri.it/Static/FAQ"
+      ],
+      "last_checked": "2026-12-18"
+    },
+    {
+      "after_arrival": "The RIN visa is valid for 1 year, or for the same period as the residence authorisation granted if that is shorter (MFA researcher-visa page). After arrival, follow the registration / Foreigner Identity Card (TIE) steps stated on the authorisation and by the Consulate — the Tunis-specific post-arrival steps for this route were not confirmed from an official source, so confirm them with the Embassy in Tunis before travelling.",
+      "country": "Spain",
+      "financial_requirement": "For doctoral students without a research contract, at least 50% of the annual statutory minimum wage (SMI) in annual computation — for 2026 the annual gross SMI is EUR 17,094, so 50% is EUR 8,547 per year (about EUR 712 per month); 100% of the SMI if dependent family members are included. Proof by employment contract, grant/scholarship, or documentation of a professional/training relationship where applicable. Amounts are for 2026 — confirm the SMI in force at the time of application.",
+      "how_to_apply": "1) Enrol in a doctoral programme at a Spanish university and pay the enrolment fees. 2) Obtain a Foreigner Identity Number (NIE) through the Spanish Consular Office in Tunis and obtain an electronic certificate (FNMT), which is needed to file online with the UGE-CE. 3) Apply for the national research residence authorisation under Article 72.2.b of Law 14/2013 — filed online with the UGE-CE, by the doctoral student or by the host university/institution. 4) Once the authorisation is granted, apply for the RIN national research residence visa at the Spanish Consulate in Tunis before travelling. Do NOT apply for a standard study visa for a doctorate: under Management Criterion 2/2026 of the Directorate-General for Migration Management (7 August 2026), doctoral students are treated as researchers, not students, for visa purposes, and study-visa applications from doctoral students are not admitted.",
+      "last_checked": "2026-12-18",
+      "notes": "This is the ONLY one of the six checked entries that genuinely differs from the existing long-stay student visa. The change is recent: Management Criterion 2/2026 was issued 7 August 2026 and the MFA consular notices state doctoral students 'will no longer need to apply for a Study visa' from August 2026. Visa fee is null because the Tunis fee was not confirmed — MFA pages for other consulates quote different amounts by reciprocity (EUR 90 at Tetouan; USD 106 for 'all other nationalities' at Washington, fees from 1 January 2026). The Tunis filing place (Embassy vs BLS Tunis) and Tunis post-arrival steps were also not confirmed and are flagged above. The financial requirement (50% / 100% of SMI) and the 20-working-day UGE-CE decision period are from the UCM doctoral page and Ministry of Inclusion Sheet 68 (August 2026), both official.",
+      "other_fees": "Authorisation fee: Form 790, code 038, section 7 (applications for international mobility authorisations, Law 14/2013) — amount not confirmed for Tunis; confirm with the UGE-CE / Embassy before paying. Visa fee: not confirmed for Tunis — MFA consular pages quote EUR 90 (Tetouan consulate page) and USD 106 for 'all other nationalities' (Washington consulate page, fees from 1 January 2026, revised quarterly by reciprocity); do not use either figure for Tunis without confirming with the Embassy in Tunis.",
+      "processing_time": "UGE-CE authorisation: maximum 20 working days from electronic submission, with positive administrative silence (deemed approved if no decision in that period). Visa decision: legal period 10 days from the day after submission at the consulate, extendable if additional documents or an interview are requested (per the MFA researcher-visa page; that page is for the Washington consulate — confirm the Tunis decision period with the Embassy in Tunis).",
+      "required_documents": [
+        {
+          "applies_to": "doctorate",
+          "details": "Original passport, valid for at least the requested stay, with at least two blank pages, plus a photocopy of the biometric data page. Passports issued more than 10 years ago are not accepted.",
+          "legalisation_or_apostille": false,
+          "name": "Passport",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "National visa application form, completed in full and signed (electronically or handwritten in capital letters).",
+          "legalisation_or_apostille": false,
+          "name": "National visa application form",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "One recent passport-size colour photograph, white/light uniform background, facing forward, taken within the last 6 months.",
+          "legalisation_or_apostille": false,
+          "name": "Passport photo",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Authorisation of initial residence for research issued by the UGE-CE (Unidad de Grandes Empresas y Colectivos Estratégicos) under Article 72.2.b of Law 14/2013 — original and copy. This must be obtained BEFORE applying for the visa; a study-visa application without it is not admitted for doctoral students.",
+          "legalisation_or_apostille": false,
+          "name": "National research residence authorisation (UGE-CE)",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Documentary evidence of admission to a doctoral programme at a Spanish higher education institution (programme registered in RUCT at doctoral level) and of having paid the enrolment/registration fees.",
+          "legalisation_or_apostille": false,
+          "name": "Proof of acceptance and enrolment fee payment",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "NIE obtained through the Spanish Consular Office in Tunis, and the FNMT electronic certificate needed to identify yourself when filing the UGE-CE application online.",
+          "legalisation_or_apostille": false,
+          "name": "Foreigner Identity Number (NIE) and electronic certificate",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Evidence of sufficient financial resources for the requested period of residence and the return journey: at least 50% of the annual SMI for 2026 (EUR 8,547 per year) for a doctoral student without a contract, 100% of the SMI if dependent family members are included; or an employment contract / grant proving means.",
+          "legalisation_or_apostille": false,
+          "name": "Proof of financial means",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Certificate from an insurance company authorised to operate in Spain, stating the period of validity of the health insurance. Travel insurance and policies with co-payments or waiting periods are not accepted.",
+          "legalisation_or_apostille": false,
+          "name": "Health insurance",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Criminal record certificate (original) from Tunisia and any other country of residence in the past 2 years, issued within 6 months of submission, with Hague Apostille (Tunisia is a Hague Convention party) and an official sworn translation into Spanish. If the applicant lived more than 6 months in another country in the past 2 years, a certificate from that country is also required.",
+          "legalisation_or_apostille": true,
+          "name": "Criminal record certificate",
+          "translation_required": true
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Responsible declaration (original) of the absence of criminal records in the countries where the applicant has resided during the previous 5 years.",
+          "legalisation_or_apostille": false,
+          "name": "Statement on one's own responsibility",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Master degree (or equivalent qualification giving access to doctoral studies) and transcripts, as evidence of the qualification for doctoral admission. Foreign public documents must be translated into Spanish by a sworn translator and legalised/apostilled where required.",
+          "legalisation_or_apostille": null,
+          "name": "Master degree and transcripts",
+          "translation_required": true
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Proof of payment of the initial residence authorisation fee, Form 790, code 038, section 7 (applications for international mobility authorisations, Law 14/2013). Amount not confirmed for Tunis — confirm before paying.",
+          "legalisation_or_apostille": false,
+          "name": "Proof of payment of authorisation fee (Form 790, code 038)",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://www.exteriores.gob.es/Consulados/washington/en/ServiciosConsulares/Paginas/Consular/Visado-para-investigadores.aspx",
+        "https://www.exteriores.gob.es/Consulados/guayaquil/es/Comunicacion/Noticias/Paginas/Articulos/Estudios-de-Doctorado-en-Espa%c3%b1a.aspx",
+        "https://www.exteriores.gob.es/Consulados/moscu/es/Comunicacion/Noticias/Paginas/Articulos/20260824_NOT1.aspx",
+        "http://inclusion.gob.es/en/web/migraciones/w/68.-autorizacion-de-residencia-temporal-y-trabajo-para-investigacion",
+        "https://www.ucm.es/doctorado/pd-bbmbiomed-en/file/non-eu-phd-students?ver"
+      ],
+      "visa_fee": null,
+      "visa_name": "National visa for research residence (Visado de residencia para investigación nacional, code RIN) — doctorate",
+      "visa_type": "doctorate",
+      "where_to_apply": "Spanish Consulate in Tunis: Embassy of Spain in Tunis, 24 Avenue Dr. Ernest Conseil, Cité Jardins, 1002 Tunis. National-visa appointment requests are made by email to emb.tunez.cit@maec.es (the address given for national visas in the existing long-stay student entry). The residence authorisation itself is applied for online to the UGE-CE (Large Companies and Strategic Groups Unit, Ministry of Inclusion, Social Security and Migration) before the visa. Note: the Tunis Embassy's own researcher-visa filing place (Embassy vs BLS Tunis) was not retrieved from an official Tunis source — consular researcher-visa pages for other demarcations lodge the visa file at BLS — so confirm with the Embassy in Tunis whether the RIN visa file is lodged at the Embassy or at BLS Tunis before travelling."
+    },
+    {
+      "country": "Portugal",
+      "visa_type": "doctorate",
+      "notes": "Same as the long-stay student visa entry for this country — no separate list published. The residence visa for study (D4, Article 62 of Law 23/2007) covers higher-education programmes of more than one year, expressly including doctoral programmes (doutoramento) at recognised Portuguese universities or polytechnics, with the same EUR 110 national visa fee, up to 60-day decision period and EUR 920 per month (2026) financial requirement as the long-stay student entry, and the same AIMA student residence permit (Article 91) after arrival. The only document difference is the admission document: admission to a doctoral programme instead of a licence/master admission letter. A PhD student on a paid research contract should ask the host university whether to apply as a student (D4) or as a researcher, as the researcher route has wider family rights — that researcher route was not verified for Tunis and is not covered here.",
+      "source_urls": [
+        "https://vistos.mne.gov.pt/en/national-visas/general-information",
+        "https://vistos.mne.gov.pt/en/national-visas/necessary-documentation"
+      ],
+      "last_checked": "2026-12-18"
+    },
+    {
+      "country": "Romania",
+      "visa_type": "doctorate",
+      "notes": "Same as the long-stay student visa entry for this country — no separate list published. The long-stay visa for studies (D/SD) is granted to foreign citizens accepted for studies by a state or accredited private educational institution, 'including for participation in PhD courses' — the official Study in Romania FAQ and the MFA e-Visa type-of-visa page state this expressly, and the e-Visa page lists PhD and postdoctoral programmes among the categories considered students for D/SD purposes. Same route (Letter of Acceptance from the Ministry of Education, then e-Visa, then the Embassy of Romania in Tunis), same EUR 300 fee for applications validated through e-Visa on or after 27 April 2026, same up-to-60-day decision period and same financial requirement (at least the national minimum gross wage per month, 4,325 lei per month from 1 July 2026). Note: a separate long-stay visa for scientific research (D/CS) exists for research activity, but that is a different purpose from a PhD as a student and was not verified for Tunis.",
+      "source_urls": [
+        "https://studyinromania.gov.ro/faq-visas",
+        "http://eviza.mae.ro/TypeOfVisa"
+      ],
+      "last_checked": "2026-12-18"
+    },
+    {
+      "country": "Switzerland",
+      "visa_type": "doctorate",
+      "notes": "Same as the long-stay student visa entry for this country — no separate list published. The national visa (type D) for study for more than 90 days covers Bachelor's, Master's and doctorate programmes, as stated on the official Study in Switzerland portal (Visa & Permits page) and in the Swiss Embassy PhD/Post-Doc information sheet, which lists 'Bachelor, Master, PhD' under the same national type D visa. The only document difference is the admission document: doctoral admission / supervisor confirmation (and, where the PhD is an employment contract, the employment contract) instead of a degree admission letter. Same route (Swiss Embassy in Tunis, appointment via VFS Global), same at-least-8-weeks / typically 8-12-weeks processing, same fee exemption for students travelling to study, and same B permit after registration within 14 days of arrival. A PhD student hired on an employment contract is enrolled as a doctoral student and receives a B permit for doctoral training; that employment aspect does not create a separate visa type for entry.",
+      "source_urls": [
+        "https://www.studyinswitzerland.plus/visas-permits/",
+        "https://www.eda.admin.ch/en/visa-requirements-for-entry-into-switzerland",
+        "https://www.schweiz-belgien.eda.admin.ch/dam/de/eda-cms/Hkif89uiD3JK/Information_sheet_PHD_Post-Doc_visa_EN_01.2022.pdf"
+      ],
+      "last_checked": "2026-12-18"
+    },
+    {
+      "country": "France",
+      "visa_type": "language_course",
+      "notes": "Same as the long-stay student visa entry for this country — no separate list published. France-Visas and Service-Public (F2231) split by length, not by subject: a course of 3 months or less uses a short-stay Schengen visa; a course or programme of more than 3 months uses the long-stay student visa (VLS-TS étudiant, valid 4 months to 1 year, validated online on ANEF within 3 months of arrival), provided the student is enrolled at a recognised institution that can issue the enrolment documents the consulate requires. The same EUR 50 visa fee for Études en France countries (including Tunisia), the same financial requirement (EUR 891.80 per month from 1 December 2026) and the same TLScontact / Campus France Études en France route apply. The only document difference is the enrolment document: a language-school / university language-centre enrolment or pre-enrolment certificate instead of a degree admission letter, and no French language certificate is required to enrol on a French course (the course itself teaches French). A short course of 3 months or less uses a Schengen short-stay visa, which was not separately verified here.",
+      "source_urls": [
+        "https://france-visas.gouv.fr/en/web/france-visas/visa-application",
+        "https://www.service-public.gouv.fr/particuliers/vosdroits/F2231",
+        "https://tunisie.campusfrance.org/"
+      ],
+      "last_checked": "2026-12-18"
+    }
+  ],
+  "scholarships": [
+    {
+      "deadline": "No single national deadline. The Deutschlandstipendium is awarded by each participating university under the federal programme, and each university sets its own application period and call for applications, typically once per academic year for the following academic year (funding normally starts in the autumn/winter semester and runs for at least two semesters). Applicants must check the deadline in the call for applications of the university where they are enrolled or intend to enrol.",
+      "last_checked": "2026-12-18",
+      "name": "Deutschlandstipendium",
+      "notes": "No single official document list exists. The official programme page (deutschlandstipendium.de) states the scholarship 'is awarded by the universities' and that 'applicants must meet the requirements of the individual institutions' and apply 'in accordance with the requirements set out in their higher education institution's call for applications' — it publishes no national list of required documents. Required documents therefore vary by university; the document list was deliberately left empty rather than assembled from individual university examples. Typical items seen on university pages (e.g. Bonn, Passau, Hamburg) include a tabular CV, university entrance qualification certificate (with certified translation into German or English and conversion into the German grading system for foreign certificates), transcript of records / proof of academic achievements, certificate of enrolment, and a motivation letter (required by some universities, e.g. Hamburg and Passau, but no longer required by others, e.g. Giessen from 2026) — applicants must use the list in their own university's call. Amount verified on the official page: EUR 300/month (EUR 150 private sponsor + EUR 150 federal government), awarded irrespective of income and nationality, for at least two semesters up to the end of the standard period of study. Eligibility: students of all nationalities enrolled at, or about to enrol at, a state or state-recognised higher education institution in Germany that offers the programme; doctoral candidates are not eligible.",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.deutschlandstipendium.de/deutschlandstipendium/en/home/home_node.html",
+        "https://www.uni-bonn.de/en/studying/consultation-and-service/financing-and-support/the-deutschlandstipendium/new-applications",
+        "https://www.uni-passau.de/en/deutschlandstipendium-scholarship/how-to-apply/application/"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "France Excellence Eiffel Scholarship",
+      "notes": "Only French higher-education institutions apply to Campus France; students apply to the institution, which builds and submits the file by 6 January 2027 (2027 session). IMPORTANT PROVENANCE: the Campus France programme page and the official 2027 Regulations PDF (reglementation_bourse_eiffel_2027_EN.pdf, read in full) do NOT themselves publish the candidate application-file contents - the Regulations cover recipients' obligations and post-award documents only (enrolment certificate, health-insurance enrolment, semester/year evaluation forms). The candidate document list below is as published by French institutions from the Campus France 2027 application file, corroborated word-for-word across three official institution pages (Institut Agro Montpellier, ENS-PSL, Universite de Tours). No translation or legalisation/apostille requirement is stated in any of these sources, so those fields are null. No recommendation letters are required in the Eiffel file. Institution-added items (programme outline and full calendar, double-degree agreement, MSc accreditation) are not candidate documents and are not listed.",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Photocopy of passport or national identity document showing surname, first name and date of birth.",
+          "legalisation_or_apostille": null,
+          "name": "Passport",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "1-2 pages, in French or English, specifying academic background and, where applicable, professional experience.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the most recent diplomas obtained, indicating date, specialisation, honours/grades, plus any document attesting to excellence/performance (ranking certificate: rank/position in class and number of students in class).",
+          "legalisation_or_apostille": null,
+          "name": "Diplomas and transcripts",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Transcripts of the last three years of study (in France and/or abroad).",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Language certificate or diploma, if applicable / if the programme requires one.",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Candidate's professional project / career plan, 1-2 pages, written in French or, failing that, in English.",
+          "legalisation_or_apostille": null,
+          "name": "Professional project (career plan)",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Signed candidate declaration and commitment form/charter required by the ministry in every file.",
+          "legalisation_or_apostille": null,
+          "name": "Candidate declaration and commitment form",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Presentation of the thesis project, maximum 5 pages, in French or English: topic, objectives, research hypotheses, innovative aspects, expected impact and benefits.",
+          "legalisation_or_apostille": null,
+          "name": "Research proposal",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Substantiated/reasoned opinion on the scientific quality of the thesis topic from an expert external to the applicant's home institution, accompanied by that expert's CV (maximum 2 pages).",
+          "legalisation_or_apostille": null,
+          "name": "Expert opinion on thesis topic",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Financing plan for the thesis (2027 application guide for institutions).",
+          "legalisation_or_apostille": null,
+          "name": "Thesis funding plan",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Cotutelle (dual-degree) agreement or co-supervision certificate, required for 12- and 18-month doctoral awards.",
+          "legalisation_or_apostille": null,
+          "name": "Cotutelle / joint-supervision agreement",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+        "https://www.campusfrance.org/system/files/medias/documents/2026-10/reglementation_bourse_eiffel_2027_EN.pdf",
+        "https://en.institut-agro-montpellier.fr/news/apply-eiffel-2027-excellence-scholarship"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "Université Paris-Saclay International Master's Scholarship",
+      "notes": "No direct application: the candidate first applies for admission to an eligible Paris-Saclay master's (M1 or M2, except vocational/apprenticeship programmes) and must be admitted before the scholarship deadline; course coordinators then select candidates, who receive an email link to the online scholarship form. The official programme page publishes NO itemised list of master's admission documents (these vary by programme) and NO separate scholarship document list beyond the online form and, if applicable, two references. The 2026-2027 regulations PDF linked from the page (reglementation_du_programme_de_bourses_internationales_de_master_universite_paris-saclay.pdf) covers eligibility, duration, benefits and laureates' obligations; it could not be opened in this session (browser service rate-limited, 429) and its indexed contents show no document list. CV, transcripts, diplomas, passport and language evidence are therefore NOT listed here: they are programme-level admission documents, not published on the official scholarship page, and inventing them would violate the no-invention rule. Dates shown on the official page are the 2026 round (coordinator selection 25 March 2026; scholarship application and references 31 March 2026); 2027 dates were not yet published on 2026-12-18. The statement of purpose is verified by the official page itself (refugee/subsidiary-protection status to be indicated 'in your statement of purpose right from your application to the master's degree'; jury evaluates 'personal project, motivation for pursuing a PhD thesis' for M2 candidates). No translation or legalisation requirement is stated on the official page, so those fields are null.",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Application for admission to an eligible Université Paris-Saclay master's degree, submitted before the scholarship programme deadline; late applications cannot be accepted. The admission file's own documents (CV, transcripts, diplomas, language evidence, etc.) are set by each master's programme and are not listed on the official scholarship page.",
+          "legalisation_or_apostille": null,
+          "name": "Master's admission application",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Statement of purpose submitted with the master's admission application; the jury evaluates the personal project and, for M2 candidates, motivation to pursue a PhD at Université Paris-Saclay. Refugee or subsidiary-protection status, if applicable, is to be indicated in it.",
+          "legalisation_or_apostille": null,
+          "name": "Motivation letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Online scholarship application form, accessible only via the link emailed to students selected by their course coordinator; email applications are not accepted.",
+          "legalisation_or_apostille": null,
+          "name": "Scholarship application form (online)",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "If applicable/required by the programme: name and contact details of two references (course coordinator, professor, internship supervisor, etc.); the references receive an email and complete their recommendation online before the deadline. Candidates receive confirmation of receipt but do not see the recommendation itself.",
+          "legalisation_or_apostille": null,
+          "name": "Recommendation letters",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.universite-paris-saclay.fr/en/admission/bourses-et-aides-financieres/international-masters-scholarships-program",
+        "https://www.universite-paris-saclay.fr/sites/default/files/2026-01/reglementation_du_programme_de_bourses_internationales_de_master_universite_paris-saclay.pdf"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "University of Geneva Excellence Master Fellowships",
+      "notes": "VERIFICATION CAVEAT: the official UNIGE pages (https://www.unige.ch/sciences/Masters and the Faculty of Science Excellence Master Fellowships page) returned 'Accès Refusé / Access Denied' (security-system block) to the page fetcher on 2026-12-18, so the list below could NOT be read directly on the official page in this session. It is, however, quoted verbatim from the official UNIGE call in a published reference work (Springer, 2025) and reproduced identically, item for item, by multiple independent scholarship guides that cite the official page - the wording is stable across all of them, so it is reported here rather than left empty, but it should be re-verified directly on the official UNIGE page before use. Application (in English or French) is made online from the beginning of January each year as a SINGLE PDF file; deadline 28 February each year (28 February 2027 for master's starting September 2027); incomplete files are not considered. Grant CHF 10,000-15,000/year, Faculty of Science Master of Science programmes only. No translation or legalisation/apostille requirement is stated, so those fields are null; the whole application must be in English or French.",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Proof that the UNIGE master's registration has been started: the email titled 'UNIGE-Candidature: Dépôt de votre dossier' received after registering, or a scan of the UNIGE card if already a UNIGE student. Included as the first item of the single PDF.",
+          "legalisation_or_apostille": null,
+          "name": "Master's registration confirmation",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Scan of national identity card or passport.",
+          "legalisation_or_apostille": null,
+          "name": "Passport",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Curriculum vitae, 2 pages maximum.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Transcript of exams passed during the bachelor education, with all grades.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Motivation letter describing the applicant's specific scientific interests and motivation to pursue a Master of Science programme at the University of Geneva.",
+          "legalisation_or_apostille": null,
+          "name": "Motivation letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Letters of reference from two professors attesting to the applicant's aptitude for the programme; preferably sent directly by the professors to Excellence-Master-Sciences@unige.ch.",
+          "legalisation_or_apostille": null,
+          "name": "Recommendation letters",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Optional: any other pertinent information, e.g. results of GRE (General Requirement Examination), TOEFL or another language test, if available.",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.unige.ch/sciences/Masters",
+        "https://www.unige.ch/sciences/en/enseignements/formations/masters/excellencemasterfellowships/"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "Italian Government Scholarships (MAECI)",
+      "notes": "Document list verified against the official 2026-2027 call for applications (MAECI, published 11 March 2026; deadline 26 March 2026, 14:00 Italian time), hosted on the Italian Cultural Institute Berlin site (esteri.it domain). The call requires only the documents listed here at application stage; applicants who do not yet hold their qualification certificate, PhD admission letter or language certificate declare this on the portal and upload it later only if required (Art. 7.2). No CV, motivation letter or transcript of records is required by the call itself. Renewal-specific documents (Art. 7) were not verified from the official call text in this check and are therefore not listed. The call states no translation or legalisation requirement for these uploads, so those fields are null.",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Legible copy of a valid passport or identity document, uploaded at registration on the Study in Italy portal, under penalty of exclusion. Applicants who also hold Italian citizenship must declare it and upload proof of Italian citizenship (valid passport, ID card or citizenship certificate).",
+          "legalisation_or_apostille": null,
+          "name": "Passport",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Certificate confirming the award of the academic qualification required for enrolment in the chosen programme (a Bachelor's degree for a Master's programme; the qualification required by the chosen institution for AFAM programmes). Applicants who do not yet hold the qualification declare this on the portal and upload the certificate later if required (Art. 7.2).",
+          "legalisation_or_apostille": null,
+          "name": "Bachelor diploma",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "B2 (CEFR) Italian for Italian-taught Master's/AFAM programmes, or B2 English for English-taught programmes (a document stating the Bachelor's degree was taught entirely in English is accepted; applicants from countries where English is an official language may upload a self-declaration of at least B2). A2 Italian for Italofonia intensive language courses. No language proof is required for PhD or research scholarships. Applicants who do not yet hold the certificate declare this on the portal and upload it later if required (Art. 7.2).",
+          "legalisation_or_apostille": null,
+          "name": "Proof of language proficiency",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Admission letter to the PhD programme, uploaded at application. Pre-admission letters are never accepted. Applicants who do not yet hold the admission letter declare this on the portal and upload the supervisor's invitation letter instead, then the admission letter later if required (Art. 7.2).",
+          "legalisation_or_apostille": null,
+          "name": "Doctoral school admission letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Required for research-project scholarships (Art. 1.4): invitation letter from the Italian supervisor and the research project, both submitted at application. The invitation letter is also the substitute document for PhD applicants who do not yet hold an admission letter. No supplementary documents can be uploaded after submission for research projects.",
+          "legalisation_or_apostille": null,
+          "name": "Research proposal",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://studyinitaly.esteri.it",
+        "https://iicberlino.esteri.it/wp-content/uploads/2026/03/BORSE-DI-STUDIO-ORDINARIE-E-ITALOFONIA-A.A.-2026-2027_A03.pdf",
+        "https://studyinitaly.esteri.it/ListaBandi"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "Invest Your Talent in Italy (IYT)",
+      "notes": "Document list verified against the official IYT 11th edition (2026-2027) call, Art. 5.3, on the official portal investyourtalentapplication.esteri.it (current-call page). Applications ran 20 April-11 May 2026, 18:00 Italian time, and are closed. Applicants must first have submitted a pre-admission application to one IYT course at the chosen university. Documents must be in English, French or Spanish; documents in any other language must be submitted with an official translation plus the original. Incomplete applications are not considered eligible and documents cannot be sent by email.",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Final transcript — certificate of the completed exams taken to obtain the qualification valid for enrolment in the Master's/Postgraduate programme, including the degree mark / grade point average (CGPA). If the candidate has completed the degree but has not yet obtained the degree certificate, a certificate/statement from the university on headed paper, dated and signed by an official of the secretary's office, certifying completion and that the student is awaiting the degree certificate. Students about to graduate are not eligible.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Certification of English language proficiency from CEFR level B2 (accepted: Cambridge, IELTS, TOEFL iBT, ISE Digital / ISE Paper – Trinity College, PTE, Linguaskill, ESOL, TOEIC listening/reading/speaking/writing). Candidates who obtained a degree from a course taught in English may instead submit a university certificate attesting English as the language of instruction, accepted as proof at C1 level.",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Certification of knowledge of Italian (issued by the institution where the training was undertaken) OR a declaration of commitment to attend a classroom or self-study Italian course before departure. The Italian certificate is not mandatory but contributes to the evaluation score.",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Video lasting no longer than 59 seconds, in English or Italian (Italian is viewed positively in the evaluation), in which the candidate explains their reasons for wanting to study in Italy, their professional goals, and how they would benefit from an internship in an Italian company and what they can offer.",
+          "legalisation_or_apostille": null,
+          "name": "Motivation video",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Curriculum vitae et studiorum, maximum one page.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Valid passport. Citizens with dual nationality (Italian and foreign) must upload both passports. Names must be entered exactly as they appear on the passport.",
+          "legalisation_or_apostille": null,
+          "name": "Passport",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://investyourtalentapplication.esteri.it",
+        "https://investyourtalentapplication.esteri.it/SitoIYT/EN/current-call"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "Padua International Excellence Scholarship Programme",
+      "notes": "Verified on the official University of Padua pages: the scholarship page states there is no separate scholarship application and no additional documentation beyond the documents required to apply for the chosen degree programme — the degree application automatically enters the candidate into the selection. The document list below is therefore the official degree-application list for English-taught programmes (first call, Call One, 15 September-15 November 2026 for unlimited-places programmes) from the official 'Study in English - How to apply' page and the apply.unipd.it documents page. No legalised documents are required at the application stage; original legalised copies are submitted only after admission. Diplomas and transcripts must be official (institution stamp and signature of the issuing officer) and written or translated in Italian or English. Programme-specific extras may apply (e.g. CEnT-S test registration/results for programmes that require it; a certificate of 1-2 years of academic studies, a post-secondary qualification or a foundation course for Bachelor's applicants whose school record is under 12 years).",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Curriculum Vitae (Résumé) in English.",
+          "legalisation_or_apostille": false,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Motivational letter(s) in English (one per programme applied to).",
+          "legalisation_or_apostille": false,
+          "name": "Motivation letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Transcript of records of the most recent qualification. Must be official (institution stamp and signature of the issuing officer) and in English or Italian, or accompanied by an official translation.",
+          "legalisation_or_apostille": false,
+          "name": "Transcript of records",
+          "translation_required": true
+        },
+        {
+          "applies_to": "licence",
+          "details": "Upper secondary school certificate achieved after at least 12 years of school attendance. If the final qualification has not yet been obtained, an enrolment or provisional certificate is accepted. Must be in English or Italian, or accompanied by an official translation.",
+          "legalisation_or_apostille": false,
+          "name": "School leaving certificates",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Bachelor's degree diploma (academic qualification). If the final qualification has not yet been obtained, an enrolment or provisional certificate is accepted. Must be in English or Italian, or accompanied by an official translation.",
+          "legalisation_or_apostille": false,
+          "name": "Bachelor diploma",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Valid passport (or valid ID card only for EU citizens and non-EU citizens residing in Italy). Non-EU citizens residing in Italy must also upload a residence permit.",
+          "legalisation_or_apostille": false,
+          "name": "Passport",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Language proficiency certificate if required by the chosen degree programme (typically English at B2 level for English-taught programmes). Check the entry requirements of each programme.",
+          "legalisation_or_apostille": false,
+          "name": "Language certificate",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.unipd.it/en/padua-international-excellence-scholarship-programme",
+        "https://www.unipd.it/en/studiare-inglese-come-fare-domanda",
+        "https://apply.unipd.it/news/new/13-documents-required-your-application"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "DSU Right-to-Study Scholarship — ER.GO (Emilia-Romagna)",
+      "notes": "URL-only entry as requested. The url is the official 2026/2027 call (Bando di concorso Benefici DSU a.a. 2026/2027) PDF hosted on er-go.it. The 2026/2027 application window ran 23 June-24 August 2026 (16:00) and is closed; the call covers students at the Universities of Bologna, Ferrara, Modena and Reggio Emilia, and Parma. No document list was requested for this entry.",
+      "source_urls": [
+        "https://www.er-go.it/cosa-fare-per/bandi-di-concorso/leggi-il-bando/bando-di-concorso-benefici-dsu-a-a-2026_2027.pdf/@@download/file/bando-di-concorso-benefici-dsu-a-a-2026_2027.pdf",
+        "https://www.er-go.it"
+      ],
+      "url": "https://www.er-go.it/cosa-fare-per/bandi-di-concorso/leggi-il-bando/bando-di-concorso-benefici-dsu-a-a-2026_2027.pdf/@@download/file/bando-di-concorso-benefici-dsu-a-a-2026_2027.pdf"
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "Politecnico di Milano Merit-Based International Scholarships",
+      "notes": "URL-only entry as requested. The url is the official Politecnico di Milano scholarships page for international Master of Science students, which links the Call for Applications for Merit-Based International Scholarships, academic year 2027-2028 (64 awards; scholarship form deadline 15 December 2026, 12:00 Italian time; admission application and fee in the Early Bird period 1 October-1 December 2026 required). No document list was requested for this entry.",
+      "source_urls": [
+        "https://www2.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships.html",
+        "https://www.polimi.it/fileadmin/user_upload/futuri_studenti/borse-di-studio/Merit_Based_Call_For_Applications_a.y._2027-2028.pdf"
+      ],
+      "url": "https://www2.polimi.it/en/prospective-students/how-much-does-it-cost/scholarships.html"
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "FCT PhD Studentships (Bolsas de Doutoramento)",
+      "notes": "Verified against the official 2026 Aviso de Abertura (25 February 2026; applications 2-31 March 2026 via myFCT), section 4.2 (mandatory application requirements) and section 5.1(a) (degree certificates). The application is submitted only through the myFCT form; there is no separate ID/passport document item in the notice's mandatory list (section 4.2), so no Passport item was added. Host and contracting institutions are named in dedicated form fields rather than uploaded as documents; the supervisor team's CVs are attached (CIENCIAVITAE or PDF). Foreign higher-education degrees must be accompanied by additional documentation as specified in the notice (section 5.1a); the fetched copy cut off the exact wording of that accompaniment, so applicants should check the notice itself before applying. Translation/legalisation requirements for FCT items were not stated in the notice passages verified, so those flags are null rather than guessed.",
+      "required_documents": [
+        {
+          "applies_to": "doctorate",
+          "details": "Associated in the application via the CIÊNCIAVITAE platform, plus a short synopsis of the CV (notice section 4.2a-b).",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Research work plan including its timeline; the taught component of a doctoral programme is not part of the work plan (notice section 4.2c).",
+          "legalisation_or_apostille": null,
+          "name": "Research proposal",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Written in a dedicated field of the myFCT form (notice section 4.2i).",
+          "legalisation_or_apostille": null,
+          "name": "Motivation letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Certificates of qualifications (certificados de habilitações) from Portuguese higher-education institutions, stating the degree obtained and the final grade. Degrees/diplomas from foreign higher-education institutions must be accompanied by additional documentation as specified in the notice (section 5.1a).",
+          "legalisation_or_apostille": null,
+          "name": "Diplomas and transcripts",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "At least one host institution and a member of the supervision team affiliated to it must be indicated in the form (two of each in the non-academic line); the supervisor(s)' CV(s) are submitted via CIÊNCIAVITAE or as a PDF file. A contracting institution must also be named: a Portuguese academic institution, or FCT itself for studentships carried out entirely abroad (notice sections 4.2d-h).",
+          "legalisation_or_apostille": null,
+          "name": "Host institution documents",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.fct.pt/en/concursos/concurso-bolsas-de-doutoramento-2026-linha-de-candidatura-geral",
+        "https://myfct.fct.pt/LibDocument/FileDisplay.aspx?EcrypDoctId=ocSoN5+Wv24gEnivBgQPZvuTYe03rdiK6rF1/FT2sUiPX3ZGPVDN4bzbHzI4PYA4Dhh767k1oBuRwDqctZRmyq1DHJ/++TvF4HEXaBOcmgnlMsnDq9jXYkUBMa0i624d41jkvZxigOp8KQk6i3ojJE1o/+wceh+oDYuerQ7Zkwc="
+      ]
+    },
+    {
+      "amount": "Summer Course (2026 call): €1,150/month for 1 month (in-person; online summer courses: course enrolment/tuition fee only, no monthly subsidy). Annual Course (2026 call): €875/month for 8 months.",
+      "last_checked": "2026-12-18",
+      "name": "Camões Portuguese Language and Culture Scholarships — Summer Course and Annual Course",
+      "notes": "Verified against the two official 2026 opening notices (Avisos de Abertura) for the Summer Course and the Annual Course, applications 5-18 May 2026. Both programmes require the same five documents. Documents not in Portuguese or English are not considered unless accompanied by a translation authenticated by a notary (tradução autenticada por um notário). Note: the Camões FAQ page still lists a generic €500/month for both the Summer and Annual Courses; the 2026 opening notices — the call-specific official documents — set €1,150/month (Summer, in-person, 1 month) and €875/month (Annual, 8 months), so the 2026 call figures are used here. The Summer Course notice also covers 58 online-course scholarships, for which only the course enrolment/tuition fee is paid and no monthly subsidy is stated.",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Comprovativo das habilitações literárias — proof of academic qualifications.",
+          "legalisation_or_apostille": null,
+          "name": "Diplomas and transcripts",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Certificados de formação em língua portuguesa — optional (facultativo).",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Curriculum Vitae.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "100-400 words explaining the reasons for applying and how the scholarship will contribute to the applicant's professional path and to the dissemination of Portuguese language and culture. For the Summer Course the letter must also state the proficiency level of the course the applicant will attend.",
+          "legalisation_or_apostille": null,
+          "name": "Motivation letter",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Two letters issued by two people of recognised standing, preferably university teachers in the area of Portuguese.",
+          "legalisation_or_apostille": null,
+          "name": "Recommendation letters",
+          "translation_required": true
+        }
+      ],
+      "source_urls": [
+        "https://www.instituto-camoes.pt/en/index.php?Itemid=4358",
+        "https://ww3.instituto-camoes.pt/images/bolsas/bolsas_2026/Aviso_abertura_Verao_2026_PT.pdf",
+        "https://instituto-camoes.pt/images/bolsas/bolsas_2026/Aviso_abertura_CAnual_2026_PT.pdf"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "University of Coimbra Merit Scholarships for International Students",
+      "notes": "No scholarship-specific document list exists because there is no separate scholarship application: under Regulation No. 346/2025 (Regulamento de Bolsas de Mérito e Prémios para Estudantes Internacionais, published in Diário da República, 2nd series, No. 53, 17 March 2025), the awards are granted automatically on admission/enrolment to international-status students — e.g. the Undergraduate Merit Scholarship (€1,000-€2,000/year tuition discount, by entry average) requires entry through the special competition for international students, full-time enrolment and an entry grade of at least 140 points (no rounding), and the Master's research incentive (€2,000/year) requires full-time enrolment in a master's. The award is therefore based on the admission application itself; the required_documents list was deliberately left empty rather than inventing a scholarship document list. Caveat: the UC scholarships page itself (uc.pt/dri/bolsas-e-premios) could not be fetched in this session (browser domain-policy block), so the automatic-award finding rests on the official Regulation 346/2025 text in the Diário da República.",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.uc.pt/dri/bolsas-e-premios",
+        "https://files.diariodarepublica.pt/2s/2025/03/053000000/0025900263.pdf"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "MAEC-AECID Africa-Med Master Programme",
+      "notes": "Verified document list is section 3.6 (items a-g) of the official call (Resolucion de 29 de junio de 2026, AECID). Section 3.7: all documentation must be submitted in Spanish; documents in another language must be accompanied by a translation into Spanish, which does not need to be official/sworn. All documents in PDF format only (3.8) and must be valid (3.9). The call requires no diploma or transcript as such — proof of admission to the master covers the academic requirement. No legalisation/apostille requirement is stated in the call. Eligibility (not documents): Tunisia is among the listed countries; applicants must be permanent (non-temporary) public servants/employees including public education/university staff, hold a valid passport, hold no Spanish nationality and never have held a NIE, not reside/have resided in the EU, hold admission to the master for 2026-2027, and hold the superior's authorisation. 30 grants of 11 months (1 Sep 2026-31 Jul 2027), EUR 2,000/month plus health insurance. Deadline for this call was 2-15 July 2026 (closed).",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Copy of passport; must be valid when applying (call requirement 2.4).",
+          "legalisation_or_apostille": null,
+          "name": "Passport",
+          "translation_required": false
+        },
+        {
+          "applies_to": "master",
+          "details": "Curriculum Vitae, maximum one page. Supporting documents may be requested afterwards on an ad hoc basis.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Proof of the contractual or dependency relationship with the public body where the applicant works; the contract must not be temporary.",
+          "legalisation_or_apostille": null,
+          "name": "Proof of permanent public-sector employment",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Authorisation from the hierarchically superior person competent to grant leave to undertake master's studies in Spain in the 2026-2027 academic year.",
+          "legalisation_or_apostille": null,
+          "name": "Authorisation from hierarchical superior",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Proof of admission to the master's degree for which the grant is requested, academic year 2026-2027. Admission must already be held at the time of applying.",
+          "legalisation_or_apostille": null,
+          "name": "Proof of admission to the master's programme",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Document proving knowledge of Spanish; required for citizens of all listed countries except Equatorial Guinea.",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Only if the requested master's is taught in a language other than Spanish: copy of documentation proving knowledge of that language.",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": true
+        }
+      ],
+      "source_urls": [
+        "https://www.aecid.es/becas-para-ciudadanos-de-paises-de-america-latina-africa-y-asia",
+        "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2026-22411",
+        "https://www.exteriores.gob.es/Embajadas/maputo/es/Comunicacion/Noticias/Documents/Convocatoria%20de%20Becas%20MAEC-AECID%20para%20la%20ciudadan%c3%ada%20de%20pa%c3%adses%20de%20%c3%81frica%20y%20Oriente%20Medio_%20Programa%20%c3%81frica-Med%20Master%20(1).pdf"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "la Caixa Doctoral INPhINIT Incoming Fellowships 2027",
+      "notes": "Verified against the official Rules for Participation (section 5, 'Application and documentation'). The rules name exactly three categories of documents: reference letters, academic transcripts and the English proficiency certificate; the rest of the application is completed as sections of the online application form (entirely in English), and the rules state the platform 'clearly specifies all information and documentation that must be provided'. No separate CV, motivation letter or research proposal document is named as a required upload in the rules text, so none was invented here. The English certificate list in section 4.3 is presented in the PDF as a table that did not extract as text, so the specific accepted certificates/levels are not stated here — the rules say only certificates listed in 4.3 are accepted and no other certificate is accepted even if issued by the same organisation. Exemptions: nationals of the listed English-speaking countries, and applicants who studied their bachelor's (min. 3 years full-time) or postgraduate studies (min. 2 years full-time) in person in one of those countries. English accreditation may be submitted up to 22 January 2027 23:59:59 (mainland Spain time) if missing at the 12 January 2027 14:00 deadline. Section 5.6: documents issued in a language other than English must be accompanied by a translation into English, which the candidate may do themselves. No legalisation/apostille is required at application stage; section 11.3 only requires selected candidates to accredit attached files with originals or certified photocopies on request. 30 fellowships, STEM doctorates at accredited centres of excellence in Spain or Portugal; applicants must not have resided/carried out their main activity in Spain/Portugal for more than 12 months in the 3 years before the deadline, and must not have previously begun doctoral studies.",
+      "required_documents": [
+        {
+          "applies_to": "doctorate",
+          "details": "At least three reference letters (up to five) from university professors or other relevant academic/professional contacts, requested through the application platform's online procedure; must be written in English and preferably sent from an institutional email address; confidential.",
+          "legalisation_or_apostille": null,
+          "name": "Recommendation letters",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Transcripts of academic records for the studies that make the applicant eligible for a doctoral programme: bachelor's degree compulsory, master's degree if applicable; preferably in Diploma Supplement format. Must show the student's name and surnames, university, studies pursued, and all subjects and marks year by year; if studies are completed, credits awarded and total credits must also appear; if still in progress, the transcript in its current status. Transcripts for any other degrees held must also be submitted if the degree is mentioned.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": true
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "English language proficiency certificate — one of the certificates listed in section 4.3 of the rules; no other certificate is accepted. Exemptions apply to nationals of listed English-speaking countries and to applicants who studied in person in those countries (see notes).",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://lacaixafoundation.org/documents/d/la-caixa-foundation/doctoral-inphinit-incoming-2027-rules-participation-pdf"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "la Caixa Doctoral INPhINIT Retaining Fellowships 2027",
+      "notes": "Verified against the official Rules for Participation for the Retaining call. Its section 5 ('Application and documentation') is word-for-word the same as the Incoming rules for the required documents: reference letters, academic transcripts and the English proficiency certificate, with the same translation rule (5.6: non-English documents need an English translation, which the candidate may do themselves) and the same PDF legibility rules. Differences from Incoming are in scope, not documents: doctorate in any field of knowledge at any university or research centre in Spain or Portugal (no excellence-accreditation requirement on the host), mobility rule reversed (candidates must have resided or carried out their main activity in Spain/Portugal for MORE than 12 months in the 3 years before the deadline), and awarded fellows must enrol at a university different from where they took their bachelor's degree. Deadlines: applications close 2 March 2027 14:00 (mainland Spain time); English accreditation may be submitted up to 12 March 2027 23:59:59. Section 5.8 (Retaining only): applicants, particularly in artistic disciplines, may optionally include links to online content showing their works or portfolio — optional, not a required document. As with Incoming, no separate CV, motivation letter or research proposal is named as a required upload in the rules text, so none was invented; the online form sections specify the remaining information. No legalisation/apostille required at application stage.",
+      "required_documents": [
+        {
+          "applies_to": "doctorate",
+          "details": "At least three reference letters (up to five) from university professors or other relevant academic/professional contacts, requested through the application platform's online procedure; must be written in English and preferably sent from an institutional email address; confidential.",
+          "legalisation_or_apostille": null,
+          "name": "Recommendation letters",
+          "translation_required": false
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Transcripts of academic records for the studies that make the applicant eligible for a doctoral programme: bachelor's degree compulsory, master's degree if applicable; preferably in Diploma Supplement format. Must show the student's name and surnames, university, studies pursued, and all subjects and marks year by year; if studies are completed, credits awarded and total credits must also appear; if still in progress, the transcript in its current status. Transcripts for any other degrees held must also be submitted if the degree is mentioned.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": true
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "English language proficiency certificate — one of the certificates listed in section 4.3 of the rules; no other certificate is accepted. Same exemptions as Incoming (nationals of listed English-speaking countries; in-person bachelor's of min. 3 years or postgraduate of min. 2 years in those countries).",
+          "legalisation_or_apostille": null,
+          "name": "Language certificate",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://lacaixafoundation.org/documents/d/la-caixa-foundation/doctoral-inphinit-retaining-2027-rules-participation-pdf",
+        "https://lacaixafoundation.org/en/doctoral-inphinit-fellowships-retaining-call",
+        "https://fundacionlacaixa.org/en/education-scholarships"
+      ]
+    },
+    {
+      "last_checked": "2026-12-18",
+      "name": "Universidad Carlos III de Madrid (UC3M) Master's Degree Scholarships for Tuition",
+      "notes": "Verified against the official call abstract AM01-26/27 (Academic Year 2026/2027, 'Call for applications announcement of university Master's Degree Scholarships for Tuition Program') published on uc3m.es. The call's own 'Documentation' section lists only three items (motivation letter; prior financial aid if applicable; Civil Liability declaration form if applicable). A prior application for admission to the master's programme (with payment of the admission fee) is a prerequisite, and the selection criteria refer to previous studies, academic records and CV — but those come from the admission application, not from the scholarship documentation list, so they are noted here rather than listed as scholarship documents. No language certificate, transcript or legalisation requirement is stated in the scholarship call itself. The URL given in the task (uc3m.es/postgraduate/scholarships/main/2026) returned a 'page not found' when fetched, so the abstract PDF is the verified source. Call AM01-26/27: 182 tuition scholarships; application period 1 December 2025-31 May 2026 (closed).",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Motivation letter, duly completed and signed, which may include information about the applicant's economic and personal situation.",
+          "legalisation_or_apostille": null,
+          "name": "Motivation letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Only if applicable: financial aid and scholarships obtained by the applicant in previous studies, indicating the organisation or financial entity, the level of studies for which they were intended, and the amount.",
+          "legalisation_or_apostille": null,
+          "name": "Proof of previous financial aid or scholarships",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Only for applicants to the Master in Civil Liability: declaration form indicating that the applicant meets the academic/research study profile.",
+          "legalisation_or_apostille": null,
+          "name": "Declaration form (Master in Civil Liability only)",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.uc3m.es/ss/Satellite?blobcol=urldata&blobheader=application%2Fpdf&blobheadername1=Content-Disposition&blobheadername2=Cache-Control&blobheadervalue1=inline%3B+filename%3D%22Abstract._AM01-26%2F27.pdf%22&blobheadervalue2=private&blobkey=id&blobtable=MungoBlobs&blobwhere=1371627510536&ssbinary=true",
+        "https://www.uc3m.es/postgraduate/scholarships/main/2026"
+      ]
+    },
+    {
+      "amount": null,
+      "country": "France",
+      "deadline": "Annual call in July — 2025 edition: July 2025 (official plaquette). No 2026-2027 or 2027-2028 call dates were published on the official sites checked as of 2026-12-18; the 2026 call is closed. Watch the IFT appels à candidatures page.",
+      "duration": "36 to 46 months (official Campus France Tunisie plaquette 2024-2025).",
+      "eligibility_for_tunisians": "yes — Tunisian nationals only; dual French-Tunisian nationals are excluded. Must have been enrolled in the previous academic year in 2nd year of preparatory class (CPGE) in Tunisia or in a preparatory institution in France, and admitted to a French grande école via the national competitive exams.",
+      "fields": "all (any French grande école entered via the national competitive exams)",
+      "how_to_apply": "Apply through the Institut français de Tunisie (Coopération universitaire) when the annual call opens; the file is submitted in paper form and digitally, per the call notice. Selection is by a joint Franco-Tunisian commission. The application form and document list are issued by the IFT with each annual call.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Bourses d'études en Grandes Écoles françaises (Institut français de Tunisie)",
+      "notes": "Amount is null on purpose: no amount is published in the official Campus France Tunisie plaquette or on the IFT pages checked, and third-party figures conflict (EUR 860/month in Campus Bourses-derived listings vs EUR 875/month on the ESSEC registrar page), so neither figure is used. The programme covers the living allowance plus social security and complementary health insurance (mutuelle); tuition/registration fees are not covered. The document list is not published in the standing official sources — it is issued with each annual call, so required_documents is empty rather than copied from a non-official page.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.tunisie.campusfrance.org/system/files/medias/documents/2024-10/Bourses%2020242025.pdf",
+        "https://www.institutfrancais-tunisie.com/projet/soutien-a-la-mobilite-academique/",
+        "https://www.institutfrancais-tunisie.com/appels-a-projets-candidatures/"
+      ],
+      "university": null,
+      "url": "https://www.institutfrancais-tunisie.com/appels-a-projets-candidatures/"
+    },
+    {
+      "amount": null,
+      "country": "France",
+      "deadline": "Annual call at the end of May — 2025 edition: end of May 2025 (official plaquette). No 2026-2027 or 2027-2028 call dates were published on the official sites checked as of 2026-12-18.",
+      "duration": "22 months from September.",
+      "eligibility_for_tunisians": "yes — students of Tunisian public engineering schools that have signed a partnership agreement with a French engineering school and benefit from MESRS support for financing double-degree engineering mobility in France.",
+      "fields": "Engineering (double-degree engineering programmes)",
+      "how_to_apply": "Applications are proposed exclusively by the Tunisian engineering school, not by individual students. Contact the international relations office of the home engineering school, which must hold the partnership agreement and MESRS support.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Bourses de Doubles Diplômes Ingénieur / Ingénieur (Institut français de Tunisie)",
+      "notes": "Amount is null: no amount is published in the official Campus France Tunisie plaquette or on the IFT pages checked. No document list is published in the standing official sources — the list is set by the call and the home institution, so required_documents is empty.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.tunisie.campusfrance.org/system/files/medias/documents/2024-10/Bourses%2020242025.pdf",
+        "https://www.institutfrancais-tunisie.com/projet/soutien-a-la-mobilite-academique/"
+      ],
+      "university": null,
+      "url": "https://www.institutfrancais-tunisie.com/appels-a-projets-candidatures/"
+    },
+    {
+      "amount": null,
+      "country": "France",
+      "deadline": "Annual call in May — 2025 edition: May 2025 (official plaquette). No 2026-2027 or 2027-2028 call dates were published on the official sites checked as of 2026-12-18.",
+      "duration": "10 months, September to June of the following year.",
+      "eligibility_for_tunisians": "yes — Master 2 research mobility under a Franco-Tunisian inter-university partnership agreement or a double-degree arrangement.",
+      "fields": "all (research-oriented Master 2)",
+      "how_to_apply": "Through the home institution under a Franco-Tunisian inter-university partnership agreement or double-degree arrangement; contact the Institut français de Tunisie / Campus France Tunisie when the annual call opens.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Bourses partenariales de Master 2 recherche (Institut français de Tunisie)",
+      "notes": "Amount is null: no amount is published in the official Campus France Tunisie plaquette or on the IFT pages checked. No document list is published in the standing official sources — the list is issued with each annual call, so required_documents is empty. Older calls of this programme also covered cotutelle PhD students finalising their thesis, but the current official plaquette describes it as Master 2 research only.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.tunisie.campusfrance.org/system/files/medias/documents/2024-10/Bourses%2020242025.pdf",
+        "https://www.institutfrancais-tunisie.com/projet/soutien-a-la-mobilite-academique/"
+      ],
+      "university": null,
+      "url": "https://www.institutfrancais-tunisie.com/appels-a-projets-candidatures/"
+    },
+    {
+      "amount": null,
+      "country": "France",
+      "deadline": "Annual call in April — 2025 edition: April 2025 (official plaquette). No 2026-2027 or 2027-2028 call dates were published on the official sites checked as of 2026-12-18.",
+      "duration": "6 to 36 months (short or long scholarships).",
+      "eligibility_for_tunisians": "yes — future religious leaders who will hold responsibilities in a religious institution, and students with a study project in the humanities directly and evidently linked to religion.",
+      "fields": "Humanities linked to religion: history, philosophy, theology, sociology, anthropology; also open to future religious leaders who will hold responsibilities in a religious institution",
+      "how_to_apply": "Apply through the Institut français de Tunisie when the annual call opens; selection by a joint Franco-Tunisian commission.",
+      "last_checked": "2026-12-18",
+      "levels": [],
+      "name": "Bourses pour l'étude des religions (Institut français de Tunisie)",
+      "notes": "Levels are left empty because the official plaquette does not specify a study level for this programme. Amount is null: no amount is published in the official sources checked. No document list is published in the standing official sources, so required_documents is empty.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.tunisie.campusfrance.org/system/files/medias/documents/2024-10/Bourses%2020242025.pdf",
+        "https://www.institutfrancais-tunisie.com/projet/soutien-a-la-mobilite-academique/"
+      ],
+      "university": null,
+      "url": "https://www.institutfrancais-tunisie.com/appels-a-projets-candidatures/"
+    },
+    {
+      "amount": null,
+      "country": "France",
+      "deadline": "Annual call in February — 2025 edition: February 2025 (official plaquette). No 2026-2027 or 2027-2028 call dates were published on the official sites checked as of 2026-12-18.",
+      "duration": "12 to 24 months (official Campus France Tunisie plaquette 2024-2025). Note: the Pierre-Simon de Laplace grants described on the IFT project page are one-month research stays for Tunisian PhD holders — a shorter format within the SSHN umbrella.",
+      "eligibility_for_tunisians": "yes — late-stage PhD students, young researchers and teacher-researchers holding a doctorate.",
+      "fields": "Environment and engineering sciences (Bourses Pierre-Simon de Laplace); biology, medicine and health (Bourses Charles Nicolle)",
+      "how_to_apply": "Calls are published on the Institut français de Tunisie website (appels à candidatures), with separate strands: Bourses Pierre-Simon de Laplace (innovative projects in environment and engineering sciences) and Bourses Charles Nicolle (biology, medicine and health). Apply per the call notice of the relevant strand.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "doctorate"
+      ],
+      "name": "Bourses pour des Séjours scientifiques de haut niveau — SSHN (Institut français de Tunisie)",
+      "notes": "Amount is null: no amount is published in the official sources checked. The 2026 (3rd) edition of the Laplace strand was announced on IFT social media with a 30 September 2026 deadline, but that announcement was not found on the official IFT website pages checked, so the deadline is not recorded here and the 2026 call is treated as closed. The Chaire scientifique Charles Nicolle (Institut Pasteur) was NOT included: it is restricted to doctoral students / young scientists of the Institut Pasteur de Tunis, not a general student programme. The IFT's other research grants (e.g. Ibn Chabbat) are for PhD holders only and are not student scholarships, so they are not listed either.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.tunisie.campusfrance.org/system/files/medias/documents/2024-10/Bourses%2020242025.pdf",
+        "https://www.institutfrancais-tunisie.com/projet/programme-pierre-simon-de-laplace/",
+        "https://www.institutfrancais-tunisie.com/appels-a-projets-candidatures/"
+      ],
+      "university": null,
+      "url": "https://www.institutfrancais-tunisie.com/projet/programme-pierre-simon-de-laplace/"
+    },
+    {
+      "amount": "EUR 9,000 for one year of Master 1 (M1) or 2nd year of an engineering degree (Ingé 2A); EUR 5,500 for one year of Master 2 (M2) or 3rd year of an engineering degree (Ingé 3A) (2026-2027 call). Paid in two instalments (first half mid-October, second half February). Registration fees are not covered.",
+      "country": "France",
+      "deadline": null,
+      "duration": "1 year only; recipients must re-apply for a second year (2027-2028).",
+      "eligibility_for_tunisians": "yes",
+      "fields": "all",
+      "how_to_apply": "Apply to a Master's or engineering degree at Université Grenoble Alpes (UGA, Grenoble INP-UGA, Sciences Po Grenoble-UGA or ENSAG-UGA). The IDEX scholarship is usually requested at the same time as the degree application, on the degree's application site; each degree sets its own application timetable and not all degrees award an IDEX scholarship. The degree's teaching team selects recipients on academic merit; results are communicated shortly after admission results.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université Grenoble Alpes IDEX Master Scholarship",
+      "notes": "Open to international students currently enrolled in a university outside France, who obtained their last degree abroad, or who obtained their baccalaureate abroad. No separate scholarship deadline is published on the official page — the deadline is the degree application's deadline, which varies by programme. The official page checked on 18 December 2026 still shows the 2026-2027 call; the 2027-2028 call had not been published yet. An older UGA page quoted EUR 8,000 (M1) / EUR 5,000 (M2); the current 2026-2027 call page gives EUR 9,000 / EUR 5,500 — use the current call figures.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://international.univ-grenoble-alpes.fr/actualites/a-la-une/appels-a-candidatures-bourses-de-master-idex-pour-l-annee-universitaire-2026-2027-1545489.kjsp?RH=1647012469036",
+        "https://international.univ-grenoble-alpes.fr/come-to-uga/scholarships-and-funding/scholarships-and-funding-1003969.kjspscholarships-and-financial-aid-1003969.kjsp?RH=1647012469036"
+      ],
+      "university": "Université Grenoble Alpes",
+      "url": "https://international.univ-grenoble-alpes.fr/actualites/a-la-une/appels-a-candidatures-bourses-de-master-idex-pour-l-annee-universitaire-2026-2027-1545489.kjsp?RH=1647012469036"
+    },
+    {
+      "amount": "EUR 14,500 in total over the two years of the Master's degree, internship gratification included (2026-2028 call: EUR 9,000 in M1 and EUR 5,500 in M2, plus the Graduate School pays the M2 internship gratification in a UGA laboratory). Registration fees and CVEC are not covered and must be paid before the first instalment.",
+      "country": "France",
+      "deadline": null,
+      "duration": "2 years (M1 and M2), subject to success in M1 and participation in Graduate School@UGA activities. No scholarship if the student enrols only in M2.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "all",
+      "how_to_apply": "Apply in parallel to (a) a first-year Master's programme (or 4th year of an engineering programme) at Université Grenoble Alpes and (b) one of the Graduate School@UGA thematic programmes. The scholarship application is submitted at the same time as the thematic programme application; proof of having applied to the Master's programme is enough if no admission letter has been received yet.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Graduate School@UGA Attractiveness Scholarship (Bourse d'attractivité)",
+      "notes": "For students admitted to M1 (or 4th year engineering) and to a Graduate School@UGA thematic programme, with an outstanding academic record; must not already hold another government scholarship (French or foreign), such as IDEX or Eiffel. The official scholarships page still shows the 2026-2028 call, which ran 16 February to 15 June 2026 and is now closed; the 2027-2029 call dates were not published on the official page at checking, so no deadline is given here. The same official page's FAQ lists instalments (EUR 4,000 + EUR 4,000 in M1, EUR 5,000 in M2) that do not add up to the EUR 14,500 total — confirm the payment schedule with the Graduate School before budgeting.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://etudier.univ-grenoble-alpes.fr/en/our-training-programs/graduate-programs/graduate-schools/uga-graduate-school/scholarships/",
+        "https://international.univ-grenoble-alpes.fr/come-to-uga/scholarships-and-funding/scholarships-and-funding-1003969.kjspscholarships-and-financial-aid-1003969.kjsp?RH=1647012469036"
+      ],
+      "university": "Université Grenoble Alpes",
+      "url": "https://etudier.univ-grenoble-alpes.fr/en/our-training-programs/graduate-programs/graduate-schools/uga-graduate-school/scholarships/"
+    },
+    {
+      "amount": "Ampère Scholarship of Excellence: EUR 1,000 per month for 12 months (one academic year, renewable for a second year under conditions). GRADUATE+ Scholarship: EUR 1,000 per month for 10 months. QuanTEduFrance Scholarship: EUR 1,000 per month for 12 months (for quantum science and technology Master's programmes, with an internship at ENS de Lyon).",
+      "country": "France",
+      "deadline": "22 January 2027, 23:59 CET (2027-2028 call; call open 30 November 2026 to 22 January 2027; results week of 22 March 2027).",
+      "duration": "Ampère: 12 months, renewable for 12 months in Master year 2 if selected by the programme head and Master year 1 is validated. GRADUATE+: 10 months. QuanTEduFrance: 12 months.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "all",
+      "how_to_apply": "Apply online via the ENS de Lyon international application form for a Master's degree and a merit scholarship (non-European students with a higher education degree obtained abroad use the dedicated online form). Admission and scholarship awards are decided by the relevant selection committees; not all Master's programmes are open to international applicants.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "ENS de Lyon Merit Scholarships (Ampère / GRADUATE+ / QuanTEduFrance)",
+      "notes": "ENS de Lyon is a member institution of Université de Lyon. Ampère is for foreign nationals applying to any ENS de Lyon Master's programme (Exact Sciences, Arts, Human and Social Sciences, except FEADéP and a few programmes); GRADUATE+ is for students admitted to eligible Master's programmes within the CORE, DynLifeSys, MathInfi and PACE Graduate initiatives (ENS de Lyon and partner universities in Lyon-Saint-Étienne). The Ampère age limit stated in the previous (2025-2026) cycle (maximum 26 years) was not restated on the 2027-2028 official pages checked, so it is not repeated here — verify it on the official page. The full document list for the 2027-2028 call was not confirmed on the official pages in this check (the application page could not be fully read), so required_documents is empty rather than invented.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.ens-lyon.fr/en/article/studies/international-students-application-merit-scholarships-2027-2028",
+        "https://www.ens-lyon.fr/en/studies/admissions/application-masters-degrees-and-scholarships",
+        "https://www.ens-lyon.fr/en/studies/student-information/grants-and-scholarships"
+      ],
+      "university": "ENS de Lyon (Université de Lyon)",
+      "url": "https://www.ens-lyon.fr/en/article/studies/international-students-application-merit-scholarships-2027-2028"
+    },
+    {
+      "amount": "EUR 1,000 per month for 10 months, totalling EUR 10,000 per year per recipient (2027 call), including an internship in a research laboratory at Université Claude Bernard Lyon 1.",
+      "country": "France",
+      "deadline": "31 January 2027 (2027 call; applications open 30 November 2026).",
+      "duration": "10 months (one academic year, Master 2).",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Engineering (Fluid Mechanics and Energy Engineering; Data and Intelligence for Smart Systems)",
+      "how_to_apply": "Apply via the Graduate+ platform (link on the official call page) for the second year of one of the eligible Master's programmes at Université Claude Bernard Lyon 1 (Master M2 MFE Fluid Mechanics and Energy Engineering, or Master M2 DISS Data and Intelligence for Smart Systems), with a research internship in a Lyon 1 laboratory in one of the Graduate Initiative's research themes. Contact: contact-graduateplus@univ-lyon1.fr.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université Lyon 1 Graduate+ EIF Excellence Scholarship 2027 (Energy and Industry of the Future)",
+      "notes": "Open to foreign students wishing to enrol in the second year of the listed Master's programmes, who are newcomers to a French university and living outside France at the time of application (French dual citizenship allowed), and who will have obtained a first year of Master's (M1) before 30 September 2027 in Engineering or a related field. Selection on excellence of the academic background. The full document list for the 2027 call was not confirmed on the official page in this check, so required_documents is empty rather than invented.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://gi-eif.univ-lyon1.fr/scholarships2027.html"
+      ],
+      "university": "Université Claude Bernard Lyon 1 (Université de Lyon)",
+      "url": "https://gi-eif.univ-lyon1.fr/scholarships2027.html"
+    },
+    {
+      "amount": null,
+      "country": "France",
+      "deadline": "30 May (year not stated on the official page; the call is titled 'Before the 10th June').",
+      "duration": null,
+      "eligibility_for_tunisians": "yes",
+      "fields": "Materials science, mechanics, chemistry, earth and planetary sciences",
+      "how_to_apply": "Send an email with CV, academic transcript of records and motivation letter to the person responsible for the relevant Master's programme (contacts listed on the official call page). Applicants must have received acceptance or submitted an application for the M2 level of one of the listed Master's programmes at Sorbonne Université (Master of Mechanics of Solids; Master of Computational Mechanics; Material sciences and nano-objects — NANOMAT; Master's degree in Earth and planetary sciences, environment — STePE; Master in chemistry).",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Sorbonne Université IMAT Excellence Scholarships for International Master Students",
+      "notes": "Offered by the Institut de science des matériaux de l'Alliance Sorbonne Université (IMAT). No scholarship amount is published on the official call page, so amount is null rather than invented; no duration is published either. Selection is based on CV, academic transcript and motivation letter; preference is given to students intending to do an internship at Sorbonne Université on research subjects aligned with IMAT themes, and applicants should state in the motivation letter whether they intend to pursue a Master internship and/or a PhD thesis in a Sorbonne Université laboratory (or a partner university under a double-degree or other agreement). The deadline year is not stated on the page — confirm the current year's date before applying.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Curriculum vitae.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Academic transcript of records.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Motivation letter; specify whether the applicant intends to pursue a Master internship and/or a PhD thesis in a Sorbonne Université laboratory or a partner university.",
+          "legalisation_or_apostille": null,
+          "name": "Motivation letter",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://materiaux.sorbonne-universite.fr/en/news-imat/10th-june-imat-call-excellence-scholarships-international-master-student-sorbonne"
+      ],
+      "university": "Sorbonne Université",
+      "url": "https://materiaux.sorbonne-universite.fr/en/news-imat/10th-june-imat-call-excellence-scholarships-international-master-student-sorbonne"
+    },
+    {
+      "amount": "EUR 7,000, cumulated with the internship bonus (about EUR 450 per month) (as published on the official IMAT mobility grants page).",
+      "country": "France",
+      "deadline": null,
+      "duration": "Final year of the Master's programme (M2).",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Materials science, mechanics, chemistry, earth and planetary sciences",
+      "how_to_apply": "Write directly to the person responsible for the relevant Master's programme, sending CV and transcripts. The Master's programmes concerned are at Sorbonne Université (Master of Chemistry, Master of Mechanics, Master of Fundamental Physics and Applications, Master of Earth and Planetary Sciences and Environment — STePE) and Université Technologique de Compiègne.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Sorbonne Université IMAT Mobility Grants for Master's Students (incoming M2)",
+      "notes": "Offered by the Institut de science des matériaux de l'Alliance Sorbonne Université (IMAT) for incoming mobility in the final year of the Master's programme. Eligible students must be of foreign nationality, must not already hold a French national higher education diploma, and must demonstrate educational achievements equivalent to the French Master 1; each Master's programme applies its own selection criteria. No application deadline is published on the official page, so deadline is null rather than invented. This is a separate scheme from the IMAT Excellence Scholarships (previous entry).",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Curriculum vitae.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Academic transcripts.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://q-d915.dsi.sorbonne-universite.fr/en/mobility-grants-masters"
+      ],
+      "university": "Sorbonne Université",
+      "url": "https://q-d915.dsi.sorbonne-universite.fr/en/mobility-grants-masters"
+    },
+    {
+      "amount": "EUR 1,000 per month for 10 months (September to June), i.e. EUR 10,000 per academic year (2027-2028 call). Non-EU scholarship recipients do not have part of their registration fees reduced to EU level (registration fees were EUR 3,950 for 2026-2027). Cannot be combined with other merit-based scholarships funded by Université Côte d'Azur.",
+      "country": "France",
+      "deadline": "Sunday, 4 April 2027 (2027-2028 call; call launched 22 October 2026; results 18 May 2027; acceptance deadline 21 May 2027).",
+      "duration": "10 months (one academic year, M1 or M2). A scholarship awarded in M1 may be renewed in M2 if results are satisfactory, but a new application demonstrating academic excellence must be submitted.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Mathematics, physics, astrophysics, earth sciences, chemistry, engineering",
+      "how_to_apply": "Submit a single PDF application file by email to eur-spectrum.aap@univ-cotedazur.fr before 4 April 2027, with the exact subject line 'Application for the 2027 Master's Excellence Scholarships Call for Applications'. Apply in parallel to one of the eligible SPECTRUM Master's programmes (Molecular Chemistry; Medicinal & Bioorganic Chemistry — MedBioChem; Fundamental and Applied Mathematics — MFA; General Mathematics for Teaching; Mathematical Engineering; Astrophysics — MAUCA; Waves, Atoms, Matter — OAM; Optics, Photonics, Telecom and Instrumentation — OPTIQ; Geophysics, Geology; Development, Geotechnics, Engineering; Management of hydrotechnological and environmental projects — HydroProtech). Selected applicants are automatically accepted into the Master's degree named in the application but must still complete administrative enrolment.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université Côte d'Azur SPECTRUM Graduate School Master's Excellence Scholarships",
+      "notes": "No age limit and no nationality requirement; any student holding a bachelor's degree equivalent to the French Licence 3 from a French or foreign university and applying to a SPECTRUM Master's degree is eligible for the M1 scholarship, and any student holding a degree equivalent to the French M1 and applying to the second year is eligible for the M2 scholarship (applications from current UniCA Master's students are not accepted for M2). Students in work-study and apprenticeship Master's programmes are not eligible. Scholarship recipients are exempt from the Études en France deadline of 15 December 2026 — they can still apply for the scholarship even without having submitted an Études en France file by that date.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Application form attached as an appendix to the call for applications, duly completed.",
+          "legalisation_or_apostille": null,
+          "name": "Application form",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Curriculum vitae, maximum 2 pages.",
+          "legalisation_or_apostille": null,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Cover letter describing how the choice of degree corresponds to the applicant's personal and professional career goals, and if applicable how the doctoral project matches the research themes of Université Côte d'Azur laboratories.",
+          "legalisation_or_apostille": null,
+          "name": "Cover letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Transcript and rank for each year of the bachelor's degree and possibly of the master's degree, translated into English or French for foreign applicants; for foreign transcripts an explanation of the grading method is appreciated.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Detail of the courses taken in 2026-2027.",
+          "legalisation_or_apostille": null,
+          "name": "Detail of courses taken in 2026-2027",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "One letter of recommendation from the applicant's last department head and one from a professor; sent directly by the recommenders to the same email address with the same subject line, with their contact information.",
+          "legalisation_or_apostille": null,
+          "name": "Recommendation letters",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "The Master's degree and track for which the applicant plans to apply.",
+          "legalisation_or_apostille": null,
+          "name": "Master's degree and track applied for",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Copy of the applicant's passport.",
+          "legalisation_or_apostille": null,
+          "name": "Passport",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Image rights authorisation; optional.",
+          "legalisation_or_apostille": null,
+          "name": "Image rights authorisation (optional)",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://spectrum.univ-cotedazur.fr/call-for-masters-scholarships-2027-28-school-of-science-and-engineering",
+        "https://spectrum.univ-cotedazur.fr/masters-scholarships"
+      ],
+      "university": "Université Côte d'Azur",
+      "url": "https://spectrum.univ-cotedazur.fr/call-for-masters-scholarships-2027-28-school-of-science-and-engineering"
+    },
+    {
+      "amount": "EUR 8,000 per academic year to cover daily expenses, paid in two instalments (50% in the first semester and 50% in the second semester, subject to passing the first semester's exams). Can be combined with other grants up to a maximum of EUR 8,000 for all grants per academic year (if the student holds another grant, the Wings amount cannot exceed EUR 3,000 in that case, as stated in the leaflet). Tuition fees are not covered.",
+      "country": "France",
+      "deadline": null,
+      "duration": "One academic year (M1 or M2), conditionally renewable in M2 if the student passed M1 with an average above 14/20.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Digital sciences: computer science, electronics, MIAGE (IT methods for business management), digital strategy",
+      "how_to_apply": "Apply online to one of the eligible DS4H Master's degrees (Master Informatique, Master Électronique, Master MIAGE, Master Stratégie digitale, SKEMA MSc Digital Business and Artificial Intelligence); explain in the Master application letter why the applicant wishes to receive a Wings scholarship; at the same time fill in the Wings application form (pages 5-6 of the official leaflet) and send it to eur-ds4h.international@univ-cotedazur.fr. The scholarships are awarded by the Master's programme coordinators and are effectively awarded only if the student completes registration for the planned Master's degree.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université Côte d'Azur DS4H WINGS Excellence Scholarships for International Students",
+      "notes": "Open to international students of foreign nationality (non-French; dual nationals with French nationality are not eligible) who are enrolled in a study programme abroad, are under 25 years old at the time of application, live in France during the scholarship year (not for distance courses from abroad), and commit to doing the final Master 2 internship (and possibly the Master 1 internship) in one of the DS4H Graduate School partner laboratories — incompatible with work-study/apprenticeship. No application deadline is published on the official WINGS page or in the official leaflet (last updated May 2026), so deadline is null rather than invented; the scholarship follows the Master's application timetable. The eligible Master's list on the official page also includes the SKEMA MSc in Digital Business and Artificial Intelligence.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Wings scholarship application form (pages 5-6 of the official WINGS leaflet), sent to eur-ds4h.international@univ-cotedazur.fr.",
+          "legalisation_or_apostille": null,
+          "name": "WINGS scholarship application form",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Master application letter explaining why the applicant wishes to receive a Wings scholarship.",
+          "legalisation_or_apostille": null,
+          "name": "Master application letter mentioning the Wings scholarship",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://ds4h.univ-cotedazur.eu/education/masters/wings-excellence-scholarships-program",
+        "https://ds4h.univ-cotedazur.eu/medias/fichier/wings-en-may2026_1779092091838-pdf?ID_FICHE=7077&INLINE=FALSE"
+      ],
+      "university": "Université Côte d'Azur",
+      "url": "https://ds4h.univ-cotedazur.eu/education/masters/wings-excellence-scholarships-program"
+    },
+    {
+      "amount": "Around EUR 800 per month (Q-Master scholarship, as published on the official QMat Apply page).",
+      "country": "France",
+      "deadline": null,
+      "duration": null,
+      "eligibility_for_tunisians": "yes",
+      "fields": "Physics, quantum science, nanomaterials",
+      "how_to_apply": "Apply to the QMat programme (up to 20 Q-Master scholarships at M1 and M2 level for outstanding candidates with a BSc degree or equivalent; classes begin September 2027) AND also apply to a Master's programme: students from countries on the Campus France list (including Tunisia) must go through Campus France (Études en France); other students use Mon Master (M1) or eCandidat (M2). Eligible Master's tracks include Master of Physics (first common year in M1; Astrophysics, Subatomic Physics and Astroparticles, Radiation Physics, Detector, Instrumentation and Imaging, Physics of Quantum and Soft Condensed Matter, Quantum Technologies, Materials and Nanoscience, Cell Physics in M2), Master Sciences et Génie des Matériaux (Ingénierie des matériaux et nanosciences), and Master Optics, Image, Vision, Multimedia (Photonics for nanosciences and life sciences).",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université de Strasbourg QMat Q-Master Scholarships",
+      "notes": "Fellowships are awarded on previous academic performance, overlap of the applicant's interests and goals with QMat themes, and motivation to take part in the QMat programme. Requirements for the Master's programme: Bachelor of Science in Physics or equivalent, proof of English and/or French proficiency, motivation to pursue a Master's and/or PhD in Strasbourg. No application deadline and no duration are published on the official QMat Apply page, so both are null rather than invented. The University of Strasbourg Faculty of Physics and Engineering also lists Eiffel and the ITI QMat/HiFunMAT scholarships as the scholarship opportunities for international students.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://qmat.unistra.fr/admission/apply",
+        "https://qmat.unistra.fr/community/be-part-of-qmat"
+      ],
+      "university": "Université de Strasbourg",
+      "url": "https://qmat.unistra.fr/admission/apply"
+    },
+    {
+      "amount": "EUR 600 per month from September to June (10 months) during the first year of the Master's programme and from September to March (6 months) during the second year; during the M2 internship in a HiFunMat laboratory the student receives an internship remuneration (maximum 6 months). 80% is paid at the start of the academic year after signing a proof of arrival, 20% at the end of the academic year.",
+      "country": "France",
+      "deadline": null,
+      "duration": "First year of the Master's programme: 10 months (September to June); second year: 6 months (September to March), plus up to 6 months of paid internship in a HiFunMat laboratory.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Materials science (hierarchical and functional materials for health, environment and energy)",
+      "how_to_apply": "No separate application procedure is published on the official financial-support page: the Mobil'ITI scholarship supports students admitted to the ITI HiFunMat Master's programme at the University of Strasbourg or in Mulhouse (Alsace — Grand Est region). Check the ITI HiFunMat admissions pages for the current application route and deadline.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université de Strasbourg ITI HiFunMat Mobil'ITI Master Scholarships",
+      "notes": "Offered to recruit high-potential students regardless of geographic origin or financial position, to support living costs in Strasbourg or Mulhouse. No application deadline is published on the official financial-support page, so deadline is null rather than invented. The scholarship must be repaid in full if the Master and ITI HiFunMat programme are not completed.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://hifunmat.unistra.fr/graduate-school/what-is-the-iti-hifunmat-graduate-school/financial-support"
+      ],
+      "university": "Université de Strasbourg",
+      "url": "https://hifunmat.unistra.fr/graduate-school/what-is-the-iti-hifunmat-graduate-school/financial-support"
+    },
+    {
+      "amount": "Between EUR 7,000 and EUR 9,500 per year depending on the candidate's situation: accommodation EUR 700 per month for 10 months (EUR 7,000 in total), plus travel and moving expenses — EUR 500 travel for students from Grand Est / Rhin Supérieur; EUR 1,000 travel (on receipts) + EUR 500 moving for students from a country under 4,000 km away; EUR 2,000 travel (on receipts) + EUR 500 moving for students from a country over 4,000 km away. Tunisia is over 4,000 km from Strasbourg, so the top travel band applies. Registration fees are not covered (EUR 3,950 for non-EU Master's students in 2026-2027, plus EUR 167 for the Graduate programme).",
+      "country": "France",
+      "deadline": null,
+      "duration": "One complete academic year (10 months), renewable under conditions for a maximum of 6 additional months.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Mathematics, interactions and applications",
+      "how_to_apply": "No separate application procedure is published on the official grants page: the Mobil'ITI grant is for Master 1 and Master 2 students who follow both IRMIA++ master tracks and the IRMIA++ graduate programme. Check the ITI IRMIA++ admissions pages for the current application route and deadline.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Université de Strasbourg ITI IRMIA++ Mobil'ITI Master Grants",
+      "notes": "80% of the grant is transferred when the arrival certificate is signed, 20% at the end of the mobility; the grant must be repaid in full if the student does not entirely follow the graduate programme. The Mobil'ITI grant can be combined with need-based grants (bourses sur critères sociaux) but not with the Unistra international mobility support scheme (DRI), Erasmus+ MIC/Mundus/KA103 (except Erasmus+ traineeship KA103), UFA, or other IdEx funding for the same academic year. No application deadline is published on the official page, so deadline is null rather than invented.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://irmiapp.unistra.fr/training/master-grant"
+      ],
+      "university": "Université de Strasbourg",
+      "url": "https://irmiapp.unistra.fr/training/master-grant"
+    },
+    {
+      "amount": "CHF 1,600 per month for the minimum statutory period of the Master's programme (CHF 19,200 for the first year; maximum CHF 16,000 for the second year), plus exemption from standard course registration fees (only CHF 80 semester fees remain payable). The scholarship does not cover the full cost of living in Switzerland.",
+      "country": "Switzerland",
+      "deadline": "1 November (1 November 2026 for academic year 2027/2028; the online application for academic year 2028/2029 opens in September 2027).",
+      "duration": "Minimum statutory period of the Master's programme (three or four semesters).",
+      "eligibility_for_tunisians": "yes",
+      "fields": "all",
+      "how_to_apply": "Register online on the UNIL Master's Scholarship page and upload a single PDF application file by 1 November; have two letters of recommendation sent directly by their authors from professional email addresses to mastergrants@unil.ch by 1 November; pay the non-refundable CHF 200 administrative fee. The scholarship application also serves as the application for the chosen Master's degree, so no separate application to the Admissions Office is needed.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "UNIL Master's Scholarship",
+      "notes": "Open to international students holding a foreign university degree recognised as equivalent to a Swiss bachelor's degree (180 ECTS), with outstanding academic results and minimum C1 level in the language of instruction (French or English). Not open to students already enrolled at UNIL. Excluded programmes: Master from the School of Medicine; Master in Sciences and Practices of Education; Master of Law (except specialisms International and Comparative Law, Legal Theory, and International Tax Law and Policy); Master of Science in Physical Education and Sport Didactics; Master of Science in Health Sciences; Master of Science in Sustainable Management & Technology; Master of Science in Human Taphonomy; all MAS (3rd cycle) programmes. Additional conditions apply for Master in Finance, Psychology, Arts or Nursing. UNIL guarantees accommodation to all scholarship holders through the Student Housing Foundation of Lausanne (FMEL); rent is paid by the student. There is no age limit, but UNIL warns that for applicants from countries subject to visa restrictions a higher age or an already-completed first Master's may make obtaining a visa difficult or impossible, and recommends checking with the Swiss diplomatic representation before applying. The 2027/2028 cycle closed 1 November 2026. Tunisia acceded to the Lisbon Recognition Convention on 2 November 2007 (in force 1 January 2008), so the certified-true-copies postal step for diplomas from non-ratifying states does not apply to Tunisian diplomas; confirm against the Council of Europe list linked on the UNIL page before applying.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Complete and up-to-date CV with photo, included in the single PDF.",
+          "legalisation_or_apostille": false,
+          "name": "CV",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Covering letter of 1 to 2 pages maximum, included in the single PDF.",
+          "legalisation_or_apostille": false,
+          "name": "Cover letter",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of university diploma(s) (if already obtained) and official transcripts for all examinations taken at the university. An authenticated translation is required only if these documents are not in French, German, English or Italian.",
+          "legalisation_or_apostille": false,
+          "name": "University degree and transcripts",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the description of the programme for the last semester, or last year, of the bachelor's degree, if the bachelor's degree has not yet been obtained.",
+          "legalisation_or_apostille": false,
+          "name": "Description of the final semester/year of the bachelor's programme (if degree not yet obtained)",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the official language certificate for the language in which the Master at UNIL is taught, if required (minimum C1). Check the programme page and the FAQ for the required level and certificate.",
+          "legalisation_or_apostille": false,
+          "name": "Language certificate",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the secondary school leaving diploma (high school diploma). An authenticated translation is required only if the diploma is not in French, German, English or Italian.",
+          "legalisation_or_apostille": false,
+          "name": "School leaving certificates",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of passport, included in the single PDF.",
+          "legalisation_or_apostille": false,
+          "name": "Passport",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of proof of payment of the CHF 200 administrative fee (non-refundable). Payment to Université de Lausanne, IBAN CH17 0900 0000 1001 3575 3, SWIFT/BIC POFICHBEXXX, reason: Master's Scholarship - first and last name.",
+          "legalisation_or_apostille": false,
+          "name": "Proof of payment of the CHF 200 administrative fee",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Two letters of recommendation from teachers familiar with the applicant's studies or from an employer, sent directly by the author from a professional (not private) email address to mastergrants@unil.ch, mentioning the candidate's full name. Only letters sent after online registration are considered.",
+          "legalisation_or_apostille": false,
+          "name": "Recommendation letters",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://www.unil.ch/unil/en/home/menuinst/etudier/mobilite-et-echange/etudiantes-et-etudiants-internationaux/etudiantes-internationaux-reguliers/bourse-de-master.html",
+        "https://www.unil.ch/files/live/sites/unil/files/04-etudier/0405-mobilite-echange/General%20conditions%20of%20the%20Master's%20Scholarship.pdf"
+      ],
+      "university": "University of Lausanne",
+      "url": "https://www.unil.ch/unil/en/home/menuinst/etudier/mobilite-et-echange/etudiantes-et-etudiants-internationaux/etudiantes-internationaux-reguliers/bourse-de-master.html"
+    },
+    {
+      "amount": "CHF 4,000 for the first year of the Master's programme, paid as a tuition-fee waiver (for students paying CHF 4,000 per semester it covers the spring semester fee; for students paying CHF 2,000 per semester it covers both semester fees). The scholarship cannot be converted into cash and cannot be combined with other scholarships or study contributions awarded through USI (except mobility grants).",
+      "country": "Switzerland",
+      "deadline": "31 July 2026 for academic year 2026/2027 (outcome notified by 17 August 2026). The call for academic year 2027/2028 had not been published at the time of checking.",
+      "duration": "One academic year (first year of the Master's programme).",
+      "eligibility_for_tunisians": "yes",
+      "fields": "Biomedical Sciences (except Master of Medicine), Communication, Culture and Society (except Master in European Studies in Investor Relations and Financial Communication), Economics, Informatics",
+      "how_to_apply": "First be admitted to the first year of an eligible USI Master's programme starting in September. Apply online through the form whose link is provided with the letter of admission to the Master's programme; submit by 31 July.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "USI Scholarships for First-Year Master's Students with Legal Residence Abroad at High-School Graduation (Fondazione per le Facoltà di Lugano)",
+      "notes": "Awarded by the Fondazione per le Facoltà di Lugano dell'Università della Svizzera italiana. Eligibility requires: admission to the first year of an eligible Master's programme; legal residence abroad at the time of obtaining the university entrance qualification (high school diploma or equivalent); and having obtained the Bachelor's degree by 31 July 2026 with a cumulative grade point average corresponding to at least 80% of the highest possible grade at the former university. Applicants who already hold a Master's degree are considered only if sufficient scholarships remain. The official call document (PDF) states 30 scholarships of CHF 4,000 each for 2026/27, while the USI grants listing page states 10 scholarships; the call document figure is used here and the discrepancy should be confirmed with USI. The 80% CGPA threshold is strict: a Tunisian licence average of 12.92/20 (about 65%) would not meet it. The 2026/27 call has closed; the 2027/28 call had not been published at the time of checking. USI also lists Leonardo Foundation Scholarships for International Students (Lugano Campus), deadline 31 October 2026, but the official listing publishes no fixed amount for that award, so it is not given a separate entry here.",
+      "provider": "foundation",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.usi.ch/en/grants/34293",
+        "https://www.usi.ch/sites/default/files/storage/attachments/scholarship/borse-studio-borse-ffl-master_tutti-primo-anno-domicilio-maturita-allestero-bando-en-420-en.pdf"
+      ],
+      "university": "Università della Svizzera italiana",
+      "url": "https://www.usi.ch/en/grants/34293"
+    },
+    {
+      "amount": "Excellence Scholarship: CHF 7,000 (10 awards) or CHF 5,000 (20 awards). Regional Scholarship: CHF 8,250 each. The Regional Scholarship is not cumulable with the Excellence Scholarship.",
+      "country": "Switzerland",
+      "deadline": null,
+      "duration": null,
+      "eligibility_for_tunisians": "yes",
+      "fields": "Law (LL.M. programmes)",
+      "how_to_apply": "First apply to one of the Fribourg Law LL.M. programmes, then complete the scholarship application form linked on the programme page.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "Fribourg Law LL.M. Scholarships (Excellence and Regional Scholarship Programmes)",
+      "notes": "Excellence Scholarships are available to all LL.M. candidates and are awarded on demonstrated academic excellence (bachelor's and master's results) and motivation shown in a letter of intent. Regional Scholarships are for applicants who are nationals of and reside in developing countries, least developed countries, or countries in transition, under criteria set by the United Nations; Tunisia is a developing country under those criteria, but the downloadable list of qualifying countries on the official page should be checked before relying on this. No application deadline and no document list are published on the official programme page, so both are left null rather than invented; the number of grants is limited. Only relevant to law graduates applying to an LL.M. at Fribourg, not to general Master's applicants.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.unifr.ch/ius/llm/en/programs/llm-emba.html"
+      ],
+      "university": "University of Fribourg",
+      "url": "https://www.unifr.ch/ius/llm/en/programs/llm-emba.html"
+    },
+    {
+      "amount": "Full exemption from tuition fees for the entire period of study, plus a 10% discount on the accommodation fee in the university's dormitories (programme running 2025-2030; no monthly cash stipend is part of this scholarship).",
+      "country": "Romania",
+      "deadline": null,
+      "duration": "Entire period of study, provided the student complies with the methodology and the obligations in the Study Contract.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "all (programmes offered by POLITEHNICA Bucharest — engineering, science and technology)",
+      "how_to_apply": "Submit the complete application file electronically through the Apply platform (https://apply.upb.ro); mobility students (one semester, one academic year or international transfer) apply through the POLI Mobility platform (https://mobility.upb.ro). Files are ranked by a competition committee on the Annex I evaluation grid; results are notified by email. A recommendation/nomination by the diplomatic mission or the relevant ministry (Education / Foreign Affairs) of the candidate's home country is an eliminatory criterion.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master",
+        "doctorate"
+      ],
+      "name": "POLITEHNICA Bucharest — Excellence Scholarship for non-EU students",
+      "notes": "Maximum 500 scholarships over 2025-2030; the annual number is set by the university's Board of Directors. Eligibility: non-EU / non-EEA / non-Swiss citizen; average of at least 8/10 (or 'Good') in the baccalaureate exam or equivalent, and at least 8/10 average in previous university studies; relevant high-school subjects for the chosen field; outstanding educational achievements (competitions, Olympiads) and extracurricular/volunteering activity; not older than 35 on 31 December of the nomination year; never benefited from a Romanian state scholarship for the same study cycle; no Romanian citizenship, no protection status in Romania, not diplomatic staff/family. The university's Executive Office selects the eligible countries each year on the basis of recruitment data — Tunisia being among the selected countries for a given year is NOT confirmed on the official page, so a Tunisian candidate must check with the university / the Tunisian embassy channel. No application deadline is stated in the official methodology — applications follow the admission competition calendar on apply.upb.ro, so the deadline is set to null here rather than invented.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Letter of nomination of the candidate from the recommending institution (diplomatic mission, relevant ministry or affiliated institution) — eliminatory criterion.",
+          "legalisation_or_apostille": null,
+          "name": "Nomination letter",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Documents required by the Methodology for admission of foreign citizens from non-EU states (diplomas, transcripts, passport, etc., as applicable to the study cycle).",
+          "legalisation_or_apostille": null,
+          "name": "Admission documents (per non-EU admission methodology)",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Letter of intent from the candidate, using Annex II of the methodology.",
+          "legalisation_or_apostille": false,
+          "name": "Letter of intent",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Certificates proving outstanding educational performance and involvement in extracurricular and volunteering activities.",
+          "legalisation_or_apostille": null,
+          "name": "Certificates of outstanding performance and extracurricular/volunteering activity",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Letters of recommendation.",
+          "legalisation_or_apostille": false,
+          "name": "Recommendation letters",
+          "translation_required": true
+        },
+        {
+          "applies_to": "all",
+          "details": "Curriculum Vitae in English or French. All documents in the file must be in French or English.",
+          "legalisation_or_apostille": false,
+          "name": "CV",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://international.upb.ro/assets/docs/2026/Regulation_POLITEHNICA_Bucharest_Excellence_Scholarship_en_2026.pdf",
+        "https://apply.upb.ro"
+      ],
+      "university": "National University of Science and Technology POLITEHNICA Bucharest",
+      "url": "https://international.upb.ro/assets/docs/2026/Regulation_POLITEHNICA_Bucharest_Excellence_Scholarship_en_2026.pdf"
+    },
+    {
+      "amount": "Monthly research allowance of EUR 1,000 (calculated pro rata to the days actually spent at the host institution), an international return ticket booked and paid by the AUF, domestic transport to the host city where needed, and health, accident and repatriation insurance. Visa costs are not covered (2026-2027 edition).",
+      "country": "Romania",
+      "deadline": "15 December 2026, 23:59 Bucharest time (GMT+2), for the 2026-2027 edition — now closed. The 2027-2028 call had not been published as of 18 December 2026.",
+      "duration": "3 months, fixed between 1 May and 31 July 2027 (no other dates allowed).",
+      "eligibility_for_tunisians": "yes",
+      "fields": "sciences and technology; humanities and social sciences; arts, letters and foreign languages; architecture and landscape/urban planning",
+      "how_to_apply": "Two mandatory steps, all documents in French: (1) obtain an attestation d'accueil (host acceptance certificate) from one of the 35 Romanian partner higher education institutions in the programme, choosing a research topic from the published list; (2) submit the application exclusively online via the AUF dedicated platform, selecting the doctoral or postdoctoral form, by the deadline. Contact: bourses-ei@auf.org.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "doctorate"
+      ],
+      "name": "Eugen Ionescu Doctoral and Postdoctoral Research Fellowships (AUF / Government of Romania)",
+      "notes": "Created by the Government of Romania (Government Decision 476/2007) following the 11th Francophonie Summit in Bucharest (2006); funded by the Romanian Ministry of Foreign Affairs and coordinated by the Agence Universitaire de la Francophonie (AUF). At least 40 fellowships for 2026-2027 across 35 host institutions and 104 positions. Eligibility: PhD students and teacher-researchers affiliated with an AUF member higher education institution in an OIF member or observer state/government (Tunisia is an OIF member) or in Algeria; French at B2 level minimum; never held the same Eugen Ionescu fellowship before. Doctoral track: regularly enrolled in a PhD at an eligible AUF member institution in 2026-2027. Postdoctoral track: teacher/researcher at an eligible AUF member institution in 2026-2027 with a doctorate obtained after 1 January 2022. This is a research mobility fellowship, NOT a full-degree scholarship: it does not fund licence or master studies, and it requires enrolment in a PhD (or a recent doctorate) at an AUF member institution — a Tunisian licence/master holder not enrolled in a doctorate does not qualify.",
+      "provider": "government",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Attestation d'accueil (host acceptance certificate) issued by one of the Romanian partner institutions in the programme, obtained before applying to the AUF.",
+          "legalisation_or_apostille": false,
+          "name": "Host institution acceptance certificate (attestation d'accueil)",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Research project, using the AUF template. The whole file must be written in French.",
+          "legalisation_or_apostille": false,
+          "name": "Research proposal",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Fiche signalétique (identity/information sheet), using the AUF template.",
+          "legalisation_or_apostille": false,
+          "name": "Fiche signalétique (AUF template)",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Attestation d'accord de l'établissement d'origine (agreement certificate of the home institution), using the AUF template.",
+          "legalisation_or_apostille": false,
+          "name": "Home institution agreement certificate (AUF template)",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://www.auf.org/bourses-de-recherche-doctorale-et-postdoctorale-eugen-ionescu-2026-2027/",
+        "https://appels-propositions.auf.org/files/408/appel-a-candidatures-bourses-de-recherche-postdoctorale-eugen-ionescu/435/5. Règlement pour les bourses de postdoctorat 2026-2027.pdf"
+      ],
+      "university": null,
+      "url": "https://www.auf.org/bourses-de-recherche-doctorale-et-postdoctorale-eugen-ionescu-2026-2027/"
+    },
+    {
+      "amount": "Tuition fee waiver and/or full exemption of dormitory costs and/or a monthly grant of EUR 65 per month, from university funds (per the UVT admission FAQ on special scholarships for citizens from low-income countries). The WUT scholarship call page does not state a single fixed package — the exact combination is decided per candidate, so confirm at application.",
+      "country": "Romania",
+      "deadline": "20 January 2026 – 1 August 2026 for the 2026-2027 academic year (undergraduate, master and Romanian language preparatory year). Dates for the 2027-2028 academic year were not published as of 18 December 2026.",
+      "duration": null,
+      "eligibility_for_tunisians": "yes",
+      "fields": "all",
+      "how_to_apply": "Submit the application file for a Letter of Acceptance to Studies in Romania with the status of 'WUT scholarship holder' through the online platform for citizens from non-EU countries (admiterenonue.uvt.ro).",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master"
+      ],
+      "name": "West University of Timișoara — WUT Scholarship for non-EU (third-country) nationals",
+      "notes": "Entry scholarship for citizens of non-EU countries with outstanding academic achievements; a minimum admission grade of 8.00 is required. The UVT admission FAQ separately describes special scholarships for citizens from low-income countries offering the tuition waiver / dormitory exemption / EUR 65 per month grant — the WUT scholarship is UVT's named scheme for third-country nationals and the benefit package is described there. Duration of the award is not stated on the official page and is set to null rather than invented. The Romanian language preparatory year is also listed in the WUT scholarship application period. Do not confuse with the Romanian Government MFA scholarships, which UVT also lists on the same page.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Letter of motivation, written in English, French, Spanish or Romanian.",
+          "legalisation_or_apostille": false,
+          "name": "Motivation letter",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Curriculum Vitae written in English, French or Spanish, emphasising academic/professional experience.",
+          "legalisation_or_apostille": false,
+          "name": "CV",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Letter of recommendation written in English, French or Spanish, from a teacher specialised in the field of studies the candidate intends to apply for at WUT, stating the reasons recommending the candidate for the WUT Scholarship.",
+          "legalisation_or_apostille": false,
+          "name": "Recommendation letter",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Study and identification documents as required for non-EU admission (diplomas, transcripts, passport, etc. — listed in the admission section of the same page).",
+          "legalisation_or_apostille": null,
+          "name": "Study and identification documents (per non-EU admission)",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "http://ri.uvt.ro/en/foreign-students-eu-third-countries-copy/#scrollup",
+        "https://admission.uvt.ro/guide-faq/"
+      ],
+      "university": "West University of Timișoara",
+      "url": "http://ri.uvt.ro/en/foreign-students-eu-third-countries-copy/#scrollup"
+    },
+    {
+      "amount": "1,000 RON per month for 9 months; 4 scholarships awarded every academic year, paid from UPT's own revenues (directive in force from the 2024-2025 academic year onwards).",
+      "country": "Romania",
+      "deadline": "21–25 September 2026 for the 2026-2027 academic year (file analysis 28–29 September 2026, results 30 September 2026, per UPT's official announcement). The selection calendar for 2027-2028 is published annually in the first month of the academic year and was not yet published as of 18 December 2026.",
+      "duration": "9 months, paid monthly after the results are published.",
+      "eligibility_for_tunisians": "yes",
+      "fields": "all (programmes offered by Politehnica University of Timișoara)",
+      "how_to_apply": "Apply exclusively through the dedicated form/platform published by UPT for its students (https://international.upt.ro/en/scholarship-for-non-eu-students/); applications are submitted yearly and the platform opens at the appropriate time according to the admission calendar.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master"
+      ],
+      "name": "Politehnica University of Timișoara — Scholarship for full-degree non-EU students",
+      "notes": "This is support for students ALREADY enrolled at UPT, not an entry scholarship: applicants must be full-degree non-EU students with CPV funding (self-funded, tuition paid in foreign currency), enrolled in the 2nd, 3rd, 4th, 5th or 6th year of bachelor studies or the 2nd year of master studies, having passed all their exams, and not 're-enrolled' or 're-enrolled with transfer'. Excluded: first-year bachelor/master students, students in the Romanian language preparatory year, and PhD students. Do not confuse with the Romanian Government MFA scholarships, which UPT lists on the same page.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Application form (dedicated UPT form).",
+          "legalisation_or_apostille": false,
+          "name": "Application form",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of birth certificate.",
+          "legalisation_or_apostille": null,
+          "name": "Birth certificate",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of baccalaureate diploma or equivalent.",
+          "legalisation_or_apostille": null,
+          "name": "Secondary school diploma (baccalaureate)",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Transcript of records for the baccalaureate, or equivalent.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "licence",
+          "details": "Partial up-to-date transcript of records for the bachelor's programme.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Bachelor's degree or certificate of completion of studies, and partial up-to-date transcript of records for the master's programme.",
+          "legalisation_or_apostille": null,
+          "name": "Bachelor degree and transcripts",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of passport.",
+          "legalisation_or_apostille": false,
+          "name": "Passport",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of marriage certificate (optional).",
+          "legalisation_or_apostille": null,
+          "name": "Marriage certificate (copy, optional)",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Resume.",
+          "legalisation_or_apostille": false,
+          "name": "CV",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "GDPR declaration.",
+          "legalisation_or_apostille": false,
+          "name": "GDPR declaration",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Bank account details (IBAN code of an account in RON).",
+          "legalisation_or_apostille": false,
+          "name": "Bank account details (RON IBAN)",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "https://international.upt.ro/en/international-students/students-from-countries-outside-the-eu-eea-or-the-swiss-confederation/2026-2027/scholarships/",
+        "https://apply.upt.ro/contents/content/2-scholarships"
+      ],
+      "university": "Politehnica University of Timișoara",
+      "url": "https://international.upt.ro/en/international-students/students-from-countries-outside-the-eu-eea-or-the-swiss-confederation/2026-2027/scholarships/"
+    },
+    {
+      "amount": null,
+      "country": "Romania",
+      "deadline": "Files to be sent to the host university by 6 November 2026 for the 2026-2027 academic year (UVT: international@e-uvt.ro); the university sends its nominal list (maximum 5 files) to the Ministry of Education (D.G.R.IA.E.) by 30 November of the academic year. The 2027-2028 deadline was not published as of 18 December 2026.",
+      "duration": null,
+      "eligibility_for_tunisians": "yes",
+      "fields": "all",
+      "how_to_apply": "Send the application file to the international office of the Romanian state university where the student is enrolled; the university nominates at most 5 candidates and forwards their files to the Ministry of Education. Awarded under Order no. 3236/2017 on the admission of foreign citizens on tuition-free places with scholarships in accredited state higher education institutions.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master",
+        "doctorate"
+      ],
+      "name": "Romanian Ministry of Education scholarships for foreign citizens with exceptional academic results (Order 3236/2017)",
+      "notes": "National programme distinct from the MFA Romanian Government Scholarships (already in the main file). It is for foreign citizens ALREADY studying in Romania, not an entry scholarship: foreign students (except those in their final year) who have completed at least one year of studies (outside the preparatory year) at a state-accredited Romanian higher education institution with a minimum average of 7.00, or foreign graduates of state universities with an overall average of at least 7.00, may apply for the continuance of bachelor, master or postgraduate studies. The monthly scholarship amount is not published on the UVT official page and is set to null rather than invented; the duration is likewise not stated. Verified from the West University of Timișoara official page, which administers its own nominations under this order.",
+      "provider": "government",
+      "required_documents": [
+        {
+          "applies_to": "licence",
+          "details": "School transcript for each year of study (except the preparatory year), for applicants requesting the continuance of bachelor studies.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "Copy of the bachelor diploma and diploma supplement (transcript), or a certificate indicating the school situation for all years of study and the results of the bachelor exam, for applicants requesting the continuance of master or postgraduate studies.",
+          "legalisation_or_apostille": null,
+          "name": "Bachelor diploma",
+          "translation_required": null
+        },
+        {
+          "applies_to": "doctorate",
+          "details": "Curriculum Vitae, list of scientific works, publications, reports, and recommendations from at least two professors or specialists in the field — for applicants to postgraduate university studies.",
+          "legalisation_or_apostille": false,
+          "name": "CV",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Legalised copy of the birth certificate.",
+          "legalisation_or_apostille": true,
+          "name": "Birth certificate",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of passport.",
+          "legalisation_or_apostille": false,
+          "name": "Passport",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the residence permit in Romania.",
+          "legalisation_or_apostille": false,
+          "name": "Residence permit in Romania (copy)",
+          "translation_required": false
+        }
+      ],
+      "source_urls": [
+        "http://ri.uvt.ro/en/foreign-students-eu-third-countries-copy/#scrollup"
+      ],
+      "university": null,
+      "url": "http://ri.uvt.ro/en/foreign-students-eu-third-countries-copy/#scrollup"
+    },
+    {
+      "amount": "25% of the total master's tuition fee; up to an additional 25% (50% in total) for documented serious economic hardship (2025/26 bases, March 2025).",
+      "country": "Spain",
+      "deadline": "No single deadline: applications must be submitted before the master's programme starts, by the deadline published for each call on the UPF-BSM website (2025/26 bases, March 2025). 2027/28 call dates were not published on the official bases page at the time of checking.",
+      "duration": "One master's programme (tuition discount applied to the programme's tuition).",
+      "eligibility_for_tunisians": "yes: open to applicants of any nationality — the bases contain no nationality restriction and expressly address foreign degree holders. Requires admission to a UPF-BSM master's degree of 60 ECTS or more and a bachelor's weighted average of at least 8 out of 10 (Spanish scale) or GPA 3.0 out of 4.0.",
+      "fields": "all (master's programmes of 60 ECTS or more at UPF Barcelona School of Management, except the exclusions listed in the bases)",
+      "how_to_apply": "Apply for admission to a UPF-BSM master's degree; express interest in the Merit Based Scholarship through the eSecretaria platform and upload the required documents before the programme starts. Admission to the programme is required to receive the award if granted.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "UPF Barcelona School of Management Merit-Based (Talent) Scholarships",
+      "notes": "Exclusions in the bases: the Official Master's Degree in Law and Procurement (and joint programmes with it), programmes whose enrolment process is external to UPF-BSM, postgraduate programmes taken as independent modules, Master of Science programmes except the Master of Science in Sustainability Management, the Master in Human Assisted Reproduction Techniques, and mobility/exchange programmes where the student does not enrol for all ECTS. The scholarship cannot be applied to recognised credits, previously failed credits, or credits from a previous degree. Not cumulative with other UPF-BSM scholarships or discounts (compatible only with Spanish large-family bonuses); compatible with scholarships from organisations outside UPF-BSM unless those state otherwise. One grant per master's degree; the Scholarship Committee's decisions are final. The award is a tuition discount only — it does not cover travel, accommodation or insurance.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Motivation letter stating the reasons for opting for the Merit Based Scholarship.",
+          "legalisation_or_apostille": false,
+          "name": "Motivation letter",
+          "translation_required": false
+        },
+        {
+          "applies_to": "master",
+          "details": "List or letter of merits — notable and verifiable aspects differentiating the candidacy, with contact information that can be consulted to verify them where appropriate.",
+          "legalisation_or_apostille": false,
+          "name": "List or letter of merits",
+          "translation_required": false
+        },
+        {
+          "applies_to": "master",
+          "details": "For foreign degrees: certificate of grades including the final weighted average grade and the average passing grade, plus the equivalence generated through the Spanish Ministry's grade-average equivalence service (Equivalencia de notas medias de estudios universitarios realizados en centros extranjeros). Files without the final weighted average or the minimum passing grade are not accepted.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": true
+        },
+        {
+          "applies_to": "master",
+          "details": "Only if requesting the additional 25% for economic hardship: official documentation proving the economic situation — e.g. summary of the last income tax return (or, where no income tax is declared, an official document proving the candidate studies and does not work), last pay slip / business income certificate, self-employment registration declaration, or official unemployment certificate, as applicable to the candidate's situation.",
+          "legalisation_or_apostille": null,
+          "name": "Proof of economic situation (only for the hardship top-up)",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.bsm.upf.edu/documents/2025-merit-base-scholarships-en.pdf",
+        "https://www.bsm.upf.edu/en/external-financial-aid"
+      ],
+      "university": "Pompeu Fabra University — UPF Barcelona School of Management (UPF-BSM)",
+      "url": "https://www.bsm.upf.edu/documents/2025-merit-base-scholarships-en.pdf"
+    },
+    {
+      "amount": "Refund of 100% of the first-enrolment public prices (national rate set by the Community of Madrid) for the 2026/27 official master's, up to 60 ECTS — about EUR 2,701 for most programmes in 2026/27; the non-EU surcharge is NOT covered. 45 scholarships in 2026/27.",
+      "country": "Spain",
+      "deadline": "25 March to 15 September 2026 (2026/27 call, closed). No 2027/28 call had been published at the time of checking.",
+      "duration": "One academic year (first enrolment in the master's, up to 60 ECTS).",
+      "eligibility_for_tunisians": "yes, with conditions: must be newly enrolled in a UAM official master's in 2026/27 and have paid the enrolment before applying; bachelor's average at least 8.70 out of 10 (7.30 out of 10 for engineering and architecture). No nationality condition appears in the published call summary. Note the refund covers only the national-rate public price, so a non-EU student paying the higher non-resident price recovers only part of the fee (about EUR 2,701 of about EUR 5,044 for most 60-ECTS programmes in 2026/27).",
+      "fields": "all (official master's degrees at UAM, across all 5 branches of knowledge)",
+      "how_to_apply": "Enrol and pay for a new-entry place on a UAM official master's, then apply through the UAM electronic office (sede electrónica) within the call window, with the official academic certificate and, for foreign degrees, the Spanish average-mark equivalence declaration from the Ministry of Science, Innovation and Universities.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "UAM Excellence Scholarships for Official Master's Degrees (Becas de Excelencia para Estudios de Máster Oficial)",
+      "notes": "The 45 scholarships are distributed by branch of knowledge: Arts and Humanities 8, Sciences 9, Health Sciences 5, Social and Legal Sciences 18, Engineering and Architecture 5. Incompatible with any other UAM-funded master's tuition aid and with any other scholarship funding the same enrolment. Secondary guides report an extra condition for foreign graduates (home university ranked in the QS top 150 by subject, or top 250 in engineering and technology) — this was NOT in the official page text read in this run, so it is not asserted here; check the downloadable call text before applying. The full document list is in the downloadable call (convocatoria) on the official page.",
+      "provider": "university",
+      "required_documents": [
+        {
+          "applies_to": "master",
+          "details": "Official academic certificate (bachelor's academic record) showing the average grade on the 0–10 scale.",
+          "legalisation_or_apostille": null,
+          "name": "Official academic certificate",
+          "translation_required": null
+        },
+        {
+          "applies_to": "master",
+          "details": "For foreign degrees: the Spanish average-mark equivalence declaration (declaración de equivalencia de nota media) issued by the Ministry of Science, Innovation and Universities.",
+          "legalisation_or_apostille": null,
+          "name": "Spanish average-mark equivalence declaration (foreign degrees)",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.uam.es/uam/estudios/beca-ayuda/uam-propias/becas-excelencia-master-26-27",
+        "https://www.uam.es/uam/estudios/becas-ayudas"
+      ],
+      "university": "Autonomous University of Madrid (Universidad Autónoma de Madrid)",
+      "url": "https://www.uam.es/uam/estudios/beca-ayuda/uam-propias/becas-excelencia-master-26-27"
+    },
+    {
+      "amount": "EUR 413.07 per month (2026/27 call annex, e.g. Faculty of Physics grants), for 15 hours per week of collaboration; some grants may also fund the enrolment fee of certain master's degrees depending on the centre or research group's budget.",
+      "country": "Spain",
+      "deadline": "1st call 2026/27: 12 to 26 June 2026; 2nd (extraordinary) call: 29 October to 27 November 2026 (both closed). 2027/28 dates were not published at the time of checking.",
+      "duration": "1 October 2026 to 30 June 2027 (2026/27 call).",
+      "eligibility_for_tunisians": "yes, with conditions: must be enrolled full-time in the UB official master's linked to the grant at the time of acceptance, and collaborate in the assigned research group (including a supervised project / final master's project). The published call bases state no nationality condition.",
+      "fields": "all (official master's degrees linked to a participating UB research group)",
+      "how_to_apply": "Apply online (telematic application) via the UB electronic office (Seu electrònica) within the call window, for a specific collaboration grant linked to a master's degree and research group.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master"
+      ],
+      "name": "UB Master+UB Collaboration Grants (Beques de col·laboració del Programa Màster+UB)",
+      "notes": "17 grants in the 1st call 2026/27 and 23 in the 2nd extraordinary call (October 2026). Payment is subject to IRPF withholding and the employee Social Security contribution, and is proportional to the period actually worked. This is a work-based collaboration grant for students already enrolled in a UB master's, not a pre-arrival scholarship — a student should apply after securing a UB master's place. The full per-grant requirements and document list are in the call annexes on the UB electronic office and were not reproduced here.",
+      "provider": "university",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.ub.edu/beques/col.laboracio/Beca%20master%20UB/master_convocatoria.html",
+        "https://seu.ub.edu/ajutsPublic/showPublicacion/984527",
+        "https://web.ub.edu/ca/web/estudiants/w/beques-master-plus"
+      ],
+      "university": "University of Barcelona (Universitat de Barcelona)",
+      "url": "https://www.ub.edu/beques/col.laboracio/Beca%20master%20UB/master_convocatoria.html"
+    },
+    {
+      "amount": "EUR 1,000 one-off per student, for study costs (2026/27 call; more than 9,000 grants across Spain).",
+      "country": "Spain",
+      "deadline": "21 April to 7 October 2026 at 23:59 (GMT+2) (2026/27 call, closed). 2027/28 dates were not published at the time of checking.",
+      "duration": "One-off payment for the academic year.",
+      "eligibility_for_tunisians": "yes, with conditions: must be enrolled at a participating Spanish university in an official bachelor's, master's, postgraduate or higher vocational programme for the academic year, and living in Spain; no need to be a Banco Santander customer. Each participating university sets its own selection criteria (some require a minimum grade average).",
+      "fields": "all",
+      "how_to_apply": "Register on the Santander Open Academy platform, find the Ayuda Económica call, select your university, complete the form with academic details and submit before the deadline. At some universities a second submission on the university's own electronic office is also required — check your university's own call.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master"
+      ],
+      "name": "Santander Ayuda Económica (Becas Santander — Ayuda Económica)",
+      "notes": "Compatible with the Spanish Ministry general grant and other public or private aid. The university itself selects recipients by its own criteria. The EUR 1,000 amount and the 21 April–7 October 2026 window are confirmed by Banco Santander's own official announcement and the Rey Juan Carlos University official scholarships page; the full document list was not extracted from an official page in this run. At the University of Salamanca the 2026/27 call offered 600 grants of EUR 1,000 (secondary summary of the official USAL call — the USAL call page itself returned 404 in this run, so that university-specific figure is not asserted here).",
+      "provider": "foundation",
+      "required_documents": [],
+      "source_urls": [
+        "https://en.urjc.es/estudiar-en-la-urjc/admision/929-becas-ayudas-y-premios",
+        "https://www.instagram.com/reel/DbDQtaDtGT-/"
+      ],
+      "university": null,
+      "url": "http://www.santanderopenacademy.com/"
+    },
+    {
+      "amount": null,
+      "country": "Spain",
+      "deadline": null,
+      "duration": "One-off payment.",
+      "eligibility_for_tunisians": "conditions: enrolled in official studies at a university in the Community of Madrid (or an affiliated centre based in the region, or a higher arts programme). Secondary summaries report no nationality condition and grade thresholds (new entrants: admission grade at least 12.9 out of 14; enrolled students: average at least 8.35 in engineering and architecture, 8.85 in medicine and double degrees, or 9.2 in other degrees, with all credits passed at the first sitting) — these thresholds were NOT confirmed on the official page in this run; verify them in the next call.",
+      "fields": "all",
+      "how_to_apply": "Apply through the Community of Madrid electronic office (sede electrónica) within the published window, with an electronic ID card or recognised electronic certificate, or in person.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master"
+      ],
+      "name": "Community of Madrid Excellence Scholarships (Becas de Excelencia de la Comunidad de Madrid)",
+      "notes": "The official procedure page confirms the programme exists and that the deadline for the current application has ended, but it does not state the amount, the grade thresholds or the next dates, so amount and deadline are left null here. Secondary guides consistently report EUR 2,100 per beneficiary, paid once (3,215 awards in 2024/25; more than 3,000 awards funded for 2026/27 with a budget above EUR 6.4 million) and a 2026/27 call announced 21 October 2026 but not yet published by late November 2026 — none of this was confirmed on the official page in this run. Do NOT confuse this with the Comunidad de Madrid hardship aid (Fondo Social / Convenio, e.g. UC3M, UCM and UAM calls), which explicitly excludes non-EU students on a student stay permit (estancia) — non-EU students must hold resident status for that aid, so it is not included here for newly arriving Tunisian students.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://sede.comunidad.madrid/en/ayudas-becas-subvenciones/becas-excelencia-3/tramitar"
+      ],
+      "university": null,
+      "url": "https://sede.comunidad.madrid/en/ayudas-becas-subvenciones/becas-excelencia-3/tramitar"
+    },
+    {
+      "amount": null,
+      "country": "Multiple",
+      "deadline": "Online registration on best.rnu.tn by 18 December 2026; paper dossier to be deposited at the university presidency registry by 21 December 2026 — academic year 2027-2028.",
+      "duration": null,
+      "eligibility_for_tunisians": "yes — Tunisian students nominated by their home institution: students in the 3rd year of a licence or of an engineering cycle in 2026-2027 (engineering diploma holders also concerned), average of years of study at least 12.5/20 for scientific and technical fields (11.5/20 for humanities and social science fields in the Canada list), regular study path with no repeated or interrupted year since the baccalaureate, age at most 24 on 1 September 2027 for licence holders and 26 for engineering diploma holders. Priority national fields (see the circular annexes).",
+      "fields": "all",
+      "how_to_apply": "The home institution nominates the top students and sends the list to the university presidency (by 17 November 2026 for the 2027-2028 call). The nominated student then registers online on best.rnu.tn by 18 December 2026 and deposits the paper dossier at the registry (bureau d'ordre) of the university presidency by 21 December 2026. The university presidency ranks the dossiers and forwards them to the General Directorate of Student Affairs by 8 January 2027; final selection on 3 February 2027, candidates informed on 5 February 2027. For Canada, the candidate must also apply for pre-enrolment for autumn 2027 or winter 2028 and contact the Tunisian University Mission in North America (MUTAN) in Montreal.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master",
+        "doctorate"
+      ],
+      "name": "MESRS National Master and Doctorate Scholarships Abroad (Bourses nationales de master et de doctorat à l'étranger)",
+      "notes": "Tunisian Ministry of Higher Education and Scientific Research (MESRS) national programme, run through the General Directorate of Student Affairs and the best.rnu.tn platform, for study in EU countries and Canada. Destinations therefore include France, Germany, Italy, Spain, Portugal and Romania from the 7-country scope, plus Canada (outside that scope). Amount: null — the 2027-2028 circular, as summarised in the sources checked, does not state the funding amount. For reference only, and not confirmed as the amount for this call: in the 2026-2027 round the Canada component was 1,000 CAD per month plus tuition fees, compulsory health insurance, an 800 CAD supplies allowance per academic year, thesis printing up to 800 CAD, visa/CAQ/study-permit fees and return travel; EU destinations fall under the separate bourse spécifique regime (EUR 1,000/month, see the separate entry). Duration: null — not stated in the sources checked. Required documents: the full list is in the circular annexes on best.rnu.tn and was not fully reproduced in the sources checked; only the items below were verified. The average threshold in one summary was printed as 'at most 11.5/20' — that is a misprint; the threshold is at least 12.5/20 (11.5/20 for humanities and social sciences), as in the 2026-2027 circular.",
+      "provider": "government",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Transcripts of all years of study (relevés de notes de toutes les années d'études), listed among the supporting documents in the official announcement summary.",
+          "legalisation_or_apostille": null,
+          "name": "Transcript of records",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Ranking in the national engineering competition, where applicable (rang au concours national des ingénieurs), listed among the supporting documents in the official announcement summary.",
+          "legalisation_or_apostille": null,
+          "name": "National engineering competition ranking",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Tunisian national identity card (CIN), used as the identifier on the best.rnu.tn platform.",
+          "legalisation_or_apostille": false,
+          "name": "National identity card (CIN)",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Pre-enrolment application to a foreign university for autumn 2027 or winter 2028, required for the Canada track; candidates apply themselves for admission to a European or Canadian university.",
+          "legalisation_or_apostille": null,
+          "name": "Proof of enrolment",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "https://www.lapresse.tn/2026/10/28/enseignement-superieur-ouverture-des-candidatures-aux-bourses-de-master-et-de-doctorat-a-letranger/",
+        "https://tariqi.tn/fr/blog/bourses-de-master-et-de-doctorat-a-letranger-2027-2028-390",
+        "https://opporiva.com/en/opportunities/scholarship/mesrs-national-scholarships-masters-phd-abroad-tunisia"
+      ],
+      "university": null,
+      "url": "https://best.rnu.tn"
+    },
+    {
+      "amount": "EUR 1,000 per month, paid as the equivalent in Tunisian dinars, comprising a EUR 800 per month grant and a EUR 200 per month complementary loan — per the Arrêté of 24 July 2026 (JORT No. 75, 24 July 2026), in force for the 2026-2027 academic year onwards.",
+      "country": "Multiple",
+      "deadline": null,
+      "duration": null,
+      "eligibility_for_tunisians": "yes — Tunisian students and pupils pursuing studies in an EU country, proposed solely by the Ministry of Higher Education and Scientific Research. Covers preparatory-cycle pupils and engineering-school students abroad, and Master, doctorate, specialisation and medical/pharmacy/dental residents sent for a stage abroad in their specialty. Students already holding a foreign scholarship under EU cooperation are excluded.",
+      "fields": "all",
+      "how_to_apply": "Candidates are proposed by the Ministry of Higher Education and Scientific Research and selected by a commission appointed by the Minister, on the basis of university results and aptitude to pursue studies abroad (Arrêté of 16 March 2010, Articles 3-6). No open online application by the student was confirmed in the sources checked — apply through the home institution / ministry nomination route.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "licence",
+        "master",
+        "doctorate"
+      ],
+      "name": "MESRS Bourse spécifique (Special Scholarship) for Tunisian students in EU countries",
+      "notes": "Tunisian state grant for Tunisians already studying in the European Union. Destination is the EU as a whole, so from the 7-country scope it covers France, Germany, Italy, Spain, Portugal and Romania; Switzerland is NOT an EU member and is not covered. Amount confirmed from the official JORT text of the Arrêté of 24 July 2026, which replaced Article 7 of the 2010 arrêté and raised the amount from EUR 800/month (EUR 600 grant + EUR 200 loan) to EUR 1,000/month (EUR 800 grant + EUR 200 loan). Deadline: null — no annual deadline was confirmed in the sources checked. Duration: null — not confirmed in the sources checked; the 2010 arrêté sets the duration per level (12 months for engineering and doctorate students, according to Article 8) — confirm on mes.tn or in the JORT text before advising a student. Required documents: [] — no document list was confirmed in the sources checked.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://jort.tn/view/journal-officiel/fr/2026/075/arrete-2026-07-24-modifiant-arrete-ministre-enseignement-superieur-recherche-scientifique/",
+        "https://letemps.news/2026/07/25/enseignement-superieur-la-tunisie-augmente-les-bourses-destinees-aux-etudiants-en-europe/"
+      ],
+      "university": null,
+      "url": "https://jort.tn/view/journal-officiel/fr/2026/075/arrete-2026-07-24-modifiant-arrete-ministre-enseignement-superieur-recherche-scientifique/"
+    },
+    {
+      "amount": "EUR 1,000 per month, paid as the equivalent in Tunisian dinars — per the Arrêté of 24 July 2026 (JORT No. 75, 24 July 2026), in force for the 2026-2027 academic year onwards.",
+      "country": "Multiple",
+      "deadline": null,
+      "duration": "Maximum 6 consecutive months per academic year, renewable twice during the Master and doctorate cycles; a student may not benefit from this scholarship more than 3 times during their university career.",
+      "eligibility_for_tunisians": "yes — Tunisian researchers enrolled in Tunisia in the 2nd year of a research Master or in a doctorate up to the 3rd registration, whose studies require research or an internship in an EU country; and students of Tunisian public engineering schools sent for an internship in an EU country of no more than 6 months to complete their final-year project (PFE). Payment depends on effective presence at the internship centre; on return the beneficiary must present proof of the stay and a report on the work done within one month, or repay the amounts received.",
+      "fields": "all",
+      "how_to_apply": "Collect the alternance scholarship application form, complete and sign it, and return it to the home institution in Tunisia; the institution forwards the selected dossiers to the General Directorate of Student Affairs (Direction Générale des Affaires Estudiantines, Avenue Ouled Haffouz, 1030 Tunis). On acceptance the student receives a scholarship attestation and a transport requisition (plane ticket). Registration is also via www.best.rnu.tn according to the University of Sfax guidance.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "master",
+        "doctorate"
+      ],
+      "name": "MESRS Bourse d'alternance (Alternance / Mobility Scholarship) for research or internships in the EU",
+      "notes": "Tunisian state mobility grant for research stays or internships in the European Union, including co-tutelle doctorate stays. Destination is the EU as a whole, so from the 7-country scope it covers France, Germany, Italy, Spain, Portugal and Romania; Switzerland is NOT an EU member and is not covered. Amount confirmed from the official JORT text of the Arrêté of 24 July 2026, which replaced Article 14 of the 2010 arrêté. One secondary summary (La Presse, 25 July 2026) reported the alternance amount as 1,000 Tunisian dinars per month; the JORT text itself states the equivalent in Tunisian dinars of EUR 1,000 per month, and the JORT text is used here. Deadline: null — no fixed deadline was confirmed; the official Tunisian administration portal (sicad.gov.tn) states 'sans délai déterminé' for the awarding time. The engineering-student PFE track is also covered by this entry, although its level is the engineering diploma rather than a Master/doctorate.",
+      "provider": "government",
+      "required_documents": [
+        {
+          "applies_to": "all",
+          "details": "Alternance scholarship application form, duly completed and signed (formulaire de demande de bourse en alternance).",
+          "legalisation_or_apostille": null,
+          "name": "Alternance scholarship application form",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the enrolment certificate for the current year.",
+          "legalisation_or_apostille": null,
+          "name": "Certificate of enrolment",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Letter of support from the supervising professor (lettre d'appui du professeur encadreur).",
+          "legalisation_or_apostille": null,
+          "name": "Letter of support from supervising professor",
+          "translation_required": null
+        },
+        {
+          "applies_to": "all",
+          "details": "Copy of the Tunisian national identity card.",
+          "legalisation_or_apostille": false,
+          "name": "National identity card (CIN)",
+          "translation_required": false
+        },
+        {
+          "applies_to": "all",
+          "details": "Invitation or hosting letter from the host higher-education/research institution, or enrolment certificate abroad (in case of co-tutelle enrolment).",
+          "legalisation_or_apostille": null,
+          "name": "Letter of invitation",
+          "translation_required": null
+        }
+      ],
+      "source_urls": [
+        "http://www.sicad.gov.tn/Fr/Prestation_Bourses-nationales-pour-etudes-a-letranger-Bourses-en-alternance_57_3_D1520",
+        "https://jort.tn/view/journal-officiel/fr/2026/075/arrete-2026-07-24-modifiant-arrete-ministre-enseignement-superieur-recherche-scientifique/",
+        "https://letemps.news/2026/07/25/enseignement-superieur-la-tunisie-augmente-les-bourses-destinees-aux-etudiants-en-europe/"
+      ],
+      "university": null,
+      "url": "http://www.sicad.gov.tn/Fr/Prestation_Bourses-nationales-pour-etudes-a-letranger-Bourses-en-alternance_57_3_D1520"
+    },
+    {
+      "amount": "About EUR 10,000 per project per year from the French side (about EUR 8,000 for mobility and EUR 2,000 for logistics support) — 2027 call; Tunisian co-tutelle doctoral students receive EUR 62 per day for stays in France, and non-co-tutelle doctoral students and post-docs EUR 62 per day.",
+      "country": "France",
+      "deadline": "31 March 2026, for the 2027 call (annual call; the 2027 call is closed).",
+      "duration": "Projects last a maximum of 3 years. Each co-tutelle doctoral student may be funded for a total of 9 months of mobility over the 36 months of the thesis, in annual stays of 3 months; a maximum of 2 co-tutelle doctoral students per project.",
+      "eligibility_for_tunisians": "yes, with conditions — the programme funds joint French-Tunisian research teams, not individual student applications. Each proposal must clearly include at least one co-tutelle thesis project. All research fields are eligible. Tunisian doctoral students in co-tutelle benefit from the mobility funding; the programme covers mobility between the two countries, not the research itself or equipment.",
+      "fields": "all",
+      "how_to_apply": "Joint application by the French and Tunisian project leaders under the PHC-Utique call managed by the CMCU (Comité Mixte de Coopération Universitaire). The call is published by the Tunisian Ministry of Higher Education and Scientific Research (Direction Générale de la Coopération Internationale) on mes.tn. The joint selection committee meets in October 2026 and results are announced in November 2026, with selected projects starting mid-January 2027.",
+      "last_checked": "2026-12-18",
+      "levels": [
+        "doctorate"
+      ],
+      "name": "PHC-Utique — France–Tunisia Bilateral Partnership (Partenariat Hubert Curien), co-tutelle doctorate mobility",
+      "notes": "Bilateral France–Tunisia programme (Partenariat Hubert Curien), managed by the CMCU. It is project funding for joint research teams with a co-tutelle doctorate component, not a standalone individual scholarship — a Tunisian doctoral student benefits through their team's project, so it is included here as a bilateral programme rather than as a direct student grant. Amount and per-diem figures are from the 2027 call published on mes.tn; the French contribution is indicative (about EUR 10,000 per project per year) and varies from year to year. Required documents: [] — the proposal document list was not confirmed in the sources checked. Deadline refers to the 2027 call; the next annual call had not been published at the time of checking.",
+      "provider": "government",
+      "required_documents": [],
+      "source_urls": [
+        "https://www.mes.tn/image.php?id=20630"
+      ],
+      "university": null,
+      "url": "https://www.mes.tn/image.php?id=20630"
+    }
+  ],
+  "document_names": [
+    "Admission documents (per non-EU admission methodology)",
+    "Alternance scholarship application form",
+    "Application form",
+    "Authorisation from hierarchical superior",
+    "Bank account details (RON IBAN)",
+    "Candidate declaration and commitment form",
+    "Certificates of outstanding performance and extracurricular/volunteering activity",
+    "Cotutelle / joint-supervision agreement",
+    "Cover letter",
+    "Declaration form (Master in Civil Liability only)",
+    "Description of the final semester/year of the bachelor's programme (if degree not yet obtained)",
+    "Detail of courses taken in 2026-2027",
+    "Expert opinion on thesis topic",
+    "Fiche signalétique (AUF template)",
+    "Foreigner Identity Number (NIE) and electronic certificate",
+    "GDPR declaration",
+    "Home institution agreement certificate (AUF template)",
+    "Host institution acceptance certificate (attestation d'accueil)",
+    "Host institution documents",
+    "Image rights authorisation (optional)",
+    "Letter of intent",
+    "Letter of support from supervising professor",
+    "List or letter of merits",
+    "Marriage certificate (copy, optional)",
+    "Master application letter mentioning the Wings scholarship",
+    "Master's admission application",
+    "Master's degree and track applied for",
+    "Master's registration confirmation",
+    "Motivation video",
+    "National engineering competition ranking",
+    "National identity card (CIN)",
+    "National research residence authorisation (UGE-CE)",
+    "Nomination letter",
+    "Official academic certificate",
+    "Professional project (career plan)",
+    "Proof of admission to the master's programme",
+    "Proof of economic situation (only for the hardship top-up)",
+    "Proof of payment of authorisation fee (Form 790, code 038)",
+    "Proof of payment of the CHF 200 administrative fee",
+    "Proof of permanent public-sector employment",
+    "Proof of previous financial aid or scholarships",
+    "Residence permit in Romania (copy)",
+    "Scholarship application form (online)",
+    "Spanish average-mark equivalence declaration (foreign degrees)",
+    "Study and identification documents (per non-EU admission)",
+    "Thesis funding plan",
+    "WINGS scholarship application form"
+  ]
+}
