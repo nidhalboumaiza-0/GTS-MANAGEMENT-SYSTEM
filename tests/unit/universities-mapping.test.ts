@@ -21,13 +21,13 @@ describe("Module 8B: study field taxonomy, mapping coverage, and importer helper
     expect(problems).toEqual([]);
   });
 
-  it("maps 100% of specialty labels to the normalized 35-field taxonomy", () => {
+  it("maps 100% of specialty labels to the normalized 37-field taxonomy", () => {
     const filePath = path.resolve(process.cwd(), "supabase/data/universities_tunisian_students.json");
     const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as unknown;
     const { entries } = parseImportPayload(raw);
 
     const catalogCodes = new Set(STUDY_FIELD_CATALOG.map((f) => f.code));
-    expect(STUDY_FIELD_CATALOG.length).toBe(35);
+    expect(STUDY_FIELD_CATALOG.length).toBe(37);
     for (const field of STUDY_FIELD_CATALOG) {
       expect(field.name_fr.trim().length).toBeGreaterThan(0);
       expect(field.name_en.trim().length).toBeGreaterThan(0);

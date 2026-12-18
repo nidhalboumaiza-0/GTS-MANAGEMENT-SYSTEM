@@ -70,7 +70,7 @@ Implemented the agency university catalog, normalized academic study-field taxon
 5. Open a university page: review the official-site verification warning, switch between **Licence / Master / Doctorat / Programmes** tabs, toggle **Favori**, submit **Signaler une info obsolète**, and open `/fr/universities/favourites`.
 6. Sign in as **admin**: open `/fr/universities/reports` to mark the report fixed/dismissed, `/fr/universities/import` to preview an uploaded JSON file before applying, `/fr/config/study-fields` to edit localized fields, and test **Domaine d'études souhaité** when adding or editing a student under `/fr/students/new`.
 
-## 10. Study Fields & Specialty Mapping Table (35 Fields → 272 Aliases, 0 Unmapped)
+## 10. Study Fields & Specialty Mapping Table (37 Fields → 272 Aliases, 0 Unmapped)
 
 | Code | Français (`fr`) | English (`en`) | العربية (`ar`) | Mapped Specialty Labels (`272` total) |
 | --- | --- | --- | --- | --- |
@@ -80,7 +80,9 @@ Implemented the agency university catalog, normalized academic study-field taxon
 | `electrical_electronics` | Génie électrique et électronique | Electrical & Electronic Engineering | الهندسة الكهربائية والإلكترونية | Electrical Engineering; Electrical Engineering and Industrial Computing; Electronics; Networks and Telecommunications |
 | `mechanical_industrial` | Génie mécanique et industriel | Mechanical & Industrial Engineering | الهندسة الميكانيكية والصناعية | Mechanical Engineering; Mechanical and Industrial Engineering; Industrial Engineering; Industrial Process Engineering |
 | `civil_urban_engineering` | Génie civil et urbanisme | Civil Engineering & Urban Planning | الهندسة المدنية والتخطيط العمراني | Civil Engineering; Civil Engineering and Sustainable Construction; Urban Engineering; Urban Planning; Geodesy; Geomatics |
-| `aerospace_energy_maritime` | Aérospatial, énergie et maritime | Aerospace, Energy & Maritime | هندسة الطيران والطاقة والبحار | Aerospace; Aerospace Engineering; Energy; Energy Engineering; Energy Sciences; Energy Transition and Science and Engineering; Renewable Energy; Petroleum Engineering; Marine Engineering; Marine Sciences; Maritime Studies; Maritime Transport and Navigation; Maritime-Port Engineering; Navigation; Port Management and Logistics; Transport; Transport Sciences; Logistics; Industrial Logistics |
+| `aerospace` | Aérospatial | Aerospace | هندسة الطيران والفضاء | Aerospace; Aerospace Engineering |
+| `energy` | Énergie | Energy | الطاقة | Energy; Energy Engineering; Energy Sciences; Energy Transition and Science and Engineering; Renewable Energy; Petroleum Engineering |
+| `transport_logistics_maritime` | Transport, logistique et maritime | Transport, Logistics & Maritime | النقل واللوجستيك والبحار | Marine Engineering; Marine Sciences; Maritime Studies; Maritime Transport and Navigation; Maritime-Port Engineering; Navigation; Port Management and Logistics; Transport; Transport Sciences; Logistics; Industrial Logistics |
 | `architecture` | Architecture | Architecture | الهندسة المعمارية | Architecture |
 | `mathematics` | Mathématiques | Mathematics | الرياضيات | Mathematics; Applied Mathematics and Statistics |
 | `physics_chemistry` | Physique et chimie | Physics & Chemistry | الفيزياء والكيمياء | Physics; Quantum Technologies and Physics; Chemistry |

@@ -1,6 +1,6 @@
 # Universities Feature
 
-Shared catalog of universities, schools, application platforms, and study fields (`35` managed study fields and `272` source aliases), plus the **University Explorer** and admin import/report/merge tools.
+Shared catalog of universities, schools, application platforms, and study fields (`37` managed study fields and `272` source aliases), plus the **University Explorer** and admin import/report/merge tools.
 
 ## Public Entry Points
 - `index.ts` — exports Explorer & admin components, Server Actions, types, and importer helpers.
