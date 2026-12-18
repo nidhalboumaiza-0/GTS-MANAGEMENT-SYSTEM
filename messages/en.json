@@ -20,7 +20,9 @@
     "compareUniversitiesTitle": "GTS Management — Compare universities",
     "favouritesTitle": "GTS Management — Favourite universities",
     "universitiesImportTitle": "GTS Management — Import universities",
-    "universitiesReportsTitle": "GTS Management — Catalog reports"
+    "universitiesReportsTitle": "GTS Management — Catalog reports",
+    "dashboardTitle": "Dashboard",
+    "activityTitle": "Activity log"
   },
   "auth": {
     "logout": "Sign out",
@@ -417,7 +419,9 @@
       "fromPlaceholder": "Start date",
       "toDate": "To date",
       "toPlaceholder": "End date",
-      "reset": "Clear filters"
+      "reset": "Clear filters",
+      "employee": "Employee",
+      "allEmployees": "All employees"
     },
     "empty": {
       "title": "No activity recorded yet",
@@ -505,7 +509,8 @@
       "student_file_deleted": "Visa / scholarship file deleted",
       "document_file_reused": "Document reused across files",
       "document_year_added": "Year added to transcript",
-      "visa_scholarship_reported": "Outdated visa / scholarship info reported"
+      "visa_scholarship_reported": "Outdated visa / scholarship info reported",
+      "exportCsv": "Export CSV"
     },
     "fields": {
       "first_name": "First name",
@@ -584,7 +589,20 @@
       "student_payment_recorded": "{actor} recorded a payment from {student}",
       "student_payment_updated": "{actor} updated a payment from {student}",
       "student_payment_deleted": "{actor} deleted a payment from {student}",
-      "application_documents_updated": "{actor} updated documents sent to {university} for {student}"
+      "application_documents_updated": "{actor} updated documents sent to {university} for {student}",
+      "document_file_reused": "{actor} reused {kind} file for {document} of {student}",
+      "document_year_added": "{actor} added a year entry for {document} of {student}"
+    },
+    "title": "Activity log",
+    "subtitle": "Complete audit trail of staff actions, before/after changes, and exports.",
+    "csv": {
+      "timestamp": "Timestamp",
+      "actor": "Actor",
+      "action": "Action",
+      "entity": "Entity",
+      "target": "Target",
+      "summary": "Summary",
+      "changes": "Changes"
     }
   },
   "config": {
@@ -810,7 +828,8 @@
       "archive": "Archive",
       "unarchive": "Unarchive",
       "delete": "Delete permanently",
-      "backToList": "Back to students"
+      "backToList": "Back to students",
+      "exportCsv": "Export CSV"
     },
     "fields": {
       "firstName": "First name",
@@ -1038,7 +1057,11 @@
         "accepted": "Accepted",
         "refused": "Refused",
         "withdrawn": "Withdrawn"
-      }
+      },
+      "owedDaysLabel": "Owed > {days} days",
+      "scholarship": "Scholarship",
+      "missingDocsChip": "Missing or rejected documents",
+      "passportExpiringChip": "Passport expiring soon"
     },
     "groups": {
       "monthCount": "{count, plural, one {# student} other {# students}}",
@@ -1710,6 +1733,66 @@
       "notFound": "Item not found.",
       "alreadyExists": "This file already exists for this student.",
       "actionFailed": "Action failed."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "adminSubtitle": "Agency overview, items needing attention, applications, and financial tracking.",
+    "employeeSubtitle": "Your assigned students and files needing immediate attention.",
+    "actions": {
+      "activityLog": "Activity log",
+      "exportStudentsCsv": "Export students (CSV)"
+    },
+    "kpi": {
+      "sectionLabel": "File totals",
+      "total": "Total students",
+      "open": "Open files",
+      "completed": "Completed files",
+      "archived": "Archived files"
+    },
+    "charts": {
+      "sectionLabel": "Student distribution",
+      "byCountry": "Students by country",
+      "byLevel": "Students by level",
+      "byMonth": "Registrations by month",
+      "byEmployee": "Students by employee",
+      "clickToFilter": "Click any bar to open filtered list",
+      "last12Months": "Last 12 months (click to filter)"
+    },
+    "attention": {
+      "sectionLabel": "Needs attention",
+      "missingDocs": "Missing or rejected documents",
+      "missingMeta": "{missing} missing · {rejected} rejected · since {since}",
+      "noneMissing": "No open files with missing or rejected documents.",
+      "expiringPassports": "Passports expiring within {months} months",
+      "noneExpiring": "No expired or soon-expiring passports.",
+      "unreadyVisas": "Visa files not ready",
+      "noneVisas": "All open visa files are completed.",
+      "overdueFees": "Fees owed for more than 30 days",
+      "daysOverdue": "{days}d",
+      "noneOverdue": "No student balances overdue by more than 30 days."
+    },
+    "applications": {
+      "sectionLabel": "Applications, fields, and scholarships",
+      "byStatus": "Applications by status",
+      "topUniversities": "Most used universities",
+      "byMonth": "Applications by month",
+      "topFields": "Most used fields of study",
+      "appsCount": "{count, plural, one {# application} other {# applications}}"
+    },
+    "scholarships": {
+      "byScholarship": "Files per scholarship"
+    },
+    "finance": {
+      "sectionLabel": "Fees and balances",
+      "paidByMonth": "Fees paid by the agency (by month & currency)",
+      "owedByCurrency": "Amounts still owed per currency",
+      "studentsOwedCount": "{count, plural, one {# student} other {# students}}"
+    },
+    "empty": {
+      "chart": "No data available yet.",
+      "finance": "No agency fee payments recorded in the last 12 months.",
+      "owed": "No unpaid student balances."
     }
   }
 }

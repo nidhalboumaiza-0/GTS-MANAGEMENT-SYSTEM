@@ -26,6 +26,10 @@ export interface StudentsFilterState {
   hasVisa?: BooleanFilter;
   visaStatus?: StudentFileStatus;
   hasScholarship?: BooleanFilter;
+  scholarshipId?: string;
+  missingDocs?: boolean;
+  passportExpiring?: boolean;
+  owedDays?: number;
   q?: string;
   page: number;
 }
@@ -78,42 +82,57 @@ export function parseStudentsSearchParams(
     hasVisa: yesNoParam(strParam(sp.hasVisa)),
     visaStatus: statusParam(strParam(sp.visaStatus)),
     hasScholarship: yesNoParam(strParam(sp.hasScholarship)),
+    scholarshipId: uuidParam(strParam(sp.scholarship)),
+    missingDocs: sp.missingDocs === "1" ? true : undefined,
+    passportExpiring: sp.passportExpiring === "1" ? true : undefined,
+    owedDays: intRange(strParam(sp.owedDays), 1, 3650),
     q: strParam(sp.q),
     page: rawPage,
   };
 }
 
-export function buildStudentsHref(next: Partial<StudentsFilterState>): string {
+export function buildStudentsQueryParams(next: Partial<StudentsFilterState>): URLSearchParams {
   const params = new URLSearchParams();
-  const entries: Array<[string, string | undefined]> = [
-    ["tab", next.tab === "mine" ? "mine" : undefined],
-    ["country", next.countryCode],
-    ["year", next.year ? String(next.year) : undefined],
-    ["month", next.month ? String(next.month) : undefined],
-    ["level", next.levelCode],
-    ["status", next.status],
-    ["assignedTo", next.assignedTo],
-    ["university", next.universityId],
-    ["field", next.fieldId],
-    ["appStatus", next.appStatus],
-    ["owed", next.owedOnly ? "1" : undefined],
-    ["hasVisa", next.hasVisa],
-    ["visaStatus", next.visaStatus],
-    ["hasScholarship", next.hasScholarship],
-    ["q", next.q?.trim() || undefined],
-    ["page", next.page && next.page > 1 ? String(next.page) : undefined],
-  ];
-  for (const [key, value] of entries) {
-    if (value) params.set(key, value);
+  const rawRecord: Record<string, string | number | boolean | undefined> = {
+    tab: next.tab === "mine" ? "mine" : undefined,
+    country: next.countryCode,
+    year: next.year,
+    month: next.month,
+    level: next.levelCode,
+    status: next.status,
+    assignedTo: next.assignedTo,
+    university: next.universityId,
+    field: next.fieldId,
+    appStatus: next.appStatus,
+    owed: next.owedOnly ? "1" : undefined,
+    owedDays: next.owedDays,
+    hasVisa: next.hasVisa,
+    visaStatus: next.visaStatus,
+    hasScholarship: next.hasScholarship,
+    scholarship: next.scholarshipId,
+    missingDocs: next.missingDocs ? "1" : undefined,
+    passportExpiring: next.passportExpiring ? "1" : undefined,
+    q: next.q?.trim(),
+    page: next.page && next.page > 1 ? next.page : undefined,
+  };
+  for (const [key, value] of Object.entries(rawRecord)) {
+    if (value !== undefined && value !== "" && value !== false) {
+      params.set(key, String(value));
+    }
   }
-  const qs = params.toString();
+  return params;
+}
+
+export function buildStudentsHref(next: Partial<StudentsFilterState>): string {
+  const qs = buildStudentsQueryParams(next).toString();
   return qs ? `/students?${qs}` : "/students";
 }
 
 export function hasAdvancedFilters(f: StudentsFilterState): boolean {
   return Boolean(
     f.assignedTo || f.universityId || f.fieldId || f.appStatus ||
-      f.owedOnly || f.hasVisa || f.visaStatus || f.hasScholarship,
+      f.owedOnly || f.owedDays || f.hasVisa || f.visaStatus || f.hasScholarship ||
+      f.scholarshipId || f.missingDocs || f.passportExpiring,
   );
 }
 

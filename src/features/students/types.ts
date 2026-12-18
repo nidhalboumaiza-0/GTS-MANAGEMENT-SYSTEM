@@ -59,6 +59,11 @@ export interface StudentUniversityOption {
   name: string;
 }
 
+export interface StudentScholarshipOption {
+  id: string;
+  name: string;
+}
+
 export interface StudentMonthCount {
   month: string;
   count: number;
@@ -70,6 +75,7 @@ export interface StudentsFilterOptions {
   studyFields: StudentStudyFieldOption[];
   staffMembers: StudentStaffOption[];
   universities: StudentUniversityOption[];
+  scholarships: StudentScholarshipOption[];
   years: number[];
 }
 

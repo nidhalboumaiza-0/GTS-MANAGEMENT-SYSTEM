@@ -1,12 +1,14 @@
 # Activity Feature
 
-Provides read-only audit trail querying, multilingual event formatting (fr, en, ar) with masked sensitive fields, and the filterable timeline panel.
+Provides read-only formatting, filtering (employee, student, action, date range), timeline rendering, and admin-only CSV export for `activity_log` audit records (`before -> after` changes and masked sensitive values).
 
-## Public Entry Points (`index.ts` & `queries.ts`)
-- Components: `ActivityHistoryPanel`
-- Formatting helpers: `formatActivityEntry`, `formatActivityValue`, `parseChangesMap`
-- Server queries (`queries.ts`): `getActivityHistory`
+## Public exports (`index.ts`)
+- Views: `ActivityHistoryPanel`
+- Helpers/types: `formatActivityEntry`, `formatActivityValue`, `parseChangesMap`, activity types
 
-## Tables Used
-- `activity_log` (append-only; admin read)
-- `profiles`, `countries`, `levels`, `students` (for filter options and localized display names)
+## Server queries & exports
+- `getActivityHistory(locale, filters, mode)`
+- `generateActivityCsvExport(locale, filters)` (admin-only, logged via `log_activity('export', ...)`)
+
+## Tables
+- `activity_log` (append-only, admin read via RLS; sensitive fields masked at write time)

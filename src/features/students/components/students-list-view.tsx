@@ -1,14 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight, Download, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { buildStudentsHref, hasAnyActiveFilter, type StudentsFilterState } from "../search-filters";
+import {
+  buildStudentsHref,
+  buildStudentsQueryParams,
+  hasAnyActiveFilter,
+  type StudentsFilterState,
+} from "../search-filters";
 import type { StudentCountryOption, StudentListResult } from "../types";
 import { ReassignStudentsDialog } from "./student-admin-dialogs";
 import { StudentsFilterChips } from "./students-filter-chips";
@@ -16,8 +21,21 @@ import { StudentsFiltersBar } from "./students-filters-bar";
 import { StudentsMonthlyGroups } from "./students-monthly-groups";
 import { buildStudentsColumns } from "./students-table-columns";
 
-function StudentsHeaderBar({ activeCountry }: { activeCountry: StudentCountryOption | null }) {
+function StudentsHeaderBar({
+  activeCountry,
+  isAdmin,
+  filters,
+}: {
+  activeCountry: StudentCountryOption | null;
+  isAdmin: boolean;
+  filters: StudentsFilterState;
+}) {
   const t = useTranslations("students");
+  const locale = useLocale();
+  const exportParams = buildStudentsQueryParams(filters);
+  exportParams.set("locale", locale);
+  const exportHref = `/api/exports/students?${exportParams.toString()}`;
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
@@ -29,12 +47,22 @@ function StudentsHeaderBar({ activeCountry }: { activeCountry: StudentCountryOpt
         </div>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
-      <Button asChild>
-        <Link href="/students/new">
-          <Plus className="size-4" aria-hidden="true" />
-          <span>{t("actions.create")}</span>
-        </Link>
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        {isAdmin ? (
+          <Button asChild variant="outline">
+            <a href={exportHref} download>
+              <Download className="size-4" aria-hidden="true" />
+              <span>{t("actions.exportCsv")}</span>
+            </a>
+          </Button>
+        ) : null}
+        <Button asChild>
+          <Link href="/students/new">
+            <Plus className="size-4" aria-hidden="true" />
+            <span>{t("actions.create")}</span>
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }
@@ -164,7 +192,7 @@ export function StudentsListView({ data }: { data: StudentListResult }) {
 
   return (
     <div className="space-y-5">
-      <StudentsHeaderBar activeCountry={data.activeCountry} />
+      <StudentsHeaderBar activeCountry={data.activeCountry} isAdmin={data.isAdmin} filters={data.filters} />
       <StudentsTabsBar filters={data.filters} totalCount={data.totalCount} />
       <StudentsFiltersBar filters={data.filters} filterOptions={data.filterOptions} />
       <StudentsFilterChips filters={data.filters} filterOptions={data.filterOptions} />

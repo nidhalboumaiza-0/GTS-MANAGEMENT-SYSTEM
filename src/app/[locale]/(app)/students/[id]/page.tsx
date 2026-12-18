@@ -35,6 +35,7 @@ function parsePageParams(sp: Record<string, string | string[] | undefined>, isAd
             : "overview";
   const initialNewAppUniversityId = typeof sp.newAppFor === "string" ? sp.newAppFor : null;
   const activityFilters = {
+    actorId: typeof sp.actorId === "string" ? sp.actorId : "",
     action: typeof sp.action === "string" ? sp.action : "all",
     fromDate: typeof sp.from === "string" ? sp.from : "",
     toDate: typeof sp.to === "string" ? sp.to : "",

@@ -44,6 +44,7 @@ export interface ActivityHistoryResult {
   items: ActivityLogItem[];
   totalCount: number;
   studentOptions: ActivityStudentOption[];
+  staffOptions: ActivityStudentOption[];
   availableActions: string[];
   lookups: ActivityLookupMaps;
 }

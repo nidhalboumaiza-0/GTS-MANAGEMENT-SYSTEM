@@ -1,0 +1,110 @@
+import "server-only";
+import type { AppLocale } from "@/i18n/routing";
+import { requireUser } from "@/lib/auth";
+import type {
+  AdminDashboardData,
+  DashboardApplicationMonthCount,
+  DashboardApplicationStatusCount,
+  DashboardBundle,
+  DashboardEmployeeCount,
+  DashboardFeeMonthCurrency,
+  DashboardMonthCount,
+  DashboardNeedsAttention,
+  DashboardOwedCurrency,
+  DashboardScholarshipCount,
+  DashboardTotals,
+  DashboardUniversityCount,
+  EmployeeDashboardData,
+} from "./types";
+
+interface LocalizedRow {
+  id: string;
+  code: string;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  count: number;
+}
+
+interface LocalizedFieldRow {
+  field_id: string;
+  code: string;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  students_count: number;
+  applications_count: number;
+}
+
+interface RawAdminRpcPayload {
+  totals: DashboardTotals;
+  warning_months: number;
+  needs_attention: DashboardNeedsAttention;
+  by_country?: LocalizedRow[];
+  by_level?: LocalizedRow[];
+  by_month?: DashboardMonthCount[];
+  by_employee?: DashboardEmployeeCount[];
+  applications?: {
+    by_status?: DashboardApplicationStatusCount[];
+    by_university?: DashboardUniversityCount[];
+    by_month?: DashboardApplicationMonthCount[];
+    most_used_fields?: LocalizedFieldRow[];
+    fees_paid_by_month?: DashboardFeeMonthCurrency[];
+    owed_by_currency?: DashboardOwedCurrency[];
+  };
+  scholarships?: DashboardScholarshipCount[];
+}
+
+function localeNameCol(locale: AppLocale) {
+  return locale === "fr" ? "name_fr" : locale === "ar" ? "name_ar" : "name_en";
+}
+
+function mapApplicationsPayload(
+  apps: RawAdminRpcPayload["applications"],
+  col: "name_fr" | "name_en" | "name_ar",
+): AdminDashboardData["applications"] {
+  const safe = apps ?? {};
+  return {
+    by_status: safe.by_status ?? [],
+    by_university: safe.by_university ?? [],
+    by_month: safe.by_month ?? [],
+    most_used_fields: (safe.most_used_fields ?? []).map((f) => ({
+      field_id: f.field_id,
+      code: f.code,
+      name: f[col],
+      students_count: f.students_count,
+      applications_count: f.applications_count,
+    })),
+    fees_paid_by_month: safe.fees_paid_by_month ?? [],
+    owed_by_currency: safe.owed_by_currency ?? [],
+  };
+}
+
+function mapAdminPayload(raw: RawAdminRpcPayload, locale: AppLocale): AdminDashboardData {
+  const col = localeNameCol(locale);
+  return {
+    totals: raw.totals,
+    warning_months: raw.warning_months ?? 6,
+    needs_attention: raw.needs_attention,
+    by_country: (raw.by_country ?? []).map((r) => ({ id: r.id, code: r.code, name: r[col], count: r.count })),
+    by_level: (raw.by_level ?? []).map((r) => ({ id: r.id, code: r.code, name: r[col], count: r.count })),
+    by_month: raw.by_month ?? [],
+    by_employee: raw.by_employee ?? [],
+    applications: mapApplicationsPayload(raw.applications, col),
+    scholarships: raw.scholarships ?? [],
+  };
+}
+
+export async function getDashboardBundle(locale: AppLocale): Promise<DashboardBundle> {
+  const session = await requireUser({ locale });
+
+  if (session.profile.role === "admin") {
+    const { data, error } = await session.supabase.rpc("get_admin_dashboard_data");
+    if (error || !data) throw new Error(`Failed loading admin dashboard: ${error?.message ?? "No data"}`);
+    return { role: "admin", data: mapAdminPayload(data as unknown as RawAdminRpcPayload, locale) };
+  }
+
+  const { data, error } = await session.supabase.rpc("get_employee_dashboard_data");
+  if (error || !data) throw new Error(`Failed loading employee dashboard: ${error?.message ?? "No data"}`);
+  return { role: "employee", data: data as unknown as EmployeeDashboardData };
+}

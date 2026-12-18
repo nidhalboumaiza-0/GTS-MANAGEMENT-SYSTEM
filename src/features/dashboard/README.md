@@ -1,9 +1,14 @@
-# Dashboard Feature (Placeholder)
+# Dashboard Feature
 
-Director analytics, KPIs, expiring passports, charts, and CSV exports (to be implemented in Module 10).
+Displays role-aware KPI totals, ChartWrapper token visualizations, "needs attention" lists, application/fee analytics (per currency), and scholarship counts, with every metric linking to `/students` with matching Module 9 URL filters.
 
-## Public Entry Points
-- `index.ts` (placeholder)
+## Public exports (`index.ts`)
+- Views: `AdminDashboardView`, `EmployeeDashboardView`, `DashboardSkeleton`
+- Types: `DashboardBundle`, `AdminDashboardData`, `EmployeeDashboardData`
 
-## Tables
-- `students`, `student_documents`, `activity_log` (and Phase 1/2 application/fee tables when added)
+## Server queries (`queries.ts`)
+- `getDashboardBundle(locale)` — calls `get_admin_dashboard_data` for admins or `get_employee_dashboard_data` for employees.
+
+## SQL RPCs
+- `get_admin_dashboard_data()` (`security invoker`, admin-only)
+- `get_employee_dashboard_data()` (`security invoker`, active staff scoped to own students)

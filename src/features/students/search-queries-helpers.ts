@@ -60,6 +60,7 @@ export async function fetchStudentsSearchBundle(supabase: StaffSession["supabase
     supabase.from("study_fields").select("id, code, name_fr, name_en, name_ar, sort_order, is_active").order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     supabase.from("profiles").select("id, full_name, is_active").order("full_name", { ascending: true }),
     supabase.from("universities").select("id, name").order("name", { ascending: true }),
+    supabase.from("scholarships").select("id, name").order("name", { ascending: true }),
   ]);
 }
 
@@ -69,7 +70,7 @@ export function buildStudentsFilterOptions(
   monthCounts: StudentMonthCount[],
   selectedYear?: number,
 ): StudentsFilterOptions {
-  const [countriesRes, levelsRes, fieldsRes, profilesRes, universitiesRes] = bundle;
+  const [countriesRes, levelsRes, fieldsRes, profilesRes, universitiesRes, scholarshipsRes] = bundle;
   const col = localeNameCol(locale);
   return {
     countries: (countriesRes.data ?? []).filter((c) => c.is_active).map((c) => ({ id: c.id, code: c.code, name: c[col] })),
@@ -77,6 +78,7 @@ export function buildStudentsFilterOptions(
     studyFields: (fieldsRes.data ?? []).filter((f) => f.is_active).map((f) => ({ id: f.id, code: f.code, name: f[col] })),
     staffMembers: (profilesRes.data ?? []).filter((p) => p.is_active).map((p) => ({ id: p.id, fullName: p.full_name })),
     universities: (universitiesRes.data ?? []).map((u) => ({ id: u.id, name: u.name })),
+    scholarships: (scholarshipsRes.data ?? []).map((s) => ({ id: s.id, name: s.name })),
     years: buildYearOptions(monthCounts, selectedYear),
   };
 }
@@ -101,6 +103,10 @@ export async function runStudentsSearchRpc(
     p_has_visa: parseBooleanFilter(filters.hasVisa),
     p_visa_status: filters.visaStatus,
     p_has_scholarship: parseBooleanFilter(filters.hasScholarship),
+    p_scholarship_id: filters.scholarshipId,
+    p_missing_docs: Boolean(filters.missingDocs),
+    p_passport_expiring: Boolean(filters.passportExpiring),
+    p_owed_days: filters.owedDays,
     p_q: filters.q,
     p_page: filters.page,
     p_page_size: opts.pageSize,

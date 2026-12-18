@@ -817,7 +817,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_yearly_student_document":
+            "_dashboard_core_payload":
+{ Args: { "p_only_uid"?: string }; Returns: Json
+                           },
+"_match_filtered_student":
+{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_student_id": string,"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: boolean
+                           },
+"add_yearly_student_document":
 { Args: { "p_document_type_id": string,"p_student_file_id": string,"p_year_label": string }; Returns: string
                            },
 "build_student_search_text":
@@ -844,6 +850,11 @@ isOneToOne: false
 "create_visa_student_file":
 { Args: { "p_student_id": string,"p_visa_type_id": string }; Returns: string
                            },
+"export_students_csv":
+{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: {
+              "application_email": string,"assigned_to_name": string,"country_code": string,"country_name_ar": string,"country_name_en": string,"country_name_fr": string,"email": string,"field_name_ar": string,"field_name_en": string,"field_name_fr": string,"first_name": string,"id": string,"last_name": string,"level_name_ar": string,"level_name_en": string,"level_name_fr": string,"masked_passport": string,"name_ar": string,"passport_expiry": string,"phone": string,"registered_on": string,"status": Database["public"]['Enums']["student_file_status"]
+            }[]
+                           },
 "extract_phone_digits":
 { Args: { "input": string }; Returns: string
                            },
@@ -851,6 +862,15 @@ isOneToOne: false
 { Args: { "p_application_email"?: string,"p_email"?: string,"p_exclude_student_id"?: string,"p_first_name"?: string,"p_last_name"?: string,"p_name_ar"?: string,"p_passport_number"?: string,"p_phone"?: string }; Returns: {
               "country_id": string,"first_name": string,"id": string,"last_name": string,"level_id": string,"match_reasons": (string)[],"name_ar": string,"status": Database["public"]['Enums']["student_file_status"]
             }[]
+                           },
+"get_admin_dashboard_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_employee_dashboard_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_passport_warning_months":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -898,7 +918,7 @@ isOneToOne: false
 { Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
                            },
 "search_students":
-{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_month"?: number,"p_owed_only"?: boolean,"p_page"?: number,"p_page_size"?: number,"p_q"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: Json
+{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_page"?: number,"p_page_size"?: number,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: Json
                            },
 "set_student_archive_state":
 { Args: { "p_archived": boolean,"p_student_id": string }; Returns: Database["public"]['Enums']["student_file_status"]

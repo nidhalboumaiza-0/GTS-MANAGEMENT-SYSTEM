@@ -20,7 +20,9 @@
     "compareUniversitiesTitle": "GTS Management — مقارنة الجامعات",
     "favouritesTitle": "GTS Management — الجامعات المفضلة",
     "universitiesImportTitle": "GTS Management — استيراد دليل الجامعات",
-    "universitiesReportsTitle": "GTS Management — بلاغات الدليل"
+    "universitiesReportsTitle": "GTS Management — بلاغات الدليل",
+    "dashboardTitle": "لوحة التحكم",
+    "activityTitle": "سجل النشاط"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -417,7 +419,9 @@
       "fromPlaceholder": "تاريخ البداية",
       "toDate": "إلى تاريخ",
       "toPlaceholder": "تاريخ النهاية",
-      "reset": "مسح التصفية"
+      "reset": "مسح التصفية",
+      "employee": "الموظف",
+      "allEmployees": "كل الموظفين"
     },
     "empty": {
       "title": "لا يوجد نشاط مسجّل",
@@ -505,7 +509,8 @@
       "student_file_deleted": "حذف ملف تأشيرة أو منحة",
       "document_file_reused": "إعادة استخدام وثيقة بين الملفات",
       "document_year_added": "إضافة سنة لكشف أعداد",
-      "visa_scholarship_reported": "الإبلاغ عن معلومة قديمة في التأشيرة أو المنحة"
+      "visa_scholarship_reported": "الإبلاغ عن معلومة قديمة في التأشيرة أو المنحة",
+      "exportCsv": "تصدير CSV"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -584,7 +589,20 @@
       "student_payment_recorded": "سجّل {actor} دفعة مالية من {student}",
       "student_payment_updated": "حدّث {actor} دفعة مالية من {student}",
       "student_payment_deleted": "حذف {actor} دفعة مالية من {student}",
-      "application_documents_updated": "عدّل {actor} الوثائق المرسلة إلى {university} للطالب {student}"
+      "application_documents_updated": "عدّل {actor} الوثائق المرسلة إلى {university} للطالب {student}",
+      "document_file_reused": "أعاد {actor} استخدام ملف ({kind}) لوثيقة {document} للطالب {student}",
+      "document_year_added": "أضاف {actor} سنة لوثيقة {document} للطالب {student}"
+    },
+    "title": "سجل النشاط",
+    "subtitle": "السجل الكامل لإجراءات الفريق والتغييرات قبل/بعد وعمليات التصدير.",
+    "csv": {
+      "timestamp": "التاريخ والوقت",
+      "actor": "المنفذ",
+      "action": "الإجراء",
+      "entity": "الكيان",
+      "target": "الهدف",
+      "summary": "الملخص",
+      "changes": "التغييرات"
     }
   },
   "config": {
@@ -810,7 +828,8 @@
       "archive": "أرشفة",
       "unarchive": "إلغاء الأرشفة",
       "delete": "حذف نهائي",
-      "backToList": "العودة إلى الطلبة"
+      "backToList": "العودة إلى الطلبة",
+      "exportCsv": "تصدير CSV"
     },
     "fields": {
       "firstName": "الاسم الشخصي",
@@ -1038,7 +1057,11 @@
         "accepted": "مقبول",
         "refused": "مرفوض",
         "withdrawn": "مُسحَب"
-      }
+      },
+      "owedDaysLabel": "مستحق منذ > {days} يوماً",
+      "scholarship": "المنحة",
+      "missingDocsChip": "وثائق ناقصة أو مرفوضة",
+      "passportExpiringChip": "جواز سفر قريب الانتهاء"
     },
     "groups": {
       "monthCount": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} other {# طالب}}",
@@ -1710,6 +1733,66 @@
       "notFound": "العنصر غير موجود.",
       "alreadyExists": "هذا الملف موجود بالفعل لهذا الطالب.",
       "actionFailed": "تعذر تنفيذ العملية."
+    }
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "adminSubtitle": "نظرة عامة على الوكالة، الملفات التي تتطلب متابعة، الترشحات والمتابعة المالية.",
+    "employeeSubtitle": "ملفات طلبتك والعناصر التي تتطلب متابعة فورية.",
+    "actions": {
+      "activityLog": "سجل النشاط",
+      "exportStudentsCsv": "تصدير الطلبة (CSV)"
+    },
+    "kpi": {
+      "sectionLabel": "إجمالي الملفات",
+      "total": "إجمالي الطلبة",
+      "open": "الملفات المفتوحة",
+      "completed": "الملفات المكتملة",
+      "archived": "الملفات المؤرشفة"
+    },
+    "charts": {
+      "sectionLabel": "توزيع الطلبة",
+      "byCountry": "الطلبة حسب البلد",
+      "byLevel": "الطلبة حسب المستوى",
+      "byMonth": "التسجيلات حسب الشهر",
+      "byEmployee": "الطلبة حسب الموظف",
+      "clickToFilter": "انقر على أي عمود لتصفية القائمة",
+      "last12Months": "آخر 12 شهراً (انقر للتصفية)"
+    },
+    "attention": {
+      "sectionLabel": "يتطلب المتابعة",
+      "missingDocs": "وثائق ناقصة أو مرفوضة",
+      "missingMeta": "{missing} ناقصة · {rejected} مرفوضة · منذ {since}",
+      "noneMissing": "لا توجد ملفات مفتوحة بوثائق ناقصة أو مرفوضة.",
+      "expiringPassports": "جوازات سفر تنتهي خلال {months} أشهر",
+      "noneExpiring": "لا توجد جوازات سفر منتهية أو قريبة الانتهاء.",
+      "unreadyVisas": "ملفات تأشيرة غير مكتملة",
+      "noneVisas": "كل ملفات التأشيرة المفتوحة مكتملة.",
+      "overdueFees": "رسوم مستحقة منذ أكثر من 30 يوماً",
+      "daysOverdue": "{days} ي",
+      "noneOverdue": "لا توجد أرصدة متأخرة لأكثر من 30 يوماً."
+    },
+    "applications": {
+      "sectionLabel": "الترشحات والمجالات والمنح",
+      "byStatus": "الترشحات حسب الحالة",
+      "topUniversities": "الجامعات الأكثر طلباً",
+      "byMonth": "الترشحات حسب الشهر",
+      "topFields": "مجالات الدراسة الأكثر طلباً",
+      "appsCount": "{count, plural, one {ترشح واحد} two {ترشحان} few {# ترشحات} other {# ترشحاً}}"
+    },
+    "scholarships": {
+      "byScholarship": "الملفات حسب برنامج المنحة"
+    },
+    "finance": {
+      "sectionLabel": "المالية والمستحقات",
+      "paidByMonth": "الرسوم المدفوعة من الوكالة (حسب الشهر والعملة)",
+      "owedByCurrency": "المبالغ المستحقة حسب العملة",
+      "studentsOwedCount": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} other {# طالب}}"
+    },
+    "empty": {
+      "chart": "لا توجد بيانات متاحة بعد.",
+      "finance": "لا توجد مدفوعات وكالة مسجلة خلال آخر 12 شهراً.",
+      "owed": "لا توجد أرصدة مستحقة على الطلبة."
     }
   }
 }

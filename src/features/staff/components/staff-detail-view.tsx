@@ -146,7 +146,7 @@ export function StaffDetailView({ detail, currentUserId, initialTab, activityDat
           <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger>
         </TabsList>
         <TabsContent value="overview"><StaffOverviewTab member={member} assignedStudents={assignedStudents} /></TabsContent>
-        <TabsContent value="history"><ActivityHistoryPanel data={activityData} basePath={`/staff/${member.id}`} currentFilters={activityFilters} preservedParams={{ tab: "history" }} /></TabsContent>
+        <TabsContent value="history"><ActivityHistoryPanel data={activityData} basePath={`/staff/${member.id}`} currentFilters={activityFilters} preservedParams={{ tab: "history" }} fixedActorId={member.id} /></TabsContent>
       </Tabs>
       <StaffDetailDialogs
         member={member}

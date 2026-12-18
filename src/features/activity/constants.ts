@@ -81,6 +81,7 @@ export const DEFAULT_FILTER_ACTIONS = [
   "document_file_deleted",
   "file_download",
   "file_view",
+  "export",
   "application_created",
   "application_status_changed",
   "application_fee_recorded",

@@ -16,7 +16,7 @@ function buildFilteredLogQuery(
   supabase: StaffSession["supabase"],
   filters: ActivityHistoryFilters,
 ) {
-  const limit = Math.min(Math.max(filters.limit ?? 50, 1), 200);
+  const limit = Math.min(Math.max(filters.limit ?? 50, 1), 2000);
   let query = supabase
     .from("activity_log")
     .select(
@@ -26,7 +26,7 @@ function buildFilteredLogQuery(
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (filters.actorId) query = query.eq("actor_id", filters.actorId);
+  if (filters.actorId && filters.actorId !== "all") query = query.eq("actor_id", filters.actorId);
   if (filters.action && filters.action !== "all") {
     query = query.eq("action", filters.action);
   }
@@ -126,36 +126,50 @@ function mapLogItems(
   }));
 }
 
-export async function getActivityHistory(
-  locale: AppLocale,
-  filters: ActivityHistoryFilters = {},
-): Promise<ActivityHistoryResult> {
-  const { supabase } = await requireAdmin({ locale });
+function buildStaffOptions(profiles: Array<{ id: string; full_name: string }>): ActivityStudentOption[] {
+  return profiles
+    .map((p) => ({ id: p.id, label: p.full_name }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+async function fetchActivityQueries(
+  supabase: StaffSession["supabase"],
+  filters: ActivityHistoryFilters,
+) {
   let metaQuery = supabase
     .from("activity_log")
     .select("action, student_id, details")
     .order("created_at", { ascending: false })
     .limit(300);
-  if (filters.actorId) metaQuery = metaQuery.eq("actor_id", filters.actorId);
+  if (filters.actorId && filters.actorId !== "all") metaQuery = metaQuery.eq("actor_id", filters.actorId);
 
+  return Promise.all([
+    buildFilteredLogQuery(supabase, filters),
+    metaQuery,
+    supabase.from("profiles").select("id, full_name"),
+    supabase.from("countries").select("id, name_fr, name_en, name_ar"),
+    supabase.from("levels").select("id, name_fr, name_en, name_ar"),
+    supabase.from("study_fields").select("id, name_fr, name_en, name_ar"),
+    supabase.from("students").select("id, first_name, last_name").order("first_name", { ascending: true }).limit(500),
+  ]);
+}
+
+export async function getActivityHistory(
+  locale: AppLocale,
+  filters: ActivityHistoryFilters = {},
+  mode: "page" | "action" | "api" = "page",
+): Promise<ActivityHistoryResult> {
+  const { supabase } = await requireAdmin({ locale, mode });
   const [logsRes, metaRes, profilesRes, countriesRes, levelsRes, studyFieldsRes, studentsRes] =
-    await Promise.all([
-      buildFilteredLogQuery(supabase, filters),
-      metaQuery,
-      supabase.from("profiles").select("id, full_name"),
-      supabase.from("countries").select("id, name_fr, name_en, name_ar"),
-      supabase.from("levels").select("id, name_fr, name_en, name_ar"),
-      supabase.from("study_fields").select("id, name_fr, name_en, name_ar"),
-      supabase.from("students").select("id, first_name, last_name").order("first_name", { ascending: true }).limit(500),
-    ]);
+    await fetchActivityQueries(supabase, filters);
 
-  if (logsRes.error) {
-    throw new Error(`Failed loading activity log: ${logsRes.error.message}`);
-  }
+  if (logsRes.error) throw new Error(`Failed loading activity log: ${logsRes.error.message}`);
 
-  const lookups = buildLookups(locale, profilesRes.data ?? [], countriesRes.data ?? [], levelsRes.data ?? [], studyFieldsRes.data ?? []);
+  const profiles = profilesRes.data ?? [];
+  const lookups = buildLookups(locale, profiles, countriesRes.data ?? [], levelsRes.data ?? [], studyFieldsRes.data ?? []);
   const existingStudents = new Map((studentsRes.data ?? []).map((s) => [s.id, `${s.first_name} ${s.last_name}`.trim()]));
   const items = mapLogItems(logsRes.data ?? [], lookups.staffNames, existingStudents);
   const meta = collectMeta(metaRes.data ?? [], existingStudents);
-  return { items, totalCount: logsRes.count ?? items.length, lookups, ...meta };
+  const staffOptions = buildStaffOptions(profiles);
+  return { items, totalCount: logsRes.count ?? items.length, lookups, staffOptions, ...meta };
 }

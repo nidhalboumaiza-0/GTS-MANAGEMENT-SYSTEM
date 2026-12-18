@@ -13,13 +13,13 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
   const navItems: NavItem[] = [
     { key: "home", href: "/", icon: "home" },
+    { key: "dashboard", href: "/dashboard", icon: "dashboard" },
     { key: "students", href: "/students", icon: "students" },
     { key: "universities", href: "/universities", icon: "universities" },
   ];
   if (role === "admin") {
     navItems.push(
       { key: "staff", href: "/staff", icon: "staff" },
-      { key: "dashboard", href: "/dev/preview", icon: "dashboard", active: false },
       { key: "config", href: "/config", icon: "config" },
     );
   }

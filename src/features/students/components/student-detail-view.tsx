@@ -73,7 +73,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />
       </TabsContent>
       {showHistory && p.activityData ? (
-        <TabsContent value="history"><ActivityHistoryPanel data={p.activityData} basePath={`/students/${p.detail.id}`} currentFilters={p.activityFilters} preservedParams={{ tab: "history" }} /></TabsContent>
+        <TabsContent value="history"><ActivityHistoryPanel data={p.activityData} basePath={`/students/${p.detail.id}`} currentFilters={p.activityFilters} preservedParams={{ tab: "history" }} showEmployeeFilter fixedStudentId={p.detail.id} /></TabsContent>
       ) : null}
     </Tabs>
   );

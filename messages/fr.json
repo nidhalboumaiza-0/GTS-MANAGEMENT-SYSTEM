@@ -20,7 +20,9 @@
     "compareUniversitiesTitle": "GTS Management — Comparer des universités",
     "favouritesTitle": "GTS Management — Universités favorites",
     "universitiesImportTitle": "GTS Management — Importer le catalogue",
-    "universitiesReportsTitle": "GTS Management — Signalements catalogue"
+    "universitiesReportsTitle": "GTS Management — Signalements catalogue",
+    "dashboardTitle": "Tableau de bord",
+    "activityTitle": "Journal d'activité"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -417,7 +419,9 @@
       "fromPlaceholder": "Début",
       "toDate": "Date de fin",
       "toPlaceholder": "Fin",
-      "reset": "Effacer les filtres"
+      "reset": "Effacer les filtres",
+      "employee": "Employé",
+      "allEmployees": "Tous les employés"
     },
     "empty": {
       "title": "Aucune activité enregistrée",
@@ -505,7 +509,8 @@
       "student_file_deleted": "Dossier visa / bourse supprimé",
       "document_file_reused": "Document réutilisé entre dossiers",
       "document_year_added": "Année ajoutée à un relevé",
-      "visa_scholarship_reported": "Information visa / bourse signalée"
+      "visa_scholarship_reported": "Information visa / bourse signalée",
+      "exportCsv": "Exporter CSV"
     },
     "fields": {
       "first_name": "Prénom",
@@ -584,7 +589,20 @@
       "student_payment_recorded": "{actor} a enregistré un paiement de {student}",
       "student_payment_updated": "{actor} a modifié un paiement de {student}",
       "student_payment_deleted": "{actor} a supprimé un paiement de {student}",
-      "application_documents_updated": "{actor} a modifié les documents envoyés à {university} pour {student}"
+      "application_documents_updated": "{actor} a modifié les documents envoyés à {university} pour {student}",
+      "document_file_reused": "{actor} a réutilisé un fichier ({kind}) pour {document} de {student}",
+      "document_year_added": "{actor} a ajouté une année pour {document} de {student}"
+    },
+    "title": "Journal d'activité",
+    "subtitle": "Historique complet des actions, modifications avant/après et exports.",
+    "csv": {
+      "timestamp": "Date et heure",
+      "actor": "Acteur",
+      "action": "Action",
+      "entity": "Entité",
+      "target": "Cible",
+      "summary": "Résumé",
+      "changes": "Modifications"
     }
   },
   "config": {
@@ -810,7 +828,8 @@
       "archive": "Archiver",
       "unarchive": "Désarchiver",
       "delete": "Supprimer définitivement",
-      "backToList": "Retour aux étudiants"
+      "backToList": "Retour aux étudiants",
+      "exportCsv": "Exporter CSV"
     },
     "fields": {
       "firstName": "Prénom",
@@ -1038,7 +1057,11 @@
         "accepted": "Acceptée",
         "refused": "Refusée",
         "withdrawn": "Retirée"
-      }
+      },
+      "owedDaysLabel": "Impayé > {days} jours",
+      "scholarship": "Bourse",
+      "missingDocsChip": "Documents manquants ou refusés",
+      "passportExpiringChip": "Passeport expirant bientôt"
     },
     "groups": {
       "monthCount": "{count, plural, one {# étudiant} other {# étudiants}}",
@@ -1710,6 +1733,66 @@
       "notFound": "Élément introuvable.",
       "alreadyExists": "Ce dossier existe déjà pour cet étudiant.",
       "actionFailed": "L'opération a échoué."
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "adminSubtitle": "Vue d'ensemble de l'agence, dossiers à traiter, candidatures et suivi financier.",
+    "employeeSubtitle": "Vos dossiers étudiants et vos éléments nécessitant une attention immédiate.",
+    "actions": {
+      "activityLog": "Journal d'activité",
+      "exportStudentsCsv": "Exporter les étudiants (CSV)"
+    },
+    "kpi": {
+      "sectionLabel": "Totaux des dossiers",
+      "total": "Total étudiants",
+      "open": "Dossiers ouverts",
+      "completed": "Dossiers complétés",
+      "archived": "Dossiers archivés"
+    },
+    "charts": {
+      "sectionLabel": "Répartition des étudiants",
+      "byCountry": "Étudiants par pays",
+      "byLevel": "Étudiants par niveau",
+      "byMonth": "Inscriptions par mois",
+      "byEmployee": "Étudiants par employé",
+      "clickToFilter": "Cliquez sur une barre pour filtrer la liste",
+      "last12Months": "12 derniers mois (cliquez pour filtrer)"
+    },
+    "attention": {
+      "sectionLabel": "À traiter",
+      "missingDocs": "Documents manquants ou refusés",
+      "missingMeta": "{missing} manq. · {rejected} ref. · depuis {since}",
+      "noneMissing": "Aucun dossier ouvert avec document manquant ou refusé.",
+      "expiringPassports": "Passeports expirant sous {months} mois",
+      "noneExpiring": "Aucun passeport expiré ou expirant prochainement.",
+      "unreadyVisas": "Dossiers visa incomplets",
+      "noneVisas": "Tous les dossiers visa ouverts sont complétés.",
+      "overdueFees": "Frais dus depuis plus de 30 jours",
+      "daysOverdue": "{days} j",
+      "noneOverdue": "Aucun solde étudiant en retard de plus de 30 jours."
+    },
+    "applications": {
+      "sectionLabel": "Candidatures, domaines et bourses",
+      "byStatus": "Candidatures par statut",
+      "topUniversities": "Universités les plus demandées",
+      "byMonth": "Candidatures par mois",
+      "topFields": "Domaines d'études les plus demandés",
+      "appsCount": "{count, plural, one {# candidature} other {# candidatures}}"
+    },
+    "scholarships": {
+      "byScholarship": "Dossiers par programme de bourse"
+    },
+    "finance": {
+      "sectionLabel": "Finances et remboursements",
+      "paidByMonth": "Frais payés par l'agence (par mois et devise)",
+      "owedByCurrency": "Montants encore dus par devise",
+      "studentsOwedCount": "{count, plural, one {# étudiant} other {# étudiants}}"
+    },
+    "empty": {
+      "chart": "Aucune donnée disponible pour le moment.",
+      "finance": "Aucun frais payé enregistré sur les 12 derniers mois.",
+      "owed": "Aucun solde restant dû par les étudiants."
     }
   }
 }

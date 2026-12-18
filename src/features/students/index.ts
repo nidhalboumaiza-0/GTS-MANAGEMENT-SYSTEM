@@ -19,6 +19,12 @@ export {
 } from "./passport-expiry";
 export { isValidStudentPhone, normalizeStudentPhone } from "./phone-utils";
 export { globalStudentSearchAction } from "./search-actions";
+export {
+  buildStudentsHref,
+  buildStudentsQueryParams,
+  parseStudentsSearchParams,
+  type StudentsFilterState,
+} from "./search-filters";
 export { normalizeStudentPhoneDigits, normalizeStudentSearchText } from "./search-normalize";
 export type {
   DuplicateStudentMatch,

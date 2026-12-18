@@ -38,11 +38,11 @@ function appendPrimaryChips(
   if (filters.status) chips.push({ key: "status", label: `${t("filters.fileStatus")}: ${t(`filters.fileStatusValues.${filters.status}`)}`, clearPatch: { status: undefined } });
 }
 
-function appendAdvancedChips(
+function appendAppAndStaffChips(
   chips: FilterChipItem[],
   filters: StudentsFilterState,
   options: StudentsFilterOptions,
-  t: (key: string) => string,
+  t: (key: string, values?: Record<string, string>) => string,
 ) {
   if (filters.assignedTo) {
     const name = options.staffMembers.find((s) => s.id === filters.assignedTo)?.fullName ?? filters.assignedTo;
@@ -51,21 +51,34 @@ function appendAdvancedChips(
   if (filters.fieldId) chips.push({ key: "field", label: `${t("filters.field")}: ${findLabel(options.studyFields, filters.fieldId)}`, clearPatch: { fieldId: undefined } });
   if (filters.universityId) chips.push({ key: "university", label: `${t("filters.university")}: ${findLabel(options.universities, filters.universityId)}`, clearPatch: { universityId: undefined } });
   if (filters.appStatus) chips.push({ key: "appStatus", label: `${t("filters.appStatus")}: ${t(`filters.appStatusValues.${filters.appStatus}`)}`, clearPatch: { appStatus: undefined } });
-  if (filters.owedOnly) chips.push({ key: "owed", label: t("filters.owedOnly"), clearPatch: { owedOnly: false } });
+  if (filters.owedOnly) chips.push({ key: "owed", label: t("filters.owedOnly"), clearPatch: { owedOnly: false, owedDays: undefined } });
+  if (filters.owedDays && !filters.owedOnly) chips.push({ key: "owedDays", label: t("filters.owedDaysLabel", { days: String(filters.owedDays) }), clearPatch: { owedDays: undefined } });
+}
+
+function appendFileAndAttentionChips(
+  chips: FilterChipItem[],
+  filters: StudentsFilterState,
+  options: StudentsFilterOptions,
+  t: (key: string) => string,
+) {
   if (filters.hasVisa) chips.push({ key: "hasVisa", label: `${t("filters.hasVisa")}: ${t(`filters.${filters.hasVisa}`)}`, clearPatch: { hasVisa: undefined } });
   if (filters.visaStatus) chips.push({ key: "visaStatus", label: `${t("filters.visaStatus")}: ${t(`filters.fileStatusValues.${filters.visaStatus}`)}`, clearPatch: { visaStatus: undefined } });
   if (filters.hasScholarship) chips.push({ key: "hasScholarship", label: `${t("filters.hasScholarship")}: ${t(`filters.${filters.hasScholarship}`)}`, clearPatch: { hasScholarship: undefined } });
+  if (filters.scholarshipId) chips.push({ key: "scholarship", label: `${t("filters.scholarship")}: ${findLabel(options.scholarships, filters.scholarshipId)}`, clearPatch: { scholarshipId: undefined } });
+  if (filters.missingDocs) chips.push({ key: "missingDocs", label: t("filters.missingDocsChip"), clearPatch: { missingDocs: undefined } });
+  if (filters.passportExpiring) chips.push({ key: "passportExpiring", label: t("filters.passportExpiringChip"), clearPatch: { passportExpiring: undefined } });
 }
 
 function buildFilterChips(
   filters: StudentsFilterState,
   options: StudentsFilterOptions,
-  t: (key: string) => string,
+  t: (key: string, values?: Record<string, string>) => string,
   formatMonth: (month: number) => string,
 ): FilterChipItem[] {
   const chips: FilterChipItem[] = [];
   appendPrimaryChips(chips, filters, options, t, formatMonth);
-  appendAdvancedChips(chips, filters, options, t);
+  appendAppAndStaffChips(chips, filters, options, t);
+  appendFileAndAttentionChips(chips, filters, options, t);
   return chips;
 }
 
