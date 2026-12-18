@@ -110,7 +110,7 @@ export function MergeUniversityDialog({
         </DialogHeader>
         <div className="mt-4 space-y-2">
           <label className="text-sm font-medium text-foreground">{t("dialogs.merge.targetLabel")}</label>
-          <Combobox value={targetId} onValueChange={setTargetId} options={targetOptions} placeholder={t("dialogs.merge.targetPlaceholder")} />
+          <Combobox value={targetId} onValueChange={setTargetId} options={targetOptions} placeholder={t("dialogs.merge.targetPlaceholder")} searchPlaceholder={t("dialogs.merge.targetSearchPlaceholder")} />
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{tCommon("cancel")}</Button>
@@ -140,7 +140,7 @@ function AddProgramFormFields({
     <form onSubmit={(e) => { e.preventDefault(); onSubmit({ name, levelId, studyFieldId: fieldId, teachingLanguage: lang }); }} className="mt-4 space-y-3">
       <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder={t("dialogs.program.namePlaceholder")} aria-label={t("dialogs.program.nameLabel")} />
       <Select value={levelId || "none"} onValueChange={(v) => setLevelId(v === "none" ? "" : v)}>
-        <SelectTrigger aria-label={t("filters.levelLabel")}><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={t("filters.levelLabel")}><SelectValue placeholder={t("filters.allLevels")} /></SelectTrigger>
         <SelectContent>
           <SelectItem value="none">{t("filters.allLevels")}</SelectItem>
           {levels.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}

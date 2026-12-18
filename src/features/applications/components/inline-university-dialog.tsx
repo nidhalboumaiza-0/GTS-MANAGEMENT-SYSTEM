@@ -20,17 +20,17 @@ function UniversityFormFields(p: {
   const t = useTranslations("applications");
   return (
     <>
-      <FormField id="inline-univ-name" label={t("inlineUniversity.name")} required><Input id="inline-univ-name" required value={p.name} onChange={(e) => p.onName(e.target.value)} /></FormField>
+      <FormField id="inline-univ-name" label={t("inlineUniversity.name")} required><Input id="inline-univ-name" required placeholder={t("inlineUniversity.namePlaceholder")} value={p.name} onChange={(e) => p.onName(e.target.value)} /></FormField>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField id="inline-univ-country" label={t("fields.country")}>
-          <Select value={p.countryId} onValueChange={p.onCountry}><SelectTrigger id="inline-univ-country"><SelectValue /></SelectTrigger><SelectContent>{p.countries.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
+          <Select value={p.countryId} onValueChange={p.onCountry}><SelectTrigger id="inline-univ-country"><SelectValue placeholder={t("form.selectCountry")} /></SelectTrigger><SelectContent>{p.countries.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
         </FormField>
         <FormField id="inline-univ-kind" label={t("inlineUniversity.kind")}>
-          <Select value={p.kind} onValueChange={(v) => p.onKind(v as "university" | "school")}><SelectTrigger id="inline-univ-kind"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="university">{t("inlineUniversity.kinds.university")}</SelectItem><SelectItem value="school">{t("inlineUniversity.kinds.school")}</SelectItem></SelectContent></Select>
+          <Select value={p.kind} onValueChange={(v) => p.onKind(v as "university" | "school")}><SelectTrigger id="inline-univ-kind"><SelectValue placeholder={t("inlineUniversity.kind")} /></SelectTrigger><SelectContent><SelectItem value="university">{t("inlineUniversity.kinds.university")}</SelectItem><SelectItem value="school">{t("inlineUniversity.kinds.school")}</SelectItem></SelectContent></Select>
         </FormField>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <FormField id="inline-univ-city" label={t("inlineUniversity.city")}><Input id="inline-univ-city" value={p.city} onChange={(e) => p.onCity(e.target.value)} /></FormField>
+        <FormField id="inline-univ-city" label={t("inlineUniversity.city")}><Input id="inline-univ-city" placeholder={t("inlineUniversity.cityPlaceholder")} value={p.city} onChange={(e) => p.onCity(e.target.value)} /></FormField>
         <FormField id="inline-univ-website" label={t("inlineUniversity.website")}><Input id="inline-univ-website" type="url" dir="ltr" value={p.websiteUrl} onChange={(e) => p.onWeb(e.target.value)} placeholder="https://..." /></FormField>
       </div>
       <FormField id="inline-univ-portal" label={t("inlineUniversity.portal")}><Input id="inline-univ-portal" type="url" dir="ltr" value={p.applicationUrl} onChange={(e) => p.onPortal(e.target.value)} placeholder="https://..." /></FormField>
@@ -41,7 +41,7 @@ function UniversityFormFields(p: {
         {!p.isFree ? (
           <div className="grid grid-cols-2 gap-2">
             <Input aria-label={t("fields.expectedFee")} dir="ltr" value={p.feeText} onChange={(e) => p.onFee(e.target.value)} placeholder="50.00" />
-            <Select value={p.currency} onValueChange={(v) => p.onCurrency(v as SupportedCurrency)}><SelectTrigger aria-label={t("fields.currency")}><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+            <Select value={p.currency} onValueChange={(v) => p.onCurrency(v as SupportedCurrency)}><SelectTrigger aria-label={t("fields.currency")}><SelectValue placeholder={t("fields.currency")} /></SelectTrigger><SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
           </div>
         ) : null}
       </div>

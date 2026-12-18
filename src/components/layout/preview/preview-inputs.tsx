@@ -45,6 +45,8 @@ function TextInputsPair({
       >
         <Input
           id="preview-passport-error"
+          dir="ltr"
+          placeholder={t("labels.passportPlaceholder")}
           defaultValue={t("labels.passportErrorValue")}
           hasError
         />
@@ -65,7 +67,7 @@ function LevelSelectField({
     <FormField id="preview-level" label={t("labels.levelLabel")}>
       <Select value={level} onValueChange={onLevelChange}>
         <SelectTrigger id="preview-level">
-          <SelectValue />
+          <SelectValue placeholder={t("labels.levelPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="licence">{t("levels.licence")}</SelectItem>

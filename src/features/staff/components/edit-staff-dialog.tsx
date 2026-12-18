@@ -58,7 +58,7 @@ function EditStaffFields({
         required
         error={errors.fullName?.message ? t(`errors.${errors.fullName.message}`) : undefined}
       >
-        <Input id={nameId} hasError={Boolean(errors.fullName)} {...register("fullName")} />
+        <Input id={nameId} placeholder={t("fields.fullNamePlaceholder")} hasError={Boolean(errors.fullName)} {...register("fullName")} />
       </FormField>
       <FormField
         id={roleId}
@@ -71,7 +71,7 @@ function EditStaffFields({
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange} disabled={isSelf}>
               <SelectTrigger id={roleId}>
-                <SelectValue />
+                <SelectValue placeholder={t("fields.rolePlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="employee">{tAuth("roles.employee")}</SelectItem>

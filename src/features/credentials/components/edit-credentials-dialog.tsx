@@ -49,6 +49,7 @@ function PasswordInputField({
           type={showPassword ? "text" : "password"}
           dir="ltr"
           autoComplete="new-password"
+          placeholder={t("fields.passwordPlaceholder")}
           className="pe-10"
           value={password}
           onChange={(e) => onChange(e.target.value)}
@@ -129,7 +130,7 @@ function EditCredentialsForm({
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       <FormField id="cred-email-input" label={t("fields.email")} required>
-        <Input id="cred-email-input" type="email" dir="ltr" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} disabled={pending} required />
+        <Input id="cred-email-input" type="email" dir="ltr" autoComplete="off" placeholder={t("fields.emailPlaceholder")} value={email} onChange={(e) => setEmail(e.target.value)} disabled={pending} required />
       </FormField>
       <PasswordInputField password={password} showPassword={showPassword} disabled={pending} onChange={setPassword} onToggleShow={() => setShowPassword((prev) => !prev)} />
       {errorMsg ? <p role="alert" className="text-xs font-medium text-danger-fg">{errorMsg}</p> : null}

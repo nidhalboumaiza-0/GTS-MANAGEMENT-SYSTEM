@@ -38,7 +38,8 @@
       "emailPlaceholder": "nom@agence.tn",
       "passwordLabel": "Mot de passe",
       "submit": "Se connecter",
-      "submitting": "Connexion..."
+      "submitting": "Connexion...",
+      "passwordPlaceholder": "Saisissez votre mot de passe"
     },
     "changePassword": {
       "title": "Nouveau mot de passe",
@@ -56,7 +57,9 @@
       "signedInAs": "Connecté en tant que",
       "ruleMatch": "Les deux mots de passe correspondent.",
       "ruleMet": "respectée",
-      "ruleNotMet": "pas encore respectée"
+      "ruleNotMet": "pas encore respectée",
+      "newPasswordPlaceholder": "8 caractères minimum",
+      "confirmPasswordPlaceholder": "Confirmez votre mot de passe"
     },
     "errors": {
       "invalidInput": "Veuillez vérifier les champs saisis.",
@@ -197,7 +200,7 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "navigation": "Navigation principale",
-    "searchPlaceholder": "Rechercher un dossier, passeport, téléphone...",
+    "searchPlaceholder": "Rechercher : nom, passeport, téléphone, e-mail...",
     "searchLabel": "Recherche globale",
     "destinations": "Destinations",
     "nav": {
@@ -297,7 +300,9 @@
       "colCountry": "Destination",
       "colLevel": "Niveau",
       "colProgress": "Avancement",
-      "colStatus": "Statut"
+      "colStatus": "Statut",
+      "passportPlaceholder": "A123456",
+      "levelPlaceholder": "Choisir un niveau..."
     },
     "countries": {
       "fr": "France",
@@ -341,7 +346,8 @@
       "fullNamePlaceholder": "ex. Amine Ben Salah",
       "email": "Adresse e-mail",
       "emailPlaceholder": "nom@agence.tn",
-      "role": "Rôle"
+      "role": "Rôle",
+      "rolePlaceholder": "Choisir un rôle..."
     },
     "filters": {
       "searchPlaceholder": "Filtrer par nom ou e-mail...",
@@ -401,7 +407,8 @@
         "noCandidates": "Aucun autre membre actif n'est disponible pour la réassignation.",
         "confirm": "Désactiver le compte",
         "confirmReassign": "Réassigner et désactiver",
-        "submitting": "Désactivation..."
+        "submitting": "Désactivation...",
+        "reassignPlaceholder": "Choisir un employé..."
       }
     },
     "toasts": {
@@ -744,6 +751,12 @@
         "addedDescription": "{name} est maintenant disponible.",
         "updatedTitle": "Pays mis à jour",
         "updatedDescription": "Les informations du pays ont été enregistrées."
+      },
+      "placeholders": {
+        "nameFr": "Ex. France",
+        "nameEn": "Ex. France",
+        "nameAr": "Ex. فرنسا",
+        "sortOrder": "10"
       }
     },
     "levels": {
@@ -766,6 +779,12 @@
       "toasts": {
         "createdTitle": "Niveau ajouté",
         "updatedTitle": "Niveau mis à jour"
+      },
+      "placeholders": {
+        "nameFr": "Ex. Licence",
+        "nameEn": "Ex. Bachelor's",
+        "nameAr": "Ex. إجازة",
+        "sortOrder": "10"
       }
     },
     "documentTypes": {
@@ -788,6 +807,12 @@
       "toasts": {
         "createdTitle": "Type de document ajouté",
         "updatedTitle": "Type de document mis à jour"
+      },
+      "placeholders": {
+        "nameFr": "Ex. Attestation d'hébergement",
+        "nameEn": "Ex. Proof of accommodation",
+        "nameAr": "Ex. شهادة إقامة",
+        "sortOrder": "10"
       }
     },
     "matrix": {
@@ -809,7 +834,10 @@
       "toasts": {
         "savedTitle": "Exigences enregistrées",
         "savedDescription": "Listes synchronisées pour {count} dossier(s) ouvert(s)."
-      }
+      },
+      "countryPlaceholder": "Choisir un pays...",
+      "searchCountryPlaceholder": "Rechercher un pays...",
+      "levelPlaceholder": "Choisir un niveau..."
     },
     "copy": {
       "title": "Copier les exigences",
@@ -850,7 +878,8 @@
       "toasts": {
         "doneTitle": "Exigences copiées",
         "doneDescription": "{count} cible(s) mise(s) à jour ; {open} dossier(s) ouvert(s) actualisé(s)."
-      }
+      },
+      "scopePlaceholder": "Choisir une portée..."
     },
     "settings": {
       "title": "Paramètres de l'agence",
@@ -865,7 +894,8 @@
       "aiDailyLimitHint": "Nombre maximal de requêtes à l'assistant par jour et par membre.",
       "toasts": {
         "savedTitle": "Paramètres enregistrés"
-      }
+      },
+      "summaryLanguagePlaceholder": "Choisir une langue..."
     }
   },
   "students": {
@@ -913,7 +943,16 @@
       "country": "Choisir un pays...",
       "level": "Choisir un niveau...",
       "assignedTo": "Choisir un membre...",
-      "desiredStudyField": "Sélectionner un domaine (optionnel)..."
+      "desiredStudyField": "Sélectionner un domaine (optionnel)...",
+      "firstName": "Ex. Youssef",
+      "lastName": "Ex. Ben Ali",
+      "nameAr": "Ex. يوسف بن علي",
+      "phone": "+216 20 123 456",
+      "email": "etudiant@exemple.tn",
+      "applicationEmail": "etudiant.dossier@exemple.tn",
+      "address": "Ex. 12 Rue de la Liberté, Tunis",
+      "passportNumber": "A123456",
+      "note": "Ex. Préférence pour les universités publiques, bourse demandée..."
     },
     "form": {
       "createTitle": "Nouveau dossier étudiant",
@@ -1005,7 +1044,8 @@
         "title": "Réassigner le(s) dossier(s)",
         "description": "Choisissez l'employé actif responsable pour {count} dossier(s) sélectionné(s).",
         "assigneeLabel": "Employé responsable",
-        "confirm": "Réassigner"
+        "confirm": "Réassigner",
+        "assigneePlaceholder": "Choisir un employé..."
       },
       "archive": {
         "title": "Archiver {name} ?",
@@ -1205,7 +1245,8 @@
         "description": "Ajoutez une entrée séparée pour une autre année académique.",
         "typeLabel": "Type de relevé",
         "yearLabel": "Année universitaire",
-        "yearPlaceholder": "ex. 2024-2025"
+        "yearPlaceholder": "ex. 2024-2025",
+        "typePlaceholder": "Choisir un document..."
       }
     },
     "toasts": {
@@ -1404,7 +1445,14 @@
       "teachingLanguagesLabel": "Langues d'enseignement",
       "fieldsLabel": "Domaines d'études",
       "saving": "Enregistrement...",
-      "save": "Enregistrer"
+      "save": "Enregistrer",
+      "kindPlaceholder": "Choisir un type...",
+      "countryPlaceholder": "Choisir un pays...",
+      "searchCountryPlaceholder": "Rechercher un pays...",
+      "namePlaceholder": "Ex. Université de Bordeaux",
+      "howToApplyPlaceholder": "Ex. Dépôt via Études en France avant le 15 décembre...",
+      "languageRequirementPlaceholder": "Ex. TCF B2 ou DELF B2 minimum",
+      "notesPlaceholder": "Ex. Bourses disponibles, entretien requis..."
     },
     "dialogs": {
       "report": {
@@ -1421,7 +1469,8 @@
         "targetLabel": "Université cible (conservée)",
         "targetPlaceholder": "Rechercher l'université cible...",
         "submitting": "Fusion...",
-        "confirm": "Confirmer la fusion"
+        "confirm": "Confirmer la fusion",
+        "targetSearchPlaceholder": "Rechercher une université..."
       },
       "program": {
         "title": "Ajouter une filière ou un programme",
@@ -1509,7 +1558,11 @@
         "actionFailed": "Impossible d'enregistrer le domaine.",
         "invalidInput": "Vérifiez les champs saisis.",
         "duplicateCode": "Ce code existe déjà."
-      }
+      },
+      "nameFrPlaceholder": "Ex. Informatique",
+      "nameEnPlaceholder": "Ex. Computer Science",
+      "nameArPlaceholder": "Ex. علوم الحاسوب",
+      "orderPlaceholder": "10"
     },
     "errors": {
       "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer.",
@@ -1568,7 +1621,12 @@
       "noProgram": "Candidature générale (sans filière précise)",
       "noPlatform": "Aucune plateforme (candidature directe)",
       "notePlaceholder": "Précision éventuelle sur la candidature...",
-      "submit": "Enregistrer la candidature"
+      "submit": "Enregistrer la candidature",
+      "selectCountry": "Choisir un pays...",
+      "selectLevel": "Tous les niveaux",
+      "selectProgram": "Choisir un programme...",
+      "selectPlatform": "Choisir une plateforme...",
+      "searchField": "Rechercher un domaine..."
     },
     "preview": {
       "title": "Aperçu catalogue — {name}",
@@ -1589,14 +1647,18 @@
       "city": "Ville",
       "website": "Site web",
       "portal": "Lien de candidature",
-      "submit": "Créer et sélectionner"
+      "submit": "Créer et sélectionner",
+      "namePlaceholder": "Ex. Université de Bordeaux",
+      "cityPlaceholder": "Ex. Bordeaux"
     },
     "inlineProgram": {
       "title": "Créer un programme",
       "description": "La filière sera ajoutée au catalogue de cette université.",
       "name": "Nom du programme",
       "teachingLanguage": "Langue d'enseignement",
-      "submit": "Créer et sélectionner"
+      "submit": "Créer et sélectionner",
+      "namePlaceholder": "Ex. Master Informatique",
+      "teachingLanguagePlaceholder": "Ex. Français / Anglais"
     },
     "fees": {
       "free": "Gratuit",
@@ -1716,7 +1778,8 @@
       "emptyTitle": "Aucun dossier visa pour l'instant",
       "emptyDescription": "Cliquez sur « Créer un dossier visa » lorsque l'étudiant prépare son dépôt consulaire.",
       "noDocsTitle": "Aucune pièce spécifique listée",
-      "noDocsDescription": "Ajoutez des pièces ou consultez le guide visa du pays."
+      "noDocsDescription": "Ajoutez des pièces ou consultez le guide visa du pays.",
+      "countryPlaceholder": "Choisir un pays..."
     },
     "studentScholarships": {
       "title": "Dossiers de bourses",
@@ -1867,7 +1930,9 @@
     },
     "fields": {
       "email": "E-mail de candidature",
-      "password": "Mot de passe"
+      "password": "Mot de passe",
+      "emailPlaceholder": "etudiant.candidature@exemple.tn",
+      "passwordPlaceholder": "Saisissez le mot de passe du compte"
     },
     "actions": {
       "set": "Définir",

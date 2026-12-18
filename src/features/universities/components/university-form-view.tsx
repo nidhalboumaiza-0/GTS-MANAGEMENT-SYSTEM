@@ -100,6 +100,44 @@ function buildInitialFormState(
   };
 }
 
+function UniversityContactFields({
+  form,
+  onPatch,
+}: {
+  form: FormState;
+  onPatch: (patch: Partial<FormState>) => void;
+}) {
+  const t = useTranslations("universities");
+  return (
+    <>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("form.cityLabel")}</label>
+        <Input value={form.city} onChange={(e) => onPatch({ city: e.target.value })} placeholder={t("form.cityPlaceholder")} />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("form.regionLabel")}</label>
+        <Input value={form.region} onChange={(e) => onPatch({ region: e.target.value })} placeholder={t("form.regionPlaceholder")} />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("form.websiteLabel")}</label>
+        <Input type="url" dir="ltr" value={form.websiteUrl} onChange={(e) => onPatch({ websiteUrl: e.target.value })} placeholder={t("form.websitePlaceholder")} />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("form.applicationUrlLabel")}</label>
+        <Input type="url" dir="ltr" value={form.applicationUrl} onChange={(e) => onPatch({ applicationUrl: e.target.value })} placeholder={t("form.applicationUrlPlaceholder")} />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("form.emailLabel")}</label>
+        <Input type="email" dir="ltr" value={form.contactEmail} onChange={(e) => onPatch({ contactEmail: e.target.value })} placeholder={t("form.emailPlaceholder")} />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("form.phoneLabel")}</label>
+        <Input dir="ltr" value={form.phone} onChange={(e) => onPatch({ phone: e.target.value })} placeholder={t("form.phonePlaceholder")} />
+      </div>
+    </>
+  );
+}
+
 function UniversityIdentityInputs({
   form, countries, onPatch,
 }: {
@@ -111,7 +149,7 @@ function UniversityIdentityInputs({
       <div className="space-y-1.5">
         <label className="text-sm font-medium text-foreground">{t("form.kindLabel")}</label>
         <Select value={form.kind} onValueChange={(v) => onPatch({ kind: v as UniversityKind })}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectTrigger><SelectValue placeholder={t("form.kindPlaceholder")} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="university">{t("kinds.university")}</SelectItem>
             <SelectItem value="school">{t("kinds.school")}</SelectItem>
@@ -124,19 +162,16 @@ function UniversityIdentityInputs({
         <Combobox
           value={form.countryId}
           onValueChange={(v) => onPatch({ countryId: v })}
+          placeholder={t("form.countryPlaceholder")}
+          searchPlaceholder={t("form.searchCountryPlaceholder")}
           options={countries.map((c) => ({ value: c.id, label: c.name, icon: <CountryFlag code={c.code} size="sm" /> }))}
         />
       </div>
       <div className="space-y-1.5 sm:col-span-2">
         <label className="text-sm font-medium text-foreground">{t("form.nameLabel")}</label>
-        <Input required value={form.name} onChange={(e) => onPatch({ name: e.target.value })} />
+        <Input required placeholder={t("form.namePlaceholder")} value={form.name} onChange={(e) => onPatch({ name: e.target.value })} />
       </div>
-      <Input value={form.city} onChange={(e) => onPatch({ city: e.target.value })} placeholder={t("form.cityPlaceholder")} aria-label={t("form.cityLabel")} />
-      <Input value={form.region} onChange={(e) => onPatch({ region: e.target.value })} placeholder={t("form.regionPlaceholder")} aria-label={t("form.regionLabel")} />
-      <Input type="url" dir="ltr" value={form.websiteUrl} onChange={(e) => onPatch({ websiteUrl: e.target.value })} placeholder={t("form.websitePlaceholder")} aria-label={t("form.websiteLabel")} />
-      <Input type="url" dir="ltr" value={form.applicationUrl} onChange={(e) => onPatch({ applicationUrl: e.target.value })} placeholder={t("form.applicationUrlPlaceholder")} aria-label={t("form.applicationUrlLabel")} />
-      <Input type="email" dir="ltr" value={form.contactEmail} onChange={(e) => onPatch({ contactEmail: e.target.value })} placeholder={t("form.emailPlaceholder")} aria-label={t("form.emailLabel")} />
-      <Input dir="ltr" value={form.phone} onChange={(e) => onPatch({ phone: e.target.value })} placeholder={t("form.phonePlaceholder")} aria-label={t("form.phoneLabel")} />
+      <UniversityContactFields form={form} onPatch={onPatch} />
     </div>
   );
 }
@@ -145,9 +180,18 @@ function UniversityNotesTextareas({ form, onPatch }: { form: FormState; onPatch:
   const t = useTranslations("universities");
   return (
     <div className="space-y-3">
-      <textarea rows={3} value={form.howToApply} onChange={(e) => onPatch({ howToApply: e.target.value })} placeholder={t("detail.howToApply")} aria-label={t("detail.howToApply")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm" />
-      <textarea rows={2} value={form.languageRequirement} onChange={(e) => onPatch({ languageRequirement: e.target.value })} placeholder={t("detail.languageRequirement")} aria-label={t("detail.languageRequirement")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm" />
-      <textarea rows={3} value={form.notes} onChange={(e) => onPatch({ notes: e.target.value })} placeholder={t("detail.staffNotesTitle")} aria-label={t("detail.staffNotesTitle")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm" />
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("detail.howToApply")}</label>
+        <textarea rows={3} value={form.howToApply} onChange={(e) => onPatch({ howToApply: e.target.value })} placeholder={t("form.howToApplyPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("detail.languageRequirement")}</label>
+        <textarea rows={2} value={form.languageRequirement} onChange={(e) => onPatch({ languageRequirement: e.target.value })} placeholder={t("form.languageRequirementPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground">{t("detail.staffNotesTitle")}</label>
+        <textarea rows={3} value={form.notes} onChange={(e) => onPatch({ notes: e.target.value })} placeholder={t("form.notesPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
+      </div>
     </div>
   );
 }

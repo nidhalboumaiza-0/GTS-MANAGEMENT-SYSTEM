@@ -37,7 +37,7 @@ function VisaFileFormFields(p: {
       <div className="space-y-1.5">
         <label htmlFor="visa-country-select" className="text-sm font-medium text-foreground">{t("studentVisa.countryLabel")}</label>
         <Select value={p.countryId} onValueChange={p.onCountryChange}>
-          <SelectTrigger id="visa-country-select"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="visa-country-select"><SelectValue placeholder={t("studentVisa.countryPlaceholder")} /></SelectTrigger>
           <SelectContent>
             {p.countries.map((c) => <SelectItem key={c.id} value={c.id}><CountryLabel code={c.code} name={c.name} size="sm" /></SelectItem>)}
           </SelectContent>

@@ -68,13 +68,13 @@ function CascadeFiltersRow(p: {
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <FormField id="app-country" label={t("fields.country")}>
         <Select value={p.countryId} onValueChange={p.onCountryChange}>
-          <SelectTrigger id="app-country"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="app-country"><SelectValue placeholder={t("form.selectCountry")} /></SelectTrigger>
           <SelectContent>{p.bundle.countries.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
         </Select>
       </FormField>
       <FormField id="app-level" label={t("fields.level")}>
         <Select value={p.levelId || "all"} onValueChange={(v) => p.onLevelChange(v === "all" ? "" : v)}>
-          <SelectTrigger id="app-level"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="app-level"><SelectValue placeholder={t("form.selectLevel")} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("form.allLevels")}</SelectItem>
             {p.bundle.levels.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
@@ -82,7 +82,7 @@ function CascadeFiltersRow(p: {
         </Select>
       </FormField>
       <FormField id="app-field" label={t("fields.studyField")}>
-        <Combobox id="app-field" value={p.studyFieldId} onValueChange={p.onStudyFieldChange} options={[{ value: "", label: t("form.allFields") }, ...p.bundle.studyFields.map((f) => ({ value: f.id, label: f.name }))]} placeholder={t("form.allFields")} />
+        <Combobox id="app-field" value={p.studyFieldId} onValueChange={p.onStudyFieldChange} options={[{ value: "", label: t("form.allFields") }, ...p.bundle.studyFields.map((f) => ({ value: f.id, label: f.name }))]} placeholder={t("form.allFields")} searchPlaceholder={t("form.searchField")} />
       </FormField>
     </div>
   );
@@ -100,13 +100,13 @@ function ProgramPlatformRow({ form, bundle, onOpenProgram }: { form: ReturnType<
           ) : null}
         </div>
         <Select value={form.programId || "none"} onValueChange={(v) => form.handleProgramChange(v === "none" ? "" : v)} disabled={!form.selectedUniversity}>
-          <SelectTrigger id="app-program"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="app-program"><SelectValue placeholder={t("form.selectProgram")} /></SelectTrigger>
           <SelectContent><SelectItem value="none">{t("form.noProgram")}</SelectItem>{(form.selectedUniversity?.programs ?? []).map((pr) => <SelectItem key={pr.id} value={pr.id}>{pr.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
       <FormField id="app-platform" label={t("fields.platform")}>
         <Select value={form.platformId || "none"} onValueChange={(v) => form.setPlatformId(v === "none" ? "" : v)}>
-          <SelectTrigger id="app-platform"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="app-platform"><SelectValue placeholder={t("form.selectPlatform")} /></SelectTrigger>
           <SelectContent><SelectItem value="none">{t("form.noPlatform")}</SelectItem>{bundle.platforms.map((pl) => <SelectItem key={pl.id} value={pl.id}>{pl.name}</SelectItem>)}</SelectContent>
         </Select>
       </FormField>
@@ -126,7 +126,7 @@ function DateAndFeeRow({ form }: { form: ReturnType<typeof useNewApplicationForm
         {!form.isFree ? (
           <div className="grid grid-cols-2 gap-2">
             <Input aria-label={t("fields.expectedFee")} dir="ltr" value={form.amountText} onChange={(e) => form.setAmountText(e.target.value)} placeholder="50.00" />
-            <Select value={form.currency} onValueChange={(v) => form.setCurrency(v as SupportedCurrency)}><SelectTrigger aria-label={t("fields.currency")}><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+            <Select value={form.currency} onValueChange={(v) => form.setCurrency(v as SupportedCurrency)}><SelectTrigger aria-label={t("fields.currency")}><SelectValue placeholder={t("fields.currency")} /></SelectTrigger><SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
           </div>
         ) : null}
       </div>

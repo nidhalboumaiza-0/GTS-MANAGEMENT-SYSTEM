@@ -40,16 +40,16 @@ function CatalogLocalizedFields(p: {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <FormField id={`${p.kind}-fr`} label={t("fields.nameFr")} required>
-        <Input id={`${p.kind}-fr`} value={p.nameFr} onChange={(e) => p.onFr(e.target.value)} required />
+        <Input id={`${p.kind}-fr`} placeholder={t(`${p.kind}.placeholders.nameFr`)} value={p.nameFr} onChange={(e) => p.onFr(e.target.value)} required />
       </FormField>
       <FormField id={`${p.kind}-en`} label={t("fields.nameEn")} required>
-        <Input id={`${p.kind}-en`} value={p.nameEn} onChange={(e) => p.onEn(e.target.value)} required />
+        <Input id={`${p.kind}-en`} placeholder={t(`${p.kind}.placeholders.nameEn`)} value={p.nameEn} onChange={(e) => p.onEn(e.target.value)} required />
       </FormField>
       <FormField id={`${p.kind}-ar`} label={t("fields.nameAr")} required>
-        <Input id={`${p.kind}-ar`} dir="rtl" value={p.nameAr} onChange={(e) => p.onAr(e.target.value)} required />
+        <Input id={`${p.kind}-ar`} dir="rtl" placeholder={t(`${p.kind}.placeholders.nameAr`)} value={p.nameAr} onChange={(e) => p.onAr(e.target.value)} required />
       </FormField>
       <FormField id={`${p.kind}-order`} label={t("fields.sortOrder")} required>
-        <Input id={`${p.kind}-order`} type="number" min={0} max={9999} value={p.sortOrder} onChange={(e) => p.onOrder(e.target.value)} required />
+        <Input id={`${p.kind}-order`} type="number" dir="ltr" min={0} max={9999} placeholder={t(`${p.kind}.placeholders.sortOrder`)} value={p.sortOrder} onChange={(e) => p.onOrder(e.target.value)} required />
       </FormField>
     </div>
   );

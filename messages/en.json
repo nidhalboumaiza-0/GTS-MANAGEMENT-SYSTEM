@@ -38,7 +38,8 @@
       "emailPlaceholder": "name@agency.tn",
       "passwordLabel": "Password",
       "submit": "Sign in",
-      "submitting": "Signing in..."
+      "submitting": "Signing in...",
+      "passwordPlaceholder": "Enter your password"
     },
     "changePassword": {
       "title": "Set a new password",
@@ -56,7 +57,9 @@
       "signedInAs": "Signed in as",
       "ruleMatch": "Both passwords match.",
       "ruleMet": "met",
-      "ruleNotMet": "not met yet"
+      "ruleNotMet": "not met yet",
+      "newPasswordPlaceholder": "At least 8 characters",
+      "confirmPasswordPlaceholder": "Confirm your password"
     },
     "errors": {
       "invalidInput": "Please check the entered fields.",
@@ -197,7 +200,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "navigation": "Main navigation",
-    "searchPlaceholder": "Search student, passport, phone...",
+    "searchPlaceholder": "Search: name, passport, phone, email...",
     "searchLabel": "Global search",
     "destinations": "Destinations",
     "nav": {
@@ -297,7 +300,9 @@
       "colCountry": "Destination",
       "colLevel": "Level",
       "colProgress": "Progress",
-      "colStatus": "Status"
+      "colStatus": "Status",
+      "passportPlaceholder": "A123456",
+      "levelPlaceholder": "Select a level..."
     },
     "countries": {
       "fr": "France",
@@ -341,7 +346,8 @@
       "fullNamePlaceholder": "e.g. Amine Ben Salah",
       "email": "Email address",
       "emailPlaceholder": "name@agency.tn",
-      "role": "Role"
+      "role": "Role",
+      "rolePlaceholder": "Select a role..."
     },
     "filters": {
       "searchPlaceholder": "Filter by name or email...",
@@ -401,7 +407,8 @@
         "noCandidates": "No other active staff member is available to reassign to.",
         "confirm": "Disable account",
         "confirmReassign": "Reassign and disable",
-        "submitting": "Disabling..."
+        "submitting": "Disabling...",
+        "reassignPlaceholder": "Select a staff member..."
       }
     },
     "toasts": {
@@ -744,6 +751,12 @@
         "addedDescription": "{name} is now available.",
         "updatedTitle": "Country updated",
         "updatedDescription": "Country details have been saved."
+      },
+      "placeholders": {
+        "nameFr": "e.g. France",
+        "nameEn": "e.g. France",
+        "nameAr": "e.g. فرنسا",
+        "sortOrder": "10"
       }
     },
     "levels": {
@@ -766,6 +779,12 @@
       "toasts": {
         "createdTitle": "Level added",
         "updatedTitle": "Level updated"
+      },
+      "placeholders": {
+        "nameFr": "e.g. Licence",
+        "nameEn": "e.g. Bachelor's",
+        "nameAr": "e.g. إجازة",
+        "sortOrder": "10"
       }
     },
     "documentTypes": {
@@ -788,6 +807,12 @@
       "toasts": {
         "createdTitle": "Document type added",
         "updatedTitle": "Document type updated"
+      },
+      "placeholders": {
+        "nameFr": "e.g. Attestation d'hébergement",
+        "nameEn": "e.g. Proof of accommodation",
+        "nameAr": "e.g. شهادة إقامة",
+        "sortOrder": "10"
       }
     },
     "matrix": {
@@ -809,7 +834,10 @@
       "toasts": {
         "savedTitle": "Requirements saved",
         "savedDescription": "Checklists synced for {count} open student file(s)."
-      }
+      },
+      "countryPlaceholder": "Select a country...",
+      "searchCountryPlaceholder": "Search a country...",
+      "levelPlaceholder": "Select a level..."
     },
     "copy": {
       "title": "Copy requirements",
@@ -850,7 +878,8 @@
       "toasts": {
         "doneTitle": "Requirements copied",
         "doneDescription": "Updated {count} target(s); {open} open file(s) refreshed."
-      }
+      },
+      "scopePlaceholder": "Select a scope..."
     },
     "settings": {
       "title": "Agency settings",
@@ -865,7 +894,8 @@
       "aiDailyLimitHint": "Daily assistant request cap per staff member.",
       "toasts": {
         "savedTitle": "Settings saved"
-      }
+      },
+      "summaryLanguagePlaceholder": "Select a language..."
     }
   },
   "students": {
@@ -913,7 +943,16 @@
       "country": "Select a country...",
       "level": "Select a level...",
       "assignedTo": "Select a staff member...",
-      "desiredStudyField": "Select a study field (optional)..."
+      "desiredStudyField": "Select a study field (optional)...",
+      "firstName": "e.g. Youssef",
+      "lastName": "e.g. Ben Ali",
+      "nameAr": "e.g. يوسف بن علي",
+      "phone": "+216 20 123 456",
+      "email": "student@example.com",
+      "applicationEmail": "student.apps@example.com",
+      "address": "e.g. 12 Rue de la Liberté, Tunis",
+      "passportNumber": "A123456",
+      "note": "e.g. Prefers public universities, scholarship requested..."
     },
     "form": {
       "createTitle": "New student file",
@@ -1005,7 +1044,8 @@
         "title": "Reassign student(s)",
         "description": "Choose the active staff member responsible for {count} selected student(s).",
         "assigneeLabel": "Responsible employee",
-        "confirm": "Reassign"
+        "confirm": "Reassign",
+        "assigneePlaceholder": "Select a staff member..."
       },
       "archive": {
         "title": "Archive {name}?",
@@ -1205,7 +1245,8 @@
         "description": "Create a separate entry for another academic year.",
         "typeLabel": "Transcript type",
         "yearLabel": "Academic year",
-        "yearPlaceholder": "e.g. 2024-2025"
+        "yearPlaceholder": "e.g. 2024-2025",
+        "typePlaceholder": "Select a document..."
       }
     },
     "toasts": {
@@ -1404,7 +1445,14 @@
       "teachingLanguagesLabel": "Teaching languages",
       "fieldsLabel": "Study fields",
       "saving": "Saving...",
-      "save": "Save"
+      "save": "Save",
+      "kindPlaceholder": "Select a type...",
+      "countryPlaceholder": "Select a country...",
+      "searchCountryPlaceholder": "Search a country...",
+      "namePlaceholder": "e.g. University of Bordeaux",
+      "howToApplyPlaceholder": "e.g. Apply via Études en France before Dec 15...",
+      "languageRequirementPlaceholder": "e.g. IELTS 6.5 or B2 French certificate",
+      "notesPlaceholder": "e.g. Scholarships available, interview required..."
     },
     "dialogs": {
       "report": {
@@ -1421,7 +1469,8 @@
         "targetLabel": "Target university (kept)",
         "targetPlaceholder": "Search target university...",
         "submitting": "Merging...",
-        "confirm": "Confirm merge"
+        "confirm": "Confirm merge",
+        "targetSearchPlaceholder": "Search a university..."
       },
       "program": {
         "title": "Add program",
@@ -1509,7 +1558,11 @@
         "actionFailed": "Unable to save study field.",
         "invalidInput": "Please check entered values.",
         "duplicateCode": "This code already exists."
-      }
+      },
+      "nameFrPlaceholder": "e.g. Informatique",
+      "nameEnPlaceholder": "e.g. Computer Science",
+      "nameArPlaceholder": "e.g. علوم الحاسوب",
+      "orderPlaceholder": "10"
     },
     "errors": {
       "actionFailed": "Unable to complete action. Please try again.",
@@ -1568,7 +1621,12 @@
       "noProgram": "General application (no specific program)",
       "noPlatform": "No platform (direct application)",
       "notePlaceholder": "Optional note on this application...",
-      "submit": "Save application"
+      "submit": "Save application",
+      "selectCountry": "Select a country...",
+      "selectLevel": "All levels",
+      "selectProgram": "Select a program...",
+      "selectPlatform": "Select a platform...",
+      "searchField": "Search study field..."
     },
     "preview": {
       "title": "Catalog preview — {name}",
@@ -1589,14 +1647,18 @@
       "city": "City",
       "website": "Website",
       "portal": "Application portal URL",
-      "submit": "Create & select"
+      "submit": "Create & select",
+      "namePlaceholder": "e.g. University of Bordeaux",
+      "cityPlaceholder": "e.g. Bordeaux"
     },
     "inlineProgram": {
       "title": "Create program",
       "description": "This program will be saved to the university catalog.",
       "name": "Program name",
       "teachingLanguage": "Teaching language",
-      "submit": "Create & select"
+      "submit": "Create & select",
+      "namePlaceholder": "e.g. MSc Computer Science",
+      "teachingLanguagePlaceholder": "e.g. English / French"
     },
     "fees": {
       "free": "Free",
@@ -1716,7 +1778,8 @@
       "emptyTitle": "No visa file yet",
       "emptyDescription": "Click \"Create visa file\" when the student starts preparing their visa application.",
       "noDocsTitle": "No specific documents listed",
-      "noDocsDescription": "Upload supporting files or review the country visa guide."
+      "noDocsDescription": "Upload supporting files or review the country visa guide.",
+      "countryPlaceholder": "Select a country..."
     },
     "studentScholarships": {
       "title": "Scholarship files",
@@ -1867,7 +1930,9 @@
     },
     "fields": {
       "email": "Application email",
-      "password": "Password"
+      "password": "Password",
+      "emailPlaceholder": "student.apps@example.com",
+      "passwordPlaceholder": "Enter the account password"
     },
     "actions": {
       "set": "Set password",

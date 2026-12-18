@@ -36,16 +36,16 @@ function LocalizedNamesInputs(p: {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <FormField id={`${p.prefix}-fr`} label={t("fields.nameFr")} required>
-        <Input id={`${p.prefix}-fr`} value={p.nameFr} onChange={(e) => p.onNameFrChange(e.target.value)} required />
+        <Input id={`${p.prefix}-fr`} placeholder={t("countries.placeholders.nameFr")} value={p.nameFr} onChange={(e) => p.onNameFrChange(e.target.value)} required />
       </FormField>
       <FormField id={`${p.prefix}-en`} label={t("fields.nameEn")} required>
-        <Input id={`${p.prefix}-en`} value={p.nameEn} onChange={(e) => p.onNameEnChange(e.target.value)} required />
+        <Input id={`${p.prefix}-en`} placeholder={t("countries.placeholders.nameEn")} value={p.nameEn} onChange={(e) => p.onNameEnChange(e.target.value)} required />
       </FormField>
       <FormField id={`${p.prefix}-ar`} label={t("fields.nameAr")} required>
-        <Input id={`${p.prefix}-ar`} dir="rtl" value={p.nameAr} onChange={(e) => p.onNameArChange(e.target.value)} required />
+        <Input id={`${p.prefix}-ar`} dir="rtl" placeholder={t("countries.placeholders.nameAr")} value={p.nameAr} onChange={(e) => p.onNameArChange(e.target.value)} required />
       </FormField>
       <FormField id={`${p.prefix}-order`} label={t("fields.sortOrder")} required>
-        <Input id={`${p.prefix}-order`} type="number" min={0} max={9999} value={p.sortOrder} onChange={(e) => p.onSortOrderChange(e.target.value)} required />
+        <Input id={`${p.prefix}-order`} type="number" dir="ltr" min={0} max={9999} placeholder={t("countries.placeholders.sortOrder")} value={p.sortOrder} onChange={(e) => p.onSortOrderChange(e.target.value)} required />
       </FormField>
     </div>
   );

@@ -67,11 +67,11 @@ function MatrixFiltersCard(p: {
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField id="matrix-country" label={t("matrix.countryLabel")}>
-          <Combobox id="matrix-country" clearable={false} options={countryOptions} value={p.countryId} onValueChange={(v) => { if (v) p.onCountryChange(v); }} />
+          <Combobox id="matrix-country" clearable={false} options={countryOptions} value={p.countryId} placeholder={t("matrix.countryPlaceholder")} searchPlaceholder={t("matrix.searchCountryPlaceholder")} onValueChange={(v) => { if (v) p.onCountryChange(v); }} />
         </FormField>
         <FormField id="matrix-level" label={t("matrix.levelLabel")}>
           <Select value={p.levelId} onValueChange={p.onLevelChange}>
-            <SelectTrigger id="matrix-level"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="matrix-level"><SelectValue placeholder={t("matrix.levelPlaceholder")} /></SelectTrigger>
             <SelectContent>{p.levels.map((l) => <SelectItem key={l.id} value={l.id}>{getConfigLocalizedName(l, p.locale)}</SelectItem>)}</SelectContent>
           </Select>
         </FormField>

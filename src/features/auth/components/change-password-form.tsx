@@ -92,6 +92,7 @@ function ChangePasswordFields({
         <PasswordInput
           id="new-password"
           autoComplete="new-password"
+          placeholder={t("newPasswordPlaceholder")}
           aria-describedby={rulesId}
           hasError={Boolean(errors.newPassword)}
           disabled={isPending}
@@ -102,6 +103,7 @@ function ChangePasswordFields({
         <PasswordInput
           id="confirm-password"
           autoComplete="new-password"
+          placeholder={t("confirmPasswordPlaceholder")}
           hasError={Boolean(errors.confirmPassword)}
           disabled={isPending}
           {...register("confirmPassword")}

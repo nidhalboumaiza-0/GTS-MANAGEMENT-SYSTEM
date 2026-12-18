@@ -49,7 +49,7 @@ function ReassignSection({
         <FormField id={selectId} label={t("dialogs.disable.reassignLabel")}>
           <Select value={reassignTarget} onValueChange={onChangeTarget}>
             <SelectTrigger id={selectId}>
-              <SelectValue />
+              <SelectValue placeholder={t("dialogs.disable.reassignPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               {candidates.map((c) => (

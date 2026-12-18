@@ -89,7 +89,7 @@ function CopySourceSelectors(p: {
     <>
       <FormField id="copy-scope" label={t("copy.scopeLabel")}>
         <Select value={p.scope} onValueChange={(v) => p.onScopeChange(v as CopyRequirementsScope)}>
-          <SelectTrigger id="copy-scope"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="copy-scope"><SelectValue placeholder={t("copy.scopePlaceholder")} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="country_level">{t("copy.scopes.country_level")}</SelectItem>
             <SelectItem value="same_country_level">{t("copy.scopes.same_country_level")}</SelectItem>
@@ -99,12 +99,12 @@ function CopySourceSelectors(p: {
       </FormField>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField id="copy-src-country" label={t("copy.sourceCountryLabel")}>
-          <Combobox id="copy-src-country" clearable={false} options={countryOptions} value={p.srcCountryId} onValueChange={(v) => { if (v) p.onCountryChange(v); }} />
+          <Combobox id="copy-src-country" clearable={false} options={countryOptions} value={p.srcCountryId} placeholder={t("matrix.countryPlaceholder")} searchPlaceholder={t("matrix.searchCountryPlaceholder")} onValueChange={(v) => { if (v) p.onCountryChange(v); }} />
         </FormField>
         {p.scope !== "whole_country" ? (
           <FormField id="copy-src-level" label={t("copy.sourceLevelLabel")}>
             <Select value={p.srcLevelId} onValueChange={p.onLevelChange}>
-              <SelectTrigger id="copy-src-level"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="copy-src-level"><SelectValue placeholder={t("matrix.levelPlaceholder")} /></SelectTrigger>
               <SelectContent>{p.levels.map((l) => <SelectItem key={l.id} value={l.id}>{getConfigLocalizedName(l, p.locale)}</SelectItem>)}</SelectContent>
             </Select>
           </FormField>

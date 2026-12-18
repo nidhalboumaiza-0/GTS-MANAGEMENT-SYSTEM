@@ -38,7 +38,8 @@
       "emailPlaceholder": "name@agency.tn",
       "passwordLabel": "كلمة المرور",
       "submit": "دخول",
-      "submitting": "جار تسجيل الدخول..."
+      "submitting": "جار تسجيل الدخول...",
+      "passwordPlaceholder": "أدخل كلمة المرور"
     },
     "changePassword": {
       "title": "تعيين كلمة مرور جديدة",
@@ -56,7 +57,9 @@
       "signedInAs": "متصل باسم",
       "ruleMatch": "كلمتا المرور متطابقتان.",
       "ruleMet": "محقق",
-      "ruleNotMet": "غير محقق بعد"
+      "ruleNotMet": "غير محقق بعد",
+      "newPasswordPlaceholder": "8 أحرف على الأقل",
+      "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور"
     },
     "errors": {
       "invalidInput": "يرجى التحقق من البيانات المدخلة.",
@@ -197,7 +200,7 @@
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
     "navigation": "التنقل الرئيسي",
-    "searchPlaceholder": "ابحث عن طالب، جواز سفر، هاتف...",
+    "searchPlaceholder": "ابحث بالاسم أو جواز السفر أو الهاتف أو البريد...",
     "searchLabel": "البحث الشامل",
     "destinations": "الوجهات",
     "nav": {
@@ -297,7 +300,9 @@
       "colCountry": "الوجهة",
       "colLevel": "المستوى",
       "colProgress": "التقدم",
-      "colStatus": "الحالة"
+      "colStatus": "الحالة",
+      "passportPlaceholder": "A123456",
+      "levelPlaceholder": "اختر مستوى..."
     },
     "countries": {
       "fr": "فرنسا",
@@ -341,7 +346,8 @@
       "fullNamePlaceholder": "مثال: أمين بن صالح",
       "email": "البريد الإلكتروني",
       "emailPlaceholder": "name@agency.tn",
-      "role": "الدور"
+      "role": "الدور",
+      "rolePlaceholder": "اختر دوراً..."
     },
     "filters": {
       "searchPlaceholder": "تصفية بالاسم أو البريد...",
@@ -401,7 +407,8 @@
         "noCandidates": "لا يوجد عضو نشط آخر متاح لإعادة الإسناد.",
         "confirm": "تعطيل الحساب",
         "confirmReassign": "إعادة الإسناد والتعطيل",
-        "submitting": "جارٍ التعطيل..."
+        "submitting": "جارٍ التعطيل...",
+        "reassignPlaceholder": "اختر موظفاً..."
       }
     },
     "toasts": {
@@ -744,6 +751,12 @@
         "addedDescription": "{name} أصبحت متاحة الآن.",
         "updatedTitle": "تم تحديث الدولة",
         "updatedDescription": "تم حفظ بيانات الدولة."
+      },
+      "placeholders": {
+        "nameFr": "مثال: France",
+        "nameEn": "مثال: France",
+        "nameAr": "مثال: فرنسا",
+        "sortOrder": "10"
       }
     },
     "levels": {
@@ -766,6 +779,12 @@
       "toasts": {
         "createdTitle": "تمت إضافة المستوى",
         "updatedTitle": "تم تحديث المستوى"
+      },
+      "placeholders": {
+        "nameFr": "مثال: Licence",
+        "nameEn": "مثال: Bachelor's",
+        "nameAr": "مثال: إجازة",
+        "sortOrder": "10"
       }
     },
     "documentTypes": {
@@ -788,6 +807,12 @@
       "toasts": {
         "createdTitle": "تمت إضافة نوع الوثيقة",
         "updatedTitle": "تم تحديث نوع الوثيقة"
+      },
+      "placeholders": {
+        "nameFr": "مثال: Attestation d'hébergement",
+        "nameEn": "مثال: Proof of accommodation",
+        "nameAr": "مثال: شهادة إقامة",
+        "sortOrder": "10"
       }
     },
     "matrix": {
@@ -809,7 +834,10 @@
       "toasts": {
         "savedTitle": "تم حفظ المتطلبات",
         "savedDescription": "تمت مزامنة القوائم لـ {count} ملفاً مفتوحاً."
-      }
+      },
+      "countryPlaceholder": "اختر دولة...",
+      "searchCountryPlaceholder": "ابحث عن دولة...",
+      "levelPlaceholder": "اختر مستوى..."
     },
     "copy": {
       "title": "نسخ المتطلبات",
@@ -850,7 +878,8 @@
       "toasts": {
         "doneTitle": "تم نسخ المتطلبات",
         "doneDescription": "تم تحديث {count} وجهة، وتحديث {open} ملفاً مفتوحاً."
-      }
+      },
+      "scopePlaceholder": "اختر النطاق..."
     },
     "settings": {
       "title": "إعدادات الوكالة",
@@ -865,7 +894,8 @@
       "aiDailyLimitHint": "أقصى عدد من طلبات المساعد الذكي يومياً لكل موظف.",
       "toasts": {
         "savedTitle": "تم حفظ الإعدادات"
-      }
+      },
+      "summaryLanguagePlaceholder": "اختر لغة..."
     }
   },
   "students": {
@@ -913,7 +943,16 @@
       "country": "اختر دولة...",
       "level": "اختر مستوى...",
       "assignedTo": "اختر عضواً...",
-      "desiredStudyField": "اختر مجال الدراسة (اختياري)..."
+      "desiredStudyField": "اختر مجال الدراسة (اختياري)...",
+      "firstName": "مثال: Youssef",
+      "lastName": "مثال: Ben Ali",
+      "nameAr": "مثال: يوسف بن علي",
+      "phone": "+216 20 123 456",
+      "email": "student@example.com",
+      "applicationEmail": "student.apps@example.com",
+      "address": "مثال: 12 نهج الحرية، تونس",
+      "passportNumber": "A123456",
+      "note": "مثال: يفضل الجامعات العمومية، مع طلب منحة..."
     },
     "form": {
       "createTitle": "ملف طالب جديد",
@@ -1005,7 +1044,8 @@
         "title": "إعادة إسناد الطلبة",
         "description": "اختر الموظف النشط المسؤول عن {count} ملفاً محدداً.",
         "assigneeLabel": "الموظف المسؤول",
-        "confirm": "إعادة الإسناد"
+        "confirm": "إعادة الإسناد",
+        "assigneePlaceholder": "اختر موظفاً..."
       },
       "archive": {
         "title": "أرشفة {name}؟",
@@ -1205,7 +1245,8 @@
         "description": "أنشئ سطرًا منفصلًا لسنة جامعية أخرى.",
         "typeLabel": "نوع كشف الأعداد",
         "yearLabel": "السنة الجامعية",
-        "yearPlaceholder": "مثال: 2024-2025"
+        "yearPlaceholder": "مثال: 2024-2025",
+        "typePlaceholder": "اختر وثيقة..."
       }
     },
     "toasts": {
@@ -1404,7 +1445,14 @@
       "teachingLanguagesLabel": "لغات التدريس",
       "fieldsLabel": "مجالات الدراسة",
       "saving": "جاري الحفظ...",
-      "save": "حفظ"
+      "save": "حفظ",
+      "kindPlaceholder": "اختر النوع...",
+      "countryPlaceholder": "اختر دولة...",
+      "searchCountryPlaceholder": "ابحث عن دولة...",
+      "namePlaceholder": "مثال: جامعة بوردو",
+      "howToApplyPlaceholder": "مثال: التقديم عبر منصة Études en France قبل 15 ديسمبر...",
+      "languageRequirementPlaceholder": "مثال: شهادة B2 في الفرنسية أو IELTS 6.5",
+      "notesPlaceholder": "مثال: منح متاحة، مقابلة مطلوبة..."
     },
     "dialogs": {
       "report": {
@@ -1421,7 +1469,8 @@
         "targetLabel": "الجامعة الهدف (المحتفظ بها)",
         "targetPlaceholder": "ابحث عن الجامعة الهدف...",
         "submitting": "جاري الدمج...",
-        "confirm": "تأكيد الدمج"
+        "confirm": "تأكيد الدمج",
+        "targetSearchPlaceholder": "ابحث عن جامعة..."
       },
       "program": {
         "title": "إضافة برنامج أو شعبة",
@@ -1509,7 +1558,11 @@
         "actionFailed": "تعذر حفظ مجال الدراسة.",
         "invalidInput": "تحقق من الحقول المدخلة.",
         "duplicateCode": "هذا الرمز موجود بالفعل."
-      }
+      },
+      "nameFrPlaceholder": "مثال: Informatique",
+      "nameEnPlaceholder": "مثال: Computer Science",
+      "nameArPlaceholder": "مثال: علوم الحاسوب",
+      "orderPlaceholder": "10"
     },
     "errors": {
       "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مجدداً.",
@@ -1568,7 +1621,12 @@
       "noProgram": "ترشح عام (دون برنامج محدد)",
       "noPlatform": "بدون منصة (ترشح مباشر)",
       "notePlaceholder": "ملاحظة اختيارية حول الترشح...",
-      "submit": "حفظ الترشح"
+      "submit": "حفظ الترشح",
+      "selectCountry": "اختر دولة...",
+      "selectLevel": "كل المستويات",
+      "selectProgram": "اختر برنامجاً...",
+      "selectPlatform": "اختر منصة...",
+      "searchField": "ابحث عن مجال..."
     },
     "preview": {
       "title": "معاينة الدليل — {name}",
@@ -1589,14 +1647,18 @@
       "city": "المدينة",
       "website": "الموقع الإلكتروني",
       "portal": "رابط بوابة الترشح",
-      "submit": "إنشاء واختيار"
+      "submit": "إنشاء واختيار",
+      "namePlaceholder": "مثال: جامعة بوردو",
+      "cityPlaceholder": "مثال: بوردو"
     },
     "inlineProgram": {
       "title": "إنشاء برنامج",
       "description": "سيُضاف البرنامج إلى دليل هذه الجامعة.",
       "name": "اسم البرنامج",
       "teachingLanguage": "لغة التدريس",
-      "submit": "إنشاء واختيار"
+      "submit": "إنشاء واختيار",
+      "namePlaceholder": "مثال: ماجستير علوم الحاسوب",
+      "teachingLanguagePlaceholder": "مثال: الفرنسية / الإنجليزية"
     },
     "fees": {
       "free": "مجاني",
@@ -1716,7 +1778,8 @@
       "emptyTitle": "لا يوجد ملف تأشيرة بعد",
       "emptyDescription": "انقر على «إنشاء ملف تأشيرة» عندما يبدأ الطالب التحضير للتأشيرة.",
       "noDocsTitle": "لا توجد وثائق محددة مدرجة",
-      "noDocsDescription": "يمكنك رفع وثائق داعمة أو مراجعة دليل التأشيرة."
+      "noDocsDescription": "يمكنك رفع وثائق داعمة أو مراجعة دليل التأشيرة.",
+      "countryPlaceholder": "اختر دولة..."
     },
     "studentScholarships": {
       "title": "ملفات المنح الدراسية",
@@ -1867,7 +1930,9 @@
     },
     "fields": {
       "email": "بريد التقديم",
-      "password": "كلمة المرور"
+      "password": "كلمة المرور",
+      "emailPlaceholder": "student.apps@example.com",
+      "passwordPlaceholder": "أدخل كلمة مرور الحساب"
     },
     "actions": {
       "set": "تعيين",

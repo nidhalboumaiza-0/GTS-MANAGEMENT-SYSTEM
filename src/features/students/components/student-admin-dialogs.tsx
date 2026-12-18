@@ -66,7 +66,7 @@ function ReassignBody({
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       <FormField id="reassign-staff" label={t("dialogs.reassign.assigneeLabel")} required>
         <Select value={assigneeId} onValueChange={setAssigneeId}>
-          <SelectTrigger id="reassign-staff"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="reassign-staff"><SelectValue placeholder={t("dialogs.reassign.assigneePlaceholder")} /></SelectTrigger>
           <SelectContent>{staffMembers.map((s) => <SelectItem key={s.id} value={s.id}>{s.fullName}</SelectItem>)}</SelectContent>
         </Select>
       </FormField>

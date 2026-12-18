@@ -61,6 +61,7 @@ function LoginFields({
         <PasswordInput
           id="login-password"
           autoComplete="current-password"
+          placeholder={t("passwordPlaceholder")}
           hasError={Boolean(errors.password)}
           disabled={isPending}
           {...register("password")}

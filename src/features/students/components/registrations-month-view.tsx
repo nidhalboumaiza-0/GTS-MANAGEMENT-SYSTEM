@@ -39,7 +39,7 @@ function MonthYearSelects({ year, month, years }: { year: number; month: number;
     <>
       <FormField id="reg-month" label={t("filters.month")}>
         <Select value={String(month)} onValueChange={(v) => router.push(buildRegHref(year, Number.parseInt(v, 10)))}>
-          <SelectTrigger id="reg-month" className="min-w-36"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="reg-month" className="min-w-36"><SelectValue placeholder={t("filters.month")} /></SelectTrigger>
           <SelectContent>
             {MONTHS.map((m) => (
               <SelectItem key={m} value={String(m)}>
@@ -51,7 +51,7 @@ function MonthYearSelects({ year, month, years }: { year: number; month: number;
       </FormField>
       <FormField id="reg-year" label={t("filters.year")}>
         <Select value={String(year)} onValueChange={(v) => router.push(buildRegHref(Number.parseInt(v, 10), month))}>
-          <SelectTrigger id="reg-year" className="min-w-28"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="reg-year" className="min-w-28"><SelectValue placeholder={t("filters.year")} /></SelectTrigger>
           <SelectContent>
             {allYears.map((y) => <SelectItem key={y} value={String(y)}>{String(y)}</SelectItem>)}
           </SelectContent>

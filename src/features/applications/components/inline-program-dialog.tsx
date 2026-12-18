@@ -20,22 +20,22 @@ function ProgramFormFields(p: {
   const t = useTranslations("applications");
   return (
     <>
-      <FormField id="inline-prog-name" label={t("inlineProgram.name")} required><Input id="inline-prog-name" required value={p.name} onChange={(e) => p.onName(e.target.value)} /></FormField>
+      <FormField id="inline-prog-name" label={t("inlineProgram.name")} required><Input id="inline-prog-name" required placeholder={t("inlineProgram.namePlaceholder")} value={p.name} onChange={(e) => p.onName(e.target.value)} /></FormField>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField id="inline-prog-level" label={t("fields.level")}>
           <Select value={p.levelId || "none"} onValueChange={(v) => p.onLevel(v === "none" ? "" : v)}>
-            <SelectTrigger id="inline-prog-level"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="inline-prog-level"><SelectValue placeholder={t("form.selectLevel")} /></SelectTrigger>
             <SelectContent><SelectItem value="none">{t("form.allLevels")}</SelectItem>{p.levels.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent>
           </Select>
         </FormField>
         <FormField id="inline-prog-field" label={t("fields.studyField")}>
           <Select value={p.studyFieldId || "none"} onValueChange={(v) => p.onField(v === "none" ? "" : v)}>
-            <SelectTrigger id="inline-prog-field"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="inline-prog-field"><SelectValue placeholder={t("form.allFields")} /></SelectTrigger>
             <SelectContent><SelectItem value="none">{t("form.allFields")}</SelectItem>{p.studyFields.map((f) => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}</SelectContent>
           </Select>
         </FormField>
       </div>
-      <FormField id="inline-prog-lang" label={t("inlineProgram.teachingLanguage")}><Input id="inline-prog-lang" value={p.teachingLanguage} onChange={(e) => p.onLang(e.target.value)} /></FormField>
+      <FormField id="inline-prog-lang" label={t("inlineProgram.teachingLanguage")}><Input id="inline-prog-lang" placeholder={t("inlineProgram.teachingLanguagePlaceholder")} value={p.teachingLanguage} onChange={(e) => p.onLang(e.target.value)} /></FormField>
       <div className="space-y-2 rounded-control border border-border bg-muted/30 p-3">
         <label className="inline-flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground sm:min-h-0">
           <input type="checkbox" checked={p.isFree} onChange={(e) => p.onFree(e.target.checked)} className="size-4 accent-primary" /><span>{t("fields.isFree")}</span>
@@ -43,7 +43,7 @@ function ProgramFormFields(p: {
         {!p.isFree ? (
           <div className="grid grid-cols-2 gap-2">
             <Input aria-label={t("fields.expectedFee")} dir="ltr" value={p.feeText} onChange={(e) => p.onFee(e.target.value)} placeholder="50.00" />
-            <Select value={p.currency} onValueChange={(v) => p.onCurrency(v as SupportedCurrency)}><SelectTrigger aria-label={t("fields.currency")}><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+            <Select value={p.currency} onValueChange={(v) => p.onCurrency(v as SupportedCurrency)}><SelectTrigger aria-label={t("fields.currency")}><SelectValue placeholder={t("fields.currency")} /></SelectTrigger><SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
           </div>
         ) : null}
       </div>

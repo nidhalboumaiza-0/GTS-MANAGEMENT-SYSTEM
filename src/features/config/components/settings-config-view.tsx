@@ -41,7 +41,7 @@ function SettingsFormFields(p: {
     <>
       <FormField id="setting-summary-lang" label={t("settings.summaryLanguageLabel")} hint={t("settings.summaryLanguageHint")}>
         <Select value={p.summaryLanguage} onValueChange={(v) => p.onSummaryLangChange(v as AppLocale)}>
-          <SelectTrigger id="setting-summary-lang"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="setting-summary-lang"><SelectValue placeholder={t("settings.summaryLanguagePlaceholder")} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="ar">{tLang("ar")}</SelectItem>
             <SelectItem value="fr">{tLang("fr")}</SelectItem>
@@ -50,13 +50,13 @@ function SettingsFormFields(p: {
         </Select>
       </FormField>
       <FormField id="setting-passport-months" label={t("settings.passportWarningLabel")} hint={t("settings.passportWarningHint")} required>
-        <Input id="setting-passport-months" type="number" min={1} max={36} value={p.passportMonths} onChange={(e) => p.onPassportChange(e.target.value)} required />
+        <Input id="setting-passport-months" type="number" dir="ltr" min={1} max={36} placeholder="6" value={p.passportMonths} onChange={(e) => p.onPassportChange(e.target.value)} required />
       </FormField>
       <FormField id="setting-retention-months" label={t("settings.emailRetentionLabel")} hint={t("settings.emailRetentionHint")} required>
-        <Input id="setting-retention-months" type="number" min={1} max={120} value={p.retentionMonths} onChange={(e) => p.onRetentionChange(e.target.value)} required />
+        <Input id="setting-retention-months" type="number" dir="ltr" min={1} max={120} placeholder="12" value={p.retentionMonths} onChange={(e) => p.onRetentionChange(e.target.value)} required />
       </FormField>
       <FormField id="setting-ai-limit" label={t("settings.aiDailyLimitLabel")} hint={t("settings.aiDailyLimitHint")} required>
-        <Input id="setting-ai-limit" type="number" min={1} max={1000} value={p.aiLimit} onChange={(e) => p.onAiLimitChange(e.target.value)} required />
+        <Input id="setting-ai-limit" type="number" dir="ltr" min={1} max={1000} placeholder="20" value={p.aiLimit} onChange={(e) => p.onAiLimitChange(e.target.value)} required />
       </FormField>
     </>
   );

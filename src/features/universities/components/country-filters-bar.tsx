@@ -48,7 +48,7 @@ function PrimaryFiltersRow({
         <Input type="search" aria-label={t("searchLabel")} placeholder={t("searchPlaceholder")} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} className="ps-9" />
       </form>
       <Select value={filters.levelCode || "all"} onValueChange={(v) => onPatch({ levelCode: v === "all" ? "" : v })}>
-        <SelectTrigger aria-label={t("levelLabel")}><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={t("levelLabel")}><SelectValue placeholder={t("allLevels")} /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{t("allLevels")}</SelectItem>
           {levels.map((lv) => <SelectItem key={lv.id} value={lv.code}>{lv.name}</SelectItem>)}
@@ -66,7 +66,7 @@ function SecondarySelectControls({ filters, onPatch }: { filters: UniversityList
   return (
     <>
       <Select value={filters.doctorate ?? "all"} onValueChange={(v) => onPatch({ doctorate: v as DoctorateFilter })}>
-        <SelectTrigger aria-label={tf("doctorateLabel")} className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={tf("doctorateLabel")} className="w-full sm:w-44"><SelectValue placeholder={tf("doctorateAll")} /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{tf("doctorateAll")}</SelectItem>
           <SelectItem value="yes">{tf("doctorateYes")}</SelectItem>
@@ -74,14 +74,14 @@ function SecondarySelectControls({ filters, onPatch }: { filters: UniversityList
         </SelectContent>
       </Select>
       <Select value={filters.teachingLang || "all"} onValueChange={(v) => onPatch({ teachingLang: v === "all" ? "" : v })}>
-        <SelectTrigger aria-label={tf("languageLabel")} className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={tf("languageLabel")} className="w-full sm:w-44"><SelectValue placeholder={tf("allLanguages")} /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{tf("allLanguages")}</SelectItem>
           {TEACHING_LANGUAGES.map((lang) => <SelectItem key={lang} value={lang}>{t(`languages.${lang}`)}</SelectItem>)}
         </SelectContent>
       </Select>
       <Select value={filters.sort ?? "name_asc"} onValueChange={(v) => onPatch({ sort: v as UniversitySortKey })}>
-        <SelectTrigger aria-label={tf("sortLabel")} className="w-full sm:w-40"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label={tf("sortLabel")} className="w-full sm:w-40"><SelectValue placeholder={tf("sortNameAsc")} /></SelectTrigger>
         <SelectContent>
           <SelectItem value="name_asc">{tf("sortNameAsc")}</SelectItem>
           <SelectItem value="name_desc">{tf("sortNameDesc")}</SelectItem>

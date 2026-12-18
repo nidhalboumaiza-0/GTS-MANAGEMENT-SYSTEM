@@ -44,13 +44,13 @@ export function StudentIdentityFields(p: {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormField id="student-first-name" label={t("fields.firstName")} hint={t("hints.latinName")} error={p.fieldErrors.firstName} required>
-        <Input id="student-first-name" value={p.values.firstName} hasError={Boolean(p.fieldErrors.firstName)} onChange={(e) => p.onChange("firstName", e.target.value)} onBlur={p.onDuplicateTriggerBlur} required />
+        <Input id="student-first-name" placeholder={t("placeholders.firstName")} value={p.values.firstName} hasError={Boolean(p.fieldErrors.firstName)} onChange={(e) => p.onChange("firstName", e.target.value)} onBlur={p.onDuplicateTriggerBlur} required />
       </FormField>
       <FormField id="student-last-name" label={t("fields.lastName")} hint={t("hints.latinName")} error={p.fieldErrors.lastName} required>
-        <Input id="student-last-name" value={p.values.lastName} hasError={Boolean(p.fieldErrors.lastName)} onChange={(e) => p.onChange("lastName", e.target.value)} onBlur={p.onDuplicateTriggerBlur} required />
+        <Input id="student-last-name" placeholder={t("placeholders.lastName")} value={p.values.lastName} hasError={Boolean(p.fieldErrors.lastName)} onChange={(e) => p.onChange("lastName", e.target.value)} onBlur={p.onDuplicateTriggerBlur} required />
       </FormField>
       <FormField id="student-name-ar" label={t("fields.nameAr")} error={p.fieldErrors.nameAr} className="sm:col-span-2">
-        <Input id="student-name-ar" dir="rtl" value={p.values.nameAr} hasError={Boolean(p.fieldErrors.nameAr)} onChange={(e) => p.onChange("nameAr", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
+        <Input id="student-name-ar" dir="rtl" placeholder={t("placeholders.nameAr")} value={p.values.nameAr} hasError={Boolean(p.fieldErrors.nameAr)} onChange={(e) => p.onChange("nameAr", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
       </FormField>
     </div>
   );
@@ -66,16 +66,16 @@ export function StudentContactFields(p: {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormField id="student-phone" label={t("fields.phone")} hint={t("hints.phone")} error={p.fieldErrors.phone}>
-        <Input id="student-phone" type="tel" dir="ltr" placeholder="+216 22 123 456" value={p.values.phone} hasError={Boolean(p.fieldErrors.phone)} onChange={(e) => p.onChange("phone", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
+        <Input id="student-phone" type="tel" dir="ltr" placeholder={t("placeholders.phone")} value={p.values.phone} hasError={Boolean(p.fieldErrors.phone)} onChange={(e) => p.onChange("phone", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
       </FormField>
       <FormField id="student-email" label={t("fields.email")} error={p.fieldErrors.email}>
-        <Input id="student-email" type="email" dir="ltr" value={p.values.email} hasError={Boolean(p.fieldErrors.email)} onChange={(e) => p.onChange("email", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
+        <Input id="student-email" type="email" dir="ltr" placeholder={t("placeholders.email")} value={p.values.email} hasError={Boolean(p.fieldErrors.email)} onChange={(e) => p.onChange("email", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
       </FormField>
       <FormField id="student-app-email" label={t("fields.applicationEmail")} hint={t("hints.applicationEmail")} error={p.fieldErrors.applicationEmail}>
-        <Input id="student-app-email" type="email" dir="ltr" value={p.values.applicationEmail} hasError={Boolean(p.fieldErrors.applicationEmail)} onChange={(e) => p.onChange("applicationEmail", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
+        <Input id="student-app-email" type="email" dir="ltr" placeholder={t("placeholders.applicationEmail")} value={p.values.applicationEmail} hasError={Boolean(p.fieldErrors.applicationEmail)} onChange={(e) => p.onChange("applicationEmail", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
       </FormField>
       <FormField id="student-address" label={t("fields.address")} error={p.fieldErrors.address}>
-        <Input id="student-address" value={p.values.address} hasError={Boolean(p.fieldErrors.address)} onChange={(e) => p.onChange("address", e.target.value)} />
+        <Input id="student-address" placeholder={t("placeholders.address")} value={p.values.address} hasError={Boolean(p.fieldErrors.address)} onChange={(e) => p.onChange("address", e.target.value)} />
       </FormField>
     </div>
   );
@@ -91,7 +91,7 @@ export function StudentPassportFields(p: {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormField id="student-passport" label={t("fields.passportNumber")} error={p.fieldErrors.passportNumber}>
-        <Input id="student-passport" dir="ltr" value={p.values.passportNumber} hasError={Boolean(p.fieldErrors.passportNumber)} onChange={(e) => p.onChange("passportNumber", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
+        <Input id="student-passport" dir="ltr" placeholder={t("placeholders.passportNumber")} value={p.values.passportNumber} hasError={Boolean(p.fieldErrors.passportNumber)} onChange={(e) => p.onChange("passportNumber", e.target.value)} onBlur={p.onDuplicateTriggerBlur} />
       </FormField>
       <FormField id="student-passport-expiry" label={t("fields.passportExpiry")} error={p.fieldErrors.passportExpiry}>
         <DatePicker id="student-passport-expiry" value={p.values.passportExpiry} hasError={Boolean(p.fieldErrors.passportExpiry)} onValueChange={(v) => p.onChange("passportExpiry", v)} />
@@ -174,7 +174,7 @@ export function StudentDossierFields(p: {
         ) : null}
       </div>
       <FormField id="student-note" label={t("fields.note")} error={p.fieldErrors.note}>
-        <textarea id="student-note" rows={3} value={p.values.note} onChange={(e) => p.onChange("note", e.target.value)} className="w-full rounded-control border border-input bg-surface px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
+        <textarea id="student-note" rows={3} placeholder={t("placeholders.note")} value={p.values.note} onChange={(e) => p.onChange("note", e.target.value)} className="w-full rounded-control border border-input bg-surface px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
       </FormField>
     </div>
   );

@@ -42,11 +42,11 @@ function StudyFieldDialogForm({
       }}
       className="mt-4 space-y-3"
     >
-      <Input required value={code} onChange={(e) => setCode(e.target.value)} placeholder="computer_science" aria-label={t("codeLabel")} />
-      <Input required value={nameFr} onChange={(e) => setNameFr(e.target.value)} placeholder={t("nameFrLabel")} aria-label={t("nameFrLabel")} />
-      <Input required value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder={t("nameEnLabel")} aria-label={t("nameEnLabel")} />
-      <Input required dir="rtl" value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder={t("nameArLabel")} aria-label={t("nameArLabel")} />
-      <Input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} aria-label={t("orderLabel")} />
+      <Input required dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder="computer_science" aria-label={t("codeLabel")} />
+      <Input required value={nameFr} onChange={(e) => setNameFr(e.target.value)} placeholder={t("nameFrPlaceholder")} aria-label={t("nameFrLabel")} />
+      <Input required value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder={t("nameEnPlaceholder")} aria-label={t("nameEnLabel")} />
+      <Input required dir="rtl" value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder={t("nameArPlaceholder")} aria-label={t("nameArLabel")} />
+      <Input type="number" dir="ltr" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} placeholder={t("orderPlaceholder")} aria-label={t("orderLabel")} />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>{tCommon("cancel")}</Button>
         <Button type="submit" disabled={pending}>{t("saveButton")}</Button>

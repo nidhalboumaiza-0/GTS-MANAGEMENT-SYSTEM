@@ -55,7 +55,7 @@ function FeeFormFields(p: { amountText: string; currency: SupportedCurrency; pai
         <FormField id="fee-amount" label={t("fees.amount")} required><Input id="fee-amount" required dir="ltr" value={p.amountText} onChange={(e) => p.onAmount(e.target.value)} placeholder="50.00" /></FormField>
         <FormField id="fee-currency" label={t("fields.currency")}>
           <Select value={p.currency} onValueChange={(v) => p.onCurrency(v as SupportedCurrency)}>
-            <SelectTrigger id="fee-currency"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="fee-currency"><SelectValue placeholder={t("fields.currency")} /></SelectTrigger>
             <SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
           </Select>
         </FormField>
@@ -132,7 +132,7 @@ function PaymentFormFields(p: { amountText: string; currency: SupportedCurrency;
         <FormField id="pay-amount" label={t("payments.amount")} required><Input id="pay-amount" required dir="ltr" value={p.amountText} onChange={(e) => p.onAmount(e.target.value)} placeholder="50.00" /></FormField>
         <FormField id="pay-currency" label={t("fields.currency")}>
           <Select value={p.currency} onValueChange={(v) => p.onCurrency(v as SupportedCurrency)}>
-            <SelectTrigger id="pay-currency"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="pay-currency"><SelectValue placeholder={t("fields.currency")} /></SelectTrigger>
             <SelectContent>{SUPPORTED_CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
           </Select>
         </FormField>

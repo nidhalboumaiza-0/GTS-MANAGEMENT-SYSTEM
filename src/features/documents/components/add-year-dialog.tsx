@@ -32,7 +32,7 @@ function AddYearFormFields(p: {
       <div className="space-y-1.5">
         <label htmlFor="yearly-doc-type" className="text-sm font-medium text-foreground">{t("dialogs.addYear.typeLabel")}</label>
         <Select value={p.typeId} onValueChange={p.onTypeChange}>
-          <SelectTrigger id="yearly-doc-type"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="yearly-doc-type"><SelectValue placeholder={t("dialogs.addYear.typePlaceholder")} /></SelectTrigger>
           <SelectContent>
             {p.types.map((dt) => <SelectItem key={dt.id} value={dt.id}>{dt.name}</SelectItem>)}
           </SelectContent>

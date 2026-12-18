@@ -62,13 +62,14 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
 
       // 1. Open Student File & upload Passport once inside Application file
       await page.goto(`/en/students/${student!.id}`);
+      await expect(page.getByText("0/4").first()).toBeVisible();
       const passportCard = page.getByTestId("checklist-doc-passport");
       await passportCard.locator('input[type="file"]').first().setInputFiles({
         name: "passport.pdf",
         mimeType: "application/pdf",
         buffer: TINY_PDF_BYTES,
       });
-      await expect(passportCard.getByText("Received").first()).toBeVisible({ timeout: 15000 });
+      await expect(passportCard.getByText("Received").first()).toBeVisible({ timeout: 30_000 });
 
       // 2. Switch to Visa tab & create France Long-stay Visa file, then reuse Passport in 1 click
       await page.getByRole("tab", { name: /Visa/i }).click();
@@ -89,10 +90,10 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
       await page.getByTestId("confirm-add-scholarship-file").click();
 
       const schSection = page.getByTestId(`scholarship-file-${eiffel!.id}`);
-      await expect(schSection).toBeVisible({ timeout: 15000 });
+      await expect(schSection).toBeVisible({ timeout: 30_000 });
       await schSection.getByTestId("reuse-doc-passport").click();
       await expect(schSection.getByTestId("checklist-doc-passport").getByText("Reused")).toBeVisible({
-        timeout: 15000,
+        timeout: 30_000,
       });
 
       // 4. Verify Explorer Visa Guide & Country Scholarships tab

@@ -48,7 +48,7 @@ function CreateRoleSelect({ control }: { control: Control<CreateFormValues> }) {
         render={({ field }) => (
           <Select value={field.value} onValueChange={field.onChange}>
             <SelectTrigger id={roleId}>
-              <SelectValue />
+              <SelectValue placeholder={t("fields.rolePlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="employee">{tAuth("roles.employee")}</SelectItem>
