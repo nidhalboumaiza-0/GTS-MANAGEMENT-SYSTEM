@@ -22,6 +22,7 @@
     "universitiesImportTitle": "GTS Management — Import universities",
     "universitiesReportsTitle": "GTS Management — Catalog reports",
     "dashboardTitle": "Dashboard",
+    "statisticsTitle": "Statistics",
     "activityTitle": "Activity log",
     "registrationsTitle": "Registrations by month"
   },
@@ -208,6 +209,8 @@
       "students": "Students",
       "staff": "Staff",
       "dashboard": "Dashboard",
+      "statistics": "Statistics",
+      "myStatistics": "My statistics",
       "config": "Configuration",
       "preview": "UI Preview",
       "universities": "Universities",
@@ -2024,6 +2027,150 @@
       "sensitiveDataBlocked": "Financial documents and passwords cannot be sent to the AI.",
       "invalidModelOutput": "The AI model returned an invalid response.",
       "unavailable": "The AI service is temporarily unavailable."
+    }
+  },
+  "statistics": {
+    "title": "Statistics",
+    "myTitle": "My statistics",
+    "empty": "No data available for this period.",
+    "daysValue": "{days}d",
+    "tabs": {
+      "navLabel": "Statistics sections",
+      "overview": "Overview",
+      "applications": "Applications",
+      "documents": "Documents",
+      "finance": "Finance",
+      "team": "Team",
+      "visa_scholarships": "Visa and scholarships"
+    },
+    "presets": {
+      "this_month": "This month",
+      "last_3m": "Last 3 months",
+      "last_12m": "Last 12 months",
+      "this_year": "This year",
+      "custom": "Custom"
+    },
+    "actions": {
+      "comparePrevious": "Compare with previous period",
+      "exportCsv": "Export CSV",
+      "downloadPng": "Download PNG"
+    },
+    "filters": {
+      "country": "Country",
+      "countryPlaceholder": "All countries",
+      "allCountries": "All countries",
+      "level": "Level",
+      "levelPlaceholder": "All levels",
+      "allLevels": "All levels",
+      "employee": "Employee",
+      "employeePlaceholder": "All employees",
+      "allEmployees": "All employees",
+      "from": "From",
+      "fromPlaceholder": "Start date",
+      "to": "To",
+      "toPlaceholder": "End date"
+    },
+    "kpi": {
+      "registered": "Registered",
+      "completedFiles": "Completed files",
+      "applicationsSent": "Applications sent",
+      "acceptances": "Acceptances",
+      "visaGranted": "Visas granted"
+    },
+    "funnel": {
+      "registered": "Registered",
+      "fileComplete": "File complete",
+      "applied": "Applied",
+      "accepted": "Accepted",
+      "visaObtained": "Visa obtained"
+    },
+    "overview": {
+      "registrationsOverTime": "Registrations over time",
+      "currentPeriod": "Selected period",
+      "previousPeriod": "Previous period",
+      "funnelTitle": "Conversion funnel",
+      "byCountry": "Students by country",
+      "byLevel": "Students by level",
+      "byField": "Desired fields of study"
+    },
+    "applications": {
+      "totalApps": "Total applications",
+      "acceptanceRate": "Acceptance rate",
+      "avgDecisionDays": "Avg days to decision",
+      "rateByCountry": "Acceptance rate by country",
+      "monthlyStacked": "Applications per month",
+      "accepted": "Accepted",
+      "otherStatuses": "Other statuses",
+      "topUniversities": "Top 10 universities",
+      "columns": {
+        "university": "University",
+        "country": "Country",
+        "total": "Applications",
+        "acceptanceRate": "Acceptance"
+      }
+    },
+    "documents": {
+      "avgDaysComplete": "Avg days to complete",
+      "waitingTranslation": "Waiting for translation",
+      "topMissing": "Top 10 missing documents",
+      "rejectedByType": "Rejected documents by type",
+      "topReasons": "Top rejection reasons",
+      "countLabel": "Count"
+    },
+    "finance": {
+      "paidVsReceived": "Paid by agency vs received",
+      "paidByAgency": "Paid by agency",
+      "receivedFromStudents": "Received from students",
+      "owedByAge": "Amounts owed by age",
+      "owedLabel": "Owed",
+      "age0_30": "0–30d",
+      "age31_60": "31–60d",
+      "age61_90": "61–90d",
+      "age90Plus": "90+d",
+      "noCurrencyData": "No {currency} activity in this period.",
+      "noOwedCurrency": "No unpaid {currency} balance.",
+      "topOwingTitle": "Top 10 students owing the most",
+      "noOwedStudents": "No students currently owe fees.",
+      "columns": {
+        "student": "Student",
+        "owed": "Owed",
+        "days": "Oldest age"
+      }
+    },
+    "team": {
+      "tableTitle": "Performance by staff member",
+      "inactive": "Disabled",
+      "heatmapTitle": "Activity heatmap (days × hours)",
+      "columns": {
+        "staff": "Staff member",
+        "students": "Students",
+        "completed": "Completed",
+        "avgDays": "Avg days",
+        "applications": "Applications",
+        "validatedDocs": "Validated docs"
+      }
+    },
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "visaScholarships": {
+      "visaByStatus": "Visa files by status",
+      "visaByCountry": "Visa files by country",
+      "filesCount": "Files",
+      "topScholarships": "Most applied scholarships",
+      "columns": {
+        "scholarship": "Scholarship",
+        "country": "Country",
+        "total": "Total",
+        "open": "Open",
+        "completed": "Completed"
+      }
     }
   }
 }

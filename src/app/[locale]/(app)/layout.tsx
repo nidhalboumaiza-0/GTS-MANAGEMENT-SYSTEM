@@ -14,6 +14,7 @@ function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
   const navItems: NavItem[] = [
     { key: "home", href: "/", icon: "home" },
     { key: "dashboard", href: "/dashboard", icon: "dashboard" },
+    { key: role === "admin" ? "statistics" : "myStatistics", href: "/statistics", icon: "statistics" },
     { key: "students", href: "/students", icon: "students" },
     { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true },
     { key: "universities", href: "/universities", icon: "universities" },

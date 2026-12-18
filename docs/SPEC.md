@@ -646,6 +646,24 @@ Task: visual dashboard and activity log.
 Done when: the numbers match the student list for the same filters.
 ```
 
+## Statistics
+
+```text
+Read AGENTS.md and docs/SPEC.md.
+Task: dedicated Statistics pages (/statistics) for Admin and "My statistics" for Employees.
+- Six URL tabs: Overview, Applications, Documents, Finance, Team (admin only), and Visa and scholarships.
+- Period bar kept in the URL (this month, last 3 months, last 12 months, this year, custom date range) plus "Compare with previous period" switch (delta percentages and dashed comparison line on time charts), optional country, level and employee filters.
+- Lifecycle dates students.completed_at and applications.decided_at tracked automatically by triggers and backfilled from activity_log (fallback to updated_at for historical completed rows lacking log entries).
+- Overview: registrations over time (weekly or monthly depending on period), students by country/level/field, conversion funnel (registered -> file complete -> applied -> accepted -> visa obtained) with conversion rates and click-through links.
+- Applications: acceptance rate by country and university, avg days from applied to decision, top 10 universities, applications per month stacked by status.
+- Documents: avg days to complete a file, top 10 most missing documents, rejected documents by type, top rejection reasons, documents waiting translation.
+- Finance (strictly per currency, minor units, TND 3 decimals): paid vs received per month, ageing buckets (0-30, 31-60, 61-90, 90+ days), top 10 owing students with avatars.
+- Team (admin only): per-staff students, completed files, avg days, applications sent, validated docs, and 7x24 activity heatmap from activity_log.
+- Visa and scholarships: visa files by status and country, scholarships most applied for.
+- Computed in SQL (security invoker / is_admin()), fast (<1s with +500 demo students), chart PNG download and admin-only formula-safe BOM CSV export logged in activity_log.
+Done when: all 6 tabs load in under 1s with 500 extra students, period comparison updates KPIs and time series, funnel steps open matching filtered lists, and employees cannot access admin metrics or Team tab.
+```
+
 ## Module 11: Student application email password
 
 The agency keeps the password of each student's application email (to log in, reply and set up forwarding). It is not a staff password. The director wants it simple: every active staff member can see it.

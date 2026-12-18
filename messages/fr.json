@@ -22,6 +22,7 @@
     "universitiesImportTitle": "GTS Management — Importer le catalogue",
     "universitiesReportsTitle": "GTS Management — Signalements catalogue",
     "dashboardTitle": "Tableau de bord",
+    "statisticsTitle": "Statistiques",
     "activityTitle": "Journal d'activité",
     "registrationsTitle": "Inscriptions par mois"
   },
@@ -208,6 +209,8 @@
       "students": "Étudiants",
       "staff": "Équipe",
       "dashboard": "Tableau de bord",
+      "statistics": "Statistiques",
+      "myStatistics": "Mes statistiques",
       "config": "Configuration",
       "preview": "Aperçu UI",
       "universities": "Universités",
@@ -2024,6 +2027,150 @@
       "sensitiveDataBlocked": "Les documents financiers et mots de passe ne peuvent pas être envoyés à l'IA.",
       "invalidModelOutput": "La réponse du modèle IA n'est pas valide.",
       "unavailable": "Le service IA est temporairement indisponible."
+    }
+  },
+  "statistics": {
+    "title": "Statistiques",
+    "myTitle": "Mes statistiques",
+    "empty": "Aucune donnée pour cette période.",
+    "daysValue": "{days} j",
+    "tabs": {
+      "navLabel": "Onglets statistiques",
+      "overview": "Vue d'ensemble",
+      "applications": "Candidatures",
+      "documents": "Documents",
+      "finance": "Finances",
+      "team": "Équipe",
+      "visa_scholarships": "Visa et bourses"
+    },
+    "presets": {
+      "this_month": "Ce mois",
+      "last_3m": "3 derniers mois",
+      "last_12m": "12 derniers mois",
+      "this_year": "Cette année",
+      "custom": "Personnalisée"
+    },
+    "actions": {
+      "comparePrevious": "Comparer avec la période précédente",
+      "exportCsv": "Exporter CSV",
+      "downloadPng": "Télécharger en PNG"
+    },
+    "filters": {
+      "country": "Pays",
+      "countryPlaceholder": "Tous les pays",
+      "allCountries": "Tous les pays",
+      "level": "Niveau",
+      "levelPlaceholder": "Tous les niveaux",
+      "allLevels": "Tous les niveaux",
+      "employee": "Employé",
+      "employeePlaceholder": "Tous les employés",
+      "allEmployees": "Tous les employés",
+      "from": "Du",
+      "fromPlaceholder": "Date de début",
+      "to": "Au",
+      "toPlaceholder": "Date de fin"
+    },
+    "kpi": {
+      "registered": "Inscrits",
+      "completedFiles": "Dossiers complétés",
+      "applicationsSent": "Candidatures envoyées",
+      "acceptances": "Acceptations",
+      "visaGranted": "Visas obtenus"
+    },
+    "funnel": {
+      "registered": "Inscrits",
+      "fileComplete": "Dossier complet",
+      "applied": "Candidatures envoyées",
+      "accepted": "Acceptés",
+      "visaObtained": "Visa obtenu"
+    },
+    "overview": {
+      "registrationsOverTime": "Inscriptions dans le temps",
+      "currentPeriod": "Période sélectionnée",
+      "previousPeriod": "Période précédente",
+      "funnelTitle": "Entonnoir de conversion",
+      "byCountry": "Étudiants par pays",
+      "byLevel": "Étudiants par niveau",
+      "byField": "Domaines d'études souhaités"
+    },
+    "applications": {
+      "totalApps": "Total candidatures",
+      "acceptanceRate": "Taux d'acceptation",
+      "avgDecisionDays": "Délai moyen de décision",
+      "rateByCountry": "Taux d'acceptation par pays",
+      "monthlyStacked": "Candidatures par mois",
+      "accepted": "Acceptées",
+      "otherStatuses": "Autres statuts",
+      "topUniversities": "Top 10 universités",
+      "columns": {
+        "university": "Université",
+        "country": "Pays",
+        "total": "Candidatures",
+        "acceptanceRate": "Acceptation"
+      }
+    },
+    "documents": {
+      "avgDaysComplete": "Délai moyen de complétion",
+      "waitingTranslation": "En attente de traduction",
+      "topMissing": "Top 10 documents les plus manquants",
+      "rejectedByType": "Documents refusés par type",
+      "topReasons": "Principaux motifs de refus",
+      "countLabel": "Nombre"
+    },
+    "finance": {
+      "paidVsReceived": "Payé par l'agence vs reçu des étudiants",
+      "paidByAgency": "Payé par l'agence",
+      "receivedFromStudents": "Reçu des étudiants",
+      "owedByAge": "Montants dus par ancienneté",
+      "owedLabel": "Dû",
+      "age0_30": "0–30 j",
+      "age31_60": "31–60 j",
+      "age61_90": "61–90 j",
+      "age90Plus": "90+ j",
+      "noCurrencyData": "Aucun mouvement en {currency} sur la période.",
+      "noOwedCurrency": "Aucun solde dû en {currency}.",
+      "topOwingTitle": "Top 10 étudiants avec solde dû",
+      "noOwedStudents": "Aucun étudiant avec un solde dû.",
+      "columns": {
+        "student": "Étudiant",
+        "owed": "Solde dû",
+        "days": "Ancienneté"
+      }
+    },
+    "team": {
+      "tableTitle": "Activité par employé",
+      "inactive": "Désactivé",
+      "heatmapTitle": "Carte d'activité (jours × heures)",
+      "columns": {
+        "staff": "Employé",
+        "students": "Étudiants",
+        "completed": "Complétés",
+        "avgDays": "Délai moyen",
+        "applications": "Candidatures",
+        "validatedDocs": "Docs validés"
+      }
+    },
+    "days": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mer",
+      "thu": "Jeu",
+      "fri": "Ven",
+      "sat": "Sam",
+      "sun": "Dim"
+    },
+    "visaScholarships": {
+      "visaByStatus": "Dossiers visa par statut",
+      "visaByCountry": "Dossiers visa par pays",
+      "filesCount": "Dossiers",
+      "topScholarships": "Bourses les plus demandées",
+      "columns": {
+        "scholarship": "Bourse",
+        "country": "Pays",
+        "total": "Total",
+        "open": "Ouverts",
+        "completed": "Complétés"
+      }
     }
   }
 }

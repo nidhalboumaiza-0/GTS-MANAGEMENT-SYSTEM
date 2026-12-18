@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BarChart3,
   Building2,
   CalendarDays,
   Eye,
@@ -15,9 +16,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "home" | "students" | "registrations" | "universities" | "staff" | "dashboard" | "config" | "preview";
+  key: "home" | "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "preview";
   href: string;
-  icon: "home" | "students" | "registrations" | "universities" | "staff" | "dashboard" | "config" | "preview";
+  icon: "home" | "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "config" | "preview";
   active?: boolean;
   subItem?: boolean;
 }
@@ -29,6 +30,7 @@ const iconMap = {
   universities: Building2,
   staff: UserCog,
   dashboard: LayoutDashboard,
+  statistics: BarChart3,
   config: Settings,
   preview: Eye,
 };

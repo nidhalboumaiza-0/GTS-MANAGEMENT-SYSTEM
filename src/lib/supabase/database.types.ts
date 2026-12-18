@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"applications": {
                   Row: {
-                    "applied_on": string,"created_at": string,"created_by": string | null,"expected_fee_amount": number | null,"expected_fee_currency": string | null,"id": string,"is_free": boolean,"note": string | null,"platform_id": string | null,"program_id": string | null,"status": string,"student_id": string,"university_id": string,"updated_at": string
+                    "applied_on": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"expected_fee_amount": number | null,"expected_fee_currency": string | null,"id": string,"is_free": boolean,"note": string | null,"platform_id": string | null,"program_id": string | null,"status": string,"student_id": string,"university_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id": string,"university_id": string,"updated_at"?: string
+                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id": string,"university_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id"?: string,"university_id"?: string,"updated_at"?: string
+                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id"?: string,"university_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -485,14 +485,14 @@ isOneToOne: false
                   ]
                 },"students": {
                   Row: {
-                    "address": string | null,"application_email": string | null,"assigned_to": string,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
+                    "address": string | null,"application_email": string | null,"assigned_to": string,"completed_at": string | null,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"completed_at"?: string | null,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"completed_at"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -869,6 +869,24 @@ isOneToOne: false
 "_match_filtered_student":
 { Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_student_id": string,"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: boolean
                            },
+"_stats_applications":
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
+                           },
+"_stats_documents":
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
+                           },
+"_stats_finance":
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
+                           },
+"_stats_overview":
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_prev_end": string,"p_prev_start": string,"p_start": string }; Returns: Json
+                           },
+"_stats_team":
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
+                           },
+"_stats_visa_scholarships":
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
+                           },
 "add_yearly_student_document":
 { Args: { "p_document_type_id": string,"p_student_file_id": string,"p_year_label": string }; Returns: string
                            },
@@ -917,6 +935,9 @@ isOneToOne: false
                            },
 "get_passport_warning_months":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"get_statistics_data":
+{ Args: { "p_assigned_to"?: string,"p_country_id"?: string,"p_end"?: string,"p_level_id"?: string,"p_prev_end"?: string,"p_prev_start"?: string,"p_start"?: string,"p_tab"?: string }; Returns: Json
                            },
 "get_student_credential_summary":
 { Args: { "p_student_id": string }; Returns: {

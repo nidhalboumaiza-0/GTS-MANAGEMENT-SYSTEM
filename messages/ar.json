@@ -22,6 +22,7 @@
     "universitiesImportTitle": "GTS Management — استيراد دليل الجامعات",
     "universitiesReportsTitle": "GTS Management — بلاغات الدليل",
     "dashboardTitle": "لوحة التحكم",
+    "statisticsTitle": "الإحصائيات",
     "activityTitle": "سجل النشاط",
     "registrationsTitle": "التسجيلات حسب الشهر"
   },
@@ -208,6 +209,8 @@
       "students": "الطلبة",
       "staff": "الفريق",
       "dashboard": "لوحة التحكم",
+      "statistics": "الإحصائيات",
+      "myStatistics": "إحصائياتي",
       "config": "الإعدادات",
       "preview": "معاينة الواجهة",
       "universities": "الجامعات",
@@ -2024,6 +2027,150 @@
       "sensitiveDataBlocked": "لا يمكن إرسال الوثائق المالية وكلمات المرور إلى الذكاء الاصطناعي.",
       "invalidModelOutput": "استجابة نموذج الذكاء الاصطناعي غير صالحة.",
       "unavailable": "خدمة الذكاء الاصطناعي غير متوفرة مؤقتاً."
+    }
+  },
+  "statistics": {
+    "title": "الإحصائيات",
+    "myTitle": "إحصائياتي",
+    "empty": "لا توجد بيانات لهذه الفترة.",
+    "daysValue": "{days} ي",
+    "tabs": {
+      "navLabel": "تبويبات الإحصائيات",
+      "overview": "نظرة عامة",
+      "applications": "الترشحات",
+      "documents": "الوثائق",
+      "finance": "المالية",
+      "team": "الفريق",
+      "visa_scholarships": "التأشيرة والمنح"
+    },
+    "presets": {
+      "this_month": "هذا الشهر",
+      "last_3m": "آخر 3 أشهر",
+      "last_12m": "آخر 12 شهراً",
+      "this_year": "هذه السنة",
+      "custom": "فترة مخصّصة"
+    },
+    "actions": {
+      "comparePrevious": "مقارنة بالفترة السابقة",
+      "exportCsv": "تصدير CSV",
+      "downloadPng": "تنزيل PNG"
+    },
+    "filters": {
+      "country": "البلد",
+      "countryPlaceholder": "كل البلدان",
+      "allCountries": "كل البلدان",
+      "level": "المستوى",
+      "levelPlaceholder": "كل المستويات",
+      "allLevels": "كل المستويات",
+      "employee": "الموظف",
+      "employeePlaceholder": "كل الموظفين",
+      "allEmployees": "كل الموظفين",
+      "from": "من",
+      "fromPlaceholder": "تاريخ البداية",
+      "to": "إلى",
+      "toPlaceholder": "تاريخ النهاية"
+    },
+    "kpi": {
+      "registered": "المسجّلون",
+      "completedFiles": "الملفات المكتملة",
+      "applicationsSent": "الترشحات المرسلة",
+      "acceptances": "القبولات",
+      "visaGranted": "التأشيرات الممنوحة"
+    },
+    "funnel": {
+      "registered": "المسجّلون",
+      "fileComplete": "ملف مكتمل",
+      "applied": "تم التقديم",
+      "accepted": "مقبول",
+      "visaObtained": "تم الحصول على التأشيرة"
+    },
+    "overview": {
+      "registrationsOverTime": "التسجيلات عبر الزمن",
+      "currentPeriod": "الفترة المحددة",
+      "previousPeriod": "الفترة السابقة",
+      "funnelTitle": "مسار التحويل",
+      "byCountry": "الطلبة حسب البلد",
+      "byLevel": "الطلبة حسب المستوى",
+      "byField": "مجالات الدراسة المطلوبة"
+    },
+    "applications": {
+      "totalApps": "إجمالي الترشحات",
+      "acceptanceRate": "نسبة القبول",
+      "avgDecisionDays": "متوسط أيام القرار",
+      "rateByCountry": "نسبة القبول حسب البلد",
+      "monthlyStacked": "الترشحات حسب الشهر",
+      "accepted": "مقبول",
+      "otherStatuses": "حالات أخرى",
+      "topUniversities": "أفضل 10 جامعات",
+      "columns": {
+        "university": "الجامعة",
+        "country": "البلد",
+        "total": "الترشحات",
+        "acceptanceRate": "القبول"
+      }
+    },
+    "documents": {
+      "avgDaysComplete": "متوسط أيام إكمال الملف",
+      "waitingTranslation": "في انتظار الترجمة",
+      "topMissing": "أكثر 10 وثائق ناقصة",
+      "rejectedByType": "الوثائق المرفوضة حسب النوع",
+      "topReasons": "أبرز أسباب الرفض",
+      "countLabel": "العدد"
+    },
+    "finance": {
+      "paidVsReceived": "المدفوع من الوكالة مقابل المستلم",
+      "paidByAgency": "مدفوع من الوكالة",
+      "receivedFromStudents": "مستلم من الطلبة",
+      "owedByAge": "المبالغ المستحقة حسب العمر",
+      "owedLabel": "مستحق",
+      "age0_30": "0–30 ي",
+      "age31_60": "31–60 ي",
+      "age61_90": "61–90 ي",
+      "age90Plus": "90+ ي",
+      "noCurrencyData": "لا توجد حركات بعملة {currency} في هذه الفترة.",
+      "noOwedCurrency": "لا توجد مبالغ مستحقة بعملة {currency}.",
+      "topOwingTitle": "أكثر 10 طلبة عليهم مستحقات",
+      "noOwedStudents": "لا يوجد طلبة عليهم مستحقات حالياً.",
+      "columns": {
+        "student": "الطالب",
+        "owed": "المبلغ المستحق",
+        "days": "الأقدمية"
+      }
+    },
+    "team": {
+      "tableTitle": "الأداء حسب الموظف",
+      "inactive": "معطّل",
+      "heatmapTitle": "خريطة النشاط (الأيام × الساعات)",
+      "columns": {
+        "staff": "الموظف",
+        "students": "الطلبة",
+        "completed": "المكتملة",
+        "avgDays": "متوسط الأيام",
+        "applications": "الترشحات",
+        "validatedDocs": "وثائق مصادق عليها"
+      }
+    },
+    "days": {
+      "mon": "الإثنين",
+      "tue": "الثلاثاء",
+      "wed": "الأربعاء",
+      "thu": "الخميس",
+      "fri": "الجمعة",
+      "sat": "السبت",
+      "sun": "الأحد"
+    },
+    "visaScholarships": {
+      "visaByStatus": "ملفات التأشيرة حسب الحالة",
+      "visaByCountry": "ملفات التأشيرة حسب البلد",
+      "filesCount": "الملفات",
+      "topScholarships": "أكثر المنح طلباً",
+      "columns": {
+        "scholarship": "المنحة",
+        "country": "البلد",
+        "total": "الإجمالي",
+        "open": "مفتوح",
+        "completed": "مكتمل"
+      }
     }
   }
 }
