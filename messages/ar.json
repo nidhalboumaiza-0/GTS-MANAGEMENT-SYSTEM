@@ -566,6 +566,9 @@
       "student_credentials_set": "تعيين كلمة مرور بريد التقديم",
       "student_credentials_changed": "تغيير كلمة مرور بريد التقديم",
       "student_credentials_viewed": "الاطلاع على كلمة مرور بريد التقديم",
+      "student_photo_added": "إضافة الصورة الشخصية",
+      "student_photo_updated": "تغيير الصورة الشخصية",
+      "student_photo_deleted": "حذف الصورة الشخصية",
       "exportCsv": "تصدير CSV"
     },
     "fields": {
@@ -650,7 +653,10 @@
       "document_year_added": "أضاف {actor} سنة لوثيقة {document} للطالب {student}",
       "student_credentials_set": "عيّن {actor} كلمة مرور بريد التقديم للطالب {student}",
       "student_credentials_changed": "غيّر {actor} كلمة مرور بريد التقديم للطالب {student}",
-      "student_credentials_viewed": "اطّلع {actor} على كلمة مرور بريد التقديم للطالب {student}"
+      "student_credentials_viewed": "اطّلع {actor} على كلمة مرور بريد التقديم للطالب {student}",
+      "student_photo_added": "أضاف {actor} الصورة الشخصية للطالب {student}",
+      "student_photo_updated": "غيّر {actor} الصورة الشخصية للطالب {student}",
+      "student_photo_deleted": "حذف {actor} الصورة الشخصية للطالب {student}"
     },
     "title": "سجل النشاط",
     "subtitle": "السجل الكامل لإجراءات الفريق والتغييرات قبل/بعد وعمليات التصدير.",
@@ -1098,6 +1104,33 @@
       "storageDeleteFailed": "تعذّر حذف الملفات من التخزين.",
       "actionFailed": "تعذّر إتمام الإجراء. يرجى المحاولة مجدداً.",
       "invalidStudyField": "يرجى اختيار مجال دراسة صحيح."
+    },
+    "photo": {
+      "sectionLabel": "الصورة الشخصية",
+      "addLabel": "إضافة صورة شخصية",
+      "changeLabel": "تغيير الصورة الشخصية",
+      "chooseButton": "اختيار صورة",
+      "changeButton": "تغيير الصورة",
+      "cameraButton": "التقاط صورة",
+      "useIdPhotoButton": "استخدام صورة الهوية",
+      "removeButton": "حذف الصورة",
+      "cropTitle": "قصّ الصورة",
+      "cropDescription": "اسحب وكبّر لتوسيط الوجه داخل الإطار المربّع.",
+      "zoomLabel": "تكبير",
+      "save": "حفظ الصورة",
+      "saving": "جارٍ الحفظ…",
+      "cancel": "إلغاء",
+      "removeTitle": "حذف الصورة الشخصية؟",
+      "removeDescription": "ستظهر الأحرف الأولى للطالب إلى حين رفع صورة جديدة.",
+      "savedToast": "تم حفظ الصورة الشخصية",
+      "removedToast": "تم حذف الصورة الشخصية",
+      "invalidType": "صيغة غير مدعومة. اختر ملف JPG أو PNG أو WebP.",
+      "tooLarge": "يتجاوز حجم الصورة 5 ميغابايت.",
+      "noIdPhoto": "لا توجد صورة ضمن وثيقة صورة الهوية.",
+      "loadFailed": "تعذّر تحميل الصورة المصدر.",
+      "cropFailed": "تعذّر قصّ الصورة.",
+      "uploadFailed": "تعذّر رفع الصورة.",
+      "removeFailed": "تعذّر حذف الصورة."
     },
     "errorBoundary": {
       "title": "تعذّر تحميل الطلبة",

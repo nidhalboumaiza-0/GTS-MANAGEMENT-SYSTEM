@@ -16,6 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { buildStudentsHref } from "../search-filters";
 import type { StudentDetail } from "../types";
 import { PassportExpiryBadge } from "./passport-expiry-badge";
+import { StudentPhotoControl } from "./student-photo-picker";
 
 function DetailField({
   label,
@@ -139,25 +140,36 @@ export function StudentHeaderCard({
   return (
     <Card>
       <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.fullName}</h1>
-            <FileStatusBadge status={detail.status} />
-            <PassportExpiryBadge state={detail.passportExpiryState} />
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <StudentPhotoControl
+              studentId={detail.id}
+              studentName={detail.fullName}
+              initialPhotoUrl={detail.photoUrl}
+              canEdit={detail.canEdit}
+              hasIdPhotoImage={detail.hasIdPhotoImage}
+            />
           </div>
-          {detail.nameAr ? <p className="text-sm text-muted-foreground" dir="rtl">{detail.nameAr}</p> : null}
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <Link href={buildStudentsHref({ countryCode: detail.countryCode })} className="inline-flex items-center hover:text-primary hover:underline">
-              <CountryLabel code={detail.countryCode} name={detail.countryName} size="sm" />
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link href={buildStudentsHref({ levelCode: detail.levelCode })} className="hover:text-primary hover:underline">
-              {detail.levelName}
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link href={buildStudentsHref({ assignedTo: detail.assignedToId })} className="hover:text-primary hover:underline">
-              {detail.assignedToName}
-            </Link>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.fullName}</h1>
+              <FileStatusBadge status={detail.status} />
+              <PassportExpiryBadge state={detail.passportExpiryState} />
+            </div>
+            {detail.nameAr ? <p className="text-sm text-muted-foreground" dir="rtl">{detail.nameAr}</p> : null}
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <Link href={buildStudentsHref({ countryCode: detail.countryCode })} className="inline-flex items-center hover:text-primary hover:underline">
+                <CountryLabel code={detail.countryCode} name={detail.countryName} size="sm" />
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link href={buildStudentsHref({ levelCode: detail.levelCode })} className="hover:text-primary hover:underline">
+                {detail.levelName}
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link href={buildStudentsHref({ assignedTo: detail.assignedToId })} className="hover:text-primary hover:underline">
+                {detail.assignedToName}
+              </Link>
+            </div>
           </div>
         </div>
         <StudentHeaderActions detail={detail} onOpenReassign={onOpenReassign} onOpenArchive={onOpenArchive} onOpenDelete={onOpenDelete} />

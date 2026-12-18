@@ -98,6 +98,8 @@ export interface StudentListItem {
   passportExpiry: string | null;
   passportExpiryState: PassportExpiryState;
   maskedPassport: string | null;
+  photoPath: string | null;
+  photoUrl?: string | null;
   canEdit: boolean;
 }
 
@@ -127,6 +129,7 @@ export interface GlobalSearchStudentHit {
   status: StudentFileStatus;
   registeredOn: string;
   maskedPassport: string | null;
+  photoUrl?: string | null;
 }
 
 export interface StudentDetail {
@@ -142,6 +145,9 @@ export interface StudentDetail {
   passportNumber: string | null;
   passportExpiry: string | null;
   passportExpiryState: PassportExpiryState;
+  photoPath: string | null;
+  photoUrl: string | null;
+  hasIdPhotoImage: boolean;
   countryId: string;
   countryCode: string;
   countryName: string;

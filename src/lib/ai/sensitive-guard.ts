@@ -26,6 +26,10 @@ const FORBIDDEN_CREDENTIAL_KEYS = new Set([
   "credentials_password",
   "studentCredentials",
   "student_credentials",
+  "photo_path",
+  "photoPath",
+  "photoUrl",
+  "photo_url",
 ]);
 
 const SECRET_ENV_NAMES = [
@@ -57,7 +61,7 @@ function isSensitiveDocument(doc: AiDocumentMetadata): boolean {
   const code = (doc.code ?? doc.documentTypeCode ?? "").trim().toLowerCase();
   if (code && SENSITIVE_DOCUMENT_CODES.has(code)) return true;
   const pathVal = doc.storagePath ?? doc.storage_path ?? "";
-  return pathVal.includes("/fees/");
+  return pathVal.includes("/fees/") || pathVal.includes("/photo/");
 }
 
 function collectActiveEnvSecrets(): string[] {

@@ -3,9 +3,11 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/toast";
+import { uploadFileToSignedUrl } from "@/features/documents";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { checkStudentDuplicatesAction, createStudentAction, updateStudentAction } from "../actions";
+import { finalizeStudentPhotoAction, prepareStudentPhotoUploadAction } from "../photo-actions";
 import { studentFieldsSchema } from "../schemas";
 import type { DuplicateStudentMatch, StudentFormOptions } from "../types";
 import type { StudentFormValues } from "./student-form-fields";
@@ -57,6 +59,30 @@ async function fetchDuplicates(values: StudentFormValues, locale: AppLocale, exc
   return res.matches;
 }
 
+async function uploadStagedPhotoIfAny(studentId: string | undefined, file: File | null, locale: AppLocale) {
+  if (!studentId || !file) return;
+  const prep = await prepareStudentPhotoUploadAction({ studentId, locale });
+  if (!prep.ok || !prep.signedUrl || !prep.storagePath) return;
+  await uploadFileToSignedUrl({ signedUrl: prep.signedUrl, file });
+  await finalizeStudentPhotoAction({ studentId, storagePath: prep.storagePath, locale });
+}
+
+async function submitStudentSave(opts: {
+  studentId?: string;
+  data: NonNullable<ReturnType<typeof validateValues>["data"]>;
+  stagedPhoto: File | null;
+  locale: AppLocale;
+}) {
+  if (opts.studentId) {
+    return updateStudentAction({ ...opts.data, studentId: opts.studentId });
+  }
+  const res = await createStudentAction(opts.data);
+  if (!res.errorKey && opts.stagedPhoto) {
+    await uploadStagedPhotoIfAny(res.studentId, opts.stagedPhoto, opts.locale).catch(() => {});
+  }
+  return res;
+}
+
 export function useStudentFormController(p: { options: StudentFormOptions; studentId?: string; initialValues?: Partial<StudentFormValues> }) {
   const t = useTranslations("students");
   const locale = useLocale() as AppLocale;
@@ -66,6 +92,7 @@ export function useStudentFormController(p: { options: StudentFormOptions; stude
   const [fieldErrors, setFieldErrors] = React.useState<Partial<Record<keyof StudentFormValues, string>>>({});
   const [duplicates, setDuplicates] = React.useState<DuplicateStudentMatch[]>([]);
   const [pendingDuplicateConfirm, setPendingDuplicateConfirm] = React.useState(false);
+  const [stagedPhoto, setStagedPhoto] = React.useState<File | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const isEdit = Boolean(p.studentId);
@@ -92,13 +119,13 @@ export function useStudentFormController(p: { options: StudentFormOptions; stude
       setPendingDuplicateConfirm(true);
       return;
     }
-    const res = isEdit && p.studentId ? await updateStudentAction({ ...checked.data, studentId: p.studentId }) : await createStudentAction(checked.data);
+    const res = await submitStudentSave({ studentId: p.studentId, data: checked.data, stagedPhoto, locale });
     setSaving(false);
     if (res.errorKey) { setServerError(t(`errors.${res.errorKey}`)); return; }
-
     toast({ title: t(isEdit ? "toasts.updatedTitle" : "toasts.createdTitle"), description: t(isEdit ? "toasts.updatedDescription" : "toasts.createdDescription", { name: `${values.firstName} ${values.lastName}`.trim() }), tone: "success" });
     if (addAnother && !isEdit) {
       setValues(buildInitialStudentValues({ ...p.options, defaultCountryId: values.countryId }));
+      setStagedPhoto(null);
       setDuplicates([]);
       setPendingDuplicateConfirm(false);
       router.refresh();
@@ -108,5 +135,5 @@ export function useStudentFormController(p: { options: StudentFormOptions; stude
     router.refresh();
   }
 
-  return { values, fieldErrors, duplicates, pendingDuplicateConfirm, saving, serverError, isEdit, setField, runDuplicateCheck, persistStudent };
+  return { values, fieldErrors, duplicates, pendingDuplicateConfirm, saving, serverError, isEdit, setField, setStagedPhoto, runDuplicateCheck, persistStudent };
 }

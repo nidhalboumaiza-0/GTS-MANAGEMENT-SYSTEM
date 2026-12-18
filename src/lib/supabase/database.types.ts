@@ -485,14 +485,14 @@ isOneToOne: false
                   ]
                 },"students": {
                   Row: {
-                    "address": string | null,"application_email": string | null,"assigned_to": string,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
+                    "address": string | null,"application_email": string | null,"assigned_to": string,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -936,6 +936,9 @@ isOneToOne: false
 { Args: { "object_name": string }; Returns: boolean
                            },
 "is_valid_student_file_path":
+{ Args: { "object_name": string }; Returns: boolean
+                           },
+"is_valid_student_photo_path":
 { Args: { "object_name": string }; Returns: boolean
                            },
 "log_activity":

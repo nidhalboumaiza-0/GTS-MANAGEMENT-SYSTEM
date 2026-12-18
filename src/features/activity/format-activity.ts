@@ -51,6 +51,9 @@ const STUDENT_ACTIONS = new Set([
   "student_archived",
   "student_unarchived",
   "student_deleted",
+  "student_photo_added",
+  "student_photo_updated",
+  "student_photo_deleted",
 ]);
 const STAFF_ACTIONS = new Set([
   "staff_created",

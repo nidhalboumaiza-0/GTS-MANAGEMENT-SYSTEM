@@ -72,6 +72,18 @@ describe("Module 13: Rule 22 sensitive-data AI guard", () => {
       }),
     ).toThrow(AiFoundationError);
 
+    expect(() =>
+      assertSafeForAi({
+        data: { student: { photoPath: "stu-1/photo/abc.webp" } },
+      }),
+    ).toThrow(AiSensitiveDataError);
+
+    expect(() =>
+      assertSafeForAi({
+        documents: [{ storagePath: "stu-1/photo/abc.webp" }],
+      }),
+    ).toThrow(AiSensitiveDataError);
+
     expect(spyModel.doGenerateCalls).toHaveLength(0);
   });
 

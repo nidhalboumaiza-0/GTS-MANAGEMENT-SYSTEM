@@ -11,11 +11,11 @@ import type {
   ApplicationFeeItem,
   ApplicationListItem,
   ApplicationStatus,
-  StartApplicationStudentOption,
   StudentApplicationsBundle,
   StudentPaymentItem,
-  UniversityAgencyHistory,
 } from "./types";
+
+export { getStartApplicationStudents, getUniversityAgencyHistory } from "./explorer-queries";
 
 const uuidSchema = z.string().uuid();
 const HAVE_DOC_STATUSES = new Set(["received", "to_translate", "translated", "validated"]);
@@ -186,64 +186,4 @@ export async function getStudentApplicationsData(
     documentOptions: refs.docTypes.map((dt) => ({ documentTypeId: dt.id, code: dt.code, name: dt.name, alreadyHasStudentDoc: hasDocSet.has(dt.id) })),
     todayTunis: getTodayInTunis(),
   };
-}
-
-export async function getUniversityAgencyHistory(locale: AppLocale, universityId: string): Promise<UniversityAgencyHistory> {
-  const session = await requireUser({ locale });
-  const empty: UniversityAgencyHistory = { totalCount: 0, preparingCount: 0, submittedCount: 0, acceptedCount: 0, refusedCount: 0, withdrawnCount: 0, entries: [] };
-  if (!uuidSchema.safeParse(universityId).success) return empty;
-
-  const { data: rows } = await session.supabase
-    .from("applications").select("id, student_id, program_id, applied_on, status")
-    .eq("university_id", universityId).order("applied_on", { ascending: false }).order("created_at", { ascending: false });
-  if (!rows || rows.length === 0) return empty;
-
-  const refs = await fetchRefs(session.supabase, locale);
-  const sIds = [...new Set(rows.map((r) => r.student_id))];
-  const pIds = [...new Set(rows.map((r) => r.program_id).filter((x): x is string => Boolean(x)))];
-  const [studentsRes, progsRes] = await Promise.all([
-    session.supabase.from("students").select("id, first_name, last_name, level_id").in("id", sIds),
-    pIds.length > 0 ? session.supabase.from("university_programs").select("id, name").in("id", pIds) : Promise.resolve({ data: [] }),
-  ]);
-
-  const studentMap = new Map((studentsRes.data ?? []).map((s) => [s.id, s]));
-  const progMap = new Map((progsRes.data ?? []).map((p) => [p.id, p.name]));
-  const counts = { preparing: 0, submitted: 0, accepted: 0, refused: 0, withdrawn: 0 };
-  const entries = rows.map((r) => {
-    const st = r.status as ApplicationStatus;
-    counts[st] += 1;
-    const student = studentMap.get(r.student_id);
-    return {
-      applicationId: r.id, studentId: r.student_id,
-      studentName: student ? `${student.first_name} ${student.last_name}`.trim() : "",
-      levelName: student ? (refs.levelNameById.get(student.level_id) ?? "") : "",
-      programName: r.program_id ? (progMap.get(r.program_id) ?? null) : null,
-      appliedOn: r.applied_on, status: st,
-    };
-  });
-
-  return {
-    totalCount: rows.length, preparingCount: counts.preparing, submittedCount: counts.submitted,
-    acceptedCount: counts.accepted, refusedCount: counts.refused, withdrawnCount: counts.withdrawn, entries,
-  };
-}
-
-export async function getStartApplicationStudents(locale: AppLocale): Promise<StartApplicationStudentOption[]> {
-  const session = await requireUser({ locale });
-  const isAdmin = session.profile.role === "admin";
-  const refs = await fetchRefs(session.supabase, locale);
-
-  let query = session.supabase
-    .from("students").select("id, first_name, last_name, country_id, level_id")
-    .neq("status", "archived").order("first_name", { ascending: true }).order("last_name", { ascending: true }).limit(500);
-  if (!isAdmin) query = query.eq("assigned_to", session.user.id);
-
-  const { data } = await query;
-  return (data ?? []).map((s) => {
-    const c = refs.countryById.get(s.country_id);
-    return {
-      id: s.id, fullName: `${s.first_name} ${s.last_name}`.trim(),
-      countryCode: c?.code ?? "", countryName: c?.name ?? "", levelName: refs.levelNameById.get(s.level_id) ?? "",
-    };
-  });
 }

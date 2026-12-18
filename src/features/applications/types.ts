@@ -156,6 +156,7 @@ export interface UniversityAgencyHistoryEntry {
   applicationId: string;
   studentId: string;
   studentName: string;
+  photoUrl?: string | null;
   levelName: string;
   programName: string | null;
   appliedOn: string;
@@ -175,6 +176,7 @@ export interface UniversityAgencyHistory {
 export interface StartApplicationStudentOption {
   id: string;
   fullName: string;
+  photoUrl?: string | null;
   countryCode: string;
   countryName: string;
   levelName: string;

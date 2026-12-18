@@ -1,6 +1,7 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
-import { requireUser } from "@/lib/auth";
+import { requireUser, type StaffSession } from "@/lib/auth";
+import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
 import type {
   AdminDashboardData,
   DashboardApplicationMonthCount,
@@ -95,16 +96,50 @@ function mapAdminPayload(raw: RawAdminRpcPayload, locale: AppLocale): AdminDashb
   };
 }
 
+function attachPhotoUrlsToRow<T extends { photo_path?: string | null; photo_url?: string | null }>(
+  rows: T[],
+  urlMap: Map<string, string>,
+): T[] {
+  return rows.map((row) => ({
+    ...row,
+    photo_url: row.photo_path ? (urlMap.get(row.photo_path) ?? null) : null,
+  }));
+}
+
+async function hydrateAttentionPhotos(
+  supabase: StaffSession["supabase"],
+  attention: DashboardNeedsAttention,
+): Promise<DashboardNeedsAttention> {
+  const paths = [
+    ...attention.missing_docs.map((r) => r.photo_path),
+    ...attention.expiring_passports.map((r) => r.photo_path),
+    ...attention.unready_visas.map((r) => r.photo_path),
+    ...attention.overdue_fees.map((r) => r.photo_path),
+  ];
+  const urlMap = await signStudentPhotoUrls(supabase, paths);
+  return {
+    ...attention,
+    missing_docs: attachPhotoUrlsToRow(attention.missing_docs, urlMap),
+    expiring_passports: attachPhotoUrlsToRow(attention.expiring_passports, urlMap),
+    unready_visas: attachPhotoUrlsToRow(attention.unready_visas, urlMap),
+    overdue_fees: attachPhotoUrlsToRow(attention.overdue_fees, urlMap),
+  };
+}
+
 export async function getDashboardBundle(locale: AppLocale): Promise<DashboardBundle> {
   const session = await requireUser({ locale });
 
   if (session.profile.role === "admin") {
     const { data, error } = await session.supabase.rpc("get_admin_dashboard_data");
     if (error || !data) throw new Error(`Failed loading admin dashboard: ${error?.message ?? "No data"}`);
-    return { role: "admin", data: mapAdminPayload(data as unknown as RawAdminRpcPayload, locale) };
+    const mapped = mapAdminPayload(data as unknown as RawAdminRpcPayload, locale);
+    mapped.needs_attention = await hydrateAttentionPhotos(session.supabase, mapped.needs_attention);
+    return { role: "admin", data: mapped };
   }
 
   const { data, error } = await session.supabase.rpc("get_employee_dashboard_data");
   if (error || !data) throw new Error(`Failed loading employee dashboard: ${error?.message ?? "No data"}`);
-  return { role: "employee", data: data as unknown as EmployeeDashboardData };
+  const empData = data as unknown as EmployeeDashboardData;
+  empData.needs_attention = await hydrateAttentionPhotos(session.supabase, empData.needs_attention);
+  return { role: "employee", data: empData };
 }

@@ -62,6 +62,9 @@ export const KNOWN_ACTION_KEYS = new Set([
   "student_credentials_set",
   "student_credentials_changed",
   "student_credentials_viewed",
+  "student_photo_added",
+  "student_photo_updated",
+  "student_photo_deleted",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -92,6 +95,9 @@ export const DEFAULT_FILTER_ACTIONS = [
   "student_credentials_set",
   "student_credentials_changed",
   "student_credentials_viewed",
+  "student_photo_added",
+  "student_photo_updated",
+  "student_photo_deleted",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([

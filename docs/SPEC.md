@@ -89,6 +89,7 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
 - Passport number and passport expiry date (optional; warning when it expires within 6 months)
 - Desired field of study (optional, from the list of fields; used to suggest universities)
 - Destination country, level, responsible employee, `registered_on`, file status (`open`, `completed`, `archived`), free-text note
+- Profile photo (`photo_path`, optional): stored privately at `{student_id}/photo/{uuid}.webp` (512 px square WebP), shown as a circular avatar across lists, search, applications, dashboard and statistics (deterministic token-colored initials when absent); personal data, never sent to AI or CSV exports.
 
 ## A5. Screens
 
@@ -146,7 +147,7 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `document_types` | id, code, name_fr, name_en, name_ar, is_active |
 | `requirements` | country_id, level_id, document_type_id, needs_translation (unique on the three ids) |
 | `app_settings` | key, value (for example summary_language, email_retention_months, ai_daily_limit_per_user, ai_monthly_budget_usd, ai_auto_update_threshold, notify_admin_events) |
-| `students` | fields of A4, search_text (normalised), created_by, assigned_to |
+| `students` | fields of A4 (`photo_path` included), search_text (normalised), created_by, assigned_to |
 | `student_documents` | student_id, student_file_id, document_type_id, year_label (for one-per-year types), (unique per file, type and year), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
 | `document_files` | student_document_id, student_id, kind (`original`/`translation`), storage_path, mime_type, size, uploaded_by |
 | `activity_log` | actor_id, action, entity, entity_id, student_id (nullable), changes (before and after per field, sensitive values masked), details, created_at; append-only |
@@ -548,6 +549,7 @@ Task: student management.
 - Tabs "All" and "My students". Other employees' students are read-only for employees.
 - Admin: reassign, archive, unarchive, permanently delete (with confirmation, also deletes files).
 - Passport expiry warning. Server-side pagination.
+- Profile photo (`{student_id}/photo/{uuid}.webp`): upload (JPG/PNG/WebP, max 5 MB), phone camera, or one click "Use the ID photo" from the student's `id_photo` image; square crop (512 px WebP ~80%) in the browser; deterministic token-colored initials avatar when absent; shown across header, lists, registrations, search, dashboard, statistics, and applications with one batched signed-URL call per page; excluded from AI and CSV exports.
 Done when: a student added by an employee appears in "My students"; another employee cannot edit it; a deleted student's files are gone from Storage.
 ```
 

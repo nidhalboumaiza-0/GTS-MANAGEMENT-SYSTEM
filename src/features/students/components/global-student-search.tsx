@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Search, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { StudentAvatar } from "@/components/ui/avatar";
 import { FileStatusBadge } from "@/components/ui/badge";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { useRouter } from "@/i18n/navigation";
@@ -36,6 +37,7 @@ function SearchHitRow({
         active ? "bg-surface-muted" : "hover:bg-surface-muted/70"
       }`}
     >
+      <StudentAvatar name={hit.fullName} photoUrl={hit.photoUrl} seed={hit.id} size="md" />
       <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate font-medium text-foreground">{hit.fullName}</span>

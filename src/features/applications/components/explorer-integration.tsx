@@ -3,6 +3,7 @@
 import * as React from "react";
 import { PlusCircle } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { StudentAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
@@ -97,13 +98,18 @@ export function UniversityAgencyHistoryPanel({ history }: { history: UniversityA
       <ul className="divide-y divide-border">
         {history.entries.map((entry) => (
           <li key={entry.applicationId} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-            <div className="space-y-0.5">
-              <Link href={`/students/${entry.studentId}?tab=applications`} className="font-medium text-primary hover:underline">{entry.studentName}</Link>
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                <span>{entry.levelName}</span>
-                {entry.programName ? <><span aria-hidden="true">·</span><span>{entry.programName}</span></> : null}
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{format.dateTime(new Date(`${entry.appliedOn}T12:00:00Z`), { dateStyle: "medium" })}</span>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Link href={`/students/${entry.studentId}?tab=applications`} className="shrink-0 rounded-full">
+                <StudentAvatar name={entry.studentName} photoUrl={entry.photoUrl} seed={entry.studentId} size="sm" />
+              </Link>
+              <div className="min-w-0 space-y-0.5">
+                <Link href={`/students/${entry.studentId}?tab=applications`} className="font-medium text-primary hover:underline">{entry.studentName}</Link>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <span>{entry.levelName}</span>
+                  {entry.programName ? <><span aria-hidden="true">·</span><span>{entry.programName}</span></> : null}
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{format.dateTime(new Date(`${entry.appliedOn}T12:00:00Z`), { dateStyle: "medium" })}</span>
+                </div>
               </div>
             </div>
             <ApplicationStatusBadge status={entry.status} />

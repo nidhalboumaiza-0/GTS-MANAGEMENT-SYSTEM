@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Banknote, Clock, FileWarning, Plane } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { StudentAvatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountryFlag } from "@/components/ui/country-flag";
@@ -33,12 +34,15 @@ function AttentionCardShell({
 }
 
 function StudentRowIdentity({
-  studentId, fullName, countryCode, tab, extra,
+  studentId, fullName, photoUrl, countryCode, tab, extra,
 }: {
-  studentId: string; fullName: string; countryCode: string; tab?: "all" | "mine"; extra?: React.ReactNode;
+  studentId: string; fullName: string; photoUrl?: string | null; countryCode: string; tab?: "all" | "mine"; extra?: React.ReactNode;
 }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
+      <Link href={`/students/${studentId}`} className="shrink-0 rounded-full">
+        <StudentAvatar name={fullName} photoUrl={photoUrl} seed={studentId} size="md" />
+      </Link>
       <Link href={buildStudentsHref({ tab, countryCode })} aria-label={countryCode.toUpperCase()} className="shrink-0 rounded-sm hover:opacity-80">
         <CountryFlag code={countryCode} size="sm" />
       </Link>
@@ -60,7 +64,7 @@ function MissingDocsCard({ data, tab }: { data: DashboardNeedsAttention; tab: "a
     >
       {data.missing_docs.map((row) => (
         <li key={row.student_id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-          <StudentRowIdentity studentId={row.student_id} fullName={row.full_name} countryCode={row.country_code} tab={tab} />
+          <StudentRowIdentity studentId={row.student_id} fullName={row.full_name} photoUrl={row.photo_url} countryCode={row.country_code} tab={tab} />
           <Link href={`/students/${row.student_id}`} className="shrink-0 text-end text-xs text-muted-foreground tabular-nums hover:text-primary hover:underline">
             {t("attention.missingMeta", { missing: row.missing_count, rejected: row.rejected_count, since: format.dateTime(new Date(row.since_at), { dateStyle: "short" }) })}
           </Link>
@@ -81,7 +85,7 @@ function ExpiringPassportsCard({ data, warningMonths, tab }: { data: DashboardNe
       {data.expiring_passports.map((row) => (
         <li key={row.student_id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
           <StudentRowIdentity
-            studentId={row.student_id} fullName={row.full_name} countryCode={row.country_code} tab={tab}
+            studentId={row.student_id} fullName={row.full_name} photoUrl={row.photo_url} countryCode={row.country_code} tab={tab}
             extra={row.masked_passport ? <span className="font-mono text-xs text-muted-foreground" dir="ltr">{row.masked_passport}</span> : null}
           />
           <Link href={`/students/${row.student_id}`} className="shrink-0 rounded-badge hover:opacity-85">
@@ -104,7 +108,7 @@ function UnreadyVisasCard({ data, tab }: { data: DashboardNeedsAttention; tab: "
     >
       {data.unready_visas.map((row, idx) => (
         <li key={`${row.student_id}-${row.visa_type}-${idx}`} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-          <StudentRowIdentity studentId={row.student_id} fullName={row.full_name} countryCode={row.country_code} tab={tab} />
+          <StudentRowIdentity studentId={row.student_id} fullName={row.full_name} photoUrl={row.photo_url} countryCode={row.country_code} tab={tab} />
           <Link href={`/students/${row.student_id}?tab=visa`} className="shrink-0 text-xs text-muted-foreground tabular-nums hover:text-primary hover:underline">
             {row.visa_type} ({row.pending_count}/{row.total_required_count})
           </Link>
@@ -124,7 +128,7 @@ function OverdueFeesCard({ data, tab }: { data: DashboardNeedsAttention; tab: "a
     >
       {data.overdue_fees.map((row) => (
         <li key={row.student_id} className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-          <StudentRowIdentity studentId={row.student_id} fullName={row.full_name} countryCode={row.country_code} tab={tab} />
+          <StudentRowIdentity studentId={row.student_id} fullName={row.full_name} photoUrl={row.photo_url} countryCode={row.country_code} tab={tab} />
           <Link href={`/students/${row.student_id}?tab=applications`} className="inline-flex shrink-0 items-center gap-1.5 text-xs text-danger tabular-nums hover:underline">
             <Clock className="size-3.5" aria-hidden="true" />
             <span>{t("attention.daysOverdue", { days: row.days_overdue })}</span>

@@ -63,6 +63,8 @@ export default async function EditStudentPage({
       options={options}
       studentId={detail.id}
       canEditRegisteredOn={detail.canEditRegisteredOn}
+      initialPhotoUrl={detail.photoUrl}
+      hasIdPhotoImage={detail.hasIdPhotoImage}
       initialValues={buildEditInitialValues(detail)}
     />
   );

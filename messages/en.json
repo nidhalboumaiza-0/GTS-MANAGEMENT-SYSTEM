@@ -566,6 +566,9 @@
       "student_credentials_set": "Application email password set",
       "student_credentials_changed": "Application email password changed",
       "student_credentials_viewed": "Application email password viewed",
+      "student_photo_added": "Profile photo added",
+      "student_photo_updated": "Profile photo changed",
+      "student_photo_deleted": "Profile photo removed",
       "exportCsv": "Export CSV"
     },
     "fields": {
@@ -650,7 +653,10 @@
       "document_year_added": "{actor} added a year entry for {document} of {student}",
       "student_credentials_set": "{actor} set the application email password for {student}",
       "student_credentials_changed": "{actor} changed the application email password for {student}",
-      "student_credentials_viewed": "{actor} viewed the application email password for {student}"
+      "student_credentials_viewed": "{actor} viewed the application email password for {student}",
+      "student_photo_added": "{actor} added the profile photo for {student}",
+      "student_photo_updated": "{actor} changed the profile photo for {student}",
+      "student_photo_deleted": "{actor} removed the profile photo for {student}"
     },
     "title": "Activity log",
     "subtitle": "Complete audit trail of staff actions, before/after changes, and exports.",
@@ -1098,6 +1104,33 @@
       "storageDeleteFailed": "Unable to remove stored files from Storage.",
       "actionFailed": "Unable to complete the action. Please try again.",
       "invalidStudyField": "Select a valid study field."
+    },
+    "photo": {
+      "sectionLabel": "Profile photo",
+      "addLabel": "Add profile photo",
+      "changeLabel": "Change profile photo",
+      "chooseButton": "Choose photo",
+      "changeButton": "Change photo",
+      "cameraButton": "Take photo",
+      "useIdPhotoButton": "Use the ID photo",
+      "removeButton": "Remove photo",
+      "cropTitle": "Crop photo",
+      "cropDescription": "Drag and zoom to center the face inside the square frame.",
+      "zoomLabel": "Zoom",
+      "save": "Save photo",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "removeTitle": "Remove profile photo?",
+      "removeDescription": "The student avatar will display initials until a new photo is uploaded.",
+      "savedToast": "Profile photo saved",
+      "removedToast": "Profile photo removed",
+      "invalidType": "Unsupported format. Choose a JPG, PNG, or WebP image.",
+      "tooLarge": "Image exceeds 5 MB.",
+      "noIdPhoto": "No image file found under the ID photo document.",
+      "loadFailed": "Could not load the source image.",
+      "cropFailed": "Could not crop the image.",
+      "uploadFailed": "Failed to upload the photo.",
+      "removeFailed": "Could not remove the photo."
     },
     "errorBoundary": {
       "title": "Unable to load students",

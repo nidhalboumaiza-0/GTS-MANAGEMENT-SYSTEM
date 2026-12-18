@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, Lock, Pencil } from "lucide-react";
+import { StudentAvatar } from "@/components/ui/avatar";
 import { Badge, FileStatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
@@ -20,25 +21,30 @@ function StudentNameCell({
   formatPassport: (masked: string) => string;
 }) {
   return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href={`/students/${r.id}`} className="font-medium text-foreground hover:text-primary hover:underline">
-          {r.fullName}
-        </Link>
-        {!r.canEdit ? (
-          <Badge tone="neutral">
-            <Lock className="size-3" aria-hidden="true" />
-            <span>{readOnlyLabel}</span>
-          </Badge>
+    <div className="flex items-start gap-2.5">
+      <Link href={`/students/${r.id}`} className="mt-0.5 shrink-0 rounded-full">
+        <StudentAvatar name={r.fullName} photoUrl={r.photoUrl} seed={r.id} size="sm" />
+      </Link>
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/students/${r.id}`} className="font-medium text-foreground hover:text-primary hover:underline">
+            {r.fullName}
+          </Link>
+          {!r.canEdit ? (
+            <Badge tone="neutral">
+              <Lock className="size-3" aria-hidden="true" />
+              <span>{readOnlyLabel}</span>
+            </Badge>
+          ) : null}
+        </div>
+        {r.nameAr ? <p className="text-xs text-muted-foreground" dir="rtl">{r.nameAr}</p> : null}
+        {r.maskedPassport ? (
+          <p className="font-mono text-xs text-muted-foreground" dir="ltr">
+            {formatPassport(r.maskedPassport)}
+          </p>
         ) : null}
+        <PassportExpiryBadge state={r.passportExpiryState} />
       </div>
-      {r.nameAr ? <p className="text-xs text-muted-foreground" dir="rtl">{r.nameAr}</p> : null}
-      {r.maskedPassport ? (
-        <p className="font-mono text-xs text-muted-foreground" dir="ltr">
-          {formatPassport(r.maskedPassport)}
-        </p>
-      ) : null}
-      <PassportExpiryBadge state={r.passportExpiryState} />
     </div>
   );
 }

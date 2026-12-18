@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
+import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
 import type { GlobalSearchStudentHit, StudentFileStatus } from "./types";
 
 const globalSearchSchema = z.object({
@@ -20,6 +21,7 @@ interface RpcSearchRow {
   registered_on: string;
   status: StudentFileStatus;
   masked_passport: string | null;
+  photo_path?: string | null;
 }
 
 export async function globalStudentSearchAction(input: {
@@ -47,8 +49,13 @@ export async function globalStudentSearchAction(input: {
   const payload = rpcRes.data as { items?: RpcSearchRow[] };
   const countries = new Map((countriesRes.data ?? []).map((c) => [c.id, { code: c.code, name: c[col] }]));
   const levels = new Map((levelsRes.data ?? []).map((l) => [l.id, l[col]]));
+  const rawItems = payload.items ?? [];
+  const photoUrlMap = await signStudentPhotoUrls(
+    session.supabase,
+    rawItems.map((r) => r.photo_path),
+  );
 
-  const hits: GlobalSearchStudentHit[] = (payload.items ?? []).map((r) => {
+  const hits: GlobalSearchStudentHit[] = rawItems.map((r) => {
     const c = countries.get(r.country_id);
     return {
       id: r.id,
@@ -60,6 +67,7 @@ export async function globalStudentSearchAction(input: {
       status: r.status,
       registeredOn: r.registered_on,
       maskedPassport: r.masked_passport,
+      photoUrl: r.photo_path ? (photoUrlMap.get(r.photo_path) ?? null) : null,
     };
   });
 

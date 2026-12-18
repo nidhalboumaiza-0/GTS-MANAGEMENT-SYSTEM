@@ -566,6 +566,9 @@
       "student_credentials_set": "Mot de passe e-mail de candidature défini",
       "student_credentials_changed": "Mot de passe e-mail de candidature modifié",
       "student_credentials_viewed": "Mot de passe e-mail de candidature consulté",
+      "student_photo_added": "Photo de profil ajoutée",
+      "student_photo_updated": "Photo de profil modifiée",
+      "student_photo_deleted": "Photo de profil supprimée",
       "exportCsv": "Exporter CSV"
     },
     "fields": {
@@ -650,7 +653,10 @@
       "document_year_added": "{actor} a ajouté une année pour {document} de {student}",
       "student_credentials_set": "{actor} a défini le mot de passe e-mail de candidature de {student}",
       "student_credentials_changed": "{actor} a modifié le mot de passe e-mail de candidature de {student}",
-      "student_credentials_viewed": "{actor} a consulté le mot de passe e-mail de candidature de {student}"
+      "student_credentials_viewed": "{actor} a consulté le mot de passe e-mail de candidature de {student}",
+      "student_photo_added": "{actor} a ajouté la photo de profil de {student}",
+      "student_photo_updated": "{actor} a modifié la photo de profil de {student}",
+      "student_photo_deleted": "{actor} a supprimé la photo de profil de {student}"
     },
     "title": "Journal d'activité",
     "subtitle": "Historique complet des actions, modifications avant/après et exports.",
@@ -1098,6 +1104,33 @@
       "storageDeleteFailed": "Impossible de supprimer les fichiers du stockage.",
       "actionFailed": "Impossible d'effectuer l'action. Veuillez réessayer.",
       "invalidStudyField": "Sélectionnez un domaine d'études valide."
+    },
+    "photo": {
+      "sectionLabel": "Photo de profil",
+      "addLabel": "Ajouter une photo de profil",
+      "changeLabel": "Modifier la photo de profil",
+      "chooseButton": "Choisir une photo",
+      "changeButton": "Changer la photo",
+      "cameraButton": "Prendre une photo",
+      "useIdPhotoButton": "Utiliser la photo d'identité",
+      "removeButton": "Supprimer la photo",
+      "cropTitle": "Recadrer la photo",
+      "cropDescription": "Ajustez et zoomez pour centrer le visage dans le cadre carré.",
+      "zoomLabel": "Zoom",
+      "save": "Enregistrer la photo",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "removeTitle": "Supprimer la photo de profil ?",
+      "removeDescription": "L'avatar affichera les initiales de l'étudiant jusqu'à l'ajout d'une nouvelle photo.",
+      "savedToast": "Photo de profil enregistrée",
+      "removedToast": "Photo de profil supprimée",
+      "invalidType": "Format non pris en charge. Choisissez un fichier JPG, PNG ou WebP.",
+      "tooLarge": "L'image dépasse 5 Mo.",
+      "noIdPhoto": "Aucune image trouvée dans le document Photo d'identité.",
+      "loadFailed": "Impossible de charger l'image source.",
+      "cropFailed": "Impossible de recadrer l'image.",
+      "uploadFailed": "Échec de l'envoi de la photo.",
+      "removeFailed": "Impossible de supprimer la photo."
     },
     "errorBoundary": {
       "title": "Impossible de charger les étudiants",

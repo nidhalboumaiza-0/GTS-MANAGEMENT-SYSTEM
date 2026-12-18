@@ -23,6 +23,7 @@ export interface RpcStudentSearchRow {
   status: StudentFileStatus;
   passport_expiry: string | null;
   masked_passport: string | null;
+  photo_path?: string | null;
   doc_required_count?: number;
   doc_validated_count?: number;
 }
@@ -147,23 +148,37 @@ export function buildLookupMaps(
 
 export type ListMaps = ReturnType<typeof buildLookupMaps>;
 
+function canEditStudentRow(r: RpcStudentSearchRow, meta: { userId: string; isAdmin: boolean }): boolean {
+  if (meta.isAdmin) return true;
+  return r.assigned_to === meta.userId && r.status !== "archived";
+}
+
+function resolvePhotoUrl(photoPath: string | null | undefined, map?: Map<string, string>): string | null {
+  return photoPath && map ? (map.get(photoPath) ?? null) : null;
+}
+
+function lookupLabel(map: Map<string, { code: string; name: string }>, id: string) {
+  return map.get(id) ?? { code: "", name: "" };
+}
+
 export function mapStudentSearchRow(
   r: RpcStudentSearchRow,
   maps: ListMaps,
-  meta: { warningMonths: number; today: string; userId: string; isAdmin: boolean },
+  meta: { warningMonths: number; today: string; userId: string; isAdmin: boolean; photoUrlMap?: Map<string, string> },
 ): StudentListItem {
-  const country = maps.countryById.get(r.country_id);
-  const level = maps.levelById.get(r.level_id);
+  const country = lookupLabel(maps.countryById, r.country_id);
+  const level = lookupLabel(maps.levelById, r.level_id);
+  const photoPath = r.photo_path ?? null;
   return {
     id: r.id,
     firstName: r.first_name,
     lastName: r.last_name,
     fullName: `${r.first_name} ${r.last_name}`.trim(),
     nameAr: r.name_ar,
-    countryCode: country ? country.code : "",
-    countryName: country ? country.name : "",
-    levelCode: level ? level.code : "",
-    levelName: level ? level.name : "",
+    countryCode: country.code,
+    countryName: country.name,
+    levelCode: level.code,
+    levelName: level.name,
     assignedToId: r.assigned_to,
     assignedToName: maps.profileById.get(r.assigned_to) ?? "",
     registeredOn: r.registered_on,
@@ -173,7 +188,9 @@ export function mapStudentSearchRow(
     passportExpiry: r.passport_expiry,
     passportExpiryState: getPassportExpiryState(r.passport_expiry, meta.warningMonths, meta.today),
     maskedPassport: r.masked_passport,
-    canEdit: meta.isAdmin || (r.assigned_to === meta.userId && r.status !== "archived"),
+    photoPath,
+    photoUrl: resolvePhotoUrl(photoPath, meta.photoUrlMap),
+    canEdit: canEditStudentRow(r, meta),
   };
 }
 

@@ -14,6 +14,7 @@ import {
   StudentPassportFields,
   type StudentFormValues,
 } from "./student-form-fields";
+import { StudentPhotoControl } from "./student-photo-picker";
 import { useStudentFormController } from "./use-student-form";
 
 function StudentFormActions({ isEdit, saving, onSaveAndAdd }: { isEdit: boolean; saving: boolean; onSaveAndAdd: () => void }) {
@@ -34,19 +35,48 @@ function StudentFormActions({ isEdit, saving, onSaveAndAdd }: { isEdit: boolean;
   );
 }
 
+function StudentFormPhotoSection(p: {
+  studentId?: string;
+  previewName: string;
+  initialPhotoUrl: string | null;
+  hasIdPhotoImage: boolean;
+  onStagedFileChange: (f: File | null) => void;
+}) {
+  const t = useTranslations("students.photo");
+  return (
+    <div className="space-y-2 rounded-card border border-border bg-surface-muted/40 p-4">
+      <p className="text-sm font-medium text-foreground">{t("sectionLabel")}</p>
+      <StudentPhotoControl
+        studentId={p.studentId}
+        studentName={p.previewName}
+        initialPhotoUrl={p.initialPhotoUrl}
+        canEdit
+        hasIdPhotoImage={p.hasIdPhotoImage}
+        compact
+        onStagedFileChange={p.onStagedFileChange}
+      />
+    </div>
+  );
+}
+
 export function StudentFormView({
   options,
   studentId,
   initialValues,
   canEditRegisteredOn = true,
+  initialPhotoUrl = null,
+  hasIdPhotoImage = false,
 }: {
   options: StudentFormOptions;
   studentId?: string;
   initialValues?: Partial<StudentFormValues>;
   canEditRegisteredOn?: boolean;
+  initialPhotoUrl?: string | null;
+  hasIdPhotoImage?: boolean;
 }) {
   const t = useTranslations("students");
   const c = useStudentFormController({ options, studentId, initialValues });
+  const previewName = `${c.values.firstName} ${c.values.lastName}`.trim() || "?";
 
   return (
     <div className="space-y-6">
@@ -63,6 +93,7 @@ export function StudentFormView({
         </CardHeader>
         <CardContent>
           <form onSubmit={(e) => { e.preventDefault(); void c.persistStudent(false, c.pendingDuplicateConfirm); }} className="space-y-6">
+            <StudentFormPhotoSection studentId={studentId} previewName={previewName} initialPhotoUrl={initialPhotoUrl} hasIdPhotoImage={hasIdPhotoImage} onStagedFileChange={c.setStagedPhoto} />
             <DuplicateWarningBanner matches={c.duplicates} pendingSubmitConfirm={c.pendingDuplicateConfirm} saving={c.saving} onContinueAnyway={() => void c.persistStudent(false, true)} />
             <StudentIdentityFields values={c.values} fieldErrors={c.fieldErrors} onChange={c.setField} onDuplicateTriggerBlur={() => void c.runDuplicateCheck(c.values)} />
             <StudentContactFields values={c.values} fieldErrors={c.fieldErrors} onChange={c.setField} onDuplicateTriggerBlur={() => void c.runDuplicateCheck(c.values)} />

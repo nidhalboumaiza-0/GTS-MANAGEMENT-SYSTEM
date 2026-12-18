@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
+import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
 import { getPassportExpiryState, getTodayInTunis } from "./passport-expiry";
 import type { StudentsFilterState } from "./search-filters";
 import {
@@ -119,7 +120,19 @@ export async function getStudentsList(
     preloadedPayload ??
     (await runStudentsSearchRpc(session.supabase, { filters: { ...filters, page }, countryId, levelId, pageSize }));
   const maps = buildLookupMaps(countries, levels, profilesRes.data ?? [], col);
-  const items = payload.items.map((r) => mapStudentSearchRow(r, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }));
+  const photoUrlMap = await signStudentPhotoUrls(
+    session.supabase,
+    payload.items.map((r) => r.photo_path),
+  );
+  const items = payload.items.map((r) =>
+    mapStudentSearchRow(r, maps, {
+      warningMonths,
+      today: getTodayInTunis(),
+      userId: session.user.id,
+      isAdmin,
+      photoUrlMap,
+    }),
+  );
 
   return {
     items, totalCount: payload.total_count, monthCounts: payload.month_counts, page, pageSize,
@@ -132,7 +145,7 @@ export async function getStudentsList(
 function assembleStudentDetail(
   s: StudentRow,
   maps: ListMaps,
-  meta: { warningMonths: number; userId: string; isAdmin: boolean },
+  meta: { warningMonths: number; userId: string; isAdmin: boolean; photoUrl: string | null; hasIdPhotoImage: boolean },
 ): StudentDetail {
   const country = maps.countryById.get(s.country_id);
   const level = maps.levelById.get(s.level_id);
@@ -142,6 +155,7 @@ function assembleStudentDetail(
     id: s.id, firstName: s.first_name, lastName: s.last_name, fullName: `${s.first_name} ${s.last_name}`.trim(), nameAr: s.name_ar,
     phone: s.phone, email: s.email, applicationEmail: s.application_email, address: s.address, passportNumber: s.passport_number,
     passportExpiry: s.passport_expiry, passportExpiryState: getPassportExpiryState(s.passport_expiry, meta.warningMonths, getTodayInTunis()),
+    photoPath: s.photo_path, photoUrl: meta.photoUrl, hasIdPhotoImage: meta.hasIdPhotoImage,
     countryId: s.country_id, countryCode: country ? country.code : "", countryName: country ? country.name : "",
     levelId: s.level_id, levelCode: level ? level.code : "", levelName: level ? level.name : "",
     desiredStudyFieldId: s.desired_study_field_id, desiredStudyFieldName: null,
@@ -153,28 +167,64 @@ function assembleStudentDetail(
   };
 }
 
+async function checkStudentHasIdPhotoImage(
+  supabase: StaffSession["supabase"],
+  studentId: string,
+): Promise<boolean> {
+  const { data: idDocType } = await supabase.from("document_types").select("id").eq("code", "id_photo").maybeSingle();
+  if (!idDocType) return false;
+  const { data: docs } = await supabase
+    .from("student_documents")
+    .select("id")
+    .eq("student_id", studentId)
+    .eq("document_type_id", idDocType.id);
+  const docIds = (docs ?? []).map((d) => d.id);
+  if (docIds.length === 0) return false;
+  const { count } = await supabase
+    .from("document_files")
+    .select("id", { count: "exact", head: true })
+    .in("student_document_id", docIds)
+    .in("mime_type", ["image/jpeg", "image/png", "image/webp"]);
+  return (count ?? 0) > 0;
+}
+
+async function enrichStudentDetail(
+  supabase: StaffSession["supabase"],
+  student: StudentRow,
+  refBundle: Awaited<ReturnType<typeof fetchListReferenceBundle>>,
+  studyFields: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
+  opts: { col: "name_fr" | "name_en" | "name_ar"; userId: string; isAdmin: boolean; hasIdPhotoImage: boolean },
+): Promise<StudentDetail> {
+  const [countriesRes, levelsRes, profilesRes, warningMonths] = refBundle;
+  const photoUrlMap = await signStudentPhotoUrls(supabase, [student.photo_path]);
+  const photoUrl = student.photo_path ? (photoUrlMap.get(student.photo_path) ?? null) : null;
+  const maps = buildLookupMaps(countriesRes.data ?? [], levelsRes.data ?? [], profilesRes.data ?? [], opts.col);
+  const studyFieldMap = new Map(studyFields.map((f) => [f.id, f[opts.col]]));
+  const levelCodeMap = new Map((levelsRes.data ?? []).map((l) => [l.id, l.code]));
+  const detail = assembleStudentDetail(student, maps, { warningMonths, userId: opts.userId, isAdmin: opts.isAdmin, photoUrl, hasIdPhotoImage: opts.hasIdPhotoImage });
+  return {
+    ...detail,
+    levelCode: levelCodeMap.get(student.level_id) ?? "",
+    desiredStudyFieldId: student.desired_study_field_id,
+    desiredStudyFieldName: student.desired_study_field_id ? (studyFieldMap.get(student.desired_study_field_id) ?? null) : null,
+  };
+}
+
 export async function getStudentDetail(locale: AppLocale, studentId: string): Promise<StudentDetail | null> {
   const session = await requireUser({ locale });
   if (!uuidSchema.safeParse(studentId).success) return null;
 
   const isAdmin = session.profile.role === "admin";
   const col = localeNameCol(locale);
-  const [studentRes, refBundle, studyFieldRes] = await Promise.all([
+  const [studentRes, refBundle, studyFieldRes, hasIdPhotoImage] = await Promise.all([
     session.supabase.from("students").select("*").eq("id", studentId).maybeSingle(),
     fetchListReferenceBundle(session.supabase),
     session.supabase.from("study_fields").select("id, name_fr, name_en, name_ar"),
+    checkStudentHasIdPhotoImage(session.supabase, studentId),
   ]);
 
   if (studentRes.error || !studentRes.data) return null;
-  const [countriesRes, levelsRes, profilesRes, warningMonths] = refBundle;
-  const maps = buildLookupMaps(countriesRes.data ?? [], levelsRes.data ?? [], profilesRes.data ?? [], col);
-  const studyFieldMap = new Map((studyFieldRes.data ?? []).map((f) => [f.id, f[col]]));
-  const levelCodeMap = new Map((levelsRes.data ?? []).map((l) => [l.id, l.code]));
-  const detail = assembleStudentDetail(studentRes.data, maps, { warningMonths, userId: session.user.id, isAdmin });
-  return {
-    ...detail,
-    levelCode: levelCodeMap.get(studentRes.data.level_id) ?? "",
-    desiredStudyFieldId: studentRes.data.desired_study_field_id,
-    desiredStudyFieldName: studentRes.data.desired_study_field_id ? (studyFieldMap.get(studentRes.data.desired_study_field_id) ?? null) : null,
-  };
+  return enrichStudentDetail(session.supabase, studentRes.data, refBundle, studyFieldRes.data ?? [], {
+    col, userId: session.user.id, isAdmin, hasIdPhotoImage,
+  });
 }

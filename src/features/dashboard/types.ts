@@ -8,6 +8,8 @@ export interface DashboardTotals {
 export interface MissingDocsAttentionRow {
   student_id: string;
   full_name: string;
+  photo_path?: string | null;
+  photo_url?: string | null;
   country_code: string;
   missing_count: number;
   rejected_count: number;
@@ -17,6 +19,8 @@ export interface MissingDocsAttentionRow {
 export interface ExpiringPassportRow {
   student_id: string;
   full_name: string;
+  photo_path?: string | null;
+  photo_url?: string | null;
   country_code: string;
   passport_expiry: string;
   masked_passport: string | null;
@@ -26,6 +30,8 @@ export interface ExpiringPassportRow {
 export interface UnreadyVisaRow {
   student_id: string;
   full_name: string;
+  photo_path?: string | null;
+  photo_url?: string | null;
   country_code: string;
   visa_type: string;
   status: "open" | "completed" | "archived";
@@ -42,6 +48,8 @@ export interface OverdueFeeCurrency {
 export interface OverdueFeeRow {
   student_id: string;
   full_name: string;
+  photo_path?: string | null;
+  photo_url?: string | null;
   country_code: string;
   earliest_paid_on: string;
   days_overdue: number;
