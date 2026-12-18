@@ -663,6 +663,9 @@ isOneToOne: false
 "recompute_student_status":
 { Args: { "target_student_id": string }; Returns: undefined
                            },
+"save_application_documents":
+{ Args: { "p_application_id": string,"p_document_type_ids": (string)[] }; Returns: undefined
+                           },
 "save_country_level_requirements":
 { Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
                            },

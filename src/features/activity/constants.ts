@@ -43,6 +43,7 @@ export const KNOWN_ACTION_KEYS = new Set([
   "university_report_updated",
   "application_created",
   "application_status_changed",
+  "application_documents_updated",
   "application_updated",
   "application_deleted",
   "application_fee_recorded",
@@ -121,4 +122,5 @@ export const KNOWN_FIELD_KEYS = new Set([
   "paid_on",
   "received_on",
   "receipt_attached",
+  "documents_sent",
 ]);

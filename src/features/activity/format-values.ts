@@ -92,6 +92,9 @@ export function formatActivityValue(
   if (raw === null || raw === undefined || raw === "") {
     return t.emptyValue;
   }
+  if (Array.isArray(raw)) {
+    return raw.length === 0 ? t.emptyValue : raw.map(String).join(", ");
+  }
   if (typeof raw === "boolean") {
     return raw ? t.boolTrue : t.boolFalse;
   }

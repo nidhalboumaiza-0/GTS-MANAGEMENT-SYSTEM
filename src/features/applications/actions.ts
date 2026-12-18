@@ -121,14 +121,12 @@ export async function updateApplicationDocumentsAction(input: unknown): Promise<
   const res = await loadEditableApplication(session, parsed.data.applicationId);
   if (!res.ok) return { errorKey: res.errorKey };
 
-  await session.supabase.from("application_documents").delete().eq("application_id", res.app.id);
   const uniqueDocIds = [...new Set(parsed.data.documentTypeIds)];
-  if (uniqueDocIds.length > 0) {
-    const { error } = await session.supabase.from("application_documents").insert(
-      uniqueDocIds.map((document_type_id) => ({ application_id: res.app.id, document_type_id, sent_on: res.app.applied_on })),
-    );
-    if (error) return { errorKey: "actionFailed" };
-  }
+  const { error } = await session.supabase.rpc("save_application_documents", {
+    p_application_id: res.app.id,
+    p_document_type_ids: uniqueDocIds,
+  });
+  if (error) return { errorKey: "actionFailed" };
 
   revalidateAppPaths(res.app.student_id, res.app.university_id);
   return { ok: true };

@@ -138,6 +138,27 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
       recorded_by: ctx.emp1.id,
     });
 
+    // Update documents sent via save_application_documents RPC and check before/after in activity_log
+    const { data: docTypes } = await ctx.emp1.client.from("document_types").select("id, code").limit(2);
+    const dtIds = (docTypes ?? []).map((d) => d.id);
+    const emp2DocsRpc = await ctx.emp2.client.rpc("save_application_documents", {
+      p_application_id: app!.id,
+      p_document_type_ids: dtIds,
+    });
+    expect(emp2DocsRpc.error).not.toBeNull();
+
+    const emp1DocsRpc1 = await ctx.emp1.client.rpc("save_application_documents", {
+      p_application_id: app!.id,
+      p_document_type_ids: [dtIds[0]],
+    });
+    expect(emp1DocsRpc1.error).toBeNull();
+
+    const emp1DocsRpc2 = await ctx.emp1.client.rpc("save_application_documents", {
+      p_application_id: app!.id,
+      p_document_type_ids: dtIds,
+    });
+    expect(emp1DocsRpc2.error).toBeNull();
+
     const { data: logs } = await ctx.adminUser.client
       .from("activity_log")
       .select("action, changes")
@@ -145,8 +166,13 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
     const actions = new Set((logs ?? []).map((l) => l.action));
     expect(actions.has("application_created")).toBe(true);
     expect(actions.has("application_status_changed")).toBe(true);
+    expect(actions.has("application_documents_updated")).toBe(true);
     expect(actions.has("application_fee_recorded")).toBe(true);
     expect(actions.has("student_payment_recorded")).toBe(true);
+    const docUpdateLog = (logs ?? []).find(
+      (l) => l.action === "application_documents_updated" && Array.isArray((l.changes as Record<string, { before?: unknown[] }>).documents_sent?.before) && ((l.changes as Record<string, { before?: unknown[] }>).documents_sent?.before?.length ?? 0) === 1,
+    );
+    expect(docUpdateLog).toBeTruthy();
 
     // Admin permanently deletes student -> Storage receipt & DB rows removed
     await ctx.adminService.storage.from("student-files").remove([receiptPath]);

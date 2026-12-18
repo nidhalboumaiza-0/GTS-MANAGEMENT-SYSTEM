@@ -15,6 +15,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { deleteApplicationAction } from "../actions";
 import type { ApplicationFeeItem, ApplicationListItem, StudentApplicationsBundle, SuggestedUniversityItem } from "../types";
 import { ApplicationCardRow } from "./application-card-row";
+import { EditApplicationDocsDialog } from "./edit-application-docs-dialog";
 import { MarkFeePaidDialog, RecordPaymentDialog } from "./fee-and-payment-dialogs";
 import { NewApplicationDialog } from "./new-application-dialog";
 import { StudentFinanceSummary } from "./student-finance-summary";
@@ -56,10 +57,11 @@ function SuggestedUniversitiesSection({
 }
 
 function ApplicationsListSection({
-  applications, canEdit, onOpenNew, onMarkPaid, onAttachReceipt, onRequestDelete,
+  applications, canEdit, onOpenNew, onMarkPaid, onAttachReceipt, onEditDocs, onRequestDelete,
 }: {
   applications: ApplicationListItem[]; canEdit: boolean; onOpenNew: () => void;
-  onMarkPaid: (app: ApplicationListItem) => void; onAttachReceipt: (app: ApplicationListItem, fee: ApplicationFeeItem) => void; onRequestDelete: (app: ApplicationListItem) => void;
+  onMarkPaid: (app: ApplicationListItem) => void; onAttachReceipt: (app: ApplicationListItem, fee: ApplicationFeeItem) => void;
+  onEditDocs: (app: ApplicationListItem) => void; onRequestDelete: (app: ApplicationListItem) => void;
 }) {
   const t = useTranslations("applications");
   if (applications.length === 0) {
@@ -75,7 +77,7 @@ function ApplicationsListSection({
   return (
     <div className="space-y-3">
       {applications.map((app) => (
-        <ApplicationCardRow key={app.id} app={app} canEdit={canEdit} onMarkPaid={onMarkPaid} onAttachReceipt={onAttachReceipt} onRequestDelete={onRequestDelete} />
+        <ApplicationCardRow key={app.id} app={app} canEdit={canEdit} onMarkPaid={onMarkPaid} onAttachReceipt={onAttachReceipt} onEditDocs={onEditDocs} onRequestDelete={onRequestDelete} />
       ))}
     </div>
   );
@@ -94,6 +96,7 @@ export function StudentApplicationsTab(p: {
   const [newAppOpen, setNewAppOpen] = React.useState(Boolean(p.initialNewAppUniversityId && p.canEdit));
   const [preselectedUnivId, setPreselectedUnivId] = React.useState<string | null>(p.initialNewAppUniversityId ?? null);
   const [feeTarget, setFeeTarget] = React.useState<{ app: ApplicationListItem; attachFee?: ApplicationFeeItem | null } | null>(null);
+  const [editDocsTarget, setEditDocsTarget] = React.useState<ApplicationListItem | null>(null);
   const [paymentOpen, setPaymentOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApplicationListItem | null>(null);
   const [deleting, setDeleting] = React.useState(false);
@@ -120,9 +123,10 @@ export function StudentApplicationsTab(p: {
         {p.canEdit ? <Button type="button" onClick={() => openNew()}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : null}
       </div>
       <StudentFinanceSummary financeByCurrency={p.bundle.financeByCurrency} payments={p.bundle.payments} canEdit={p.canEdit} onOpenRecordPayment={() => setPaymentOpen(true)} />
-      <ApplicationsListSection applications={p.bundle.applications} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onRequestDelete={setDeleteTarget} />
+      <ApplicationsListSection applications={p.bundle.applications} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
       <SuggestedUniversitiesSection suggestions={p.bundle.suggestedUniversities} canEdit={p.canEdit} onApply={openNew} />
       <NewApplicationDialog open={newAppOpen} onOpenChange={setNewAppOpen} studentId={p.studentId} studentCountryId={p.studentCountryId} studentLevelId={p.studentLevelId} studentDesiredFieldId={p.studentDesiredFieldId} bundle={p.bundle} preselectedUniversityId={preselectedUnivId} />
+      <EditApplicationDocsDialog open={Boolean(editDocsTarget)} onOpenChange={(o) => { if (!o) setEditDocsTarget(null); }} app={editDocsTarget} documentOptions={p.bundle.documentOptions} />
       <MarkFeePaidDialog open={Boolean(feeTarget)} onOpenChange={(o) => { if (!o) setFeeTarget(null); }} application={feeTarget?.app ?? null} attachFee={feeTarget?.attachFee ?? null} todayTunis={p.bundle.todayTunis} />
       <RecordPaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} studentId={p.studentId} financeByCurrency={p.bundle.financeByCurrency} defaultCountryCode={p.studentCountryCode} todayTunis={p.bundle.todayTunis} />
       <ConfirmDialog open={Boolean(deleteTarget)} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }} title={t("dialogs.delete.title", { university: deleteTarget?.universityName ?? "" })} description={t("dialogs.delete.description")} confirmLabel={tCommon("delete")} destructive pending={deleting} onConfirm={handleConfirmDeleteApp} />

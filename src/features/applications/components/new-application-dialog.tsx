@@ -25,6 +25,7 @@ import {
 import { SUPPORTED_CURRENCIES } from "../currency";
 import type { StudentApplicationsBundle, SupportedCurrency } from "../types";
 import { ApplicationPreviewCard } from "./application-preview-card";
+import { ApplicationDocumentsCheckboxGrid } from "./edit-application-docs-dialog";
 import { InlineCreateProgramDialog } from "./inline-program-dialog";
 import { InlineCreateUniversityDialog } from "./inline-university-dialog";
 import { useNewApplicationForm } from "./use-new-application-form";
@@ -37,7 +38,6 @@ function DocumentsChecklistSection(p: {
   onCopyPrevious: () => void;
 }) {
   const t = useTranslations("applications");
-  const selectedSet = new Set(p.selectedIds);
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -49,14 +49,7 @@ function DocumentsChecklistSection(p: {
           </Button>
         ) : null}
       </div>
-      <div className="grid max-h-40 grid-cols-1 gap-1.5 overflow-y-auto rounded-control border border-border bg-muted/20 p-2.5 sm:grid-cols-2">
-        {p.documentOptions.map((doc) => (
-          <label key={doc.documentTypeId} className="inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-sm px-1.5 text-sm text-foreground hover:bg-muted/50 sm:min-h-0">
-            <input type="checkbox" checked={selectedSet.has(doc.documentTypeId)} onChange={() => p.onToggle(doc.documentTypeId)} className="size-4 accent-primary" />
-            <span className="truncate">{doc.name}</span>
-          </label>
-        ))}
-      </div>
+      <ApplicationDocumentsCheckboxGrid documentOptions={p.documentOptions} selectedIds={p.selectedIds} onToggle={p.onToggle} />
     </div>
   );
 }

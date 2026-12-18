@@ -69,6 +69,7 @@ const FILE_ACTIONS = new Set([
 const APP_ENTITY_SET = new Set(["applications", "application_fees", "student_payments"]);
 const APP_SUMMARY_ACTIONS = new Set([
   "application_created",
+  "application_documents_updated",
   "application_updated",
   "application_deleted",
   "application_fee_recorded",

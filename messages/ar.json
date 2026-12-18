@@ -494,7 +494,8 @@
       "fee_receipt_download": "تحميل وصل دفع",
       "student_payment_recorded": "تسجيل دفعة طالب",
       "student_payment_updated": "تحديث دفعة طالب",
-      "student_payment_deleted": "حذف دفعة طالب"
+      "student_payment_deleted": "حذف دفعة طالب",
+      "application_documents_updated": "تحديث الوثائق المرسلة"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -535,7 +536,8 @@
       "currency": "العملة",
       "paid_on": "تاريخ الدفع",
       "received_on": "تاريخ الاستلام",
-      "receipt_attached": "إرفاق وصل"
+      "receipt_attached": "إرفاق وصل",
+      "documents_sent": "الوثائق المرسلة"
     },
     "messages": {
       "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
@@ -571,7 +573,8 @@
       "fee_receipt_download": "حمّل {actor} وصل دفع رسوم للطالب {student}",
       "student_payment_recorded": "سجّل {actor} دفعة مالية من {student}",
       "student_payment_updated": "حدّث {actor} دفعة مالية من {student}",
-      "student_payment_deleted": "حذف {actor} دفعة مالية من {student}"
+      "student_payment_deleted": "حذف {actor} دفعة مالية من {student}",
+      "application_documents_updated": "عدّل {actor} الوثائق المرسلة إلى {university} للطالب {student}"
     }
   },
   "config": {
@@ -1496,6 +1499,10 @@
       "delete": {
         "title": "حذف الترشح في {university}؟",
         "description": "سيتم حذف الترشح وقائمة الوثائق المرسلة والرسوم المرتبطة به."
+      },
+      "editDocs": {
+        "title": "تعديل الوثائق المرسلة",
+        "save": "حفظ"
       }
     },
     "toasts": {
@@ -1507,7 +1514,8 @@
       "programCreated": "تمت إضافة البرنامج إلى الدليل",
       "feeRecorded": "تم تسجيل دفع الرسوم",
       "receiptUploaded": "تم رفع الوصل",
-      "paymentRecorded": "تم تسجيل دفعة الطالب"
+      "paymentRecorded": "تم تسجيل دفعة الطالب",
+      "documentsUpdated": "تم تحديث الوثائق المرسلة"
     },
     "errors": {
       "invalidInput": "بيانات غير صالحة.",

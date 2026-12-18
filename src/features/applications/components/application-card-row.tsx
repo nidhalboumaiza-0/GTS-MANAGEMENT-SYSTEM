@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, CircleDashed, Download, ExternalLink, FileText, Globe, Paperclip, Trash2 } from "lucide-react";
+import { CheckCircle2, CircleDashed, Download, ExternalLink, FileText, Globe, Paperclip, Pencil, Trash2 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,7 +95,15 @@ function ApplicationExternalLinks({ app }: { app: ApplicationListItem }) {
   );
 }
 
-function ApplicationRowSummary({ app }: { app: ApplicationListItem }) {
+function ApplicationRowSummary({
+  app,
+  canEdit,
+  onEditDocs,
+}: {
+  app: ApplicationListItem;
+  canEdit: boolean;
+  onEditDocs: (app: ApplicationListItem) => void;
+}) {
   const t = useTranslations("applications");
   const locale = useLocale() as AppLocale;
   const format = useFormatter();
@@ -116,7 +124,19 @@ function ApplicationRowSummary({ app }: { app: ApplicationListItem }) {
         <span aria-hidden="true">·</span>
         <span>{feeText}</span>
         <span aria-hidden="true">·</span>
-        <span className="inline-flex items-center gap-1 tabular-nums"><FileText className="size-3.5" aria-hidden="true" /><span>{t("list.docsSentCount", { count: app.documents.length })}</span></span>
+        {canEdit ? (
+          <button
+            type="button"
+            onClick={() => onEditDocs(app)}
+            className="inline-flex min-h-touch items-center gap-1 rounded-sm px-1 text-primary underline-offset-4 hover:underline sm:min-h-0"
+          >
+            <FileText className="size-3.5" aria-hidden="true" />
+            <span className="tabular-nums">{t("list.docsSentCount", { count: app.documents.length })}</span>
+            <Pencil className="size-3" aria-hidden="true" />
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1 tabular-nums"><FileText className="size-3.5" aria-hidden="true" /><span>{t("list.docsSentCount", { count: app.documents.length })}</span></span>
+        )}
       </div>
       {app.note ? <p className="text-xs text-muted-foreground">{app.note}</p> : null}
     </div>
@@ -164,13 +184,15 @@ function ApplicationStatusControls({ app, canEdit, onRequestDelete }: { app: App
 
 export function ApplicationCardRow(props: {
   app: ApplicationListItem; canEdit: boolean; onMarkPaid: (app: ApplicationListItem) => void;
-  onAttachReceipt: (app: ApplicationListItem, fee: ApplicationFeeItem) => void; onRequestDelete: (app: ApplicationListItem) => void;
+  onAttachReceipt: (app: ApplicationListItem, fee: ApplicationFeeItem) => void;
+  onEditDocs: (app: ApplicationListItem) => void;
+  onRequestDelete: (app: ApplicationListItem) => void;
 }) {
   return (
     <Card>
       <CardContent className="space-y-3 pt-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <ApplicationRowSummary app={props.app} />
+          <ApplicationRowSummary app={props.app} canEdit={props.canEdit} onEditDocs={props.onEditDocs} />
           <ApplicationStatusControls app={props.app} canEdit={props.canEdit} onRequestDelete={props.onRequestDelete} />
         </div>
         <div className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">

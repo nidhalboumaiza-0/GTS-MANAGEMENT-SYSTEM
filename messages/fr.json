@@ -494,7 +494,8 @@
       "fee_receipt_download": "Reçu téléchargé",
       "student_payment_recorded": "Paiement étudiant enregistré",
       "student_payment_updated": "Paiement étudiant modifié",
-      "student_payment_deleted": "Paiement étudiant supprimé"
+      "student_payment_deleted": "Paiement étudiant supprimé",
+      "application_documents_updated": "Documents envoyés modifiés"
     },
     "fields": {
       "first_name": "Prénom",
@@ -535,7 +536,8 @@
       "currency": "Devise",
       "paid_on": "Date de paiement",
       "received_on": "Date de réception",
-      "receipt_attached": "Reçu joint"
+      "receipt_attached": "Reçu joint",
+      "documents_sent": "Documents envoyés"
     },
     "messages": {
       "document_status_changed": "{actor} a modifié {document} de {student} :",
@@ -571,7 +573,8 @@
       "fee_receipt_download": "{actor} a téléchargé un reçu de frais pour {student}",
       "student_payment_recorded": "{actor} a enregistré un paiement de {student}",
       "student_payment_updated": "{actor} a modifié un paiement de {student}",
-      "student_payment_deleted": "{actor} a supprimé un paiement de {student}"
+      "student_payment_deleted": "{actor} a supprimé un paiement de {student}",
+      "application_documents_updated": "{actor} a modifié les documents envoyés à {university} pour {student}"
     }
   },
   "config": {
@@ -1496,6 +1499,10 @@
       "delete": {
         "title": "Supprimer la candidature à {university} ?",
         "description": "Cette action supprime la candidature, ses documents envoyés et les frais associés."
+      },
+      "editDocs": {
+        "title": "Modifier les documents envoyés",
+        "save": "Enregistrer"
       }
     },
     "toasts": {
@@ -1507,7 +1514,8 @@
       "programCreated": "Programme ajouté au catalogue",
       "feeRecorded": "Frais payé enregistré",
       "receiptUploaded": "Reçu téléversé",
-      "paymentRecorded": "Paiement étudiant enregistré"
+      "paymentRecorded": "Paiement étudiant enregistré",
+      "documentsUpdated": "Documents envoyés mis à jour"
     },
     "errors": {
       "invalidInput": "Saisie invalide.",

@@ -494,7 +494,8 @@
       "fee_receipt_download": "Fee receipt downloaded",
       "student_payment_recorded": "Student payment recorded",
       "student_payment_updated": "Student payment updated",
-      "student_payment_deleted": "Student payment deleted"
+      "student_payment_deleted": "Student payment deleted",
+      "application_documents_updated": "Application documents updated"
     },
     "fields": {
       "first_name": "First name",
@@ -535,7 +536,8 @@
       "currency": "Currency",
       "paid_on": "Paid date",
       "received_on": "Received date",
-      "receipt_attached": "Receipt attached"
+      "receipt_attached": "Receipt attached",
+      "documents_sent": "Documents sent"
     },
     "messages": {
       "document_status_changed": "{actor} changed {document} of {student}:",
@@ -571,7 +573,8 @@
       "fee_receipt_download": "{actor} downloaded a fee receipt for {student}",
       "student_payment_recorded": "{actor} recorded a payment from {student}",
       "student_payment_updated": "{actor} updated a payment from {student}",
-      "student_payment_deleted": "{actor} deleted a payment from {student}"
+      "student_payment_deleted": "{actor} deleted a payment from {student}",
+      "application_documents_updated": "{actor} updated documents sent to {university} for {student}"
     }
   },
   "config": {
@@ -1496,6 +1499,10 @@
       "delete": {
         "title": "Delete application to {university}?",
         "description": "This deletes the application, its sent documents, and any linked fee records."
+      },
+      "editDocs": {
+        "title": "Edit documents sent",
+        "save": "Save"
       }
     },
     "toasts": {
@@ -1507,7 +1514,8 @@
       "programCreated": "Program added to catalog",
       "feeRecorded": "Agency fee recorded",
       "receiptUploaded": "Receipt uploaded",
-      "paymentRecorded": "Student payment recorded"
+      "paymentRecorded": "Student payment recorded",
+      "documentsUpdated": "Sent documents updated"
     },
     "errors": {
       "invalidInput": "Invalid input.",
