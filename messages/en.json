@@ -1969,5 +1969,19 @@
       "copyFailed": "Copy to clipboard failed.",
       "actionFailed": "Unable to process credentials right now."
     }
+  },
+  "ai": {
+    "status": {
+      "notConfigured": "AI is not configured",
+      "configured": "AI ready"
+    },
+    "errors": {
+      "notConfigured": "AI is not configured. Add GROQ_API_KEY to the server environment.",
+      "rateLimited": "The AI is busy, try again in a minute.",
+      "dailyLimitReached": "You have reached your daily AI usage limit.",
+      "sensitiveDataBlocked": "Financial documents and passwords cannot be sent to the AI.",
+      "invalidModelOutput": "The AI model returned an invalid response.",
+      "unavailable": "The AI service is temporarily unavailable."
+    }
   }
 }

@@ -1969,5 +1969,19 @@
       "copyFailed": "Échec de la copie dans le presse-papiers.",
       "actionFailed": "Impossible de traiter les identifiants pour le moment."
     }
+  },
+  "ai": {
+    "status": {
+      "notConfigured": "L'IA n'est pas configurée",
+      "configured": "IA prête"
+    },
+    "errors": {
+      "notConfigured": "L'IA n'est pas configurée. Ajoutez GROQ_API_KEY dans l'environnement serveur.",
+      "rateLimited": "L'IA est occupée, réessayez dans une minute.",
+      "dailyLimitReached": "Vous avez atteint votre limite quotidienne d'utilisation de l'IA.",
+      "sensitiveDataBlocked": "Les documents financiers et mots de passe ne peuvent pas être envoyés à l'IA.",
+      "invalidModelOutput": "La réponse du modèle IA n'est pas valide.",
+      "unavailable": "Le service IA est temporairement indisponible."
+    }
   }
 }

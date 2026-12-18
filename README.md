@@ -142,7 +142,23 @@ Copy `.env.example` to `.env.local` and fill it in. **Never commit `.env.local` 
 | `SUPABASE_SECRET_KEY` | Server-only admin tasks (creating staff accounts, imports) |
 | `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` | Linking the Supabase CLI and pushing migrations |
 | `CREDENTIALS_ENCRYPTION_KEY` | Base64 32-byte key encrypting application email passwords; keep a safe copy, losing it makes saved passwords unreadable |
-| `GROQ_*`, `INBOX_*`, `CRON_SECRET` | Phase 2 (AI and email digest), empty for now |
+| `GROQ_API_KEY` | Groq API key for Phase 2 AI features (optional; when empty, the app runs normally and AI features show "not configured") |
+| `GROQ_SUMMARY_MODEL`, `GROQ_CHAT_MODEL`, `GROQ_STT_MODEL` | Groq model IDs selected purely via env variables (changing a model requires only changing one env var) |
+| `INBOX_*`, `CRON_SECRET` | Phase 2 email sync (empty until Module 14+) |
+
+### Groq models & free-tier limits (verified 2026-12-18)
+
+Checked against the official [Groq Cloud docs](https://console.groq.com/docs/rate-limits) (`console.groq.com`, 18 December 2026). Legacy Meta Llama IDs (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`) are retired from the self-serve free tier; open-weight GPT-OSS / Qwen models and Whisper v3 Turbo are active:
+
+| Role (`env` variable) | Recommended model ID | Tool calling | Structured output (`json_schema`) | Free-tier limits (org-wide) |
+|---|---|---|---|---|
+| `GROQ_SUMMARY_MODEL` | `openai/gpt-oss-20b` | Yes (streaming) | Supported (`JSON mode + Zod` fallback built in) | 10–30 RPM, 100–1,000 RPD, 8,000 TPM, 200,000 TPD |
+| `GROQ_CHAT_MODEL` | `openai/gpt-oss-120b` | Yes (streaming) | Supported (cannot combine `json_schema` + tools in one call) | 10–30 RPM, 100–1,000 RPD, 8,000 TPM, 200,000 TPD |
+| `GROQ_STT_MODEL` | `whisper-large-v3-turbo` | N/A | N/A (audio transcription, max 100 MB) | 10 RPM, 100 RPD, 1,800 ASH (30 min/hr), 7,200 ASD (2 hr/day) |
+
+Notes:
+- Cached input tokens do not count toward Groq rate limits; org limits vary dynamically and exact live numbers are visible in **Groq Console → Settings → Limits**.
+- Enable **Zero Data Retention** in Groq Console → Data Controls before using production student or university text. Financial documents (`is_sensitive = true`), restricted emails (verification codes / password resets), and application email passwords are blocked at the application boundary (`src/lib/ai/sensitive-guard.ts`) and never sent to any AI model.
 
 Generate the encryption key without displaying it:
 
@@ -232,7 +248,7 @@ To contribute: read `AGENTS.md`, then the module you work on in `docs/SPEC.md`; 
 | 5. Staff management and audit trail | ✅ | 11. Application email passwords | ✅ |
 | 6. Agency configuration | ✅ | 12. Full testing and polish | ✅ |
 | 7. Students | ✅ | | |
-| 8. Documents and checklists | ✅ | | |
+| 8. Documents and checklists | ✅ | 13. AI foundation (`src/lib/ai/`, `ai_usage`, guard) | ✅ |
 
 **Phase 2: AI (free tier for testing).** A daily 8:00 summary of student emails forwarded to one agency inbox, grouped per student; an assistant side panel with memory that can draft email replies; voice input; AI help to complete the university catalog. Financial documents are never sent to any AI.
 

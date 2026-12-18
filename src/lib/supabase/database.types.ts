@@ -41,6 +41,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"ai_usage": {
+                  Row: {
+                    "created_at": string,"feature": string,"id": string,"input_tokens": number,"model": string,"output_tokens": number,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"feature": string,"id"?: string,"input_tokens"?: number,"model": string,"output_tokens"?: number,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"feature"?: string,"id"?: string,"input_tokens"?: number,"model"?: string,"output_tokens"?: number,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"app_settings": {
                   Row: {
                     "created_at": string,"key": string,"updated_at": string,"value": NonNullable<Json>
@@ -943,6 +963,9 @@ isOneToOne: false
                            },
 "recompute_student_status":
 { Args: { "target_student_id": string }; Returns: undefined
+                           },
+"record_ai_usage":
+{ Args: { "p_feature": string,"p_input_tokens"?: number,"p_model": string,"p_output_tokens"?: number }; Returns: string
                            },
 "reuse_student_document_files":
 { Args: { "p_source_student_document_id": string,"p_target_student_document_id": string }; Returns: number

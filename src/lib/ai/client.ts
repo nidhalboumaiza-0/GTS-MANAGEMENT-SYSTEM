@@ -1,0 +1,196 @@
+import "server-only";
+import { createGroq } from "@ai-sdk/groq";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  generateText,
+  stepCountIs,
+  transcribe,
+  type LanguageModel,
+  type ModelMessage,
+  type ToolSet,
+  type TranscriptionModel,
+} from "ai";
+import { z } from "zod";
+import type { Database } from "@/lib/supabase/database.types";
+import { getAiModelId, getGroqApiKey, isAiConfigured, type AiModelRole } from "./env";
+import { AiNotConfiguredError } from "./errors";
+import { runQueuedWithBackoff, type RetryPolicyOptions } from "./rate-limit";
+import { assertSafeForAi, type AiDocumentMetadata } from "./sensitive-guard";
+import { buildModelPromptArgs, executeStructuredCall } from "./structured";
+import { checkDailyAiQuota, recordAiUsage } from "./usage";
+
+export interface AiCommonOptions {
+  feature: string;
+  role?: Exclude<AiModelRole, "stt">;
+  supabase?: SupabaseClient<Database>;
+  userId?: string | null;
+  recordSystemUsage?: boolean;
+  documents?: AiDocumentMetadata[];
+  isRestricted?: boolean;
+  skipQuotaCheck?: boolean;
+  retryPolicy?: RetryPolicyOptions;
+  modelOverride?: LanguageModel;
+  env?: Record<string, string | undefined>;
+}
+
+export interface GenerateAiTextOptions extends AiCommonOptions {
+  system?: string;
+  prompt?: string;
+  messages?: ModelMessage[];
+  tools?: ToolSet;
+  maxSteps?: number;
+  temperature?: number;
+}
+
+export interface GenerateAiStructuredOptions<TSchema extends z.ZodType>
+  extends AiCommonOptions {
+  schema: TSchema;
+  system?: string;
+  prompt?: string;
+  messages?: ModelMessage[];
+  forceJsonMode?: boolean;
+  temperature?: number;
+}
+
+export interface TranscribeAiAudioOptions {
+  feature: string;
+  audio: Uint8Array | Buffer;
+  mediaType: string;
+  language?: string;
+  supabase?: SupabaseClient<Database>;
+  userId?: string | null;
+  recordSystemUsage?: boolean;
+  skipQuotaCheck?: boolean;
+  retryPolicy?: RetryPolicyOptions;
+  modelOverride?: TranscriptionModel;
+  env?: Record<string, string | undefined>;
+}
+
+function resolveLanguageModel(
+  role: Exclude<AiModelRole, "stt">,
+  override?: LanguageModel,
+  env?: Record<string, string | undefined>,
+): { model: LanguageModel; modelId: string } {
+  if (override) {
+    const id = typeof override === "string" ? override : override.modelId;
+    return { model: override, modelId: id };
+  }
+  if (!isAiConfigured(env)) throw new AiNotConfiguredError();
+  const modelId = getAiModelId(role, env);
+  if (!modelId) throw new AiNotConfiguredError(`Missing model env var for role "${role}"`);
+  const groq = createGroq({ apiKey: getGroqApiKey(env) ?? undefined });
+  return { model: groq(modelId), modelId };
+}
+
+function resolveTranscriptionModel(
+  override?: TranscriptionModel,
+  env?: Record<string, string | undefined>,
+): { model: TranscriptionModel; modelId: string } {
+  if (override) {
+    const id = typeof override === "string" ? override : override.modelId;
+    return { model: override, modelId: id };
+  }
+  if (!isAiConfigured(env)) throw new AiNotConfiguredError();
+  const modelId = getAiModelId("stt", env);
+  if (!modelId) throw new AiNotConfiguredError('Missing model env var for role "stt"');
+  const groq = createGroq({ apiKey: getGroqApiKey(env) ?? undefined });
+  return { model: groq.transcription(modelId), modelId };
+}
+
+async function trackUsage(params: {
+  supabase?: SupabaseClient<Database>;
+  userId?: string | null;
+  recordSystemUsage?: boolean;
+  feature: string;
+  modelId: string;
+  inputTokens: number;
+  outputTokens: number;
+}) {
+  const shouldRecordUser = Boolean(params.supabase && params.userId);
+  const shouldRecordSystem = params.recordSystemUsage === true && params.userId === null;
+  if (!shouldRecordUser && !shouldRecordSystem) return;
+  await recordAiUsage({
+    supabase: params.supabase,
+    userId: params.userId ?? null,
+    feature: params.feature,
+    model: params.modelId,
+    inputTokens: params.inputTokens,
+    outputTokens: params.outputTokens,
+  });
+}
+
+export async function generateAiText(opts: GenerateAiTextOptions) {
+  assertSafeForAi({
+    documents: opts.documents,
+    isRestricted: opts.isRestricted,
+    data: { system: opts.system, prompt: opts.prompt, messages: opts.messages },
+  });
+  const { model, modelId } = resolveLanguageModel(opts.role ?? "chat", opts.modelOverride, opts.env);
+  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
+    await checkDailyAiQuota(opts.supabase, opts.userId);
+  }
+  const maxSteps = Math.min(5, Math.max(1, opts.maxSteps ?? 1));
+  const result = await runQueuedWithBackoff(
+    () =>
+      generateText({
+        model,
+        ...buildModelPromptArgs(opts),
+        tools: opts.tools,
+        stopWhen: stepCountIs(maxSteps),
+        temperature: opts.temperature,
+        maxRetries: 0,
+      }),
+    opts.retryPolicy,
+  );
+  const inputTokens = result.totalUsage.inputTokens ?? 0;
+  const outputTokens = result.totalUsage.outputTokens ?? 0;
+  await trackUsage({ ...opts, modelId, inputTokens, outputTokens });
+  return { text: result.text, steps: result.steps, modelId, inputTokens, outputTokens };
+}
+
+export async function generateAiStructured<TSchema extends z.ZodType>(
+  opts: GenerateAiStructuredOptions<TSchema>,
+) {
+  assertSafeForAi({
+    documents: opts.documents,
+    isRestricted: opts.isRestricted,
+    data: { system: opts.system, prompt: opts.prompt, messages: opts.messages },
+  });
+  const { model, modelId } = resolveLanguageModel(opts.role ?? "summary", opts.modelOverride, opts.env);
+  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
+    await checkDailyAiQuota(opts.supabase, opts.userId);
+  }
+  const result = await executeStructuredCall({
+    model,
+    modelId,
+    schema: opts.schema,
+    system: opts.system,
+    prompt: opts.prompt,
+    messages: opts.messages,
+    forceJsonMode: opts.forceJsonMode,
+    temperature: opts.temperature,
+    retryPolicy: opts.retryPolicy,
+  });
+  await trackUsage({ ...opts, modelId, inputTokens: result.inputTokens, outputTokens: result.outputTokens });
+  return { ...result, modelId };
+}
+
+export async function transcribeAiAudio(opts: TranscribeAiAudioOptions) {
+  assertSafeForAi({ data: { feature: opts.feature, mediaType: opts.mediaType } });
+  const { model, modelId } = resolveTranscriptionModel(opts.modelOverride, opts.env);
+  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
+    await checkDailyAiQuota(opts.supabase, opts.userId);
+  }
+  const result = await runQueuedWithBackoff(
+    () =>
+      transcribe({
+        model,
+        audio: opts.audio,
+        maxRetries: 0,
+        providerOptions: opts.language ? { groq: { language: opts.language } } : undefined,
+      }),
+    opts.retryPolicy,
+  );
+  await trackUsage({ ...opts, modelId, inputTokens: 0, outputTokens: 0 });
+  return { text: result.text, language: result.language, durationInSeconds: result.durationInSeconds, modelId };
+}
