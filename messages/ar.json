@@ -25,7 +25,9 @@
     "statisticsTitle": "الإحصائيات",
     "activityTitle": "سجل النشاط",
     "registrationsTitle": "التسجيلات حسب الشهر",
-    "aiUsageTitle": "GTS Management — استهلاك الذكاء الاصطناعي"
+    "aiUsageTitle": "GTS Management — استهلاك الذكاء الاصطناعي",
+    "emailsTitle": "GTS Management — رسائل البريد الإلكتروني",
+    "inboxSyncTitle": "GTS Management — مزامنة البريد"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -223,6 +225,8 @@
       "activity": "سجل النشاط",
       "config": "الإعدادات",
       "aiUsage": "استهلاك الذكاء الاصطناعي",
+      "emails": "الرسائل الواردة",
+      "inboxSync": "مزامنة البريد",
       "preview": "معاينة الواجهة",
       "universities": "الجامعات",
       "registrations": "التسجيلات"
@@ -595,6 +599,10 @@
       "ai_budget_warning_80": "تنبيه ميزانية الذكاء الاصطناعي (80%)",
       "ai_budget_paused_100": "تم إيقاف الذكاء الاصطناعي (بلوغ الميزانية)",
       "ai_budget_resumed": "زيادة ميزانية الذكاء الاصطناعي (استئناف)",
+      "email_assigned": "إسناد بريد إلكتروني لطالب",
+      "email_sync_run": "مزامنة صندوق البريد",
+      "email_retention_pruned": "تنظيف نصوص الرسائل القديمة",
+      "email_attachment_viewed": "فتح مرفق بريد إلكتروني",
       "exportCsv": "تصدير CSV"
     },
     "fields": {
@@ -685,7 +693,11 @@
       "student_photo_deleted": "حذف {actor} الصورة الشخصية للطالب {student}",
       "ai_budget_warning_80": "أطلق {actor} تنبيه بلوغ 80% من ميزانية الذكاء الاصطناعي الشهرية",
       "ai_budget_paused_100": "تم إيقاف الذكاء الاصطناعي تلقائياً (بلوغ 100% من الميزانية الشهرية)",
-      "ai_budget_resumed": "رفع {actor} ميزانية الذكاء الاصطناعي الشهرية لاستئناف الخدمة"
+      "ai_budget_resumed": "رفع {actor} ميزانية الذكاء الاصطناعي الشهرية لاستئناف الخدمة",
+      "email_assigned": "أسند {actor} رسالة بريد إلكتروني للطالب {student}",
+      "email_sync_run": "شغّل {actor} مزامنة صندوق البريد",
+      "email_retention_pruned": "نظّف {actor} نصوص الرسائل المنتهية المدة",
+      "email_attachment_viewed": "فتح {actor} مرفق بريد للطالب {student}"
     },
     "title": "سجل النشاط",
     "subtitle": "السجل الكامل لإجراءات الفريق والتغييرات قبل/بعد وعمليات التصدير.",
@@ -710,6 +722,7 @@
       "requirements": "مصفوفة المتطلبات",
       "settings": "الإعدادات",
       "studyFields": "مجالات الدراسة",
+      "inbox": "مزامنة البريد",
       "aiUsage": "استهلاك الذكاء الاصطناعي"
     },
     "statuses": {
@@ -1060,6 +1073,7 @@
         "history": "السجل",
         "applications": "الترشحات ({count})",
         "application": "ملف التقديم",
+        "emails": "الرسائل",
         "visa": "التأشيرة ({count})",
         "scholarships": "المنح ({count})"
       },
@@ -2259,6 +2273,89 @@
         "total": "الإجمالي",
         "open": "مفتوح",
         "completed": "مكتمل"
+      }
+    }
+  },
+  "emails": {
+    "noSubject": "(بدون موضوع)",
+    "emptyBody": "(رسالة فارغة)",
+    "bodyPrunedNotice": "تم حذف نص هذه الرسالة وفق مدة الاحتفاظ المحددة.",
+    "status": {
+      "read": "مقروءة",
+      "unread": "غير مقروءة"
+    },
+    "actions": {
+      "markRead": "تحديد كمقروءة",
+      "markUnread": "تحديد كغير مقروءة"
+    },
+    "errors": {
+      "invalidInput": "طلب غير صالح.",
+      "notFound": "الرسالة أو الطالب غير موجود.",
+      "actionFailed": "تعذر تنفيذ هذا الإجراء حالياً."
+    },
+    "studentTab": {
+      "title": "الرسائل الواردة",
+      "count": "الإجمالي {count}",
+      "unreadCount": "{count} غير مقروءة",
+      "allRead": "الكل مقروء",
+      "emptyTitle": "لا توجد رسائل بعد",
+      "emptyDescription": "ستظهر هنا الرسائل المحوّلة المرتبطة بهذا الطالب."
+    },
+    "admin": {
+      "title": "قوائم البريد للإدارة",
+      "subtitle": "الرسائل غير المسندة والرسائل المقيدة الخاصة بالتحقق وإعادة التعيين للمدير فقط.",
+      "syncConfigLink": "مزامنة البريد",
+      "tabs": {
+        "unmatched": "غير مسندة ({count})",
+        "restricted": "مقيدة ({count})"
+      },
+      "unmatchedBadge": "غير مسندة",
+      "restrictedBadge": "مقيدة (للمدير)",
+      "assignButton": "إسناد لطالب",
+      "emptyUnmatchedTitle": "لا توجد رسائل غير مسندة",
+      "emptyUnmatchedDesc": "تم ربط جميع الرسائل الواردة بالطلبة.",
+      "emptyRestrictedTitle": "لا توجد رسائل مقيدة",
+      "emptyRestrictedDesc": "ستظهر هنا رموز التحقق وتأكيدات التحويل وإعادة تعيين كلمات المرور."
+    },
+    "assign": {
+      "title": "إسناد الرسالة لطالب",
+      "searchLabel": "البحث عن طالب",
+      "searchPlaceholder": "الاسم، اللقب، الاسم بالعربية أو البريد...",
+      "loading": "جارٍ البحث...",
+      "noResults": "لا يوجد طلبة مطابقون.",
+      "pick": "إسناد",
+      "assigning": "جارٍ الإسناد...",
+      "successToast": "تم إسناد الرسالة لملف الطالب."
+    },
+    "inbox": {
+      "title": "مزامنة صندوق البريد",
+      "description": "قراءة فقط عبر IMAP (imap.gmail.com:993, TLS). مدة الاحتفاظ بالنص: {months} شهراً.",
+      "configuredBadge": "الصندوق مهيأ",
+      "notConfiguredBadge": "الصندوق غير مهيأ",
+      "notConfiguredNotice": "الصندوق غير مهيأ — أضف INBOX_EMAIL و INBOX_APP_PASSWORD في إعدادات الخادم.",
+      "openQueueLink": "عرض الرسائل غير المسندة",
+      "syncNowButton": "مزامنة الآن",
+      "syncingButton": "جارٍ المزامنة...",
+      "notConfiguredToast": "الصندوق غير مهيأ: أضف INBOX_EMAIL و INBOX_APP_PASSWORD.",
+      "syncDoneToast": "اكتملت المزامنة (تم جلب {fetched} وربط {matched}).",
+      "runsTitle": "سجل المزامنات",
+      "emptyRunsTitle": "لا توجد مزامنات مسجلة بعد",
+      "emptyRunsDesc": "شغّل مزامنة يدوية أو انتظر المهمة الدورية كل 15 دقيقة.",
+      "runStatus": {
+        "completed": "مكتملة",
+        "not_configured": "غير مهيأ",
+        "failed": "فشلت",
+        "running": "قيد التشغيل"
+      },
+      "columns": {
+        "startedAt": "البداية",
+        "status": "الحالة",
+        "fetched": "المجلوبة",
+        "matched": "المرتبطة",
+        "unmatched": "غير مسندة",
+        "restricted": "مقيدة",
+        "pruned": "المنظفة",
+        "error": "خطأ"
       }
     }
   }

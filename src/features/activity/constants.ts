@@ -68,6 +68,10 @@ export const KNOWN_ACTION_KEYS = new Set([
   "ai_budget_warning_80",
   "ai_budget_paused_100",
   "ai_budget_resumed",
+  "email_assigned",
+  "email_sync_run",
+  "email_retention_pruned",
+  "email_attachment_viewed",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -101,6 +105,8 @@ export const DEFAULT_FILTER_ACTIONS = [
   "student_photo_added",
   "student_photo_updated",
   "student_photo_deleted",
+  "email_assigned",
+  "email_sync_run",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([

@@ -243,6 +243,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"email_reads": {
+                  Row: {
+                    "created_at": string,"email_id": string,"id": string,"read_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email_id": string,"id"?: string,"read_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email_id"?: string,"id"?: string,"read_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_reads_email_id_fkey"
+      columns: ["email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"emails": {
+                  Row: {
+                    "action_required": string | null,"ai_error": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"is_restricted": boolean,"language": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"received_at": string,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_required"?: string | null,"ai_error"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"received_at": string,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                  }
+                  Update: {
+                    "action_required"?: string | null,"ai_error"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"received_at"?: string,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "emails_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "emails_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"levels": {
                   Row: {
                     "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
@@ -564,6 +616,26 @@ isOneToOne: false
       columns: ["parent_id"]
 isOneToOne: false
       referencedRelation: "study_fields"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sync_runs": {
+                  Row: {
+                    "created_at": string,"error": string | null,"failed": number,"fetched": number,"finished_at": string | null,"id": string,"last_uid": number | null,"matched": number,"pruned": number,"restricted": number,"started_at": string,"status": string,"summarised": number,"triggered_by": string | null,"uid_validity": number | null,"unmatched": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"error"?: string | null,"failed"?: number,"fetched"?: number,"finished_at"?: string | null,"id"?: string,"last_uid"?: number | null,"matched"?: number,"pruned"?: number,"restricted"?: number,"started_at"?: string,"status"?: string,"summarised"?: number,"triggered_by"?: string | null,"uid_validity"?: number | null,"unmatched"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"error"?: string | null,"failed"?: number,"fetched"?: number,"finished_at"?: string | null,"id"?: string,"last_uid"?: number | null,"matched"?: number,"pruned"?: number,"restricted"?: number,"started_at"?: string,"status"?: string,"summarised"?: number,"triggered_by"?: string | null,"uid_validity"?: number | null,"unmatched"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sync_runs_triggered_by_fkey"
+      columns: ["triggered_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]

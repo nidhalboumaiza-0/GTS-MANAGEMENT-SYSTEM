@@ -5,7 +5,9 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  Inbox,
   LayoutDashboard,
+  Mail,
   Settings,
   UserCog,
   Users,
@@ -15,9 +17,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
+  key: "students" | "registrations" | "universities" | "emails" | "inboxSync" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
   href: string;
-  icon: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
+  icon: "students" | "registrations" | "universities" | "emails" | "inboxSync" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
   active?: boolean;
   subItem?: boolean;
 }
@@ -26,6 +28,8 @@ const iconMap = {
   students: Users,
   registrations: CalendarDays,
   universities: Building2,
+  emails: Mail,
+  inboxSync: Inbox,
   staff: UserCog,
   dashboard: LayoutDashboard,
   statistics: BarChart3,
@@ -39,7 +43,10 @@ function isNavItemActive(item: NavItem, pathname: string): boolean {
     return pathname === "/students" || (pathname.startsWith("/students/") && !pathname.startsWith("/students/registrations"));
   }
   if (item.href === "/config") {
-    return pathname === "/config" || (pathname.startsWith("/config/") && !pathname.startsWith("/config/ai-usage"));
+    return (
+      pathname === "/config" ||
+      (pathname.startsWith("/config/") && !pathname.startsWith("/config/ai-usage") && !pathname.startsWith("/config/inbox"))
+    );
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

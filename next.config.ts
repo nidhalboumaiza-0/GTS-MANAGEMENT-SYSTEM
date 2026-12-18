@@ -29,6 +29,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["imapflow", "mailparser"],
   experimental: {
     authInterrupts: true,
   },

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getActivityHistory } from "@/features/activity/queries";
 import { getStudentApplicationsData } from "@/features/applications/queries";
 import { getStudentCredentialSummary } from "@/features/credentials/queries";
+import { getStudentEmailsData } from "@/features/emails/queries";
 import { getStudentChecklistsBundle } from "@/features/documents/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
@@ -25,16 +26,18 @@ export async function generateMetadata({
 }
 
 function parsePageParams(sp: Record<string, string | string[] | undefined>, isAdmin: boolean) {
-  const initialTab: "overview" | "visa" | "scholarships" | "applications" | "history" =
+  const initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history" =
     sp.tab === "history" && isAdmin
       ? "history"
-      : sp.tab === "applications"
-        ? "applications"
-        : sp.tab === "visa"
-          ? "visa"
-          : sp.tab === "scholarships"
-            ? "scholarships"
-            : "overview";
+      : sp.tab === "emails"
+        ? "emails"
+        : sp.tab === "applications"
+          ? "applications"
+          : sp.tab === "visa"
+            ? "visa"
+            : sp.tab === "scholarships"
+              ? "scholarships"
+              : "overview";
   const initialNewAppUniversityId = typeof sp.newAppFor === "string" ? sp.newAppFor : null;
   const activityFilters = {
     actorId: typeof sp.actorId === "string" ? sp.actorId : "",
@@ -63,11 +66,13 @@ export default async function StudentDetailPage({
 
   const parsed = parsePageParams(await searchParams, detail.isAdmin);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
-  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, activityData] = await Promise.all([
+  const emailsPage = parsed.initialTab === "emails" ? parsed.activityFilters.page : 1;
+  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, activityData] = await Promise.all([
     getStudentChecklistsBundle(activeLocale, detail.id),
     getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
     getStudentCredentialSummary(activeLocale, detail.id),
+    getStudentEmailsData(activeLocale, detail.id, emailsPage),
     detail.isAdmin ? getActivityHistory(activeLocale, activityFilters) : Promise.resolve(null),
   ]);
 
@@ -81,6 +86,7 @@ export default async function StudentDetailPage({
       studentFilesBundle={studentFilesBundle}
       applicationsBundle={applicationsBundle}
       credentialSummary={credentialSummary}
+      emailsBundle={emailsBundle}
       initialNewAppUniversityId={parsed.initialNewAppUniversityId}
       initialTab={parsed.initialTab}
       activityData={activityData}

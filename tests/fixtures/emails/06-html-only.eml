@@ -1,0 +1,21 @@
+Delivered-To: agency-inbox@example.tn
+X-Forwarded-To: nour.apps@gmail.com
+From: "Sorbonne Universite" <scolarite@sorbonne-universite.fr>
+To: nour.apps@gmail.com
+Subject: Calendrier d'inscription administrative 2026-2027
+Date: Fri, 18 Dec 2026 12:30:00 +0100
+Message-ID: <fixture-06-html-only@sorbonne-universite.fr>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<html>
+  <head>
+    <style>.hidden { display: none; }</style>
+    <script>window.alert("xss")</script>
+  </head>
+  <body>
+    <p>Bonjour,</p>
+    <p>Veuillez finaliser votre inscription sur <a href="https://candidatures.sorbonne-universite.fr">le portail Sorbonne</a>.</p>
+    <img src="https://tracker.invalid/open.png" alt="tracking pixel" />
+  </body>
+</html>

@@ -69,6 +69,8 @@ const SELF_AUTH_ACTIONS = new Set([
   "ai_budget_warning_80",
   "ai_budget_paused_100",
   "ai_budget_resumed",
+  "email_sync_run",
+  "email_retention_pruned",
 ]);
 const FILE_ACTIONS = new Set([
   "document_file_uploaded",
@@ -99,11 +101,16 @@ const CONFIG_ENTITY_PATHS: Record<string, string> = {
   document_types: "/config/document-types",
   requirements: "/config/requirements",
   app_settings: "/config/settings",
+  sync_runs: "/config/inbox",
 };
 
 function resolveStudentLink(item: ActivityLogItem, studentName: string, helpers: FormatActivityHelpers) {
   if (!item.student_id || item.action === "student_deleted" || !item.student_exists) return null;
-  const suffix = APP_ENTITY_SET.has(item.entity) ? "?tab=applications" : "";
+  const suffix = APP_ENTITY_SET.has(item.entity)
+    ? "?tab=applications"
+    : item.entity === "emails"
+      ? "?tab=emails"
+      : "";
   return { itemHref: `/students/${item.student_id}${suffix}`, itemLabel: `${helpers.itemLabelStudent}: ${studentName}` };
 }
 
@@ -164,6 +171,8 @@ const DIRECT_NAME_ACTIONS = new Set([
   "student_credentials_set",
   "student_credentials_changed",
   "student_credentials_viewed",
+  "email_assigned",
+  "email_attachment_viewed",
   ...STUDENT_ACTIONS,
   ...APP_SUMMARY_ACTIONS,
 ]);

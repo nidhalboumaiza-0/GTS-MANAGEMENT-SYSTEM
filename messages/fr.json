@@ -25,7 +25,9 @@
     "statisticsTitle": "Statistiques",
     "activityTitle": "Journal d'activité",
     "registrationsTitle": "Inscriptions par mois",
-    "aiUsageTitle": "GTS Management — Consommation IA"
+    "aiUsageTitle": "GTS Management — Consommation IA",
+    "emailsTitle": "GTS Management — E-mails",
+    "inboxSyncTitle": "GTS Management — Boîte e-mail"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -223,6 +225,8 @@
       "activity": "Journal d'activité",
       "config": "Configuration",
       "aiUsage": "Consommation IA",
+      "emails": "E-mails",
+      "inboxSync": "Boîte e-mail",
       "preview": "Aperçu UI",
       "universities": "Universités",
       "registrations": "Inscriptions"
@@ -595,6 +599,10 @@
       "ai_budget_warning_80": "Alerte budget IA (80 %)",
       "ai_budget_paused_100": "IA mise en pause (budget atteint)",
       "ai_budget_resumed": "Budget IA augmenté (reprise)",
+      "email_assigned": "E-mail assigné à un étudiant",
+      "email_sync_run": "Synchronisation de la boîte e-mail",
+      "email_retention_pruned": "Nettoyage des anciens textes d'e-mails",
+      "email_attachment_viewed": "Pièce jointe d'e-mail consultée",
       "exportCsv": "Exporter CSV"
     },
     "fields": {
@@ -685,7 +693,11 @@
       "student_photo_deleted": "{actor} a supprimé la photo de profil de {student}",
       "ai_budget_warning_80": "{actor} a déclenché l'alerte budget IA à 80 %",
       "ai_budget_paused_100": "L'IA a été mise en pause automatiquement (100 % du budget mensuel atteint)",
-      "ai_budget_resumed": "{actor} a augmenté le budget mensuel IA pour reprendre le service"
+      "ai_budget_resumed": "{actor} a augmenté le budget mensuel IA pour reprendre le service",
+      "email_assigned": "{actor} a assigné un e-mail à {student}",
+      "email_sync_run": "{actor} a lancé la synchronisation de la boîte e-mail",
+      "email_retention_pruned": "{actor} a nettoyé les anciens textes d'e-mails",
+      "email_attachment_viewed": "{actor} a ouvert une pièce jointe d'e-mail pour {student}"
     },
     "title": "Journal d'activité",
     "subtitle": "Historique complet des actions, modifications avant/après et exports.",
@@ -710,6 +722,7 @@
       "requirements": "Matrice des exigences",
       "settings": "Paramètres",
       "studyFields": "Domaines d'études",
+      "inbox": "Boîte e-mail",
       "aiUsage": "Consommation IA"
     },
     "statuses": {
@@ -1060,6 +1073,7 @@
         "history": "Historique",
         "applications": "Candidatures ({count})",
         "application": "Candidature (Dossier)",
+        "emails": "E-mails",
         "visa": "Visa ({count})",
         "scholarships": "Bourses ({count})"
       },
@@ -2259,6 +2273,89 @@
         "total": "Total",
         "open": "Ouverts",
         "completed": "Complétés"
+      }
+    }
+  },
+  "emails": {
+    "noSubject": "(Sans objet)",
+    "emptyBody": "(Message vide)",
+    "bodyPrunedNotice": "Le corps du message a été supprimé selon la durée de conservation configurée.",
+    "status": {
+      "read": "Lu",
+      "unread": "Non lu"
+    },
+    "actions": {
+      "markRead": "Marquer comme lu",
+      "markUnread": "Marquer comme non lu"
+    },
+    "errors": {
+      "invalidInput": "Requête invalide.",
+      "notFound": "E-mail ou étudiant introuvable.",
+      "actionFailed": "Impossible de traiter cette action pour le moment."
+    },
+    "studentTab": {
+      "title": "E-mails reçus",
+      "count": "{count} au total",
+      "unreadCount": "{count} non lu(s)",
+      "allRead": "Tout lu",
+      "emptyTitle": "Aucun e-mail reçu",
+      "emptyDescription": "Les messages transférés correspondant à cet étudiant apparaîtront ici."
+    },
+    "admin": {
+      "title": "E-mails à vérifier",
+      "subtitle": "E-mails non associés à un étudiant et messages restreints visibles uniquement par l'admin.",
+      "syncConfigLink": "Synchronisation boîte",
+      "tabs": {
+        "unmatched": "Non assignés ({count})",
+        "restricted": "Restreints ({count})"
+      },
+      "unmatchedBadge": "Non assigné",
+      "restrictedBadge": "Restreint (Admin)",
+      "assignButton": "Assigner à un étudiant",
+      "emptyUnmatchedTitle": "Aucun e-mail non assigné",
+      "emptyUnmatchedDesc": "Tous les e-mails transférés ont été associés automatiquement ou manuellement.",
+      "emptyRestrictedTitle": "Aucun e-mail restreint",
+      "emptyRestrictedDesc": "Les codes de vérification, confirmations de transfert et réinitialisations apparaîtront ici."
+    },
+    "assign": {
+      "title": "Assigner cet e-mail à un étudiant",
+      "searchLabel": "Rechercher un étudiant",
+      "searchPlaceholder": "Nom, prénom, nom en arabe ou e-mail...",
+      "loading": "Recherche en cours...",
+      "noResults": "Aucun étudiant trouvé.",
+      "pick": "Assigner",
+      "assigning": "Assignation...",
+      "successToast": "E-mail assigné au dossier de l'étudiant."
+    },
+    "inbox": {
+      "title": "Synchronisation de la boîte e-mail",
+      "description": "Lecture seule IMAP (imap.gmail.com:993, TLS). Conservation du texte : {months} mois.",
+      "configuredBadge": "Boîte configurée",
+      "notConfiguredBadge": "Boîte non configurée",
+      "notConfiguredNotice": "Inbox not configured — ajoutez INBOX_EMAIL et INBOX_APP_PASSWORD dans l'environnement serveur.",
+      "openQueueLink": "Voir les e-mails non assignés",
+      "syncNowButton": "Synchroniser maintenant",
+      "syncingButton": "Synchronisation...",
+      "notConfiguredToast": "Boîte non configurée : ajoutez INBOX_EMAIL et INBOX_APP_PASSWORD.",
+      "syncDoneToast": "Synchronisation terminée ({fetched} récupéré(s), {matched} associé(s)).",
+      "runsTitle": "Historique des synchronisations",
+      "emptyRunsTitle": "Aucune synchronisation enregistrée",
+      "emptyRunsDesc": "Lancez une synchronisation manuelle ou attendez la tâche automatique toutes les 15 minutes.",
+      "runStatus": {
+        "completed": "Terminée",
+        "not_configured": "Non configurée",
+        "failed": "Échec",
+        "running": "En cours"
+      },
+      "columns": {
+        "startedAt": "Début",
+        "status": "Statut",
+        "fetched": "Récupérés",
+        "matched": "Associés",
+        "unmatched": "Non assignés",
+        "restricted": "Restreints",
+        "pruned": "Nettoyés",
+        "error": "Erreur"
       }
     }
   }

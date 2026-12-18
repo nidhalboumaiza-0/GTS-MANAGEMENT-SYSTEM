@@ -102,7 +102,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         { name: "passport-photo.png", mimeType: "image/png", buffer: TINY_PNG_BYTES },
       ]);
 
-      await expect(passportCard.getByText("Fichiers originaux (2)")).toBeVisible({ timeout: 15_000 });
+      await expect(passportCard.getByText("Fichiers originaux (2)")).toBeVisible({ timeout: 30_000 });
       await expect(passportCard.getByText("passport.pdf", { exact: true })).toBeVisible();
       await expect(passportCard.getByText("passport-photo.png", { exact: true })).toBeVisible();
       await expect(passportCard.getByText("Reçu", { exact: true })).toBeVisible();

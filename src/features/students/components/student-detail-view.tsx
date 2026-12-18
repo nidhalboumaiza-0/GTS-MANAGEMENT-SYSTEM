@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Award, Briefcase, History, Info, Stamp, UserCheck } from "lucide-react";
+import { ArrowLeft, Award, Briefcase, History, Info, Mail, Stamp, UserCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,6 +16,7 @@ import {
   type ChecklistDocumentItem,
   type OnePerYearTypeOption,
 } from "@/features/documents";
+import { StudentEmailsTab, type StudentEmailsBundle } from "@/features/emails";
 import {
   StudentScholarshipsTab,
   StudentVisaTab,
@@ -37,21 +39,25 @@ interface StudentDetailTabsProps {
   studentFilesBundle: StudentFilesBundle;
   applicationsBundle: StudentApplicationsBundle;
   credentialSummary: StudentCredentialSummary;
+  emailsBundle: StudentEmailsBundle;
   initialNewAppUniversityId: string | null;
-  initialTab: "overview" | "visa" | "scholarships" | "applications" | "history";
+  initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history";
   activityData: ActivityHistoryResult | null;
   activityFilters: { action: string; studentId: string; fromDate: string; toDate: string };
+}
+
+function resolveDefaultTab(
+  initialTab: StudentDetailTabsProps["initialTab"],
+  showHistory: boolean,
+): StudentDetailTabsProps["initialTab"] {
+  if (initialTab === "history") return showHistory ? "history" : "overview";
+  return initialTab;
 }
 
 function StudentDetailTabs(p: StudentDetailTabsProps) {
   const t = useTranslations("students");
   const showHistory = p.detail.isAdmin && p.activityData !== null;
-  const defaultTab =
-    p.initialTab === "history" && showHistory
-      ? "history"
-      : p.initialTab === "applications" || p.initialTab === "visa" || p.initialTab === "scholarships"
-        ? p.initialTab
-        : "overview";
+  const defaultTab = resolveDefaultTab(p.initialTab, showHistory);
 
   return (
     <Tabs defaultValue={defaultTab}>
@@ -60,6 +66,13 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         <TabsTrigger value="visa"><Stamp className="size-4" aria-hidden="true" /><span>{t("detail.tabs.visa", { count: p.studentFilesBundle.visaFiles.length })}</span></TabsTrigger>
         <TabsTrigger value="scholarships"><Award className="size-4" aria-hidden="true" /><span>{t("detail.tabs.scholarships", { count: p.studentFilesBundle.scholarshipFiles.length })}</span></TabsTrigger>
         <TabsTrigger value="applications"><Briefcase className="size-4" aria-hidden="true" /><span>{t("detail.tabs.applications", { count: p.applicationsBundle.applications.length })}</span></TabsTrigger>
+        <TabsTrigger value="emails">
+          <Mail className="size-4" aria-hidden="true" />
+          <span>{t("detail.tabs.emails")}</span>
+          {p.emailsBundle.unreadCount > 0 ? (
+            <Badge tone="info" className="ms-1 px-1.5 py-0 text-xs">{p.emailsBundle.unreadCount}</Badge>
+          ) : null}
+        </TabsTrigger>
         {showHistory ? <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger> : null}
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
@@ -75,6 +88,9 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       </TabsContent>
       <TabsContent value="applications">
         <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />
+      </TabsContent>
+      <TabsContent value="emails">
+        <StudentEmailsTab studentId={p.detail.id} bundle={p.emailsBundle} />
       </TabsContent>
       {showHistory && p.activityData ? (
         <TabsContent value="history"><ActivityHistoryPanel data={p.activityData} basePath={`/students/${p.detail.id}`} currentFilters={p.activityFilters} preservedParams={{ tab: "history" }} showEmployeeFilter fixedStudentId={p.detail.id} /></TabsContent>

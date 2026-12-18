@@ -30,9 +30,11 @@ export function buildPalettePages(isAdmin: boolean, tNav: (key: string) => strin
   if (!isAdmin) return common;
   return [
     ...common,
+    { id: "page-emails", label: tNav("emails"), href: "/emails", keywords: "emails inbox unmatched restricted courriels رسائل" },
     { id: "page-staff", label: tNav("staff"), href: "/staff", keywords: "staff equipe فريق" },
     { id: "page-activity", label: tNav("activity"), href: "/activity", keywords: "activity journal سجل" },
     { id: "page-config", label: tNav("config"), href: "/config", keywords: "config settings اعدادات" },
+    { id: "page-inbox-sync", label: tNav("inboxSync"), href: "/config/inbox", keywords: "inbox sync imap gmail synchro مزامنة" },
     { id: "page-ai-usage", label: tNav("aiUsage"), href: "/config/ai-usage", keywords: "ai usage cost budget claude ia couts ميزانية" },
   ];
 }

@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Globe,
   GraduationCap,
+  Inbox,
   SlidersHorizontal,
   FileText,
 } from "lucide-react";
@@ -20,6 +21,7 @@ const CONFIG_TABS = [
   { key: "requirements", href: "/config/requirements", icon: CheckSquare },
   { key: "studyFields", href: "/config/study-fields", icon: BookOpen },
   { key: "settings", href: "/config/settings", icon: SlidersHorizontal },
+  { key: "inbox", href: "/config/inbox", icon: Inbox },
   { key: "aiUsage", href: "/config/ai-usage", icon: Activity },
 ] as const;
 

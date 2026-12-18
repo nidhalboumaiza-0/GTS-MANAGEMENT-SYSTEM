@@ -22,8 +22,10 @@ function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
   ];
   if (role === "admin") {
     navItems.push(
+      { key: "emails", href: "/emails", icon: "emails" },
       { key: "staff", href: "/staff", icon: "staff" },
       { key: "config", href: "/config", icon: "config" },
+      { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true },
       { key: "aiUsage", href: "/config/ai-usage", icon: "aiUsage", subItem: true },
     );
   }

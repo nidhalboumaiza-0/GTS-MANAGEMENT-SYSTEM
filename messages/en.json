@@ -25,7 +25,9 @@
     "statisticsTitle": "Statistics",
     "activityTitle": "Activity log",
     "registrationsTitle": "Registrations by month",
-    "aiUsageTitle": "GTS Management — AI usage"
+    "aiUsageTitle": "GTS Management — AI usage",
+    "emailsTitle": "GTS Management — Emails",
+    "inboxSyncTitle": "GTS Management — Inbox sync"
   },
   "auth": {
     "logout": "Sign out",
@@ -223,6 +225,8 @@
       "activity": "Activity log",
       "config": "Configuration",
       "aiUsage": "AI usage",
+      "emails": "Emails",
+      "inboxSync": "Inbox sync",
       "preview": "UI Preview",
       "universities": "Universities",
       "registrations": "Registrations"
@@ -595,6 +599,10 @@
       "ai_budget_warning_80": "AI budget warning (80%)",
       "ai_budget_paused_100": "AI paused (monthly budget reached)",
       "ai_budget_resumed": "AI budget raised (resumed)",
+      "email_assigned": "Email assigned to student",
+      "email_sync_run": "Inbox sync run",
+      "email_retention_pruned": "Expired email bodies pruned",
+      "email_attachment_viewed": "Email attachment opened",
       "exportCsv": "Export CSV"
     },
     "fields": {
@@ -685,7 +693,11 @@
       "student_photo_deleted": "{actor} removed the profile photo for {student}",
       "ai_budget_warning_80": "{actor} triggered the 80% monthly AI budget warning",
       "ai_budget_paused_100": "AI was automatically paused (100% of monthly budget reached)",
-      "ai_budget_resumed": "{actor} raised the monthly AI budget to resume service"
+      "ai_budget_resumed": "{actor} raised the monthly AI budget to resume service",
+      "email_assigned": "{actor} assigned an email to {student}",
+      "email_sync_run": "{actor} triggered an inbox sync",
+      "email_retention_pruned": "{actor} pruned expired email text copies",
+      "email_attachment_viewed": "{actor} opened an email attachment for {student}"
     },
     "title": "Activity log",
     "subtitle": "Complete audit trail of staff actions, before/after changes, and exports.",
@@ -710,6 +722,7 @@
       "requirements": "Requirements matrix",
       "settings": "Settings",
       "studyFields": "Study fields",
+      "inbox": "Inbox sync",
       "aiUsage": "AI usage"
     },
     "statuses": {
@@ -1060,6 +1073,7 @@
         "history": "History",
         "applications": "Applications ({count})",
         "application": "Application",
+        "emails": "Emails",
         "visa": "Visa ({count})",
         "scholarships": "Scholarships ({count})"
       },
@@ -2259,6 +2273,89 @@
         "total": "Total",
         "open": "Open",
         "completed": "Completed"
+      }
+    }
+  },
+  "emails": {
+    "noSubject": "(No subject)",
+    "emptyBody": "(Empty message)",
+    "bodyPrunedNotice": "Email body text was deleted according to the configured retention policy.",
+    "status": {
+      "read": "Read",
+      "unread": "Unread"
+    },
+    "actions": {
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread"
+    },
+    "errors": {
+      "invalidInput": "Invalid request.",
+      "notFound": "Email or student not found.",
+      "actionFailed": "Unable to complete this action right now."
+    },
+    "studentTab": {
+      "title": "Received emails",
+      "count": "{count} total",
+      "unreadCount": "{count} unread",
+      "allRead": "All read",
+      "emptyTitle": "No emails yet",
+      "emptyDescription": "Forwarded messages matched to this student will appear here."
+    },
+    "admin": {
+      "title": "Admin email queues",
+      "subtitle": "Unmatched emails and restricted verification/reset messages visible to admins only.",
+      "syncConfigLink": "Inbox sync",
+      "tabs": {
+        "unmatched": "Unmatched ({count})",
+        "restricted": "Restricted ({count})"
+      },
+      "unmatchedBadge": "Unmatched",
+      "restrictedBadge": "Restricted (Admin)",
+      "assignButton": "Assign to student",
+      "emptyUnmatchedTitle": "No unmatched emails",
+      "emptyUnmatchedDesc": "All forwarded messages have been matched to a student.",
+      "emptyRestrictedTitle": "No restricted emails",
+      "emptyRestrictedDesc": "Verification codes, forwarding confirmations, and password resets will appear here."
+    },
+    "assign": {
+      "title": "Assign email to student",
+      "searchLabel": "Search student",
+      "searchPlaceholder": "First name, last name, Arabic name, or email...",
+      "loading": "Searching...",
+      "noResults": "No matching students.",
+      "pick": "Assign",
+      "assigning": "Assigning...",
+      "successToast": "Email assigned to student."
+    },
+    "inbox": {
+      "title": "Email inbox sync",
+      "description": "Read-only IMAP (imap.gmail.com:993, TLS). Text retention: {months} months.",
+      "configuredBadge": "Inbox configured",
+      "notConfiguredBadge": "Inbox not configured",
+      "notConfiguredNotice": "Inbox not configured — set INBOX_EMAIL and INBOX_APP_PASSWORD in server environment variables.",
+      "openQueueLink": "View unmatched emails",
+      "syncNowButton": "Sync now",
+      "syncingButton": "Syncing...",
+      "notConfiguredToast": "Inbox not configured: set INBOX_EMAIL and INBOX_APP_PASSWORD.",
+      "syncDoneToast": "Sync completed ({fetched} fetched, {matched} matched).",
+      "runsTitle": "Sync history",
+      "emptyRunsTitle": "No sync runs yet",
+      "emptyRunsDesc": "Run a manual sync or wait for the scheduled 15-minute job.",
+      "runStatus": {
+        "completed": "Completed",
+        "not_configured": "Not configured",
+        "failed": "Failed",
+        "running": "Running"
+      },
+      "columns": {
+        "startedAt": "Started",
+        "status": "Status",
+        "fetched": "Fetched",
+        "matched": "Matched",
+        "unmatched": "Unmatched",
+        "restricted": "Restricted",
+        "pruned": "Pruned",
+        "error": "Error"
       }
     }
   }
