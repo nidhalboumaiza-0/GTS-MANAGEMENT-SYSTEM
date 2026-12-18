@@ -608,18 +608,18 @@ Task: admin dashboard.
 Done when: the numbers match the student list for the same filters.
 ```
 
-## Module 11 (optional): Student application email password
+## Module 11: Student application email password
 
-Build this only if the agency keeps the password of a student's application email (needed to log in and send replies or set up forwarding). It is not a staff password.
+The agency keeps the password of each student's application email (to log in, reply and set up forwarding). It is not a staff password. The director wants it simple: every active staff member can see it.
 
 ```text
 Read AGENTS.md and docs/SPEC.md.
-Task: encrypted application credentials.
-- Separate table with no direct client access.
+Task: student application email passwords, simple to use, safe at rest.
+- Separate table with no direct client access; server code reads and writes it after checking the session.
 - Encrypt with AES-256-GCM on the server, key in CREDENTIALS_ENCRYPTION_KEY, never in the database.
-- The responsible employee can set or replace it. Only the admin can reveal it.
-- Require a recorded student consent. Log every reveal. Never put it in exports, logs, search or AI requests.
-Done when: the database holds only encrypted values; an employee cannot reveal it; every reveal is logged.
+- Every active staff member can see, set, change and copy it, from the student page with one click. A disabled employee cannot.
+- Log every set, change and view (without the password). Never put it in exports, activity details, search, URLs, errors or AI requests.
+Done when: the database holds only encrypted values; any active staff member sees it in one click; a disabled employee cannot; every view is logged.
 ```
 
 ## Module 12: Test the base app
