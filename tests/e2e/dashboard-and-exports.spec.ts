@@ -143,7 +143,9 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
 
       await empPage.getByRole("link", { name: "Tableau de bord", exact: true }).first().click();
       await empPage.waitForURL("**/fr/dashboard");
-      await expect(empPage.getByText(`Amine Mod10${runId}`).first()).toBeVisible();
+      await expect(empPage.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+      await expect(empPage.getByRole("link", { name: /Mes statistiques/i })).toBeVisible();
+      await expect(empPage.getByRole("link", { name: /Documents manquants/i })).toBeVisible();
       await expect(empPage.getByRole("link", { name: /Exporter les étudiants/i })).toHaveCount(0);
 
       const empExportStatus = await empPage.evaluate(async () => {

@@ -1897,14 +1897,20 @@
     "employeeSubtitle": "Vos dossiers étudiants et vos éléments nécessitant une attention immédiate.",
     "actions": {
       "activityLog": "Journal d'activité",
-      "exportStudentsCsv": "Exporter les étudiants (CSV)"
+      "exportStudentsCsv": "Exporter les étudiants (CSV)",
+      "seeStatistics": "Voir les statistiques",
+      "seeMyStatistics": "Mes statistiques"
     },
     "kpi": {
       "sectionLabel": "Totaux des dossiers",
       "total": "Total étudiants",
       "open": "Dossiers ouverts",
       "completed": "Dossiers complétés",
-      "archived": "Dossiers archivés"
+      "completedThisMonth": "Complétés ce mois",
+      "archived": "Dossiers archivés",
+      "feesOwed": "Frais dus",
+      "noFeesOwed": "0",
+      "newTrend": "Nouveau"
     },
     "charts": {
       "sectionLabel": "Répartition des étudiants",
@@ -1912,6 +1918,8 @@
       "byLevel": "Étudiants par niveau",
       "byMonth": "Inscriptions par mois",
       "byEmployee": "Étudiants par employé",
+      "filesByStatus": "Dossiers par statut",
+      "applicationsLabel": "Candidatures",
       "clickToFilter": "Cliquez sur une barre pour filtrer la liste",
       "last12Months": "12 derniers mois (cliquez pour filtrer)",
       "last5Months": "5 derniers mois (cliquez pour ouvrir le mois)",
@@ -1919,7 +1927,8 @@
     },
     "attention": {
       "sectionLabel": "À traiter",
-      "missingDocs": "Documents manquants ou refusés",
+      "missingDocs": "Documents manquants",
+      "rejectedDocs": "Documents refusés",
       "missingMeta": "{missing} manq. · {rejected} ref. · depuis {since}",
       "noneMissing": "Aucun dossier ouvert avec document manquant ou refusé.",
       "expiringPassports": "Passeports expirant sous {months} mois",

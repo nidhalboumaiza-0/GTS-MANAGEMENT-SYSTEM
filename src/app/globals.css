@@ -29,6 +29,35 @@
   }
 }
 
+@keyframes gts-fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gts-card-enter {
+  animation: gts-fade-slide-up var(--transition-duration-normal, 220ms) ease-out both;
+}
+
+.gts-stagger-0 { animation-delay: 0ms; }
+.gts-stagger-1 { animation-delay: 40ms; }
+.gts-stagger-2 { animation-delay: 80ms; }
+.gts-stagger-3 { animation-delay: 120ms; }
+.gts-stagger-4 { animation-delay: 160ms; }
+.gts-stagger-5 { animation-delay: 200ms; }
+
+.gts-heatmap-grid {
+  display: grid;
+  grid-template-columns: 5rem repeat(24, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.25rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

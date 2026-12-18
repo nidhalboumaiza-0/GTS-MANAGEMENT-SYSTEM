@@ -633,13 +633,14 @@ Done when: "Switzerland + January 2027 + Master" gives the right list; "sei", "Ø
 
 ```text
 Read AGENTS.md and docs/SPEC.md.
-Task: admin dashboard.
-- Totals: students, open, completed, archived.
-- Charts with the chart wrapper and token colors: students per country, level and employee.
-- Registrations per month: the dashboard shows only the last 5 months (current month included), each bar clickable. A "See all" link opens a Registrations page with a month picker (year and month, previous and next arrows, current month by default) listing every student registered that month with the count; each row opens the student page, and Back returns to the same month.
-- Every number, bar and name on the dashboard is a link to the matching filtered list or detail page.
-- Files with missing or rejected documents and since when; passports expiring soon. Each links to the student.
-- Applications: count per status, per university and per month; fees paid by the agency per month and per currency, amounts still owed by students; most used universities and fields of study.
+Task: visual dashboard and activity log.
+- Shared Recharts charts (donut, area, bar, sparkline, funnel, heatmap) styled with design tokens, accessible text alternatives, tooltips, count-up numbers on first view, and reduced-motion support.
+- Top row: 4 KPI cards (students, open files, files completed this month, fees owed) with icon, big number, month-over-month trend (arrow + %), and tiny sparkline; no paragraph text.
+- Charts: students per country (donut with flags in the legend), registrations last 5 months (current month included, each item opens the Registrations page via "See all" / month click), files by status, applications by status (horizontal bar), fees owed per currency (one small card per currency, never mixed).
+- "Needs attention": one compact card with 5 icon counts (missing documents, rejected documents, expiring passports, unready visas, fees owed over 30 days), each opening its filtered list; no long lists on the dashboard.
+- Employees get a lighter scoped dashboard with their own students' counts, charts, and attention row.
+- Header link "See statistics" ("My statistics" for employees) to /statistics.
+- Every number, bar, slice and name on the dashboard links to the matching filtered list or detail page.
 - Activity log with filters by employee, student, action and date, showing before â†’ after for each change; export of the filtered log to CSV (admin only).
 - Export the filtered student list to CSV (admin only, protected against formula injection, logged).
 Done when: the numbers match the student list for the same filters.

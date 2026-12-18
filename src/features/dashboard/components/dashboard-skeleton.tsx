@@ -4,15 +4,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
-      <div className="space-y-2">
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-4 w-80" />
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-8 w-44" />
+        <Skeleton className="h-9 w-56" />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, idx) => (
           <Card key={idx}>
-            <CardContent className="p-4">
-              <Skeleton className="h-12 w-full" />
+            <CardContent className="space-y-3 p-4">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-20" />
             </CardContent>
           </Card>
         ))}
@@ -23,10 +24,8 @@ export function DashboardSkeleton() {
             <CardHeader>
               <Skeleton className="h-5 w-40" />
             </CardHeader>
-            <CardContent className="space-y-3">
-              <Skeleton className="h-5 w-full" />
-              <Skeleton className="h-5 w-5/6" />
-              <Skeleton className="h-5 w-4/6" />
+            <CardContent>
+              <Skeleton className="h-56 w-full rounded-control" />
             </CardContent>
           </Card>
         ))}

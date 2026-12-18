@@ -1,50 +1,63 @@
 "use client";
 
-import { Archive, CheckCircle2, FolderOpen, Users } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
-import { Card, CardContent } from "@/components/ui/card";
-import { buildStudentsHref, type StudentsFilterState } from "@/features/students";
-import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
-import type { DashboardTotals } from "../types";
+import { Banknote, CheckCircle2, FolderOpen, Users } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { KpiCard, type KpiCardProps } from "@/components/charts";
+import { formatCurrencyAmount } from "@/features/applications";
+import { buildStudentsHref } from "@/features/students";
+import type { AppLocale } from "@/i18n/routing";
+import type { DashboardKpiMetrics, DashboardTotals } from "../types";
 
-const KPI_DEFS: Array<{
-  key: keyof DashboardTotals;
-  status?: StudentsFilterState["status"];
-  toneClass: string;
-  renderIcon: () => React.ReactNode;
-}> = [
-  { key: "total", toneClass: "bg-primary-subtle text-primary", renderIcon: () => <Users className="size-4" aria-hidden="true" /> },
-  { key: "open", status: "open", toneClass: "bg-info-subtle text-info", renderIcon: () => <FolderOpen className="size-4" aria-hidden="true" /> },
-  { key: "completed", status: "completed", toneClass: "bg-success-subtle text-success", renderIcon: () => <CheckCircle2 className="size-4" aria-hidden="true" /> },
-  { key: "archived", status: "archived", toneClass: "bg-muted text-muted-foreground", renderIcon: () => <Archive className="size-4" aria-hidden="true" /> },
-];
+function buildFeesSummary(kpi: DashboardKpiMetrics | undefined, locale: AppLocale, zeroLabel: string) {
+  const owed = kpi?.owed_by_currency ?? [];
+  if (owed.length === 0) {
+    return { mainValue: zeroLabel, current: 0, previous: 0, extraLine: null as string | null };
+  }
+  const primary = owed[0];
+  const rest = owed.slice(1).map((c) => formatCurrencyAmount(c.total_owed_minor, c.currency, locale));
+  return {
+    mainValue: formatCurrencyAmount(primary.total_owed_minor, primary.currency, locale),
+    current: primary.total_owed_minor,
+    previous: primary.prev_owed_minor,
+    extraLine: rest.length > 0 ? rest.join(" · ") : null,
+  };
+}
 
-export function DashboardKpiStrip({ totals, isEmployee }: { totals: DashboardTotals; isEmployee: boolean }) {
+function buildKpiItems(p: {
+  totals: DashboardTotals;
+  kpi?: DashboardKpiMetrics;
+  tab: "all" | "mine";
+  locale: AppLocale;
+  t: (k: string) => string;
+  fmt: (n: number) => string;
+}): Array<{ id: string; card: KpiCardProps }> {
+  const fees = buildFeesSummary(p.kpi, p.locale, p.t("kpi.noFeesOwed"));
+  return [
+    { id: "total", card: { label: p.t("kpi.total"), value: p.totals.total, previousValue: p.kpi?.total_prev_month, formatter: p.fmt, sparkline: p.kpi?.registrations_sparkline, icon: <Users className="size-4" aria-hidden="true" />, toneClass: "bg-primary-subtle text-primary", href: buildStudentsHref({ tab: p.tab }) } },
+    { id: "open", card: { label: p.t("kpi.open"), value: p.totals.open, formatter: p.fmt, icon: <FolderOpen className="size-4" aria-hidden="true" />, toneClass: "bg-info-subtle text-info", href: buildStudentsHref({ tab: p.tab, status: "open" }) } },
+    { id: "completed", card: { label: p.t("kpi.completedThisMonth"), value: p.kpi?.completed_this_month ?? p.totals.completed, previousValue: p.kpi?.completed_prev_month, formatter: p.fmt, sparkline: p.kpi?.completed_sparkline, icon: <CheckCircle2 className="size-4" aria-hidden="true" />, toneClass: "bg-success-subtle text-success", href: buildStudentsHref({ tab: p.tab, status: "completed" }) } },
+    { id: "fees", card: { label: p.t("kpi.feesOwed"), formattedValue: fees.mainValue, numericCount: fees.current, previousValue: fees.previous, extraLine: fees.extraLine, icon: <Banknote className="size-4" aria-hidden="true" />, toneClass: "bg-warning-subtle text-warning", href: buildStudentsHref({ tab: p.tab, owedOnly: true }) } },
+  ];
+}
+
+export function DashboardKpiStrip({
+  totals,
+  kpi,
+  isEmployee,
+}: {
+  totals: DashboardTotals;
+  kpi?: DashboardKpiMetrics;
+  isEmployee: boolean;
+}) {
   const t = useTranslations("dashboard");
   const format = useFormatter();
-  const baseTab = isEmployee ? "mine" : "all";
+  const locale = useLocale() as AppLocale;
+  const items = buildKpiItems({ totals, kpi, tab: isEmployee ? "mine" : "all", locale, t, fmt: (n) => format.number(n) });
 
   return (
     <section aria-label={t("kpi.sectionLabel")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {KPI_DEFS.map((def) => (
-        <Link
-          key={def.key}
-          href={buildStudentsHref({ tab: baseTab, status: def.status })}
-          className="group block rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Card className="transition-colors duration-fast group-hover:border-primary-border">
-            <CardContent className="flex items-center justify-between gap-3 p-4">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">{t(`kpi.${def.key}`)}</p>
-                <p className="text-2xl font-semibold tabular-nums text-foreground">{format.number(totals[def.key])}</p>
-              </div>
-              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-control", def.toneClass)}>
-                {def.renderIcon()}
-              </span>
-            </CardContent>
-          </Card>
-        </Link>
+      {items.map((item, idx) => (
+        <KpiCard key={item.id} {...item.card} newTrendLabel={t("kpi.newTrend")} staggerIndex={idx} />
       ))}
     </section>
   );

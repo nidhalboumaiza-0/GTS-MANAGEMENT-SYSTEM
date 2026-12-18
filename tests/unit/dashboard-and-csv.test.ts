@@ -5,6 +5,7 @@ import {
   formatMinorUnitsToInput,
   getCurrencyDecimals,
 } from "@/features/applications/currency";
+import { computeHeatmapBucket, computeTrendPercent } from "@/components/charts/math";
 import { buildCsvDocument, sanitizeCsvCell } from "@/lib/csv";
 
 describe("Module 10: CSV escaping, formula injection defense, and currency totals", () => {
@@ -50,5 +51,19 @@ describe("Module 10: CSV escaping, formula injection defense, and currency total
       { currency: "TND", totalPaid: 150500, totalReceived: 40000, balanceOwed: 110500 },
     ]);
     expect(formatCurrencyAmount(110500, "TND", "en")).toContain("110.500");
+  });
+
+  it("computes trend percentages and heatmap intensity buckets accurately", () => {
+    expect(computeTrendPercent(12, 10)).toEqual({ percent: 20, direction: "up" });
+    expect(computeTrendPercent(8, 10)).toEqual({ percent: -20, direction: "down" });
+    expect(computeTrendPercent(5, 5)).toEqual({ percent: 0, direction: "flat" });
+    expect(computeTrendPercent(0, 0)).toEqual({ percent: 0, direction: "flat" });
+    expect(computeTrendPercent(4, 0)).toEqual({ percent: null, direction: "up" });
+
+    expect(computeHeatmapBucket(0, 10)).toBe(0);
+    expect(computeHeatmapBucket(1, 10)).toBe(1);
+    expect(computeHeatmapBucket(3, 10)).toBe(2);
+    expect(computeHeatmapBucket(6, 10)).toBe(3);
+    expect(computeHeatmapBucket(9, 10)).toBe(4);
   });
 });

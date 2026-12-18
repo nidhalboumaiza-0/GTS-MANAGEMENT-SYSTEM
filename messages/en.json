@@ -1897,14 +1897,20 @@
     "employeeSubtitle": "Your assigned students and files needing immediate attention.",
     "actions": {
       "activityLog": "Activity log",
-      "exportStudentsCsv": "Export students (CSV)"
+      "exportStudentsCsv": "Export students (CSV)",
+      "seeStatistics": "See statistics",
+      "seeMyStatistics": "My statistics"
     },
     "kpi": {
       "sectionLabel": "File totals",
       "total": "Total students",
       "open": "Open files",
       "completed": "Completed files",
-      "archived": "Archived files"
+      "completedThisMonth": "Completed this month",
+      "archived": "Archived files",
+      "feesOwed": "Fees owed",
+      "noFeesOwed": "0",
+      "newTrend": "New"
     },
     "charts": {
       "sectionLabel": "Student distribution",
@@ -1912,6 +1918,8 @@
       "byLevel": "Students by level",
       "byMonth": "Registrations by month",
       "byEmployee": "Students by employee",
+      "filesByStatus": "Files by status",
+      "applicationsLabel": "Applications",
       "clickToFilter": "Click any bar to open filtered list",
       "last12Months": "Last 12 months (click to filter)",
       "last5Months": "Last 5 months (click a bar to open that month)",
@@ -1919,7 +1927,8 @@
     },
     "attention": {
       "sectionLabel": "Needs attention",
-      "missingDocs": "Missing or rejected documents",
+      "missingDocs": "Missing documents",
+      "rejectedDocs": "Rejected documents",
       "missingMeta": "{missing} missing · {rejected} rejected · since {since}",
       "noneMissing": "No open files with missing or rejected documents.",
       "expiringPassports": "Passports expiring within {months} months",

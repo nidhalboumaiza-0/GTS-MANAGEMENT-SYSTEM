@@ -9,6 +9,7 @@ import type {
   DashboardBundle,
   DashboardEmployeeCount,
   DashboardFeeMonthCurrency,
+  DashboardKpiMetrics,
   DashboardMonthCount,
   DashboardNeedsAttention,
   DashboardOwedCurrency,
@@ -39,6 +40,8 @@ interface LocalizedFieldRow {
 
 interface RawAdminRpcPayload {
   totals: DashboardTotals;
+  kpi?: DashboardKpiMetrics;
+  recent_months?: DashboardMonthCount[];
   warning_months: number;
   needs_attention: DashboardNeedsAttention;
   by_country?: LocalizedRow[];
@@ -85,6 +88,8 @@ function mapAdminPayload(raw: RawAdminRpcPayload, locale: AppLocale): AdminDashb
   const col = localeNameCol(locale);
   return {
     totals: raw.totals,
+    kpi: raw.kpi,
+    recent_months: raw.recent_months,
     warning_months: raw.warning_months ?? 6,
     needs_attention: raw.needs_attention,
     by_country: (raw.by_country ?? []).map((r) => ({ id: r.id, code: r.code, name: r[col], count: r.count })),

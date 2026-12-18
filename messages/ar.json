@@ -1897,14 +1897,20 @@
     "employeeSubtitle": "ملفات طلبتك والعناصر التي تتطلب متابعة فورية.",
     "actions": {
       "activityLog": "سجل النشاط",
-      "exportStudentsCsv": "تصدير الطلبة (CSV)"
+      "exportStudentsCsv": "تصدير الطلبة (CSV)",
+      "seeStatistics": "عرض الإحصائيات",
+      "seeMyStatistics": "إحصائياتي"
     },
     "kpi": {
       "sectionLabel": "إجمالي الملفات",
       "total": "إجمالي الطلبة",
       "open": "الملفات المفتوحة",
       "completed": "الملفات المكتملة",
-      "archived": "الملفات المؤرشفة"
+      "completedThisMonth": "المكتملة هذا الشهر",
+      "archived": "الملفات المؤرشفة",
+      "feesOwed": "الرسوم المستحقة",
+      "noFeesOwed": "0",
+      "newTrend": "جديد"
     },
     "charts": {
       "sectionLabel": "توزيع الطلبة",
@@ -1912,6 +1918,8 @@
       "byLevel": "الطلبة حسب المستوى",
       "byMonth": "التسجيلات حسب الشهر",
       "byEmployee": "الطلبة حسب الموظف",
+      "filesByStatus": "الملفات حسب الحالة",
+      "applicationsLabel": "الترشحات",
       "clickToFilter": "انقر على أي عمود لتصفية القائمة",
       "last12Months": "آخر 12 شهراً (انقر للتصفية)",
       "last5Months": "آخر 5 أشهر (انقر لفتح قائمة الشهر)",
@@ -1919,7 +1927,8 @@
     },
     "attention": {
       "sectionLabel": "يتطلب المتابعة",
-      "missingDocs": "وثائق ناقصة أو مرفوضة",
+      "missingDocs": "الوثائق الناقصة",
+      "rejectedDocs": "الوثائق المرفوضة",
       "missingMeta": "{missing} ناقصة · {rejected} مرفوضة · منذ {since}",
       "noneMissing": "لا توجد ملفات مفتوحة بوثائق ناقصة أو مرفوضة.",
       "expiringPassports": "جوازات سفر تنتهي خلال {months} أشهر",

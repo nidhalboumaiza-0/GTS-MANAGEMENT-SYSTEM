@@ -56,8 +56,26 @@ export interface OverdueFeeRow {
   owed_by_currency: OverdueFeeCurrency[];
 }
 
+export interface DashboardKpiOwedCurrency {
+  currency: string;
+  total_owed_minor: number;
+  prev_owed_minor: number;
+  students_count: number;
+}
+
+export interface DashboardKpiMetrics {
+  total_prev_month: number;
+  completed_this_month: number;
+  completed_prev_month: number;
+  registrations_sparkline: number[];
+  completed_sparkline: number[];
+  owed_by_currency: DashboardKpiOwedCurrency[];
+}
+
 export interface DashboardNeedsAttention {
   missing_docs_count: number;
+  missing_only_count?: number;
+  rejected_docs_count?: number;
   missing_docs: MissingDocsAttentionRow[];
   expiring_passports_count: number;
   expiring_passports: ExpiringPassportRow[];
@@ -144,6 +162,8 @@ export interface DashboardScholarshipCount {
 
 export interface EmployeeDashboardData {
   totals: DashboardTotals;
+  kpi?: DashboardKpiMetrics;
+  recent_months?: DashboardMonthCount[];
   warning_months: number;
   needs_attention: DashboardNeedsAttention;
 }
