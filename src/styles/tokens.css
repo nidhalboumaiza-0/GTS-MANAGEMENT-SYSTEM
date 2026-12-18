@@ -1,5 +1,5 @@
 /* ==========================================================================
- * GTS Management Design Tokens (Light Theme v1)
+ * GTS Management Design Tokens (Light & Dark Themes)
  * 3 layers: Primitive -> Semantic -> Component, connected to Tailwind via @theme.
  * ========================================================================== */
 
@@ -48,6 +48,29 @@
 
   /* Accent Teal (Charts only, distinct from status/primary) */
   --palette-teal-700: #0f766e;
+
+  /* Dark Palette Primitives (Deep Slate & Desaturated Trust Blue) */
+  --palette-dark-bg: #0b1120;
+  --palette-dark-surface: #131c2e;
+  --palette-dark-surface-subtle: #1a2438;
+  --palette-dark-secondary: #1e293b;
+  --palette-dark-secondary-hover: #273449;
+  --palette-dark-border: #263247;
+  --palette-dark-border-strong: #64748b;
+  --palette-dark-text: #e2e8f0;
+  --palette-dark-text-muted: #94a3b8;
+  --palette-blue-300: #93c5fd;
+  --palette-blue-400: #60a5fa;
+  --palette-blue-900: #1e3a8a;
+  --palette-blue-950: #172554;
+  --palette-green-400: #4ade80;
+  --palette-green-950: #052e16;
+  --palette-amber-400: #fbbf24;
+  --palette-amber-950: #451a03;
+  --palette-red-400: #f87171;
+  --palette-red-950: #450a0a;
+  --palette-teal-400: #2dd4bf;
+  --palette-dark-chart-5: #a5b4c8;
 
   /* Spacing Scale (7/10 density) */
   --scale-space-0: 0rem;
@@ -202,6 +225,89 @@
   --comp-sidebar-border: var(--semantic-border);
   --comp-sidebar-active-bg: var(--semantic-primary-subtle);
   --comp-sidebar-active-fg: var(--semantic-primary);
+
+  /* Auth Brand Panel */
+  --comp-brand-panel-bg: var(--semantic-primary);
+  --comp-brand-panel-fg: var(--semantic-primary-foreground);
+}
+
+.dark {
+  /* Elevation: lighter slate surfaces & subtle borders instead of heavy drop shadows */
+  --scale-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --scale-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.42), 0 2px 4px -2px rgb(0 0 0 / 0.35);
+  --scale-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.38);
+
+  /* Surfaces & Text */
+  --semantic-background: var(--palette-dark-bg);
+  --semantic-surface: var(--palette-dark-surface);
+  --semantic-surface-subtle: var(--palette-dark-surface-subtle);
+  --semantic-text: var(--palette-dark-text);
+  --semantic-text-muted: var(--palette-dark-text-muted);
+
+  /* Brand & Interactive */
+  --semantic-primary: var(--palette-blue-400);
+  --semantic-primary-hover: var(--palette-blue-300);
+  --semantic-primary-foreground: var(--palette-dark-bg);
+  --semantic-primary-subtle: var(--palette-blue-950);
+  --semantic-primary-border: var(--palette-blue-900);
+
+  --semantic-secondary: var(--palette-dark-secondary);
+  --semantic-secondary-hover: var(--palette-dark-secondary-hover);
+  --semantic-secondary-foreground: var(--palette-dark-text);
+
+  --semantic-accent: var(--palette-dark-secondary);
+  --semantic-accent-foreground: var(--palette-dark-text);
+
+  --semantic-muted: var(--palette-dark-surface-subtle);
+  --semantic-muted-foreground: var(--palette-dark-text-muted);
+
+  /* Borders & Focus */
+  --semantic-border: var(--palette-dark-border);
+  --semantic-border-strong: var(--palette-dark-border-strong);
+  --semantic-ring: var(--palette-blue-400);
+
+  /* Status: Success */
+  --semantic-success: var(--palette-green-400);
+  --semantic-success-foreground: var(--palette-dark-bg);
+  --semantic-success-bg: var(--palette-green-950);
+  --semantic-success-fg: var(--palette-green-300);
+  --semantic-success-border: var(--palette-green-800);
+
+  /* Status: Warning */
+  --semantic-warning: var(--palette-amber-400);
+  --semantic-warning-foreground: var(--palette-dark-bg);
+  --semantic-warning-bg: var(--palette-amber-950);
+  --semantic-warning-fg: var(--palette-amber-300);
+  --semantic-warning-border: var(--palette-amber-800);
+
+  /* Status: Danger */
+  --semantic-danger: var(--palette-red-400);
+  --semantic-danger-hover: var(--palette-red-300);
+  --semantic-danger-foreground: var(--palette-dark-bg);
+  --semantic-danger-bg: var(--palette-red-950);
+  --semantic-danger-fg: var(--palette-red-300);
+  --semantic-danger-border: var(--palette-red-800);
+
+  /* Status: Info (Neutral Slate — distinct from Primary Blue) */
+  --semantic-info: var(--palette-dark-text-muted);
+  --semantic-info-foreground: var(--palette-dark-bg);
+  --semantic-info-bg: var(--palette-dark-secondary);
+  --semantic-info-fg: var(--palette-slate-300);
+  --semantic-info-border: var(--palette-slate-700);
+
+  /* Overlay */
+  --semantic-scrim: rgb(2 6 23 / 0.7);
+
+  /* Charts */
+  --semantic-chart-1: var(--palette-blue-400);
+  --semantic-chart-2: var(--palette-green-400);
+  --semantic-chart-3: var(--palette-amber-400);
+  --semantic-chart-4: var(--palette-teal-400);
+  --semantic-chart-5: var(--palette-dark-chart-5);
+
+  /* Auth Brand Panel */
+  --comp-brand-panel-bg: var(--palette-blue-950);
+  --comp-brand-panel-fg: var(--palette-dark-text);
 }
 
 :root:lang(ar) {
@@ -223,6 +329,9 @@
   --color-foreground: var(--semantic-text);
   --color-surface: var(--semantic-surface);
   --color-surface-subtle: var(--semantic-surface-subtle);
+  --color-surface-muted: var(--semantic-surface-subtle);
+  --color-brand-panel: var(--comp-brand-panel-bg);
+  --color-brand-panel-foreground: var(--comp-brand-panel-fg);
   --color-text: var(--semantic-text);
   --color-text-muted: var(--semantic-text-muted);
 

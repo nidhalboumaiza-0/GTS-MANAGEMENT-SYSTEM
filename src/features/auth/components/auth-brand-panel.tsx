@@ -12,7 +12,7 @@ const FEATURES: { icon: LucideIcon; key: "files" | "universities" | "trace" }[] 
 
 const DOT_PATTERN = {
   backgroundImage:
-    "radial-gradient(color-mix(in srgb, var(--color-primary-foreground) 18%, transparent) 1px, transparent 1px)",
+    "radial-gradient(color-mix(in srgb, var(--color-brand-panel-foreground) 18%, transparent) 1px, transparent 1px)",
   backgroundSize: "24px 24px",
   maskImage: "linear-gradient(to bottom, black 0%, transparent 75%)",
 } as const;
@@ -23,11 +23,11 @@ async function DestinationFlags({ label }: { label: string }) {
 
   return (
     <div className="relative space-y-3">
-      <p className="text-sm font-semibold text-primary-foreground/85">{label}</p>
+      <p className="text-sm font-semibold text-brand-panel-foreground/85">{label}</p>
       <ul className="flex flex-wrap gap-2.5">
         {DESTINATIONS.map((code) => (
           <li key={code} title={regionNames.of(code)}>
-            <CountryFlag code={code} size="lg" className="w-8 border-primary-foreground/25 shadow-sm" />
+            <CountryFlag code={code} size="lg" className="w-8 border-brand-panel-foreground/25 shadow-sm" />
             <span className="sr-only">{regionNames.of(code)}</span>
           </li>
         ))}
@@ -42,11 +42,11 @@ export async function AuthBrandPanel() {
   const tShell = await getTranslations("shell");
 
   return (
-    <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:gap-12 lg:p-12 xl:p-16">
+    <aside className="relative hidden overflow-hidden bg-brand-panel text-brand-panel-foreground lg:flex lg:flex-col lg:justify-between lg:gap-12 lg:p-12 xl:p-16">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={DOT_PATTERN} />
 
       <div className="relative flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-control bg-primary-foreground text-primary shadow-sm">
+        <span className="flex size-10 items-center justify-center rounded-control bg-brand-panel-foreground text-brand-panel shadow-sm">
           <GraduationCap className="size-5" aria-hidden="true" />
         </span>
         <span className="text-lg font-semibold tracking-tight">{tShell("appName")}</span>
@@ -54,22 +54,22 @@ export async function AuthBrandPanel() {
 
       <div className="relative max-w-md space-y-10">
         <div className="space-y-4">
-          <p className="text-sm font-semibold text-primary-foreground/85">{t("tagline")}</p>
+          <p className="text-sm font-semibold text-brand-panel-foreground/85">{t("tagline")}</p>
           <h2 className="text-3xl font-bold leading-tight tracking-tight text-balance xl:text-4xl">
             {t("headline")}
           </h2>
-          <p className="text-base leading-relaxed text-primary-foreground/85">{t("description")}</p>
+          <p className="text-base leading-relaxed text-brand-panel-foreground/85">{t("description")}</p>
         </div>
 
         <ul className="space-y-5">
           {FEATURES.map(({ icon: Icon, key }) => (
             <li key={key} className="flex items-start gap-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-foreground/10 ring-1 ring-primary-foreground/20">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-brand-panel-foreground/10 ring-1 ring-brand-panel-foreground/20">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div className="space-y-0.5">
                 <p className="font-semibold">{t(`features.${key}.title`)}</p>
-                <p className="text-sm leading-relaxed text-primary-foreground/85">
+                <p className="text-sm leading-relaxed text-brand-panel-foreground/85">
                   {t(`features.${key}.text`)}
                 </p>
               </div>

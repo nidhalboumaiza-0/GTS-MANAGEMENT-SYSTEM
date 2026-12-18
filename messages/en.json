@@ -121,6 +121,14 @@
       "ar": "العربية"
     }
   },
+  "themeSwitcher": {
+    "label": "Theme",
+    "modes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
+  },
   "common": {
     "close": "Close",
     "cancel": "Cancel",

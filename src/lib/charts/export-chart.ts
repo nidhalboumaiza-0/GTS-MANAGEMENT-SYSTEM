@@ -27,8 +27,11 @@ export function downloadFigureAsPng(figureEl: HTMLElement | null, filename: stri
     canvas.height = height * scale;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const surfaceColor = window.getComputedStyle(document.documentElement).getPropertyValue("--color-surface").trim();
+      if (surfaceColor) {
+        ctx.fillStyle = surfaceColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
       ctx.scale(scale, scale);
       ctx.drawImage(img, 0, 0, width, height);
       const pngUrl = canvas.toDataURL("image/png");

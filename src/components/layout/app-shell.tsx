@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { SidebarCountriesList, type SidebarCountryLink } from "./sidebar-countries-list";
 import { SidebarNavList, type NavItem } from "./sidebar-nav-list";
+import { ThemeSwitcher } from "./theme-switcher";
 
 export type { NavItem, SidebarCountryLink };
 
@@ -81,9 +82,12 @@ function AppHeader({
             <span className="truncate text-sm font-semibold text-foreground">{t("appName")}</span>
           </Link>
         </div>
-        <div className="ms-auto flex items-center gap-2 sm:ms-0 sm:flex-1 sm:justify-between">
+        <div className="ms-auto flex items-center gap-1.5 sm:ms-0 sm:flex-1 sm:justify-between sm:gap-2">
           {resolvedSearch}
-          <LanguageSwitcher />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <ThemeSwitcher />
+            <LanguageSwitcher />
+          </div>
         </div>
       </div>
     </header>

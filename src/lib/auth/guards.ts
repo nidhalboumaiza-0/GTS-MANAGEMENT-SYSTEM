@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type StaffProfile = Pick<
   Database["public"]["Tables"]["profiles"]["Row"],
-  "id" | "full_name" | "role" | "is_active" | "must_change_password"
+  "id" | "full_name" | "role" | "is_active" | "must_change_password" | "theme"
 >;
 
 export interface StaffSession {
@@ -68,7 +68,7 @@ export const getStaffSession = cache(
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("id, full_name, role, is_active, must_change_password")
+      .select("id, full_name, role, is_active, must_change_password, theme")
       .eq("id", user.id)
       .maybeSingle();
 

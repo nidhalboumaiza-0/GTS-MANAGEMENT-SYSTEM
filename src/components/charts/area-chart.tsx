@@ -97,7 +97,7 @@ function AreaPlot(p: {
         <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
         <XAxis dataKey="label" reversed={p.isRtl} tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
         <YAxis orientation={p.isRtl ? "right" : "left"} width={36} allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
-        <Tooltip content={<AreaTooltipBody seriesLabel={p.seriesLabel} previousLabel={p.previousLabel} formatter={p.fmt} />} />
+        <Tooltip cursor={{ stroke: "var(--color-border-strong)" }} content={<AreaTooltipBody seriesLabel={p.seriesLabel} previousLabel={p.previousLabel} formatter={p.fmt} />} />
         <Area type="monotone" dataKey="value" stroke="var(--color-chart-1)" strokeWidth={2} fill={`url(#${p.gradId})`} isAnimationActive={!p.reducedMotion} animationDuration={500} />
         {p.hasComparison ? <Line type="monotone" dataKey="previousValue" stroke="var(--color-chart-3)" strokeWidth={2} strokeDasharray="4 4" dot={false} isAnimationActive={!p.reducedMotion} /> : null}
       </AreaChart>

@@ -5,6 +5,7 @@ import {
   type NavItem,
   type SidebarCountryLink,
 } from "@/components/layout/app-shell";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { LogoutButton } from "@/features/auth";
 import { GlobalStudentSearch } from "@/features/students";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -64,6 +65,7 @@ export default async function ProtectedAppLayout({
         <p className="truncate text-sm font-medium text-sidebar-foreground">{session.profile.full_name}</p>
         <p className="text-xs text-muted-foreground">{tAuth(`roles.${session.profile.role}`)}</p>
       </div>
+      <ThemeSwitcher variant="segmented" className="lg:hidden" />
       <LogoutButton className="w-full justify-start" />
     </div>
   );

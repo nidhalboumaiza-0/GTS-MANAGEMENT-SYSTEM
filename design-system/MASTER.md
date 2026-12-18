@@ -9,14 +9,14 @@
 **Project:** GTS Management
 **Generated / Approved:** 2026-12-17
 **Category:** Internal Admin / Education Services (Study Abroad Agency)
-**Mode:** Light theme only (v1)
+**Mode:** Light and dark themes (User choice: `Light`, `Dark`, or `System` default)
 
 ---
 
 ## Global Rules
 
 ### Style & Density
-- **Style:** Minimalism & Swiss Style — crisp `1px` borders, quiet neutral surfaces, clear hierarchy, no decorative blur/glow, no emojis as structural icons.
+- **Style:** Minimalism & Swiss Style — crisp `1px` borders, quiet neutral surfaces, clear hierarchy, no decorative blur/glow, no emojis as structural icons. In dark mode, elevation comes from lighter slate surfaces and subtle borders rather than heavy shadows.
 - **Density:** `7/10` (comfortable operational density for non-technical staff, supporting dense data tables on desktop and touch-friendly uploads on mobile).
 - **Touch targets:** Minimum `44px × 44px` (`2.75rem`) on mobile (`< 768px`) for all interactive controls; minimum `8px` (`0.5rem`) spacing between adjacent touch targets.
 - **Direction & Layout:** Logical CSS properties only (`ms-`, `me-`, `ps-`, `pe-`, `start`, `end`, `text-start`). Full RTL mirroring for `ar`.
@@ -42,6 +42,33 @@
 | Warning (Amber) | `#B45309` | `--color-warning` | `5.02:1` with `#FFFFFF`; subtle `#FEF3C7` / `#92400E` (`6.37:1`) |
 | Danger (Red) | `#DC2626` | `--color-danger` | `4.83:1` with `#FFFFFF`; subtle `#FEE2E2` / `#991B1B` (`6.80:1`) |
 | Info (Neutral Slate) | `#475569` | `--color-info` | `7.58:1` with `#FFFFFF`; subtle `#F1F5F9` / `#334155` (`9.45:1`) |
+
+### Dark Palette & Primitives (`.dark`, WCAG AA Verified)
+
+Deep slate surfaces avoid pure black (`#000000`), pair a slightly desaturated Trust Blue (`#60A5FA` primary with `#0B1120` ink on solid primary fills, and `#60A5FA` for links/active accents), and rely on lighter surfaces (`#131C2E`, `#1A2438`), borders (`#263247`, `#64748B`), and subdued shadows (`rgb(0 0 0 / 0.35)` to `0.50`) for visual hierarchy.
+
+| Role | Hex | Token | Contrast Note |
+|------|-----|-------|---------------|
+| Background (Canvas) | `#0B1120` | `--color-background` | Deep slate canvas (`14.92:1` with `#E2E8F0`) |
+| Surface (Card / Popover) | `#131C2E` | `--color-surface` | Elevated slate surface (`13.81:1` with `#E2E8F0`) |
+| Surface Subtle / Muted | `#1A2438` | `--color-surface-subtle` | Nested surface / hover (`12.24:1` with `#E2E8F0`) |
+| Text Primary | `#E2E8F0` | `--color-text` | `13.81:1` on `#131C2E` |
+| Text Muted | `#94A3B8` | `--color-text-muted` | `6.64:1` on `#131C2E` |
+| Primary (Trust Blue) | `#60A5FA` | `--color-primary` | `6.70:1` as text/icon on `#131C2E` |
+| Primary Hover | `#93C5FD` | `--color-primary-hover` | Brightened hover state on dark surfaces |
+| On Primary (Button Ink) | `#0B1120` | `--color-primary-foreground` | `7.41:1` on `#60A5FA` |
+| Primary Subtle | `#172554` | `--color-primary-subtle` | `5.78:1` with `#60A5FA` text |
+| Primary Border | `#1E3A8A` | `--color-primary-border` | Subtle Trust Blue border |
+| Brand Panel (Auth) | `#172554` | `--color-brand-panel` | Deep blue panel with `#E2E8F0` text (`11.86:1`) |
+| Secondary / Accent | `#1E293B` | `--color-secondary` | Hover `#273449`, foreground `#E2E8F0` |
+| Border Subtle | `#263247` | `--color-border` | Crisp card and section dividers |
+| Border Input / Interactive | `#64748B` | `--color-border-strong` | `3.58:1` on `#131C2E` (WCAG 1.4.11 UI boundary) |
+| Focus Ring | `#60A5FA` | `--color-ring` | `6.70:1` on `#131C2E` (`2px` outline + offset) |
+| Success (Green) | `#4ADE80` | `--color-success` | `10.81:1` with `#0B1120` ink; subtle `#052E16` / `#86EFAC` (`10.62:1`, border `#166534`) |
+| Warning (Amber) | `#FBBF24` | `--color-warning` | `11.28:1` with `#0B1120` ink; subtle `#451A03` / `#FCD34D` (`10.39:1`, border `#92400E`) |
+| Danger (Red) | `#F87171` | `--color-danger` | `6.81:1` with `#0B1120` ink; subtle `#450A0A` / `#FCA5A5` (`8.51:1`, border `#991B1B`) |
+| Info (Neutral Slate) | `#94A3B8` | `--color-info` | `7.34:1` with `#0B1120` ink; subtle `#1E293B` / `#CBD5E1` (`9.85:1`, border `#334155`) |
+| Chart Series 1–5 | `#60A5FA`, `#4ADE80`, `#FBBF24`, `#2DD4BF`, `#A5B4C8` | `--color-chart-1`..`5` | Every chart series `>= 6.70:1` on `#131C2E` |
 
 > **Status rule:** Status colors stay strictly distinct from the primary blue (`#1D4ED8`). Status is always conveyed with **text + icon**, never color alone.
 

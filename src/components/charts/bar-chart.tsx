@@ -102,7 +102,7 @@ function BarPlot(p: {
             <YAxis orientation={p.isRtl ? "right" : "left"} width={36} allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
           </>
         )}
-        <Tooltip content={<BarTooltip series={p.stackedSeries} singleLabel={p.singleLabel} formatter={p.fmt} />} />
+        <Tooltip cursor={{ fill: "var(--color-muted)", fillOpacity: 0.45 }} content={<BarTooltip series={p.stackedSeries} singleLabel={p.singleLabel} formatter={p.fmt} />} />
         {p.stackedSeries ? (
           p.stackedSeries.map((s) => (
             <Bar key={s.dataKey} dataKey={s.dataKey} stackId="a" fill={s.colorVar} radius={4} isAnimationActive={!p.reducedMotion} />

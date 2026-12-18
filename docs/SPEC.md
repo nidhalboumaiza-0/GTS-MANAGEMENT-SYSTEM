@@ -122,7 +122,7 @@ Admin only:
 
 ## A6. Out of scope for version 1
 
-Student accounts; the app sending emails; spoken replies from the assistant; fine-tuning a model; visa tracking and online payment of application fees; payments and fees; automatic document translation; email or SMS notifications; automatic import of email attachments (they can be opened on demand); dark theme; offline mode.
+Student accounts; the app sending emails; spoken replies from the assistant; fine-tuning a model; visa tracking and online payment of application fees; payments and fees; automatic document translation; email or SMS notifications; automatic import of email attachments (they can be opened on demand); offline mode.
 
 **Later phase (not now): student portal.** Students will log in from a computer or phone to follow their applications: universities, status, fees paid by the agency and amount owed. Do not build it now, but keep it possible: statuses and amounts must be stored cleanly, and nothing should assume that only staff ever log in.
 
@@ -402,7 +402,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Three layers: primitive (palette), semantic (`--color-primary`, `--color-surface`, `--color-text`, `--color-border`, `--color-success`, `--color-warning`, `--color-danger`...), component.
 - Tokens cover colors, spacing, widths, heights, radius, typography, shadows, z-index, breakpoints and durations.
 - Components use semantic or component tokens only. Forbidden in components: hex or rgb values, arbitrary values such as `w-[327px]`, inline styles for design values.
-- Light theme only in version 1; token names allow a dark theme later.
+- Light and dark themes (`Light`, `Dark`, `System` default) via semantic tokens under `.dark` in `src/styles/tokens.css`, with no flash on SSR load and `profiles.theme` persistence across devices.
 
 ## Internationalisation
 - Locales: `fr` (default), `en`, `ar`. No hard-coded user-facing text, including errors, toasts and validation messages.
@@ -481,7 +481,7 @@ Read AGENTS.md and docs/SPEC.md (A5).
 Task: build the design system.
 - First use the ui-ux-pro-max skill: run its design system generator with persistence for "internal admin web app, study abroad agency, student files, trustworthy, data tables, Arabic RTL". Use --persist with --output-dir set to the project root so the result is saved in design-system/MASTER.md. Show me the proposal and wait for my approval.
 - Choose fonts that cover Latin and Arabic, loaded with next/font. Colors must meet WCAG AA.
-- Create src/styles/tokens.css with primitive, semantic and component tokens (colors, spacing, widths, heights, radius, typography, shadows, z-index, breakpoints, durations). Light theme only.
+- Create src/styles/tokens.css with primitive, semantic and component tokens (colors, spacing, widths, heights, radius, typography, shadows, z-index, breakpoints, durations) supporting light and dark themes (`.dark`).
 - Theme shadcn/ui with these tokens.
 - Build: Button, Input, Select, Combobox, DatePicker, DataTable (cards on small screens), Card, Badge (all document and file statuses), Tabs, Dialog, ConfirmDialog, Toast, EmptyState, Skeleton, ProgressBar, FileDropzone, chart wrapper.
 - Build the app shell: sidebar linking logo to /dashboard (no temporary Home or dev preview links in sidebar), clean single-row phone header (menu, logo, search icon, compact globe language menu) and desktop header (420 px pill command palette with "/" and Ctrl K, compact language menu); "/" and "/{locale}" redirect to "/{locale}/dashboard". Keep /dev/preview development-only.
@@ -674,6 +674,17 @@ Task: dedicated Statistics pages (/statistics) for Admin and "My statistics" for
 - Visa and scholarships: visa files by status and country, scholarships most applied for.
 - Computed in SQL (security invoker / is_admin()), fast (<1s with +500 demo students), chart PNG download and admin-only formula-safe BOM CSV export logged in activity_log.
 Done when: all 6 tabs load in under 1s with 500 extra students, period comparison updates KPIs and time series, funnel steps open matching filtered lists, and employees cannot access admin metrics or Team tab.
+```
+
+## Module 10C: Dark mode
+
+```text
+Read AGENTS.md, docs/SPEC.md and design-system/MASTER.md.
+Task: full light / dark / system theme support (`.dark` semantic tokens only, Trust Blue deep slate palette).
+- All dark values in `src/styles/tokens.css` under `.dark`; zero hard-coded colors in `src/`.
+- Theme switch (`Light`, `Dark`, `System` default) in top bar next to language menu and in phone drawer/user menu; persisted in cookie (`NEXT_THEME`) for flash-free SSR and in `profiles.theme` per user; sets `color-scheme` and `<meta name="theme-color">`; 150ms color transition respecting `prefers-reduced-motion` with no transition on initial load.
+- WCAG AA contrast ratios documented in `design-system/MASTER.md` and enforced by unit tests on `:root` and `.dark` token pairs.
+Done when: every screen works cleanly in light, dark and system modes with no flash on load, saved per user, contrast tests pass, and lint/typecheck/test/build/E2E pass sequentially.
 ```
 
 ## Module 11: Student application email password

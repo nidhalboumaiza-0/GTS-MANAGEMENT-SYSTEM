@@ -6,6 +6,7 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeThemeMode, THEME_COOKIE_MAX_AGE, THEME_COOKIE_NAME } from "@/lib/theme/constants";
 import {
   classifyPasswordUpdateError,
   type PasswordChangeErrorKey,
@@ -47,6 +48,15 @@ function isSupabaseRateLimitError(err: { status?: number; code?: string; message
   return err.status === 429 || code.includes("rate_limit") || msg.includes("rate limit");
 }
 
+async function persistThemeCookieOnLogin(theme: string | null | undefined) {
+  const cookieStore = await cookies();
+  cookieStore.set(THEME_COOKIE_NAME, normalizeThemeMode(theme), {
+    path: "/",
+    maxAge: THEME_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  });
+}
+
 export async function loginAction(
   input: LoginInput,
 ): Promise<AuthActionResult> {
@@ -79,7 +89,7 @@ export async function loginAction(
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, is_active, must_change_password")
+    .select("id, is_active, must_change_password, theme")
     .eq("id", data.user.id)
     .maybeSingle();
 
@@ -87,6 +97,8 @@ export async function loginAction(
     await supabase.auth.signOut();
     return { errorKey: "accountDisabled" };
   }
+
+  await persistThemeCookieOnLogin(profile.theme);
 
   await supabase.rpc("log_activity", {
     p_action: "sign_in",
