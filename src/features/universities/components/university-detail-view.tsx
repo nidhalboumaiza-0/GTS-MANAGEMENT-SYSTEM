@@ -9,7 +9,9 @@ import {
   GitCompare,
   GitMerge,
   Globe,
+  GraduationCap,
   Mail,
+  MinusCircle,
   Pencil,
   Phone,
 } from "lucide-react";
@@ -146,8 +148,8 @@ function UniversityDetailHeaderCard({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <UniversityKindBadge kind={detail.kind} />
-            {!detail.isActive ? <Badge tone="warning">{t("statuses.inactive")}</Badge> : null}
-            {detail.offersDoctorate ? <Badge tone="success">{t("badges.doctorate")}</Badge> : null}
+            {!detail.isActive ? <Badge tone="warning"><MinusCircle className="size-3.5" aria-hidden="true" /><span>{t("statuses.inactive")}</span></Badge> : null}
+            {detail.offersDoctorate ? <Badge tone="success"><GraduationCap className="size-3.5" aria-hidden="true" /><span>{t("badges.doctorate")}</span></Badge> : null}
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.name}</h1>
         </div>

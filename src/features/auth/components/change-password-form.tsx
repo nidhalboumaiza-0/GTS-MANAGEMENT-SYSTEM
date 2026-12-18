@@ -2,20 +2,24 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, KeyRound } from "lucide-react";
+import { AlertCircle, KeyRound, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   useForm,
+  useWatch,
+  type Control,
   type FieldErrors,
   type UseFormRegister,
 } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { FormField, Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { changePasswordAction } from "../actions";
 import type { PasswordChangeErrorKey } from "../password-errors";
+import { PasswordInput } from "./password-input";
+import { PasswordRulesChecklist } from "./password-rules-checklist";
 
 const changePasswordFormSchema = z
   .object({
@@ -58,29 +62,15 @@ function ChangePasswordAlert({
   );
 }
 
-function PasswordRulesBox({ rulesId }: { rulesId: string }) {
-  const t = useTranslations("auth.changePassword");
-  return (
-    <div
-      id={rulesId}
-      className="rounded-control border border-border bg-muted/40 px-3 py-2 text-start text-xs text-muted-foreground"
-    >
-      <p className="font-medium text-foreground">{t("rulesTitle")}</p>
-      <ul className="mt-1 list-disc space-y-0.5 ps-4">
-        <li>{t("ruleLength")}</li>
-        <li>{t("ruleDifferent")}</li>
-      </ul>
-    </div>
-  );
-}
-
 function ChangePasswordFields({
   rulesId,
   register,
   errors,
   isPending,
+  control,
 }: {
   rulesId: string;
+  control: Control<ChangePasswordFormValues>;
   register: UseFormRegister<ChangePasswordFormValues>;
   errors: FieldErrors<ChangePasswordFormValues>;
   isPending: boolean;
@@ -91,33 +81,33 @@ function ChangePasswordFields({
   const confirmError = errors.confirmPassword
     ? tErrors("passwordMismatch")
     : undefined;
+  const [password = "", confirmation = ""] = useWatch({
+    control,
+    name: ["newPassword", "confirmPassword"],
+  });
 
   return (
     <>
-      <div className="space-y-2">
-        <FormField id="new-password" label={t("newPasswordLabel")} error={pwdError} required>
-          <Input
-            id="new-password"
-            type="password"
-            autoComplete="new-password"
-            aria-describedby={rulesId}
-            hasError={Boolean(errors.newPassword)}
-            disabled={isPending}
-            {...register("newPassword")}
-          />
-        </FormField>
-        <PasswordRulesBox rulesId={rulesId} />
-      </div>
+      <FormField id="new-password" label={t("newPasswordLabel")} error={pwdError} required>
+        <PasswordInput
+          id="new-password"
+          autoComplete="new-password"
+          aria-describedby={rulesId}
+          hasError={Boolean(errors.newPassword)}
+          disabled={isPending}
+          {...register("newPassword")}
+        />
+      </FormField>
       <FormField id="confirm-password" label={t("confirmPasswordLabel")} error={confirmError} required>
-        <Input
+        <PasswordInput
           id="confirm-password"
-          type="password"
           autoComplete="new-password"
           hasError={Boolean(errors.confirmPassword)}
           disabled={isPending}
           {...register("confirmPassword")}
         />
       </FormField>
+      <PasswordRulesChecklist id={rulesId} password={password} confirmation={confirmation} />
     </>
   );
 }
@@ -132,6 +122,7 @@ export function ChangePasswordForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<ChangePasswordFormValues>({
@@ -154,18 +145,23 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {serverErrorKey ? <ChangePasswordAlert errorKey={serverErrorKey} /> : null}
 
       <ChangePasswordFields
         rulesId={rulesId}
+        control={control}
         register={register}
         errors={errors}
         isPending={isPending}
       />
 
-      <Button type="submit" className="w-full" disabled={isPending}>
-        <KeyRound className="size-4" aria-hidden="true" />
+      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+        {isPending ? (
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        ) : (
+          <KeyRound className="size-4" aria-hidden="true" />
+        )}
         <span>{isPending ? t("submitting") : t("submit")}</span>
       </Button>
     </form>

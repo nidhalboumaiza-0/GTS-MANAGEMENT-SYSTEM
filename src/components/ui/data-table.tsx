@@ -4,7 +4,9 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "./empty-state";
+import { Pagination } from "./pagination";
 import { Skeleton } from "./skeleton";
+import { useClientPagination } from "./use-pagination";
 
 export interface DataTableColumn<T> {
   key: string;
@@ -25,6 +27,8 @@ interface DataTableProps<T> {
   emptyAction?: React.ReactNode;
   caption?: string;
   className?: string;
+  /** Paginate the rows in memory, this many per page. Leave out for server-paginated lists. */
+  pageSize?: number;
 }
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -150,8 +154,11 @@ export function DataTable<T>({
   emptyAction,
   caption,
   className,
+  pageSize,
 }: DataTableProps<T>) {
   const t = useTranslations("ui.dataTable");
+  const { pageItems, pagination } = useClientPagination(rows, pageSize ?? Math.max(rows.length, 1));
+  const visibleRows = pageSize ? pageItems : rows;
 
   if (loading) {
     return (
@@ -177,8 +184,9 @@ export function DataTable<T>({
 
   return (
     <div className={cn("w-full", className)}>
-      <DesktopTable columns={columns} rows={rows} getRowKey={getRowKey} onRowClick={onRowClick} caption={caption} />
-      <MobileCardList columns={columns} rows={rows} getRowKey={getRowKey} onRowClick={onRowClick} />
+      <DesktopTable columns={columns} rows={visibleRows} getRowKey={getRowKey} onRowClick={onRowClick} caption={caption} />
+      <MobileCardList columns={columns} rows={visibleRows} getRowKey={getRowKey} onRowClick={onRowClick} />
+      {pageSize ? <Pagination {...pagination} className="mt-4" /> : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+export { AuthShell } from "./components/auth-shell";
 export { LoginForm } from "./components/login-form";
 export { ChangePasswordForm } from "./components/change-password-form";
 export { LogoutButton } from "./components/logout-button";

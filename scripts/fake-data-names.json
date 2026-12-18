@@ -1,0 +1,51 @@
+{
+  "demoEmployeeEmails": [
+    "e2e-app-emp-1797581133952@example.com",
+    "e2e-cfg-emp-1797548075769@example.com",
+    "e2e-doc-emp-1797585694253@example.com",
+    "e2e-stu-emp1-1797585910438@example.com",
+    "e2e-stu-emp2-1797585910438@example.com"
+  ],
+  "firstNamesM": [
+    { "fr": "Yassine", "ar": "ياسين" }, { "fr": "Mehdi", "ar": "مهدي" },
+    { "fr": "Aymen", "ar": "أيمن" }, { "fr": "Skander", "ar": "إسكندر" },
+    { "fr": "Wassim", "ar": "وسيم" }, { "fr": "Firas", "ar": "فراس" },
+    { "fr": "Hamza", "ar": "حمزة" }, { "fr": "Bilel", "ar": "بلال" },
+    { "fr": "Oussama", "ar": "أسامة" }, { "fr": "Ghassen", "ar": "غسان" },
+    { "fr": "Zied", "ar": "زياد" }, { "fr": "Houssem", "ar": "حسام" },
+    { "fr": "Khalil", "ar": "خليل" }, { "fr": "Rami", "ar": "رامي" },
+    { "fr": "Seifeddine", "ar": "سيف الدين" }, { "fr": "Tarek", "ar": "طارق" },
+    { "fr": "Anis", "ar": "أنيس" }, { "fr": "Nizar", "ar": "نزار" },
+    { "fr": "Walid", "ar": "وليد" }, { "fr": "Malek", "ar": "مالك" }
+  ],
+  "firstNamesF": [
+    { "fr": "Mariem", "ar": "مريم" }, { "fr": "Ines", "ar": "إيناس" },
+    { "fr": "Salma", "ar": "سلمى" }, { "fr": "Yasmine", "ar": "ياسمين" },
+    { "fr": "Ameni", "ar": "أماني" }, { "fr": "Nour", "ar": "نور" },
+    { "fr": "Sarra", "ar": "سارة" }, { "fr": "Chaima", "ar": "شيماء" },
+    { "fr": "Cyrine", "ar": "سيرين" }, { "fr": "Eya", "ar": "آية" },
+    { "fr": "Ons", "ar": "أنس" }, { "fr": "Rania", "ar": "رانيا" },
+    { "fr": "Mouna", "ar": "منى" }, { "fr": "Khaoula", "ar": "خولة" },
+    { "fr": "Marwa", "ar": "مروى" }, { "fr": "Siwar", "ar": "سوار" },
+    { "fr": "Faten", "ar": "فاتن" }, { "fr": "Hela", "ar": "هالة" },
+    { "fr": "Molka", "ar": "ملكة" }, { "fr": "Takwa", "ar": "تقوى" }
+  ],
+  "lastNames": [
+    { "fr": "Ben Ali", "ar": "بن علي" }, { "fr": "Trabelsi", "ar": "الطرابلسي" },
+    { "fr": "Gharbi", "ar": "الغربي" }, { "fr": "Mansouri", "ar": "المنصوري" },
+    { "fr": "Jaziri", "ar": "الجزيري" }, { "fr": "Ben Salah", "ar": "بن صالح" },
+    { "fr": "Khelifi", "ar": "الخليفي" }, { "fr": "Masmoudi", "ar": "المصمودي" },
+    { "fr": "Ayari", "ar": "العياري" }, { "fr": "Bouazizi", "ar": "البوعزيزي" },
+    { "fr": "Hammami", "ar": "الحمامي" }, { "fr": "Ben Youssef", "ar": "بن يوسف" },
+    { "fr": "Mejri", "ar": "الماجري" }, { "fr": "Cherni", "ar": "الشرني" },
+    { "fr": "Sassi", "ar": "الساسي" }, { "fr": "Zouari", "ar": "الزواري" },
+    { "fr": "Ben Amor", "ar": "بن عمر" }, { "fr": "Dridi", "ar": "الدريدي" },
+    { "fr": "Rebai", "ar": "الرباعي" }, { "fr": "Jebali", "ar": "الجبالي" }
+  ],
+  "cities": ["Tunis", "Ariana", "Sfax", "Sousse", "Bizerte", "Nabeul", "Monastir", "Gabes", "Kairouan", "Mahdia"],
+  "rejectionReasons": [
+    "Scan flou — veuillez fournir une copie lisible",
+    "Document expiré — renouvellement requis",
+    "Tampon ou signature manquant sur l'attestation"
+  ]
+}

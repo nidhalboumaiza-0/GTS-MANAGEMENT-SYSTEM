@@ -180,6 +180,7 @@
   --comp-container-max: 80rem;
   --comp-dialog-sm-width: 26rem;
   --comp-dialog-md-width: 32rem;
+  --comp-dialog-max-height: 90dvh;
   --comp-toast-width: 24rem;
 
   /* Controls & Touch Targets */
@@ -307,6 +308,7 @@
   --spacing-toast: var(--comp-toast-width);
   --spacing-dialog-sm: var(--comp-dialog-sm-width);
   --spacing-dialog-md: var(--comp-dialog-md-width);
+  --spacing-dialog-max-h: var(--comp-dialog-max-height);
 
   --container-app: var(--comp-container-max);
 

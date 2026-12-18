@@ -32,8 +32,8 @@
       "employee": "Employé"
     },
     "login": {
-      "title": "Connexion",
-      "subtitle": "Connectez-vous avec votre compte professionnel GTS Management.",
+      "title": "Bienvenue",
+      "subtitle": "Connectez-vous pour retrouver les dossiers de vos étudiants.",
       "emailLabel": "Adresse e-mail",
       "emailPlaceholder": "nom@agence.tn",
       "passwordLabel": "Mot de passe",
@@ -52,11 +52,16 @@
       "ruleDifferent": "Doit être différent du mot de passe actuel ou temporaire.",
       "signInAgain": "Se reconnecter",
       "submit": "Enregistrer le mot de passe",
-      "submitting": "Enregistrement..."
+      "submitting": "Enregistrement...",
+      "signedInAs": "Connecté en tant que",
+      "ruleMatch": "Les deux mots de passe correspondent.",
+      "ruleMet": "respectée",
+      "ruleNotMet": "pas encore respectée"
     },
     "errors": {
       "invalidInput": "Veuillez vérifier les champs saisis.",
       "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "tooManyAttempts": "Trop de tentatives de connexion échouées. Veuillez patienter quelques minutes avant de réessayer.",
       "accountDisabled": "Ce compte est désactivé. Contactez la direction.",
       "invalidEmail": "Adresse e-mail invalide.",
       "passwordRequired": "Le mot de passe est requis.",
@@ -66,6 +71,32 @@
       "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
       "passwordUpdateFailed": "Erreur inattendue lors de la mise à jour du mot de passe. Veuillez réessayer."
+    },
+    "password": {
+      "show": "Afficher les caractères",
+      "hide": "Masquer les caractères"
+    },
+    "shell": {
+      "tagline": "Agence d'études à l'étranger",
+      "headline": "Chaque dossier étudiant, suivi de bout en bout.",
+      "description": "Documents, candidatures, frais, visas et bourses : toute l'agence réunie au même endroit.",
+      "features": {
+        "files": {
+          "title": "Dossiers toujours complets",
+          "text": "Checklists par pays et par niveau, pièces manquantes visibles d'un coup d'œil."
+        },
+        "universities": {
+          "title": "411 universités, 7 pays",
+          "text": "Explorez, comparez et suivez chaque candidature."
+        },
+        "trace": {
+          "title": "Tout est tracé",
+          "text": "Chaque action est enregistrée avec son auteur."
+        }
+      },
+      "destinations": "Nos destinations",
+      "restricted": "Accès réservé au personnel de l'agence",
+      "copyright": "© {year} GTS Management"
     }
   },
   "forbidden": {
@@ -96,7 +127,12 @@
     "loading": "Chargement...",
     "remove": "Retirer",
     "selectedCount": "{count} sélectionné(s)",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "errorBoundary": {
+      "title": "Impossible de charger cette page",
+      "description": "Une erreur est survenue lors du chargement. Veuillez réessayer.",
+      "retry": "Réessayer"
+    }
   },
   "statuses": {
     "document": {
@@ -145,6 +181,15 @@
     },
     "chart": {
       "empty": "Aucune donnée statistique disponible."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "range": "{from}–{to} sur {total}",
+      "pageOf": "Page {page} sur {totalPages}",
+      "compact": "{page} / {totalPages}",
+      "goTo": "Page {page}"
     }
   },
   "shell": {

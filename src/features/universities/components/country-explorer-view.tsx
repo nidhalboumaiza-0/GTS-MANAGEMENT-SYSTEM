@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Building2, ChevronLeft, ChevronRight, GitCompare, Plus } from "lucide-react";
+import { ArrowLeft, Building2, GitCompare, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { CountryExplorerResult, UniversityListFilters, UniversityListItem } from "../types";
@@ -59,34 +60,6 @@ function CompareStickyBar({
         </Button>
       </div>
     </div>
-  );
-}
-
-function ExplorerPagination({
-  page,
-  totalPages,
-  onPageChange,
-}: {
-  page: number;
-  totalPages: number;
-  onPageChange: (nextPage: number) => void;
-}) {
-  const t = useTranslations("students.list");
-  if (totalPages <= 1) return null;
-  return (
-    <nav aria-label={t("paginationLabel")} className="flex items-center justify-between border-t border-border pt-4">
-      <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-        <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-        <span>{t("previous")}</span>
-      </Button>
-      <span className="text-sm tabular-nums text-muted-foreground">
-        {t("pageIndicator", { page, totalPages })}
-      </span>
-      <Button type="button" variant="outline" size="sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
-        <span>{t("next")}</span>
-        <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-      </Button>
-    </nav>
   );
 }
 
@@ -231,7 +204,7 @@ export function CountryExplorerView({
       <CountryFiltersBar filters={filters} levels={data.levels} fields={data.fields} cityRegionOptions={data.cityRegionOptions} onPatchFilters={applyFilters} onResetFilters={() => router.push(basePath)} />
       <CompareStickyBar selectedIds={compareIds} onClear={() => setCompareIds([])} />
       <CountryResultsBody data={data} filters={filters} columns={columns} compareIds={compareIds} onToggleCompare={toggleCompare} />
-      <ExplorerPagination page={data.page} totalPages={data.totalPages} onPageChange={(nextPage) => applyFilters({ page: nextPage })} />
+      <Pagination page={data.page} totalPages={data.totalPages} totalItems={data.totalCount} pageSize={data.pageSize} onPageChange={(nextPage) => applyFilters({ page: nextPage })} />
     </div>
   );
 }

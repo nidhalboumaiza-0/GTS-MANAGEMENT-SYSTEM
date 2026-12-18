@@ -7,6 +7,7 @@ import { StaffDetailView } from "@/features/staff";
 import { getStaffDetail } from "@/features/staff/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireAdmin } from "@/lib/auth";
+import { parsePageParam } from "@/lib/pagination";
 
 export async function generateMetadata({
   params,
@@ -37,6 +38,7 @@ export default async function StaffDetailPage({
     studentId?: string;
     from?: string;
     to?: string;
+    page?: string;
   }>;
 }) {
   const { locale, id } = await params;
@@ -66,6 +68,7 @@ export default async function StaffDetailPage({
     studentId: activityFilters.studentId,
     fromDate: activityFilters.fromDate,
     toDate: activityFilters.toDate,
+    page: parsePageParam(sp.page),
   });
 
   return (

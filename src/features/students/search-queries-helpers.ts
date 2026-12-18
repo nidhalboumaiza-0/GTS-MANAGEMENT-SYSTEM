@@ -23,6 +23,8 @@ export interface RpcStudentSearchRow {
   status: StudentFileStatus;
   passport_expiry: string | null;
   masked_passport: string | null;
+  doc_required_count?: number;
+  doc_validated_count?: number;
 }
 
 export interface RpcStudentSearchPayload {
@@ -53,14 +55,23 @@ export function buildYearOptions(monthCounts: StudentMonthCount[], selectedYear?
   return [...years].sort((a, b) => b - a);
 }
 
-export async function fetchStudentsSearchBundle(supabase: StaffSession["supabase"]) {
+export async function fetchStudentsSearchBundle(
+  supabase: StaffSession["supabase"],
+  includeFilterCatalog = true,
+) {
   return Promise.all([
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar, sort_order, is_active").order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     supabase.from("levels").select("id, code, name_fr, name_en, name_ar, sort_order, is_active").order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
-    supabase.from("study_fields").select("id, code, name_fr, name_en, name_ar, sort_order, is_active").order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
+    includeFilterCatalog
+      ? supabase.from("study_fields").select("id, code, name_fr, name_en, name_ar, sort_order, is_active").order("sort_order", { ascending: true }).order("name_en", { ascending: true })
+      : Promise.resolve({ data: [] as Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string; sort_order: number; is_active: boolean }> }),
     supabase.from("profiles").select("id, full_name, is_active").order("full_name", { ascending: true }),
-    supabase.from("universities").select("id, name").order("name", { ascending: true }),
-    supabase.from("scholarships").select("id, name").order("name", { ascending: true }),
+    includeFilterCatalog
+      ? supabase.from("universities").select("id, name").order("name", { ascending: true })
+      : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
+    includeFilterCatalog
+      ? supabase.from("scholarships").select("id, name").order("name", { ascending: true })
+      : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
   ]);
 }
 
@@ -120,18 +131,6 @@ export async function runStudentsSearchRpc(
   };
 }
 
-export function buildDocProgressMap(rows: Array<{ student_id: string; is_required: boolean; status: string }>) {
-  const map = new Map<string, { required: number; validated: number }>();
-  for (const row of rows) {
-    if (!row.is_required) continue;
-    const entry = map.get(row.student_id) ?? { required: 0, validated: 0 };
-    entry.required += 1;
-    if (row.status === "validated") entry.validated += 1;
-    map.set(row.student_id, entry);
-  }
-  return map;
-}
-
 export function buildLookupMaps(
   countries: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
   levels: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
@@ -150,13 +149,11 @@ export type ListMaps = ReturnType<typeof buildLookupMaps>;
 
 export function mapStudentSearchRow(
   r: RpcStudentSearchRow,
-  progressMap: Map<string, { required: number; validated: number }>,
   maps: ListMaps,
   meta: { warningMonths: number; today: string; userId: string; isAdmin: boolean },
 ): StudentListItem {
   const country = maps.countryById.get(r.country_id);
   const level = maps.levelById.get(r.level_id);
-  const progress = progressMap.get(r.id);
   return {
     id: r.id,
     firstName: r.first_name,
@@ -171,8 +168,8 @@ export function mapStudentSearchRow(
     assignedToName: maps.profileById.get(r.assigned_to) ?? "",
     registeredOn: r.registered_on,
     status: r.status,
-    validatedCount: progress ? progress.validated : 0,
-    requiredCount: progress ? progress.required : 0,
+    validatedCount: r.doc_validated_count ?? 0,
+    requiredCount: r.doc_required_count ?? 0,
     passportExpiry: r.passport_expiry,
     passportExpiryState: getPassportExpiryState(r.passport_expiry, meta.warningMonths, meta.today),
     maskedPassport: r.masked_passport,
@@ -189,14 +186,4 @@ export function resolveActiveCountry(
   if (!code) return null;
   const matched = countries.find((c) => c.code.toLowerCase() === code);
   return matched ? { id: matched.id, code: matched.code, name: matched[col] } : null;
-}
-
-export async function fetchApplicationDocsForPage(supabase: StaffSession["supabase"], ids: string[]) {
-  if (!ids.length) return [];
-  const { data } = await supabase
-    .from("student_documents")
-    .select("student_id, is_required, status, student_files!inner(kind)")
-    .in("student_id", ids)
-    .eq("student_files.kind", "application");
-  return data ?? [];
 }

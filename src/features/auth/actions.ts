@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
@@ -10,6 +10,11 @@ import {
   classifyPasswordUpdateError,
   type PasswordChangeErrorKey,
 } from "./password-errors";
+import {
+  clearLoginRateLimit,
+  isLoginRateLimited,
+  recordFailedLoginAttempt,
+} from "./rate-limit";
 import {
   changePasswordSchema,
   localeSchema,
@@ -25,7 +30,21 @@ export interface AuthActionResult {
     | "invalidInput"
     | "invalidCredentials"
     | "accountDisabled"
+    | "tooManyAttempts"
     | PasswordChangeErrorKey;
+}
+
+async function resolveClientIp(): Promise<string> {
+  const h = await headers();
+  const forwarded = h.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+  return h.get("x-real-ip")?.trim() || "unknown";
+}
+
+function isSupabaseRateLimitError(err: { status?: number; code?: string; message?: string }): boolean {
+  const code = (err.code ?? "").toLowerCase();
+  const msg = (err.message ?? "").toLowerCase();
+  return err.status === 429 || code.includes("rate_limit") || msg.includes("rate limit");
 }
 
 export async function loginAction(
@@ -37,6 +56,11 @@ export async function loginAction(
   }
 
   const { email, password, locale } = parsed.data;
+  const ip = await resolveClientIp();
+  if (isLoginRateLimited(ip, email)) {
+    return { errorKey: "tooManyAttempts" };
+  }
+
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -45,8 +69,13 @@ export async function loginAction(
   });
 
   if (error || !data.user) {
+    if (error && isSupabaseRateLimitError(error)) {
+      return { errorKey: "tooManyAttempts" };
+    }
+    recordFailedLoginAttempt(ip, email);
     return { errorKey: "invalidCredentials" };
   }
+  clearLoginRateLimit(ip, email);
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")

@@ -1,18 +1,8 @@
 import type { Metadata } from "next";
-import { Info } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { IllustrationSlot } from "@/components/ui/illustration-slot";
-import { ChangePasswordForm, LogoutButton } from "@/features/auth";
+import { AuthShell, ChangePasswordForm, LogoutButton } from "@/features/auth";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 
@@ -47,35 +37,26 @@ export default async function ChangePasswordPage({
   });
 
   const t = await getTranslations("auth.changePassword");
+  const notice = session.profile.must_change_password ? (
+    <div className="flex items-start gap-3 rounded-card border border-warning-border bg-warning-bg p-4 text-start text-sm text-warning-fg">
+      <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <span className="font-medium">{t("firstLoginNotice")}</span>
+    </div>
+  ) : null;
+
+  const footer = (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0 text-start">
+        <p className="text-xs text-muted-foreground">{t("signedInAs")}</p>
+        <p className="truncate text-sm font-medium text-foreground">{session.profile.full_name}</p>
+      </div>
+      <LogoutButton variant="ghost" size="sm" />
+    </div>
+  );
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center gap-6 bg-background p-4 sm:p-6">
-      <div className="flex w-full max-w-md justify-end">
-        <LanguageSwitcher />
-      </div>
-
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <IllustrationSlot name="change-password" />
-          <CardTitle className="text-xl">{t("title")}</CardTitle>
-          <CardDescription>{t("subtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {session.profile.must_change_password ? (
-            <div className="flex items-start gap-2 rounded-control border border-warning-border bg-warning-bg p-3 text-start text-sm font-medium text-warning-fg">
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{t("firstLoginNotice")}</span>
-            </div>
-          ) : null}
-          <ChangePasswordForm />
-        </CardContent>
-        <CardFooter className="justify-between">
-          <span className="truncate text-xs text-muted-foreground">
-            {session.profile.full_name}
-          </span>
-          <LogoutButton variant="ghost" size="sm" />
-        </CardFooter>
-      </Card>
-    </main>
+    <AuthShell title={t("title")} subtitle={t("subtitle")} notice={notice} footer={footer}>
+      <ChangePasswordForm />
+    </AuthShell>
   );
 }

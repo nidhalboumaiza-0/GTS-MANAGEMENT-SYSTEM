@@ -1,18 +1,32 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, MinusCircle, XCircle } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
 import { useToast } from "@/components/ui/toast";
+import { useClientPagination } from "@/components/ui/use-pagination";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { handleUniversityReportAction } from "../admin-actions";
 import type { UniversityReportItem } from "../types";
+
+function ReportStatusBadge({ status }: { status: UniversityReportItem["status"] }) {
+  const t = useTranslations("universities.reports");
+  const tone = status === "fixed" ? "success" : status === "dismissed" ? "neutral" : "warning";
+  const StatusIcon = status === "fixed" ? CheckCircle2 : status === "dismissed" ? MinusCircle : AlertTriangle;
+  return (
+    <Badge tone={tone}>
+      <StatusIcon className="size-3.5" aria-hidden="true" />
+      <span>{t(`statuses.${status}`)}</span>
+    </Badge>
+  );
+}
 
 function ReportRowCard({
   report,
@@ -25,7 +39,6 @@ function ReportRowCard({
 }) {
   const t = useTranslations("universities.reports");
   const format = useFormatter();
-  const tone = report.status === "fixed" ? "success" : report.status === "dismissed" ? "neutral" : "warning";
 
   return (
     <li>
@@ -37,7 +50,7 @@ function ReportRowCard({
                 {report.universityName}
               </Link>
               <CountryLabel code={report.countryCode} name={report.countryName} size="sm" />
-              <Badge tone={tone}>{t(`statuses.${report.status}`)}</Badge>
+              <ReportStatusBadge status={report.status} />
             </div>
             <p className="text-sm text-foreground">{report.message}</p>
             <p className="text-xs text-muted-foreground">
@@ -62,6 +75,28 @@ function ReportRowCard({
         </CardContent>
       </Card>
     </li>
+  );
+}
+
+function ReportsList({
+  reports,
+  busyId,
+  onHandle,
+}: {
+  reports: UniversityReportItem[];
+  busyId: string | null;
+  onHandle: React.ComponentProps<typeof ReportRowCard>["onHandle"];
+}) {
+  const { pageItems, pagination } = useClientPagination(reports, 15);
+  return (
+    <div className="space-y-4">
+      <ul className="space-y-3">
+        {pageItems.map((report) => (
+          <ReportRowCard key={report.id} report={report} busy={busyId === report.id} onHandle={onHandle} />
+        ))}
+      </ul>
+      <Pagination {...pagination} />
+    </div>
   );
 }
 
@@ -102,16 +137,7 @@ export function AdminReportsView({ reports }: { reports: UniversityReportItem[] 
           description={tr("emptyDescription")}
         />
       ) : (
-        <ul className="space-y-3">
-          {reports.map((report) => (
-            <ReportRowCard
-              key={report.id}
-              report={report}
-              busy={busyId === report.id}
-              onHandle={(id, st) => void handleStatus(id, st)}
-            />
-          ))}
-        </ul>
+        <ReportsList reports={reports} busyId={busyId} onHandle={(id, st) => void handleStatus(id, st)} />
       )}
     </div>
   );

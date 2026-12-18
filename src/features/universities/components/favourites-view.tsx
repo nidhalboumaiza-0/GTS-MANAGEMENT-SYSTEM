@@ -5,6 +5,8 @@ import { ArrowLeft, GitCompare, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/components/ui/use-pagination";
 import { Link } from "@/i18n/navigation";
 import type { UniversityListItem } from "../types";
 import { UniversityCardItem } from "./university-badges";
@@ -38,6 +40,7 @@ function FavouritesHeader({ compareIds }: { compareIds: string[] }) {
 export function FavouritesView({ items }: { items: UniversityListItem[] }) {
   const t = useTranslations("universities");
   const [compareIds, setCompareIds] = React.useState<string[]>([]);
+  const { pageItems, pagination } = useClientPagination(items, 12);
 
   function toggleCompare(id: string) {
     setCompareIds((prev) =>
@@ -51,10 +54,13 @@ export function FavouritesView({ items }: { items: UniversityListItem[] }) {
       {items.length === 0 ? (
         <EmptyState icon={<Star className="size-5" aria-hidden="true" />} title={t("favourites.emptyTitle")} description={t("favourites.emptyDescription")} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <UniversityCardItem key={item.id} item={item} showCountry compareSelected={compareIds.includes(item.id)} onToggleCompare={toggleCompare} />
-          ))}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {pageItems.map((item) => (
+              <UniversityCardItem key={item.id} item={item} showCountry compareSelected={compareIds.includes(item.id)} onToggleCompare={toggleCompare} />
+            ))}
+          </div>
+          <Pagination {...pagination} />
         </div>
       )}
     </div>

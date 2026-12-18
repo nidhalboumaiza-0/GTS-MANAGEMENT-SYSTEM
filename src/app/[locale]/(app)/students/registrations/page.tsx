@@ -48,7 +48,7 @@ export default async function RegistrationsPage({
     month,
     owedOnly: false,
     page,
-  }, 100);
+  }, 100, false);
 
   return <RegistrationsMonthView data={data} year={year} month={month} />;
 }

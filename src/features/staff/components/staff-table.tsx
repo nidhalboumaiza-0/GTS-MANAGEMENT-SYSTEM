@@ -217,7 +217,7 @@ export function StaffTable({ members, currentUserId }: { members: StaffMember[];
         activeCount={filters.activeCount}
         disabledCount={members.length - filters.activeCount}
       />
-      <DataTable columns={columns} rows={filters.filtered} getRowKey={(row) => row.id} caption={t("title")} emptyTitle={t("empty.title")} emptyDescription={t("empty.description")} />
+      <DataTable columns={columns} rows={filters.filtered} getRowKey={(row) => row.id} pageSize={20} caption={t("title")} emptyTitle={t("empty.title")} emptyDescription={t("empty.description")} />
       <StaffTableDialogs
         currentUserId={currentUserId}
         activeCandidates={ctrl.activeCandidates}

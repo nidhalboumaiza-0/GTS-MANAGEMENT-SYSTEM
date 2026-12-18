@@ -7,9 +7,25 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { useClientPagination } from "@/components/ui/use-pagination";
 import { Link } from "@/i18n/navigation";
 import type { SpecialtyCountryGroup, SpecialtySummaryItem } from "../types";
 import { UniversityCardItem } from "./university-badges";
+
+function GroupUniversities({ universities }: { universities: SpecialtyCountryGroup["universities"] }) {
+  const { pageItems, pagination } = useClientPagination(universities, 9);
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {pageItems.map((u) => (
+          <UniversityCardItem key={u.id} item={u} />
+        ))}
+      </div>
+      <Pagination {...pagination} />
+    </div>
+  );
+}
 
 export function SpecialtyIndexView({ fields }: { fields: SpecialtySummaryItem[] }) {
   const t = useTranslations("universities");
@@ -80,11 +96,7 @@ export function SpecialtyDetailView({
                 <CountryLabel code={group.countryCode} name={group.countryName} size="sm" />
                 <Badge tone="neutral">{group.universities.length}</Badge>
               </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {group.universities.map((u) => (
-                  <UniversityCardItem key={u.id} item={u} />
-                ))}
-              </div>
+              <GroupUniversities universities={group.universities} />
             </section>
           ))}
         </div>

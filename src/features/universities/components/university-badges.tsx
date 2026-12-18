@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2, CheckSquare, ExternalLink, GraduationCap, Landmark, MapPin, Square, Star } from "lucide-react";
+import { Building2, CheckSquare, ExternalLink, GraduationCap, Landmark, MapPin, MinusCircle, Square, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -153,8 +153,8 @@ export function UniversityCardItem({
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <UniversityKindBadge kind={item.kind} />
-                {!item.isActive ? <Badge tone="warning">{t("statuses.inactive")}</Badge> : null}
-                {item.offersDoctorate ? <Badge tone="success">{t("badges.doctorate")}</Badge> : null}
+                {!item.isActive ? <Badge tone="warning"><MinusCircle className="size-3.5" aria-hidden="true" /><span>{t("statuses.inactive")}</span></Badge> : null}
+                {item.offersDoctorate ? <Badge tone="success"><GraduationCap className="size-3.5" aria-hidden="true" /><span>{t("badges.doctorate")}</span></Badge> : null}
               </div>
               <Link href={`/universities/${item.id}`} className="block text-base font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline">
                 {item.name}

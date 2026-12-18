@@ -104,7 +104,7 @@ export function CountriesConfigView({ countries }: { countries: ConfigCountry[] 
           <span>{t("countries.addButton")}</span>
         </Button>
       </div>
-      <DataTable columns={columns} rows={countries} getRowKey={(r) => r.id} caption={t("tabs.countries")} emptyTitle={t("countries.emptyTitle")} emptyDescription={t("countries.emptyDescription")} />
+      <DataTable columns={columns} rows={countries} getRowKey={(r) => r.id} pageSize={20} caption={t("tabs.countries")} emptyTitle={t("countries.emptyTitle")} emptyDescription={t("countries.emptyDescription")} />
       <AddCountryDialog open={c.addOpen} existingCodes={countries.map((row) => row.code)} defaultSortOrder={nextSortOrder} onOpenChange={c.setAddOpen} />
       <EditCountryDialog country={c.editing} onClose={() => c.setEditing(null)} />
       <ConfirmDialog

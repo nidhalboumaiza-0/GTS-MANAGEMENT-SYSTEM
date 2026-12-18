@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
+import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -90,20 +91,6 @@ function RegistrationsPickerBar({ year, month, years, totalCount }: { year: numb
   );
 }
 
-function RegistrationsPagination({ year, month, page, totalPages }: { year: number; month: number; page: number; totalPages: number }) {
-  const t = useTranslations("students");
-  if (totalPages <= 1) return null;
-  return (
-    <nav aria-label={t("list.paginationLabel")} className="flex items-center justify-between gap-3">
-      <span className="text-xs text-muted-foreground tabular-nums">{t("list.pageIndicator", { page, totalPages })}</span>
-      <div className="flex items-center gap-2">
-        {page > 1 ? <Button asChild variant="outline" size="sm"><Link href={buildRegHref(year, month, page - 1)}>{t("list.previous")}</Link></Button> : null}
-        {page < totalPages ? <Button asChild variant="outline" size="sm"><Link href={buildRegHref(year, month, page + 1)}>{t("list.next")}</Link></Button> : null}
-      </div>
-    </nav>
-  );
-}
-
 export function RegistrationsMonthView({ data, year, month }: { data: StudentListResult; year: number; month: number }) {
   const t = useTranslations("students");
   const router = useRouter();
@@ -131,7 +118,7 @@ export function RegistrationsMonthView({ data, year, month }: { data: StudentLis
       ) : (
         <DataTable columns={columns} rows={data.items} getRowKey={(r) => r.id} onRowClick={(r) => { saveScroll(); router.push(`/students/${r.id}`); }} caption={t("registrations.title")} />
       )}
-      <RegistrationsPagination year={year} month={month} page={data.page} totalPages={data.totalPages} />
+      <Pagination page={data.page} totalPages={data.totalPages} totalItems={data.totalCount} pageSize={data.pageSize} getHref={(page) => buildRegHref(year, month, page)} />
     </div>
   );
 }

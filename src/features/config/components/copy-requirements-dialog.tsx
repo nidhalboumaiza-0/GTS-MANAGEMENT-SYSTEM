@@ -182,7 +182,7 @@ export function CopyRequirementsDialog({
   const t = useTranslations("config");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-dialog-max-h overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("copy.title")}</DialogTitle>
           <DialogDescription>{t("copy.description")}</DialogDescription>

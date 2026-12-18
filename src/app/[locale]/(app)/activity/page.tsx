@@ -5,6 +5,7 @@ import { ActivityHistoryPanel } from "@/features/activity";
 import { getActivityHistory } from "@/features/activity/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireAdmin } from "@/lib/auth";
+import { parsePageParam } from "@/lib/pagination";
 
 export async function generateMetadata({
   params,
@@ -30,6 +31,7 @@ export default async function ActivityLogPage({
     studentId?: string;
     from?: string;
     to?: string;
+    page?: string;
   }>;
 }) {
   const { locale } = await params;
@@ -48,7 +50,8 @@ export default async function ActivityLogPage({
     toDate: typeof sp.to === "string" ? sp.to : "",
   };
 
-  const data = await getActivityHistory(activeLocale, currentFilters);
+  const page = parsePageParam(sp.page);
+  const data = await getActivityHistory(activeLocale, { ...currentFilters, page });
   const t = await getTranslations({ locale: activeLocale, namespace: "activity" });
 
   return (

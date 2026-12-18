@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus } from "lucide-react";
+import { CheckCircle2, MinusCircle, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -102,7 +102,16 @@ function useStudyFieldColumns(
     { key: "code", header: t("codeLabel"), cell: (f) => <code className="text-xs">{f.code}</code> },
     { key: "names", header: t("translationsLabel"), cell: (f) => <span className="text-sm">{f.nameFr} · {f.nameEn} · {f.nameAr}</span> },
     { key: "aliases", header: t("aliasesLabel"), cell: (f) => <Badge tone="neutral">{f.aliasCount}</Badge> },
-    { key: "status", header: t("statusLabel"), cell: (f) => <Badge tone={f.isActive ? "success" : "neutral"}>{t(f.isActive ? "active" : "inactive")}</Badge> },
+    {
+      key: "status",
+      header: t("statusLabel"),
+      cell: (f) => (
+        <Badge tone={f.isActive ? "success" : "neutral"}>
+          {f.isActive ? <CheckCircle2 className="size-3.5" aria-hidden="true" /> : <MinusCircle className="size-3.5" aria-hidden="true" />}
+          <span>{t(f.isActive ? "active" : "inactive")}</span>
+        </Badge>
+      ),
+    },
     {
       key: "actions",
       header: t("actionsLabel"),
@@ -150,7 +159,7 @@ export function AdminStudyFieldsView({ fields }: { fields: StudyFieldAdminItem[]
       </div>
       <Card>
         <CardContent className="pt-6">
-          <DataTable rows={fields} columns={columns} getRowKey={(f) => f.id} emptyTitle={t("emptyTitle")} />
+          <DataTable rows={fields} columns={columns} getRowKey={(f) => f.id} pageSize={20} emptyTitle={t("emptyTitle")} />
         </CardContent>
       </Card>
       {dialogOpen ? <StudyFieldDialog key={editing?.id ?? "new"} open={dialogOpen} editing={editing} onOpenChange={setDialogOpen} /> : null}

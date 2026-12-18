@@ -11,6 +11,7 @@ import { getStudentDetail } from "@/features/students/queries";
 import { getStudentFilesBundle } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
+import { parsePageParam } from "@/lib/pagination";
 
 export async function generateMetadata({
   params,
@@ -40,6 +41,7 @@ function parsePageParams(sp: Record<string, string | string[] | undefined>, isAd
     action: typeof sp.action === "string" ? sp.action : "all",
     fromDate: typeof sp.from === "string" ? sp.from : "",
     toDate: typeof sp.to === "string" ? sp.to : "",
+    page: parsePageParam(sp.page),
   };
   return { initialTab, initialNewAppUniversityId, activityFilters };
 }
@@ -66,7 +68,7 @@ export default async function StudentDetailPage({
     getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
     getStudentCredentialSummary(activeLocale, detail.id),
-    detail.isAdmin ? getActivityHistory(activeLocale, { ...activityFilters, limit: 50 }) : Promise.resolve(null),
+    detail.isAdmin ? getActivityHistory(activeLocale, activityFilters) : Promise.resolve(null),
   ]);
 
   return (

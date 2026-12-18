@@ -11,12 +11,19 @@ import type {
 } from "./types";
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+export const ACTIVITY_PAGE_SIZE = 25;
+
+function pageWindow(filters: ActivityHistoryFilters) {
+  const limit = Math.min(Math.max(filters.limit ?? ACTIVITY_PAGE_SIZE, 1), 2000);
+  const page = Math.max(1, Math.floor(filters.page ?? 1));
+  return { limit, page, from: (page - 1) * limit, to: page * limit - 1 };
+}
 
 function buildFilteredLogQuery(
   supabase: StaffSession["supabase"],
   filters: ActivityHistoryFilters,
 ) {
-  const limit = Math.min(Math.max(filters.limit ?? 50, 1), 2000);
+  const { from, to } = pageWindow(filters);
   let query = supabase
     .from("activity_log")
     .select(
@@ -24,7 +31,7 @@ function buildFilteredLogQuery(
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .range(from, to);
 
   if (filters.actorId && filters.actorId !== "all") query = query.eq("actor_id", filters.actorId);
   if (filters.action && filters.action !== "all") {
@@ -171,5 +178,8 @@ export async function getActivityHistory(
   const items = mapLogItems(logsRes.data ?? [], lookups.staffNames, existingStudents);
   const meta = collectMeta(metaRes.data ?? [], existingStudents);
   const staffOptions = buildStaffOptions(profiles);
-  return { items, totalCount: logsRes.count ?? items.length, lookups, staffOptions, ...meta };
+  const { limit, page } = pageWindow(filters);
+  const totalCount = logsRes.count ?? items.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+  return { items, totalCount, page, pageSize: limit, totalPages, lookups, staffOptions, ...meta };
 }

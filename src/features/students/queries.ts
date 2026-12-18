@@ -6,10 +6,8 @@ import type { Database } from "@/lib/supabase/database.types";
 import { getPassportExpiryState, getTodayInTunis } from "./passport-expiry";
 import type { StudentsFilterState } from "./search-filters";
 import {
-  buildDocProgressMap,
   buildLookupMaps,
   buildStudentsFilterOptions,
-  fetchApplicationDocsForPage,
   fetchStudentsSearchBundle,
   mapStudentSearchRow,
   resolveActiveCountry,
@@ -97,23 +95,31 @@ export async function getStudentsList(
   locale: AppLocale,
   filters: StudentsFilterState,
   customPageSize?: number,
+  includeFilterCatalog = true,
 ): Promise<StudentListResult> {
   const session = await requireUser({ locale });
   const isAdmin = session.profile.role === "admin";
   const page = Math.max(1, filters.page);
   const pageSize = Math.min(Math.max(customPageSize ?? PAGE_SIZE, 1), 100);
   const col = localeNameCol(locale);
+  const needsLookupBeforeSearch = Boolean(filters.countryCode || filters.levelCode);
 
-  const [bundle, warningMonths] = await Promise.all([fetchStudentsSearchBundle(session.supabase), fetchPassportWarningMonths(session.supabase)]);
+  const [bundle, warningMonths, preloadedPayload] = await Promise.all([
+    fetchStudentsSearchBundle(session.supabase, includeFilterCatalog),
+    fetchPassportWarningMonths(session.supabase),
+    needsLookupBeforeSearch
+      ? Promise.resolve(null)
+      : runStudentsSearchRpc(session.supabase, { filters: { ...filters, page }, pageSize }),
+  ]);
   const [countriesRes, levelsRes, , profilesRes] = bundle;
   const countries = countriesRes.data ?? [];
   const levels = levelsRes.data ?? [];
   const { activeCountry, countryId, levelId } = resolveFilterIds(filters, countries, levels, col);
-  const payload = await runStudentsSearchRpc(session.supabase, { filters: { ...filters, page }, countryId, levelId, pageSize });
-  const docs = await fetchApplicationDocsForPage(session.supabase, payload.items.map((r) => r.id));
-  const progressMap = buildDocProgressMap(docs);
+  const payload =
+    preloadedPayload ??
+    (await runStudentsSearchRpc(session.supabase, { filters: { ...filters, page }, countryId, levelId, pageSize }));
   const maps = buildLookupMaps(countries, levels, profilesRes.data ?? [], col);
-  const items = payload.items.map((r) => mapStudentSearchRow(r, progressMap, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }));
+  const items = payload.items.map((r) => mapStudentSearchRow(r, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }));
 
   return {
     items, totalCount: payload.total_count, monthCounts: payload.month_counts, page, pageSize,

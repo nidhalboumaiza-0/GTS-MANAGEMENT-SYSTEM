@@ -32,8 +32,8 @@
       "employee": "Employee"
     },
     "login": {
-      "title": "Sign in",
-      "subtitle": "Sign in with your GTS Management staff account.",
+      "title": "Welcome back",
+      "subtitle": "Sign in to get back to your students' files.",
       "emailLabel": "Email address",
       "emailPlaceholder": "name@agency.tn",
       "passwordLabel": "Password",
@@ -52,11 +52,16 @@
       "ruleDifferent": "Must be different from your current or temporary password.",
       "signInAgain": "Sign in again",
       "submit": "Save password",
-      "submitting": "Saving..."
+      "submitting": "Saving...",
+      "signedInAs": "Signed in as",
+      "ruleMatch": "Both passwords match.",
+      "ruleMet": "met",
+      "ruleNotMet": "not met yet"
     },
     "errors": {
       "invalidInput": "Please check the entered fields.",
       "invalidCredentials": "Incorrect email or password.",
+      "tooManyAttempts": "Too many failed sign-in attempts. Please wait a few minutes and try again.",
       "accountDisabled": "This account is disabled. Contact the director.",
       "invalidEmail": "Invalid email address.",
       "passwordRequired": "Password is required.",
@@ -66,6 +71,32 @@
       "sessionExpired": "Your session has expired. Please sign in again.",
       "passwordMismatch": "Passwords do not match.",
       "passwordUpdateFailed": "Unexpected error while updating your password. Please try again."
+    },
+    "password": {
+      "show": "Show characters",
+      "hide": "Hide characters"
+    },
+    "shell": {
+      "tagline": "Study-abroad agency",
+      "headline": "Every student file, tracked from start to finish.",
+      "description": "Documents, applications, fees, visas and scholarships: the whole agency in one place.",
+      "features": {
+        "files": {
+          "title": "Files that stay complete",
+          "text": "Checklists per country and level, missing documents visible at a glance."
+        },
+        "universities": {
+          "title": "411 universities, 7 countries",
+          "text": "Explore, compare and follow every application."
+        },
+        "trace": {
+          "title": "Everything is traced",
+          "text": "Every action is recorded with its author."
+        }
+      },
+      "destinations": "Our destinations",
+      "restricted": "Access restricted to agency staff",
+      "copyright": "© {year} GTS Management"
     }
   },
   "forbidden": {
@@ -96,7 +127,12 @@
     "loading": "Loading...",
     "remove": "Remove",
     "selectedCount": "{count} selected",
-    "delete": "Delete"
+    "delete": "Delete",
+    "errorBoundary": {
+      "title": "Unable to load this page",
+      "description": "Something went wrong while loading this view. Try again.",
+      "retry": "Retry"
+    }
   },
   "statuses": {
     "document": {
@@ -145,6 +181,15 @@
     },
     "chart": {
       "empty": "No chart data available."
+    },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{from}–{to} of {total}",
+      "pageOf": "Page {page} of {totalPages}",
+      "compact": "{page} / {totalPages}",
+      "goTo": "Page {page}"
     }
   },
   "shell": {

@@ -110,7 +110,7 @@ export function CatalogConfigView({ kind, items }: { kind: CatalogKind; items: C
           <span>{t(`${kind}.addButton`)}</span>
         </Button>
       </div>
-      <DataTable columns={columns} rows={items} getRowKey={(r) => r.id} caption={t(`tabs.${kind}`)} emptyTitle={t(`${kind}.emptyTitle`)} emptyDescription={t(`${kind}.emptyDescription`)} />
+      <DataTable columns={columns} rows={items} getRowKey={(r) => r.id} pageSize={20} caption={t(`tabs.${kind}`)} emptyTitle={t(`${kind}.emptyTitle`)} emptyDescription={t(`${kind}.emptyDescription`)} />
       <CatalogItemDialog kind={kind} open={c.createOpen || c.editing !== null} editing={c.editing} defaultSortOrder={nextSortOrder} onClose={() => { c.setCreateOpen(false); c.setEditing(null); }} />
       <ConfirmDialog
         open={c.deactivating !== null}

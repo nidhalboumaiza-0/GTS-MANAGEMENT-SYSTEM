@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, LogIn } from "lucide-react";
+import { AlertCircle, Loader2, LogIn } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm, type UseFormRegister, type FieldErrors } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/input";
 import type { AppLocale } from "@/i18n/routing";
+import { PasswordInput } from "./password-input";
 import { loginAction } from "../actions";
 
 const loginFormSchema = z.object({
@@ -42,6 +43,7 @@ function LoginFields({
           id="login-email"
           type="email"
           autoComplete="email"
+          autoFocus
           dir="ltr"
           placeholder={t("emailPlaceholder")}
           hasError={Boolean(errors.email)}
@@ -56,9 +58,8 @@ function LoginFields({
         error={errors.password ? tErrors("passwordRequired") : undefined}
         required
       >
-        <Input
+        <PasswordInput
           id="login-password"
-          type="password"
           autoComplete="current-password"
           hasError={Boolean(errors.password)}
           disabled={isPending}
@@ -100,7 +101,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {serverError ? (
         <div
           role="alert"
@@ -113,8 +114,12 @@ export function LoginForm() {
 
       <LoginFields register={register} errors={errors} isPending={isPending} />
 
-      <Button type="submit" className="w-full" disabled={isPending}>
-        <LogIn className="size-4" aria-hidden="true" />
+      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+        {isPending ? (
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        ) : (
+          <LogIn className="size-4" aria-hidden="true" />
+        )}
         <span>{isPending ? t("submitting") : t("submit")}</span>
       </Button>
     </form>

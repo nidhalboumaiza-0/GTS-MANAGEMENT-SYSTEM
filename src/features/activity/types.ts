@@ -31,6 +31,7 @@ export interface ActivityHistoryFilters {
   fromDate?: string; // YYYY-MM-DD (Africa/Tunis)
   toDate?: string; // YYYY-MM-DD (Africa/Tunis)
   limit?: number;
+  page?: number;
 }
 
 export interface ActivityLookupMaps {
@@ -43,6 +44,9 @@ export interface ActivityLookupMaps {
 export interface ActivityHistoryResult {
   items: ActivityLogItem[];
   totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
   studentOptions: ActivityStudentOption[];
   staffOptions: ActivityStudentOption[];
   availableActions: string[];

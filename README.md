@@ -2,7 +2,7 @@
 
 **The internal platform of a Tunisian study-abroad agency.** It replaces paper files and scattered Excel sheets: every student, document, university application, fee, visa file and scholarship lives in one place, in French, English and Arabic.
 
-> Status: **Phase 1 (base app) is almost done**. Modules 0 to 11 are built, tested and reviewed; Module 12 (full testing) is next. Phase 2 (AI) and Phase 3 (production) follow.
+> Status: **Phase 1 (base app) is complete**. Modules 0 to 12 are built, security-reviewed and tested. Phase 2 (AI) and Phase 3 (production) follow.
 
 ---
 
@@ -194,6 +194,7 @@ Open [http://localhost:3000/fr](http://localhost:3000/fr) (`/en` for English, `/
 | `npm run test` | Vitest unit tests and live RLS tests (they create and delete their own test users) |
 | `npm run test:e2e` | Playwright end-to-end tests, run one at a time because they share the cloud database |
 | `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` |
+| `node scripts/fake-data.ts` | Seed 40 tagged (`[demo]`) synthetic Tunisian demo students (`--count 500` for speed tests, `--clean` to remove all tagged rows/files, `--clean-perf` to remove only the performance batch) |
 | `node scripts/cleanup-test-accounts.ts` | List leftover test accounts; add `--confirm` to remove them |
 
 ## Quality rules
@@ -229,7 +230,7 @@ To contribute: read `AGENTS.md`, then the module you work on in `docs/SPEC.md`; 
 | 3. Database and security | ✅ | 9. Search, filters, monthly groups | ✅ |
 | 4. Authentication | ✅ | 10. Dashboard and exports | ✅ |
 | 5. Staff management and audit trail | ✅ | 11. Application email passwords | ✅ |
-| 6. Agency configuration | ✅ | 12. Full testing and polish | ⏳ |
+| 6. Agency configuration | ✅ | 12. Full testing and polish | ✅ |
 | 7. Students | ✅ | | |
 | 8. Documents and checklists | ✅ | | |
 

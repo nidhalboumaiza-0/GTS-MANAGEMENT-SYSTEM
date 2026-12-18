@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Download, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
+import { Download, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -97,34 +98,6 @@ function StudentsTabsBar({ filters, totalCount }: { filters: StudentsFilterState
   );
 }
 
-function StudentsPagination({ page, totalPages, filters }: { page: number; totalPages: number; filters: StudentsFilterState }) {
-  const t = useTranslations("students");
-  if (totalPages <= 1) return null;
-  return (
-    <nav aria-label={t("list.paginationLabel")} className="flex items-center justify-between gap-3">
-      <span className="text-xs text-muted-foreground tabular-nums">{t("list.pageIndicator", { page, totalPages })}</span>
-      <div className="flex items-center gap-2">
-        {page > 1 ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={buildStudentsHref({ ...filters, page: page - 1 })}>
-              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-              <span>{t("list.previous")}</span>
-            </Link>
-          </Button>
-        ) : null}
-        {page < totalPages ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={buildStudentsHref({ ...filters, page: page + 1 })}>
-              <span>{t("list.next")}</span>
-              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-          </Button>
-        ) : null}
-      </div>
-    </nav>
-  );
-}
-
 function BulkReassignBar({ selectedCount, onClear, onReassign }: { selectedCount: number; onClear: () => void; onReassign: () => void }) {
   const t = useTranslations("students");
   const tCommon = useTranslations("common");
@@ -204,7 +177,7 @@ export function StudentsListView({ data }: { data: StudentListResult }) {
       ) : (
         <StudentsMonthlyGroups items={data.items} monthCounts={data.monthCounts} columns={columns} />
       )}
-      <StudentsPagination page={data.page} totalPages={data.totalPages} filters={data.filters} />
+      <Pagination page={data.page} totalPages={data.totalPages} totalItems={data.totalCount} pageSize={data.pageSize} getHref={(page) => buildStudentsHref({ ...data.filters, page })} />
       {data.isAdmin ? <ReassignStudentsDialog open={reassignOpen} studentIds={selectedIds} staffMembers={data.staffMembers} onDone={() => setSelectedIds([])} onOpenChange={setReassignOpen} /> : null}
     </div>
   );

@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
+import { usePageHref } from "@/components/ui/use-pagination";
 import {
   DEFAULT_FILTER_ACTIONS,
   KNOWN_ACTION_KEYS,
@@ -52,15 +54,13 @@ function useActivityHelpers(): FormatActivityHelpers {
 }
 
 function ActivityTimelineList({
-  items,
-  lookups,
+  data,
   helpers,
   hasActiveFilters,
   onClearFilters,
   getActionLabel,
 }: {
-  items: ActivityHistoryResult["items"];
-  lookups: ActivityHistoryResult["lookups"];
+  data: ActivityHistoryResult;
   helpers: FormatActivityHelpers;
   hasActiveFilters: boolean;
   onClearFilters: () => void;
@@ -69,7 +69,7 @@ function ActivityTimelineList({
   const t = useTranslations("activity");
   const locale = useLocale() as AppLocale;
 
-  if (items.length === 0) {
+  if (data.items.length === 0) {
     return (
       <EmptyState
         icon={<History className="size-6" aria-hidden="true" />}
@@ -88,15 +88,28 @@ function ActivityTimelineList({
 
   return (
     <ul className="space-y-3" aria-label={t("timelineLabel")}>
-      {items.map((item) => (
+      {data.items.map((item) => (
         <ActivityEventCard
           key={item.id}
           item={item}
-          formatted={formatActivityEntry(item, locale, lookups, helpers)}
+          formatted={formatActivityEntry(item, locale, data.lookups, helpers)}
           actionLabel={getActionLabel(item.action)}
         />
       ))}
     </ul>
+  );
+}
+
+function ActivityPagination({ data }: { data: ActivityHistoryResult }) {
+  const pageHref = usePageHref();
+  return (
+    <Pagination
+      page={data.page}
+      totalPages={data.totalPages}
+      totalItems={data.totalCount}
+      pageSize={data.pageSize}
+      getHref={pageHref}
+    />
   );
 }
 
@@ -141,13 +154,13 @@ export function ActivityHistoryPanel(props: {
         onClearFilters={fs.clearFilters}
       />
       <ActivityTimelineList
-        items={props.data.items}
-        lookups={props.data.lookups}
+        data={props.data}
         helpers={helpers}
         hasActiveFilters={fs.hasActiveFilters}
         onClearFilters={fs.clearFilters}
         getActionLabel={getActionLabel}
       />
+      <ActivityPagination data={props.data} />
     </div>
   );
 }
