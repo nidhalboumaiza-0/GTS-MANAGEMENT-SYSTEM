@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../lib/supabase/database.types";
-import { DOCUMENT_NAME_TO_CODE } from "./importer-mappings";
+import { resolveDocumentTypeCode } from "./importer-mappings";
 import type { RawRequirementDoc } from "./importer-merge";
 
 export interface VisaScholarshipImportSummary {
@@ -87,10 +87,11 @@ export function mapRequiredDocuments(
   docs: ReadonlyArray<RawRequirementDoc> | null | undefined,
   ctx: ImportRefContext,
   unmappedSet: Set<string>,
+  scholarshipLevels?: ReadonlyArray<string>,
 ): MappedReqRow[] {
   const byDocType = new Map<string, MappedReqRow>();
   for (const doc of docs ?? []) {
-    const code = DOCUMENT_NAME_TO_CODE[doc.name];
+    const code = resolveDocumentTypeCode(doc.name, scholarshipLevels);
     const docTypeId = code ? ctx.docTypeIdByCode.get(code) : undefined;
     if (!docTypeId) {
       unmappedSet.add(doc.name);

@@ -14,6 +14,8 @@ Implemented Module 8D in full:
 
 ### Migration
 - `supabase/migrations/20261218050000_module8d_visa_scholarships_files.sql`
+- `supabase/migrations/20261218060000_module8d_review_fixes.sql`
+- Shared Storage helper: `src/lib/supabase/storage.ts`
 - Updated generated types: `src/lib/supabase/database.types.ts`
 
 ### Importer & Data Helpers
@@ -92,14 +94,13 @@ Implemented Module 8D in full:
 
 ## 6. Document Mapping Table, Unmapped Names, and Decisions
 
-### Mapped Document Names (88 of 141 distinct names across both JSON datasets)
+### Mapped Document Names (99 of 141 distinct names across both JSON datasets)
 
 | JSON Document Name | Mapped `document_types.code` |
 |---|---|
 | `Baccalaureate diploma and transcripts` | `baccalaureate` |
 | `Bachelor degree and transcripts` | `licence_diploma` |
 | `Bachelor diploma` | `licence_diploma` |
-| `Bank account details (RON IBAN)` | `bank_statement` |
 | `Biometric passport photos` | `id_photo` |
 | `Birth certificate` | `birth_certificate` |
 | `Birth certificate extract and family status certificate` | `birth_certificate` |
@@ -113,7 +114,6 @@ Implemented Module 8D in full:
 | `Degree certificates and transcripts` | `academic_transcript` |
 | `Description of the final semester/year of the bachelor's programme (if degree not yet obtained)` | `academic_transcript` |
 | `Detail of courses taken in 2026-2027` | `academic_transcript` |
-| `Diploma` | `academic_transcript` |
 | `Diplomas and transcripts` | `academic_transcript` |
 | `Doctoral admission / supervisor confirmation` | `acceptance_letter` |
 | `Doctoral contract or funding proof` | `scholarship_letter` |
@@ -122,7 +122,6 @@ Implemented Module 8D in full:
 | `French language certificate` | `language_certificate` |
 | `Health insurance` | `health_insurance` |
 | `Host institution acceptance certificate (attestation d'accueil)` | `acceptance_letter` |
-| `Hosting agreement (convention d'accueil)` | `platform_certificate` |
 | `Identity document` | `id_card` |
 | `Language certificate` | `language_certificate` |
 | `Language skills statement` | `language_certificate` |
@@ -133,17 +132,23 @@ Implemented Module 8D in full:
 | `Letter of recommendation` | `recommendation_letter` |
 | `Letter of support from Swiss academic supervisor` | `recommendation_letter` |
 | `Letter of support from supervising professor` | `recommendation_letter` |
+| `Long-stay visa application form (France-Visas)` | `visa_application_form` |
 | `Master application letter mentioning the Wings scholarship` | `motivation_letter` |
 | `Master degree and transcripts` | `master_diploma` |
 | `Master diploma and transcripts` | `master_diploma` |
+| `Master thesis pre-proposal` | `research_proposal` |
 | `Master's degree and track applied for` | `master_diploma` |
 | `Master's registration confirmation` | `acceptance_letter` |
 | `Medical certificate` | `medical_certificate` |
 | `Medical insurance` | `health_insurance` |
 | `Motivation letter` | `motivation_letter` |
 | `National identity card (CIN)` | `id_card` |
+| `National visa (D) application form` | `visa_application_form` |
+| `National visa application form` | `visa_application_form` |
 | `Nomination letter` | `recommendation_letter` |
 | `Official academic certificate` | `academic_transcript` |
+| `Parental consent` | `parental_consent` |
+| `Parental consent (notarised declaration)` | `parental_consent` |
 | `Passport` | `passport` |
 | `Passport photo` | `id_photo` |
 | `Passport photograph` | `id_photo` |
@@ -167,12 +172,17 @@ Implemented Module 8D in full:
 | `Proof of financial resources` | `bank_statement` |
 | `Proof of language proficiency` | `language_certificate` |
 | `Proof of means of support` | `bank_statement` |
+| `Proof of payment of authorisation fee (Form 790, code 038)` | `visa_fee_receipt` |
+| `Proof of payment of the CHF 200 administrative fee` | `visa_fee_receipt` |
 | `Proof of previous German language skills` | `language_certificate` |
 | `Proof of previous financial aid or scholarships` | `scholarship_letter` |
 | `Proof of previous or current academic studies` | `academic_transcript` |
+| `Proof of tuition fee payment` | `tuition_fee_receipt` |
 | `Recommendation letter` | `recommendation_letter` |
 | `Recommendation letters` | `recommendation_letter` |
+| `Research proposal` | `research_proposal` |
 | `Romanian language certificate` | `language_certificate` |
+| `Round-trip travel reservation` | `travel_reservation` |
 | `SEF/AIMA criminal record enquiry request` | `criminal_record` |
 | `School leaving certificates` | `baccalaureate` |
 | `Secondary school diploma (baccalaureate)` | `baccalaureate` |
@@ -184,52 +194,48 @@ Implemented Module 8D in full:
 | `University admission letter` | `acceptance_letter` |
 | `University degree and transcripts` | `academic_transcript` |
 | `University transcripts` | `academic_transcript` |
+| `Visa application form (VIDEX)` | `visa_application_form` |
+| `Visa application form (eVisa)` | `visa_application_form` |
+| `Visa application form (long-stay, Type D)` | `visa_application_form` |
 
-### Unmapped / Unknown Document Names Listed for Director Review (53 names — never created silently)
+### Unmapped / Unknown Document Names Listed for Director Review (42 names — never created silently)
 
-The full raw list is preserved in `raw_required_documents` on `visa_types` and `scholarships` so Explorer pages still display all details, while the importer excluded them from `document_types`:
+Note: `Diploma` maps dynamically to `licence_diploma` or `master_diploma` when a scholarship targets a single degree level, and remains unmapped (reference only) on multi-level entries such as the Romanian MFA scholarships (`licence`, `master`, `doctorate`).
+
 - `Admission application (MSc)`
 - `Admission documents (per non-EU admission methodology)`
 - `Alternance scholarship application form`
 - `Application form`
 - `Authorisation from hierarchical superior`
+- `Bank account details (RON IBAN)`
 - `Candidate declaration and commitment form`
 - `Certificates of outstanding performance and extracurricular/volunteering activity`
 - `Cotutelle / joint-supervision agreement`
 - `Declaration form (Master in Civil Liability only)`
 - `Declaration to leave Switzerland after studies`
+- `Diploma`
 - `Expert opinion on thesis topic`
 - `Fiche signalétique (AUF template)`
 - `Foreigner Identity Number (NIE) and electronic certificate`
 - `GDPR declaration`
 - `Home institution agreement certificate (AUF template)`
 - `Host institution documents`
+- `Hosting agreement (convention d'accueil)`
 - `Image rights authorisation (optional)`
 - `Letter of intent and tutor agreement`
 - `List or letter of merits`
-- `Long-stay visa application form (France-Visas)`
 - `Marriage certificate (copy, optional)`
 - `Master admission documents`
-- `Master thesis pre-proposal`
 - `Master's admission application`
 - `Motivation video`
 - `National engineering competition ranking`
 - `National research residence authorisation (UGE-CE)`
-- `National visa (D) application form`
-- `National visa application form`
-- `Parental consent`
-- `Parental consent (notarised declaration)`
 - `Professional project (career plan)`
 - `Proof of name change`
-- `Proof of payment of authorisation fee (Form 790, code 038)`
-- `Proof of payment of the CHF 200 administrative fee`
 - `Proof of permanent public-sector employment`
 - `Proof of residence in the consular demarcation`
-- `Proof of tuition fee payment`
 - `Proof of work experience`
-- `Research proposal`
 - `Residence permit in Romania (copy)`
-- `Round-trip travel reservation`
 - `Scholarship application form (online)`
 - `Scholarship application request`
 - `Short CV of home-university supervisor`
@@ -237,9 +243,6 @@ The full raw list is preserved in `raw_required_documents` on `visa_types` and `
 - `Statement on one's own responsibility`
 - `Study and identification documents (per non-EU admission)`
 - `Study plan`
-- `Visa application form (VIDEX)`
-- `Visa application form (eVisa)`
-- `Visa application form (long-stay, Type D)`
 - `WINGS scholarship application form`
 
 ### Unmatched University Name Notice

@@ -2,13 +2,17 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { routing } from "@/i18n/routing";
 import type { StaffSession } from "@/lib/auth";
+import {
+  removeStorageFilesIfUnreferenced,
+  STUDENT_FILES_BUCKET,
+} from "@/lib/supabase/storage";
 import type {
   DocumentActionErrorKey,
   DocumentChecklistStatus,
   DocumentFileKind,
 } from "./types";
 
-export const STORAGE_BUCKET = "student-files";
+export const STORAGE_BUCKET = STUDENT_FILES_BUCKET;
 
 export function revalidateDocumentPaths(studentId?: string) {
   for (const loc of routing.locales) {
@@ -86,13 +90,7 @@ export async function removeStorageFileIfUnreferenced(
   session: StaffSession,
   storagePath: string,
 ): Promise<void> {
-  const { count } = await session.supabase
-    .from("document_files")
-    .select("id", { count: "exact", head: true })
-    .eq("storage_path", storagePath);
-  if ((count ?? 0) === 0) {
-    await session.supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
-  }
+  await removeStorageFilesIfUnreferenced(session.supabase, [storagePath]);
 }
 
 export async function removeReplacedFile(

@@ -28,7 +28,6 @@ export const DOCUMENT_NAME_TO_CODE: Readonly<Record<string, string>> = {
   "University transcripts": "academic_transcript",
   "Degree certificates and transcripts": "academic_transcript",
   "Diplomas and transcripts": "academic_transcript",
-  "Diploma": "academic_transcript",
   "Previous diplomas and transcripts": "academic_transcript",
   "University degree and transcripts": "academic_transcript",
   "Official academic certificate": "academic_transcript",
@@ -79,7 +78,6 @@ export const DOCUMENT_NAME_TO_CODE: Readonly<Record<string, string>> = {
   "Host institution acceptance certificate (attestation d'accueil)": "acceptance_letter",
   "Campus France Études en France attestation": "platform_certificate",
   "Universitaly pre-enrolment summary (validated)": "platform_certificate",
-  "Hosting agreement (convention d'accueil)": "platform_certificate",
 
   // Sensitive financial documents (is_sensitive = true)
   "Family income documents (for ISEE)": "income_declaration",
@@ -88,7 +86,6 @@ export const DOCUMENT_NAME_TO_CODE: Readonly<Record<string, string>> = {
   "Proof of financial means": "bank_statement",
   "Proof of financial resources": "bank_statement",
   "Proof of means of support": "bank_statement",
-  "Bank account details (RON IBAN)": "bank_statement",
   "Proof of financial means (blocked account)": "blocked_account",
   "Proof of financial means and bank blocking certificate": "blocked_account",
   "Doctoral contract or funding proof": "scholarship_letter",
@@ -103,7 +100,36 @@ export const DOCUMENT_NAME_TO_CODE: Readonly<Record<string, string>> = {
   "Criminal record certificate": "criminal_record",
   "SEF/AIMA criminal record enquiry request": "criminal_record",
   "Medical certificate": "medical_certificate",
+
+  // Visa & scholarship review additions (Module 8D review fix)
+  "Visa application form (VIDEX)": "visa_application_form",
+  "Visa application form (eVisa)": "visa_application_form",
+  "Visa application form (long-stay, Type D)": "visa_application_form",
+  "Long-stay visa application form (France-Visas)": "visa_application_form",
+  "National visa (D) application form": "visa_application_form",
+  "National visa application form": "visa_application_form",
+  "Proof of payment of authorisation fee (Form 790, code 038)": "visa_fee_receipt",
+  "Proof of payment of the CHF 200 administrative fee": "visa_fee_receipt",
+  "Round-trip travel reservation": "travel_reservation",
+  "Parental consent": "parental_consent",
+  "Parental consent (notarised declaration)": "parental_consent",
+  "Research proposal": "research_proposal",
+  "Master thesis pre-proposal": "research_proposal",
+  "Proof of tuition fee payment": "tuition_fee_receipt",
 };
+
+export function resolveDocumentTypeCode(
+  docName: string,
+  scholarshipLevels?: ReadonlyArray<string>,
+): string | null {
+  if (docName === "Diploma") {
+    if (!scholarshipLevels || scholarshipLevels.length !== 1) return null;
+    if (scholarshipLevels[0] === "licence") return "licence_diploma";
+    if (scholarshipLevels[0] === "master") return "master_diploma";
+    return null;
+  }
+  return DOCUMENT_NAME_TO_CODE[docName] ?? null;
+}
 
 export const SCHOLARSHIP_UNIVERSITY_ALIASES: Readonly<Record<string, string>> = {
   "ETH Zurich": "ETH Zurich - Swiss Federal Institute of Technology Zurich",

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
+import { removeStorageFilesIfUnreferenced } from "@/lib/supabase/storage";
 import {
   createScholarshipFileSchema,
   createVisaFileSchema,
@@ -86,12 +87,28 @@ export async function deleteStudentFileAction(input: {
     return { errorKey: "notFound" };
   }
 
+  // Collect every storage_path on this student_file before deleting so unshared
+  // objects are removed from Storage without touching shared reused files.
+  const { data: fileDocs } = await session.supabase
+    .from("student_documents")
+    .select("id")
+    .eq("student_file_id", existing.id);
+  const docIds = (fileDocs ?? []).map((d) => d.id);
+  const { data: docFiles } = docIds.length
+    ? await session.supabase
+        .from("document_files")
+        .select("storage_path")
+        .in("student_document_id", docIds)
+    : { data: [] as Array<{ storage_path: string }> };
+  const candidatePaths = (docFiles ?? []).map((f) => f.storage_path);
+
   const { error } = await session.supabase
     .from("student_files")
     .delete()
     .eq("id", existing.id);
 
   if (error) return { errorKey: "forbiddenEdit" };
+  await removeStorageFilesIfUnreferenced(session.supabase, candidatePaths);
   revalidateVisaScholarshipPaths(parsed.data.studentId);
   return { ok: true };
 }

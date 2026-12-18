@@ -7,6 +7,7 @@ import {
   DOCUMENT_NAME_TO_CODE,
   extractScholarshipFieldMatch,
   isMesrsScholarship,
+  resolveDocumentTypeCode,
 } from "@/features/visa-scholarships/importer-mappings";
 import {
   isNotesOnlyLongStayLink,
@@ -73,6 +74,22 @@ describe("Module 8D: visa & scholarships unit tests", () => {
     expect(DOCUMENT_NAME_TO_CODE["Passport"]).toBe("passport");
     expect(DOCUMENT_NAME_TO_CODE["Proof of financial means (blocked account)"]).toBe("blocked_account");
     expect(DOCUMENT_NAME_TO_CODE["Campus France Études en France attestation"]).toBe("platform_certificate");
+
+    // Review fixes: 3 fixed mappings + 6 new document types
+    expect(resolveDocumentTypeCode("Bank account details (RON IBAN)")).toBeNull();
+    expect(resolveDocumentTypeCode("Hosting agreement (convention d'accueil)")).toBeNull();
+    expect(resolveDocumentTypeCode("Diploma", ["licence"])).toBe("licence_diploma");
+    expect(resolveDocumentTypeCode("Diploma", ["master"])).toBe("master_diploma");
+    expect(resolveDocumentTypeCode("Diploma", ["licence", "master", "doctorat"])).toBeNull();
+
+    expect(resolveDocumentTypeCode("Visa application form (VIDEX)")).toBe("visa_application_form");
+    expect(resolveDocumentTypeCode("Long-stay visa application form (France-Visas)")).toBe("visa_application_form");
+    expect(resolveDocumentTypeCode("Proof of payment of the CHF 200 administrative fee")).toBe("visa_fee_receipt");
+    expect(resolveDocumentTypeCode("Round-trip travel reservation")).toBe("travel_reservation");
+    expect(resolveDocumentTypeCode("Parental consent (notarised declaration)")).toBe("parental_consent");
+    expect(resolveDocumentTypeCode("Research proposal")).toBe("research_proposal");
+    expect(resolveDocumentTypeCode("Master thesis pre-proposal")).toBe("research_proposal");
+    expect(resolveDocumentTypeCode("Proof of tuition fee payment")).toBe("tuition_fee_receipt");
 
     const fields = new Map([
       ["computer_science", "id-cs"],

@@ -122,7 +122,12 @@ async function syncScholarshipRecord(opts: {
   summary: VisaScholarshipImportSummary;
 }) {
   const payload = buildScholarshipPayload(opts.entry, opts.ctx, opts.sourceName, opts.unmatchedUnis);
-  const mappedReqs = mapRequiredDocuments(opts.entry.required_documents, opts.ctx, opts.unmappedDocs);
+  const mappedReqs = mapRequiredDocuments(
+    opts.entry.required_documents,
+    opts.ctx,
+    opts.unmappedDocs,
+    payload.levels,
+  );
   if (opts.existing) {
     await updateExistingScholarship({ sb: opts.sb, existing: opts.existing, existingReqs: opts.existingReqs, payload, mappedReqs, dryRun: opts.dryRun, summary: opts.summary });
     return;
