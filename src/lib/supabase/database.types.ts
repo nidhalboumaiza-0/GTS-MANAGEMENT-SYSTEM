@@ -1001,7 +1001,7 @@ isOneToOne: false
 { Args: { "target_student_id": string }; Returns: undefined
                            },
 "record_ai_usage":
-{ Args: { "p_cached_tokens"?: number,"p_cost_usd"?: number,"p_feature": string,"p_input_tokens"?: number,"p_model": string,"p_off_topic"?: boolean,"p_output_tokens"?: number }; Returns: string
+{ Args: { "p_cached_tokens"?: number,"p_cost_usd"?: number,"p_feature": string,"p_input_tokens"?: number,"p_model": string,"p_off_topic"?: boolean,"p_output_tokens"?: number,"p_user_id"?: string }; Returns: string
                            },
 "reuse_student_document_files":
 { Args: { "p_source_student_document_id": string,"p_target_student_document_id": string }; Returns: number

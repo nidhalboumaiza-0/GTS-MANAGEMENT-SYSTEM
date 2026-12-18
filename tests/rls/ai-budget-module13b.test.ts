@@ -44,7 +44,7 @@ describe("Module 13B: monthly AI budget 80% warning & 100% pause", () => {
   it("logs 80% warning and pauses AI execution at 100% budget", async () => {
     await ctx.adminUser.client.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: 10 });
 
-    const { data: warnId, error: warnErr } = await ctx.emp1.client.rpc("record_ai_usage", {
+    const { data: warnId, error: warnErr } = await ctx.adminService.rpc("record_ai_usage", {
       p_feature: "summary",
       p_model: "claude-sonnet-5-5",
       p_input_tokens: 1000,
@@ -52,6 +52,7 @@ describe("Module 13B: monthly AI budget 80% warning & 100% pause", () => {
       p_cached_tokens: 0,
       p_cost_usd: 8.2,
       p_off_topic: false,
+      p_user_id: ctx.emp1.id,
     });
     expect(warnErr).toBeNull();
     if (warnId) createdUsageIds.push(warnId);
@@ -60,7 +61,7 @@ describe("Module 13B: monthly AI budget 80% warning & 100% pause", () => {
     expect(warnStatus.isWarning80).toBe(true);
     expect(warnStatus.isPaused100).toBe(false);
 
-    const { data: pauseId, error: pauseErr } = await ctx.emp1.client.rpc("record_ai_usage", {
+    const { data: pauseId, error: pauseErr } = await ctx.adminService.rpc("record_ai_usage", {
       p_feature: "summary",
       p_model: "claude-sonnet-5-5",
       p_input_tokens: 1000,
@@ -68,6 +69,7 @@ describe("Module 13B: monthly AI budget 80% warning & 100% pause", () => {
       p_cached_tokens: 0,
       p_cost_usd: 2.1,
       p_off_topic: false,
+      p_user_id: ctx.emp1.id,
     });
     expect(pauseErr).toBeNull();
     if (pauseId) createdUsageIds.push(pauseId);

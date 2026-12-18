@@ -137,7 +137,6 @@ async function trackUsage(params: {
   const shouldRecordSystem = params.recordSystemUsage === true && params.userId === null;
   if (shouldRecordUser || shouldRecordSystem) {
     await recordAiUsage({
-      supabase: params.supabase,
       userId: params.userId ?? null,
       feature: params.feature,
       model: params.modelId,

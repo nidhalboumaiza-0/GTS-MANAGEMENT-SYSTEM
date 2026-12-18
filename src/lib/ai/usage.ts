@@ -147,7 +147,6 @@ export async function checkMonthlyAiBudget(
 }
 
 export async function recordAiUsage(params: {
-  supabase?: SupabaseClient<Database>;
   userId: string | null;
   feature: string;
   model: string;
@@ -156,7 +155,7 @@ export async function recordAiUsage(params: {
   cachedTokens?: number;
   costUsd?: number;
   offTopic?: boolean;
-}): Promise<void> {
+}): Promise<string> {
   const safeIn = Math.max(0, Math.trunc(params.inputTokens));
   const safeOut = Math.max(0, Math.trunc(params.outputTokens));
   const safeCached = Math.max(0, Math.trunc(params.cachedTokens ?? 0));
@@ -164,33 +163,20 @@ export async function recordAiUsage(params: {
     0,
     params.costUsd ?? estimateAiCostUsd({ model: params.model, inputTokens: safeIn, cacheReadTokens: safeCached, outputTokens: safeOut }),
   );
-  const offTopic = Boolean(params.offTopic);
-
-  if (params.userId && params.supabase) {
-    const { error } = await params.supabase.rpc("record_ai_usage", {
-      p_feature: params.feature,
-      p_model: params.model,
-      p_input_tokens: safeIn,
-      p_output_tokens: safeOut,
-      p_cached_tokens: safeCached,
-      p_cost_usd: safeCost,
-      p_off_topic: offTopic,
-    });
-    if (error) throw new Error(`Failed recording AI usage: ${error.message}`);
-    return;
-  }
 
   const admin = createAdminClient();
-  const { error } = await admin.from("ai_usage").insert({
-    user_id: params.userId,
-    feature: params.feature,
-    model: params.model,
-    input_tokens: safeIn,
-    output_tokens: safeOut,
-    cached_tokens: safeCached,
-    cost_usd: safeCost,
-    off_topic: offTopic,
+  const { data, error } = await admin.rpc("record_ai_usage", {
+    p_feature: params.feature,
+    p_model: params.model,
+    p_input_tokens: safeIn,
+    p_output_tokens: safeOut,
+    p_cached_tokens: safeCached,
+    p_cost_usd: safeCost,
+    p_off_topic: Boolean(params.offTopic),
+    ...(params.userId ? { p_user_id: params.userId } : {}),
   });
-  if (error) throw new Error(`Failed recording system AI usage: ${error.message}`);
-  await admin.rpc("_check_and_log_ai_budget_thresholds", { p_actor_id: params.userId as string });
+  if (error || !data) {
+    throw new Error(`Failed recording AI usage: ${error?.message ?? "empty id"}`);
+  }
+  return data;
 }

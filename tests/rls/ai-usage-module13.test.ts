@@ -82,28 +82,24 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
       .single();
     if (sysRow?.id) createdUsageIds.push(sysRow.id);
 
-    const { data: u1Id, error: rpc1Err } = await ctx.emp1.client.rpc("record_ai_usage", {
+    const empRpc = await ctx.emp1.client.rpc("record_ai_usage", {
       p_feature: "chat",
       p_model: "claude-sonnet-5-5",
       p_input_tokens: 150,
       p_output_tokens: 90,
-      p_cached_tokens: 50,
-      p_cost_usd: 0.0012,
-      p_off_topic: true,
+      p_cost_usd: 9999,
+      p_user_id: ctx.emp1.id,
     });
-    expect(rpc1Err).toBeNull();
-    if (u1Id) createdUsageIds.push(u1Id);
+    expect(empRpc.error).not.toBeNull();
 
-    const { data: u2Id } = await ctx.emp2.client.rpc("record_ai_usage", {
+    const adminClientRpc = await ctx.adminUser.client.rpc("record_ai_usage", {
       p_feature: "chat",
-      p_model: "claude-haiku-5-5",
-      p_input_tokens: 80,
-      p_output_tokens: 40,
-      p_cached_tokens: 10,
-      p_cost_usd: 0.0003,
-      p_off_topic: false,
+      p_model: "claude-sonnet-5-5",
+      p_input_tokens: 150,
+      p_output_tokens: 90,
+      p_user_id: ctx.adminUser.id,
     });
-    if (u2Id) createdUsageIds.push(u2Id);
+    expect(adminClientRpc.error).not.toBeNull();
 
     const disabledRpc = await ctx.disabledEmp.client.rpc("record_ai_usage", {
       p_feature: "chat",
@@ -112,6 +108,32 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
       p_output_tokens: 1,
     });
     expect(disabledRpc.error).not.toBeNull();
+
+    const { data: u1Id, error: srv1Err } = await ctx.adminService.rpc("record_ai_usage", {
+      p_feature: "chat",
+      p_model: "claude-sonnet-5-5",
+      p_input_tokens: 150,
+      p_output_tokens: 90,
+      p_cached_tokens: 50,
+      p_cost_usd: 0.0012,
+      p_off_topic: true,
+      p_user_id: ctx.emp1.id,
+    });
+    expect(srv1Err).toBeNull();
+    if (u1Id) createdUsageIds.push(u1Id);
+
+    const { data: u2Id, error: srv2Err } = await ctx.adminService.rpc("record_ai_usage", {
+      p_feature: "chat",
+      p_model: "claude-haiku-5-5",
+      p_input_tokens: 80,
+      p_output_tokens: 40,
+      p_cached_tokens: 10,
+      p_cost_usd: 0.0003,
+      p_off_topic: false,
+      p_user_id: ctx.emp2.id,
+    });
+    expect(srv2Err).toBeNull();
+    if (u2Id) createdUsageIds.push(u2Id);
 
     const emp1Read = await ctx.emp1.client.from("ai_usage").select("id, cached_tokens, off_topic").in("id", createdUsageIds);
     expect(emp1Read.data?.map((r) => r.id)).toEqual([u1Id]);
@@ -140,7 +162,10 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
 
     const fake = createFakeLanguageModel({
       modelId: "claude-haiku-5-5",
-      responses: [{ type: "text", text: "ok" }, { type: "text", text: "blocked" }],
+      responses: [
+        { type: "text", text: "ok", inputTokens: 1000, outputTokens: 500 },
+        { type: "text", text: "blocked" },
+      ],
     });
     const res = await generateAiText({
       feature: "chat",
@@ -151,6 +176,14 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
       modelOverride: fake,
     });
     expect(res.text).toBe("ok");
+    expect(res.costUsd).toBeGreaterThan(0);
+
+    const { data: emp2Rows } = await ctx.emp2.client
+      .from("ai_usage")
+      .select("cost_usd, input_tokens, output_tokens")
+      .eq("user_id", ctx.emp2.id);
+    expect(emp2Rows?.length).toBe(2);
+    expect(emp2Rows?.some((r) => Number(r.cost_usd) > 0 && r.input_tokens === 1000)).toBe(true);
 
     await expect(checkDailyAiQuota(ctx.emp2.client, ctx.emp2.id)).rejects.toBeInstanceOf(AiDailyLimitError);
     await expect(
