@@ -4,18 +4,30 @@ import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
 import { getPassportExpiryState, getTodayInTunis } from "./passport-expiry";
+import type { StudentsFilterState } from "./search-filters";
+import {
+  buildDocProgressMap,
+  buildLookupMaps,
+  buildStudentsFilterOptions,
+  fetchApplicationDocsForPage,
+  fetchStudentsSearchBundle,
+  mapStudentSearchRow,
+  resolveActiveCountry,
+  runStudentsSearchRpc,
+  type ListMaps,
+} from "./search-queries-helpers";
 import type {
   StudentCountryOption,
   StudentDetail,
   StudentFormOptions,
   StudentLevelOption,
-  StudentListItem,
   StudentListResult,
   StudentStaffOption,
   StudentStudyFieldOption,
 } from "./types";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 25;
+const MISSING_FILTER_UUID = "00000000-0000-0000-0000-000000000000";
 const uuidSchema = z.string().uuid();
 type StudentRow = Database["public"]["Tables"]["students"]["Row"];
 
@@ -59,63 +71,6 @@ export async function getStudentFormOptions(locale: AppLocale): Promise<StudentF
   return { countries, levels, studyFields, staffMembers, defaultCountryId, todayTunis: getTodayInTunis(), passportWarningMonths, isAdmin, currentUserId: session.user.id };
 }
 
-function buildDocProgressMap(rows: Array<{ student_id: string; is_required: boolean; status: string }>) {
-  const map = new Map<string, { required: number; validated: number }>();
-  for (const row of rows) {
-    if (!row.is_required) continue;
-    const entry = map.get(row.student_id) ?? { required: 0, validated: 0 };
-    entry.required += 1;
-    if (row.status === "validated") entry.validated += 1;
-    map.set(row.student_id, entry);
-  }
-  return map;
-}
-
-function buildLookupMaps(
-  countries: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
-  levels: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
-  profiles: Array<{ id: string; full_name: string; is_active: boolean }>,
-  col: "name_fr" | "name_en" | "name_ar",
-) {
-  return {
-    countryById: new Map(countries.map((c) => [c.id, { code: c.code, name: c[col] }])),
-    levelById: new Map(levels.map((l) => [l.id, l[col]])),
-    profileById: new Map(profiles.map((p) => [p.id, p.full_name])),
-    staffMembers: profiles.filter((p) => p.is_active).map((p) => ({ id: p.id, fullName: p.full_name })),
-  };
-}
-
-type ListMaps = ReturnType<typeof buildLookupMaps>;
-
-function mapListItem(
-  r: Pick<StudentRow, "id" | "first_name" | "last_name" | "name_ar" | "country_id" | "level_id" | "assigned_to" | "registered_on" | "status" | "passport_expiry">,
-  progressMap: Map<string, { required: number; validated: number }>,
-  maps: ListMaps,
-  meta: { warningMonths: number; today: string; userId: string; isAdmin: boolean },
-): StudentListItem {
-  const country = maps.countryById.get(r.country_id);
-  const progress = progressMap.get(r.id);
-  return {
-    id: r.id,
-    firstName: r.first_name,
-    lastName: r.last_name,
-    fullName: `${r.first_name} ${r.last_name}`.trim(),
-    nameAr: r.name_ar,
-    countryCode: country ? country.code : "",
-    countryName: country ? country.name : "",
-    levelName: maps.levelById.get(r.level_id) ?? "",
-    assignedToId: r.assigned_to,
-    assignedToName: maps.profileById.get(r.assigned_to) ?? "",
-    registeredOn: r.registered_on,
-    status: r.status,
-    validatedCount: progress ? progress.validated : 0,
-    requiredCount: progress ? progress.required : 0,
-    passportExpiry: r.passport_expiry,
-    passportExpiryState: getPassportExpiryState(r.passport_expiry, meta.warningMonths, meta.today),
-    canEdit: meta.isAdmin || (r.assigned_to === meta.userId && r.status !== "archived"),
-  };
-}
-
 async function fetchListReferenceBundle(supabase: StaffSession["supabase"]) {
   return Promise.all([
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar"),
@@ -125,65 +80,58 @@ async function fetchListReferenceBundle(supabase: StaffSession["supabase"]) {
   ]);
 }
 
-function resolveActiveCountry(
-  countries: Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string }>,
-  countryCode: string | undefined,
-  col: "name_fr" | "name_en" | "name_ar",
-): StudentCountryOption | null {
-  const code = (countryCode ?? "").trim().toLowerCase();
-  if (!code) return null;
-  const matched = countries.find((c) => c.code.toLowerCase() === code);
-  return matched ? { id: matched.id, code: matched.code, name: matched[col] } : null;
-}
-
-async function queryStudentsPage(
-  supabase: StaffSession["supabase"],
-  opts: { userId: string; tab: "all" | "mine"; countryId?: string; page: number },
-) {
-  let query = supabase
-    .from("students")
-    .select("id, first_name, last_name, name_ar, country_id, level_id, assigned_to, registered_on, status, passport_expiry", { count: "exact" })
-    .order("registered_on", { ascending: false })
-    .order("created_at", { ascending: false })
-    .range((opts.page - 1) * PAGE_SIZE, opts.page * PAGE_SIZE - 1);
-  if (opts.tab === "mine") query = query.eq("assigned_to", opts.userId);
-  if (opts.countryId) query = query.eq("country_id", opts.countryId);
-
-  const { data, count, error } = await query;
-  if (error) throw new Error(`Failed loading students: ${error.message}`);
-  const rows = data ?? [];
-  const ids = rows.map((s) => s.id);
-  const docsRes = ids.length
-    ? await supabase
-        .from("student_documents")
-        .select("student_id, is_required, status, student_files!inner(kind)")
-        .in("student_id", ids)
-        .eq("student_files.kind", "application")
-    : { data: [] };
-  return { rows, count, docs: docsRes.data ?? [] };
-}
-
 export async function getStudentsList(
   locale: AppLocale,
-  params: { tab?: "all" | "mine"; countryCode?: string; page?: number },
+  filters: StudentsFilterState,
 ): Promise<StudentListResult> {
   const session = await requireUser({ locale });
   const isAdmin = session.profile.role === "admin";
-  const tab = params.tab === "mine" ? "mine" : "all";
-  const page = Math.max(1, params.page ?? 1);
+  const page = Math.max(1, filters.page);
   const col = localeNameCol(locale);
 
-  const [countriesRes, levelsRes, profilesRes, warningMonths] = await fetchListReferenceBundle(session.supabase);
+  const [bundle, warningMonths] = await Promise.all([
+    fetchStudentsSearchBundle(session.supabase),
+    fetchPassportWarningMonths(session.supabase),
+  ]);
+  const [countriesRes, levelsRes, , profilesRes] = bundle;
   const countries = countriesRes.data ?? [];
-  const activeCountry = resolveActiveCountry(countries, params.countryCode, col);
-  const pageRes = await queryStudentsPage(session.supabase, { userId: session.user.id, tab, countryId: activeCountry?.id, page });
+  const levels = levelsRes.data ?? [];
+  const activeCountry = resolveActiveCountry(countries, filters.countryCode, col);
+  const countryId = filters.countryCode ? (activeCountry?.id ?? MISSING_FILTER_UUID) : undefined;
+  const levelId = filters.levelCode
+    ? (levels.find((l) => l.code.toLowerCase() === filters.levelCode?.toLowerCase())?.id ?? MISSING_FILTER_UUID)
+    : undefined;
 
-  const progressMap = buildDocProgressMap(pageRes.docs);
-  const maps = buildLookupMaps(countries, levelsRes.data ?? [], profilesRes.data ?? [], col);
-  const items = pageRes.rows.map((r) => mapListItem(r, progressMap, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }));
-  const totalCount = pageRes.count ?? items.length;
+  const payload = await runStudentsSearchRpc(session.supabase, {
+    filters: { ...filters, page },
+    countryId,
+    levelId,
+    pageSize: PAGE_SIZE,
+  });
 
-  return { items, totalCount, page, pageSize: PAGE_SIZE, totalPages: Math.max(1, Math.ceil(totalCount / PAGE_SIZE)), tab, activeCountry, staffMembers: isAdmin ? maps.staffMembers : [], isAdmin, currentUserId: session.user.id };
+  const docs = await fetchApplicationDocsForPage(session.supabase, payload.items.map((r) => r.id));
+  const progressMap = buildDocProgressMap(docs);
+  const maps = buildLookupMaps(countries, levels, profilesRes.data ?? [], col);
+  const items = payload.items.map((r) =>
+    mapStudentSearchRow(r, progressMap, maps, { warningMonths, today: getTodayInTunis(), userId: session.user.id, isAdmin }),
+  );
+  const filterOptions = buildStudentsFilterOptions(bundle, locale, payload.month_counts, filters.year);
+
+  return {
+    items,
+    totalCount: payload.total_count,
+    monthCounts: payload.month_counts,
+    page,
+    pageSize: PAGE_SIZE,
+    totalPages: Math.max(1, Math.ceil(payload.total_count / PAGE_SIZE)),
+    tab: filters.tab,
+    filters: { ...filters, page },
+    filterOptions,
+    activeCountry,
+    staffMembers: isAdmin ? maps.staffMembers : [],
+    isAdmin,
+    currentUserId: session.user.id,
+  };
 }
 
 function assembleStudentDetail(

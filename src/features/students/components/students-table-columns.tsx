@@ -9,7 +9,15 @@ import { Link } from "@/i18n/navigation";
 import type { StudentListItem } from "../types";
 import { PassportExpiryBadge } from "./passport-expiry-badge";
 
-function StudentNameCell({ r, readOnlyLabel }: { r: StudentListItem; readOnlyLabel: string }) {
+function StudentNameCell({
+  r,
+  readOnlyLabel,
+  formatPassport,
+}: {
+  r: StudentListItem;
+  readOnlyLabel: string;
+  formatPassport: (masked: string) => string;
+}) {
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-2">
@@ -24,6 +32,11 @@ function StudentNameCell({ r, readOnlyLabel }: { r: StudentListItem; readOnlyLab
         ) : null}
       </div>
       {r.nameAr ? <p className="text-xs text-muted-foreground" dir="rtl">{r.nameAr}</p> : null}
+      {r.maskedPassport ? (
+        <p className="font-mono text-xs text-muted-foreground" dir="ltr">
+          {formatPassport(r.maskedPassport)}
+        </p>
+      ) : null}
       <PassportExpiryBadge state={r.passportExpiryState} />
     </div>
   );
@@ -70,7 +83,18 @@ export function buildStudentsColumns(p: {
   }
 
   cols.push(
-    { key: "student", header: t("list.columns.student"), hideLabelOnMobile: true, cell: (r) => <StudentNameCell r={r} readOnlyLabel={t("list.readOnlyBadge")} /> },
+    {
+      key: "student",
+      header: t("list.columns.student"),
+      hideLabelOnMobile: true,
+      cell: (r) => (
+        <StudentNameCell
+          r={r}
+          readOnlyLabel={t("list.readOnlyBadge")}
+          formatPassport={(masked) => t("groups.passportMasked", { masked })}
+        />
+      ),
+    },
     { key: "country", header: t("list.columns.country"), cell: (r) => <CountryLabel code={r.countryCode} name={r.countryName} size="sm" /> },
     { key: "level", header: t("list.columns.level"), cell: (r) => r.levelName },
     { key: "assignee", header: t("list.columns.assignedTo"), cell: (r) => r.assignedToName },

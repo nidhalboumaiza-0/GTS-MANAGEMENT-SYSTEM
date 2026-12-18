@@ -161,7 +161,12 @@
       "config": "Configuration",
       "preview": "Aperçu UI",
       "universities": "Universités"
-    }
+    },
+    "searchSearching": "Recherche…",
+    "searchEmpty": "Aucun étudiant trouvé",
+    "searchViewAll": "Voir tous les résultats pour « {query} »",
+    "searchClear": "Effacer la recherche",
+    "searchShortcutAria": "Raccourci clavier barre oblique"
   },
   "home": {
     "title": "GTS Management",
@@ -894,7 +899,8 @@
     "empty": {
       "title": "Aucun étudiant",
       "description": "Aucun dossier étudiant ne correspond à cette vue.",
-      "mineDescription": "Vous n'avez aucun dossier étudiant assigné pour le moment."
+      "mineDescription": "Vous n'avez aucun dossier étudiant assigné pour le moment.",
+      "filteredDescription": "Aucun étudiant ne correspond aux filtres sélectionnés. Essayez d'élargir votre recherche ou de réinitialiser les filtres."
     },
     "detail": {
       "emptyValue": "—",
@@ -986,6 +992,57 @@
       "title": "Impossible de charger les étudiants",
       "description": "Une erreur est survenue lors du chargement des dossiers étudiants.",
       "retry": "Réessayer"
+    },
+    "filters": {
+      "searchLabel": "Rechercher un étudiant",
+      "searchPlaceholder": "Nom, nom arabe, téléphone, e-mail, passeport…",
+      "country": "Pays",
+      "allCountries": "Tous les pays",
+      "year": "Année",
+      "allYears": "Toutes les années",
+      "month": "Mois",
+      "allMonths": "Tous les mois",
+      "level": "Niveau",
+      "allLevels": "Tous les niveaux",
+      "fileStatus": "Statut du dossier",
+      "allFileStatuses": "Tous les statuts",
+      "moreFilters": "Plus de filtres",
+      "lessFilters": "Moins de filtres",
+      "assignedTo": "Employé responsable",
+      "allStaff": "Tous les employés",
+      "field": "Domaine d'études",
+      "allFields": "Tous les domaines",
+      "university": "Université demandée",
+      "allUniversities": "Toutes les universités",
+      "appStatus": "Statut de candidature",
+      "allAppStatuses": "Tous les statuts",
+      "hasVisa": "Dossier visa",
+      "visaStatus": "Statut du visa",
+      "hasScholarship": "Dossier bourse",
+      "any": "Peu importe",
+      "yes": "Oui",
+      "no": "Non",
+      "owedOnly": "Frais encore dus",
+      "clearAll": "Tout effacer",
+      "removeChip": "Retirer le filtre {label}",
+      "activeFiltersLabel": "Filtres actifs",
+      "applySearch": "Rechercher",
+      "fileStatusValues": {
+        "open": "Ouvert",
+        "completed": "Complété",
+        "archived": "Archivé"
+      },
+      "appStatusValues": {
+        "preparing": "En préparation",
+        "submitted": "Soumise",
+        "accepted": "Acceptée",
+        "refused": "Refusée",
+        "withdrawn": "Retirée"
+      }
+    },
+    "groups": {
+      "monthCount": "{count, plural, one {# étudiant} other {# étudiants}}",
+      "passportMasked": "Passeport : {masked}"
     }
   },
   "documents": {

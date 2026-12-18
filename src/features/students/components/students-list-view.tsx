@@ -1,33 +1,32 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Plus, UserPlus, Users, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, RotateCcw, UserPlus, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
-import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { buildStudentsHref, hasAnyActiveFilter, type StudentsFilterState } from "../search-filters";
 import type { StudentCountryOption, StudentListResult } from "../types";
 import { ReassignStudentsDialog } from "./student-admin-dialogs";
+import { StudentsFilterChips } from "./students-filter-chips";
+import { StudentsFiltersBar } from "./students-filters-bar";
+import { StudentsMonthlyGroups } from "./students-monthly-groups";
 import { buildStudentsColumns } from "./students-table-columns";
 
-function buildStudentsHref(opts: { tab: "all" | "mine"; countryCode?: string; page?: number }): string {
-  const params = new URLSearchParams();
-  if (opts.tab === "mine") params.set("tab", "mine");
-  if (opts.countryCode) params.set("country", opts.countryCode);
-  if (opts.page && opts.page > 1) params.set("page", String(opts.page));
-  const qs = params.toString();
-  return qs ? `/students?${qs}` : "/students";
-}
-
-function StudentsHeaderBar() {
+function StudentsHeaderBar({ activeCountry }: { activeCountry: StudentCountryOption | null }) {
   const t = useTranslations("students");
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
+          {activeCountry ? (
+            <CountryLabel code={activeCountry.code} name={activeCountry.name} className="rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground" />
+          ) : null}
+        </div>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
       <Button asChild>
@@ -40,7 +39,7 @@ function StudentsHeaderBar() {
   );
 }
 
-function StudentsTabsBar({ tab, countryCode, totalCount }: { tab: "all" | "mine"; countryCode?: string; totalCount: number }) {
+function StudentsTabsBar({ filters, totalCount }: { filters: StudentsFilterState; totalCount: number }) {
   const t = useTranslations("students");
   const tabs: Array<{ key: "all" | "mine"; label: string }> = [
     { key: "all", label: t("list.tabs.all") },
@@ -53,11 +52,11 @@ function StudentsTabsBar({ tab, countryCode, totalCount }: { tab: "all" | "mine"
         {tabs.map((item) => (
           <Link
             key={item.key}
-            href={buildStudentsHref({ tab: item.key, countryCode })}
-            aria-current={tab === item.key ? "page" : undefined}
+            href={buildStudentsHref({ ...filters, tab: item.key, page: 1 })}
+            aria-current={filters.tab === item.key ? "page" : undefined}
             className={cn(
               "inline-flex min-h-touch items-center rounded-control px-3 py-1.5 text-sm font-medium transition-colors duration-fast sm:min-h-control",
-              tab === item.key ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              filters.tab === item.key ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {item.label}
@@ -69,31 +68,29 @@ function StudentsTabsBar({ tab, countryCode, totalCount }: { tab: "all" | "mine"
   );
 }
 
-function CountryFilterChip({ country, tab }: { country: StudentCountryOption | null; tab: "all" | "mine" }) {
-  const t = useTranslations("students");
-  if (!country) return null;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface px-3.5 py-2 text-sm">
-      <div className="flex items-center gap-2">
-        <span className="text-muted-foreground">{t("list.filteredByCountry")}</span>
-        <CountryLabel code={country.code} name={country.name} size="sm" className="font-medium text-foreground" />
-      </div>
-      <Button asChild variant="ghost" size="sm">
-        <Link href={buildStudentsHref({ tab })}><X className="size-3.5" aria-hidden="true" /><span>{t("list.clearCountryFilter")}</span></Link>
-      </Button>
-    </div>
-  );
-}
-
-function StudentsPagination({ page, totalPages, tab, countryCode }: { page: number; totalPages: number; tab: "all" | "mine"; countryCode?: string }) {
+function StudentsPagination({ page, totalPages, filters }: { page: number; totalPages: number; filters: StudentsFilterState }) {
   const t = useTranslations("students");
   if (totalPages <= 1) return null;
   return (
     <nav aria-label={t("list.paginationLabel")} className="flex items-center justify-between gap-3">
       <span className="text-xs text-muted-foreground tabular-nums">{t("list.pageIndicator", { page, totalPages })}</span>
       <div className="flex items-center gap-2">
-        {page > 1 ? <Button asChild variant="outline" size="sm"><Link href={buildStudentsHref({ tab, countryCode, page: page - 1 })}><ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("list.previous")}</span></Link></Button> : null}
-        {page < totalPages ? <Button asChild variant="outline" size="sm"><Link href={buildStudentsHref({ tab, countryCode, page: page + 1 })}><span>{t("list.next")}</span><ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" /></Link></Button> : null}
+        {page > 1 ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={buildStudentsHref({ ...filters, page: page - 1 })}>
+              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+              <span>{t("list.previous")}</span>
+            </Link>
+          </Button>
+        ) : null}
+        {page < totalPages ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={buildStudentsHref({ ...filters, page: page + 1 })}>
+              <span>{t("list.next")}</span>
+              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+          </Button>
+        ) : null}
       </div>
     </nav>
   );
@@ -108,17 +105,56 @@ function BulkReassignBar({ selectedCount, onClear, onReassign }: { selectedCount
       <span className="font-medium text-foreground">{tCommon("selectedCount", { count: selectedCount })}</span>
       <div className="flex items-center gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onClear}>{tCommon("clear")}</Button>
-        <Button type="button" size="sm" onClick={onReassign}><UserPlus className="size-3.5" aria-hidden="true" /><span>{t("actions.reassignSelected")}</span></Button>
+        <Button type="button" size="sm" onClick={onReassign}>
+          <UserPlus className="size-3.5" aria-hidden="true" />
+          <span>{t("actions.reassignSelected")}</span>
+        </Button>
       </div>
     </div>
   );
 }
 
-export function StudentsListView({ data }: { data: StudentListResult }) {
+function StudentsEmptyPanel({ filters }: { filters: StudentsFilterState }) {
   const t = useTranslations("students");
+  const hasFilters = hasAnyActiveFilter(filters);
+  const descriptionKey = hasFilters
+    ? "empty.filteredDescription"
+    : filters.tab === "mine"
+      ? "empty.mineDescription"
+      : "empty.description";
+
+  return (
+    <EmptyState
+      icon={<Users className="size-6" aria-hidden="true" />}
+      title={t("empty.title")}
+      description={t(descriptionKey)}
+      action={
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {hasFilters ? (
+            <Button asChild variant="outline">
+              <Link href={buildStudentsHref({ tab: filters.tab })}>
+                <RotateCcw className="size-4" aria-hidden="true" />
+                <span>{t("filters.clearAll")}</span>
+              </Link>
+            </Button>
+          ) : null}
+          <Button asChild>
+            <Link href="/students/new">
+              <Plus className="size-4" aria-hidden="true" />
+              <span>{t("actions.create")}</span>
+            </Link>
+          </Button>
+        </div>
+      }
+    />
+  );
+}
+
+export function StudentsListView({ data }: { data: StudentListResult }) {
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
   const [reassignOpen, setReassignOpen] = React.useState(false);
   const selectedSet = React.useMemo(() => new Set(selectedIds), [selectedIds]);
+  const t = useTranslations("students");
   const columns = buildStudentsColumns({
     isAdmin: data.isAdmin,
     selectedIds: selectedSet,
@@ -128,21 +164,17 @@ export function StudentsListView({ data }: { data: StudentListResult }) {
 
   return (
     <div className="space-y-5">
-      <StudentsHeaderBar />
-      <StudentsTabsBar tab={data.tab} countryCode={data.activeCountry?.code} totalCount={data.totalCount} />
-      <CountryFilterChip country={data.activeCountry} tab={data.tab} />
+      <StudentsHeaderBar activeCountry={data.activeCountry} />
+      <StudentsTabsBar filters={data.filters} totalCount={data.totalCount} />
+      <StudentsFiltersBar filters={data.filters} filterOptions={data.filterOptions} />
+      <StudentsFilterChips filters={data.filters} filterOptions={data.filterOptions} />
       {data.isAdmin ? <BulkReassignBar selectedCount={selectedIds.length} onClear={() => setSelectedIds([])} onReassign={() => setReassignOpen(true)} /> : null}
       {data.items.length === 0 ? (
-        <EmptyState
-          icon={<Users className="size-6" aria-hidden="true" />}
-          title={t("empty.title")}
-          description={t(data.tab === "mine" ? "empty.mineDescription" : "empty.description")}
-          action={<Button asChild><Link href="/students/new"><Plus className="size-4" aria-hidden="true" /><span>{t("actions.create")}</span></Link></Button>}
-        />
+        <StudentsEmptyPanel filters={data.filters} />
       ) : (
-        <DataTable columns={columns} rows={data.items} getRowKey={(r) => r.id} caption={t("title")} />
+        <StudentsMonthlyGroups items={data.items} monthCounts={data.monthCounts} columns={columns} />
       )}
-      <StudentsPagination page={data.page} totalPages={data.totalPages} tab={data.tab} countryCode={data.activeCountry?.code} />
+      <StudentsPagination page={data.page} totalPages={data.totalPages} filters={data.filters} />
       {data.isAdmin ? <ReassignStudentsDialog open={reassignOpen} studentIds={selectedIds} staffMembers={data.staffMembers} onDone={() => setSelectedIds([])} onOpenChange={setReassignOpen} /> : null}
     </div>
   );

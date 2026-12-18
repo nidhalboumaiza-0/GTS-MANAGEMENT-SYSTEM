@@ -161,7 +161,12 @@
       "config": "الإعدادات",
       "preview": "معاينة الواجهة",
       "universities": "الجامعات"
-    }
+    },
+    "searchSearching": "جاري البحث…",
+    "searchEmpty": "لم يتم العثور على أي طالب",
+    "searchViewAll": "عرض جميع النتائج لـ \"{query}\"",
+    "searchClear": "مسح البحث",
+    "searchShortcutAria": "اختصار لوحة المفاتيح شرطة مائلة"
   },
   "home": {
     "title": "GTS Management",
@@ -894,7 +899,8 @@
     "empty": {
       "title": "لا يوجد طلبة",
       "description": "لا يطابق أي ملف طالب هذا العرض.",
-      "mineDescription": "ليس لديك أي ملفات طلبة مسندة إليك حالياً."
+      "mineDescription": "ليس لديك أي ملفات طلبة مسندة إليك حالياً.",
+      "filteredDescription": "لا يوجد طلاب يطابقون الفلاتر المحددة. جرّب توسيع البحث أو مسح الفلاتر."
     },
     "detail": {
       "emptyValue": "—",
@@ -986,6 +992,57 @@
       "title": "تعذّر تحميل الطلبة",
       "description": "حدث خطأ أثناء تحميل بيانات الطلبة.",
       "retry": "إعادة المحاولة"
+    },
+    "filters": {
+      "searchLabel": "البحث عن طالب",
+      "searchPlaceholder": "الاسم، الاسم بالعربية، الهاتف، البريد، جواز السفر…",
+      "country": "البلد",
+      "allCountries": "كل البلدان",
+      "year": "السنة",
+      "allYears": "كل السنوات",
+      "month": "الشهر",
+      "allMonths": "كل الأشهر",
+      "level": "المستوى",
+      "allLevels": "كل المستويات",
+      "fileStatus": "حالة الملف",
+      "allFileStatuses": "كل الحالات",
+      "moreFilters": "فلاتر إضافية",
+      "lessFilters": "إخفاء الفلاتر",
+      "assignedTo": "الموظف المسؤول",
+      "allStaff": "كل الموظفين",
+      "field": "مجال الدراسة",
+      "allFields": "كل المجالات",
+      "university": "الجامعة المطلوبة",
+      "allUniversities": "كل الجامعات",
+      "appStatus": "حالة الترشح",
+      "allAppStatuses": "كل الحالات",
+      "hasVisa": "ملف التأشيرة",
+      "visaStatus": "حالة ملف التأشيرة",
+      "hasScholarship": "ملف المنحة",
+      "any": "الكل",
+      "yes": "نعم",
+      "no": "لا",
+      "owedOnly": "رسوم غير مسددة",
+      "clearAll": "مسح الكل",
+      "removeChip": "إزالة الفلتر {label}",
+      "activeFiltersLabel": "الفلاتر النشطة",
+      "applySearch": "بحث",
+      "fileStatusValues": {
+        "open": "مفتوح",
+        "completed": "مكتمل",
+        "archived": "مؤرشف"
+      },
+      "appStatusValues": {
+        "preparing": "قيد التحضير",
+        "submitted": "مُقدّم",
+        "accepted": "مقبول",
+        "refused": "مرفوض",
+        "withdrawn": "مُسحَب"
+      }
+    },
+    "groups": {
+      "monthCount": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} other {# طالب}}",
+      "passportMasked": "جواز السفر: {masked}"
     }
   },
   "documents": {

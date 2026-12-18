@@ -161,7 +161,12 @@
       "config": "Configuration",
       "preview": "UI Preview",
       "universities": "Universities"
-    }
+    },
+    "searchSearching": "Searching…",
+    "searchEmpty": "No students found",
+    "searchViewAll": "See all results for \"{query}\"",
+    "searchClear": "Clear search",
+    "searchShortcutAria": "Keyboard shortcut slash"
   },
   "home": {
     "title": "GTS Management",
@@ -894,7 +899,8 @@
     "empty": {
       "title": "No students yet",
       "description": "No student file matches this view.",
-      "mineDescription": "You do not have any assigned student files yet."
+      "mineDescription": "You do not have any assigned student files yet.",
+      "filteredDescription": "No students match the selected filters. Try broadening your search or clearing active filters."
     },
     "detail": {
       "emptyValue": "—",
@@ -986,6 +992,57 @@
       "title": "Unable to load students",
       "description": "An error occurred while loading student data.",
       "retry": "Try again"
+    },
+    "filters": {
+      "searchLabel": "Search students",
+      "searchPlaceholder": "Name, Arabic name, phone, email, passport…",
+      "country": "Country",
+      "allCountries": "All countries",
+      "year": "Year",
+      "allYears": "All years",
+      "month": "Month",
+      "allMonths": "All months",
+      "level": "Level",
+      "allLevels": "All levels",
+      "fileStatus": "File status",
+      "allFileStatuses": "All statuses",
+      "moreFilters": "More filters",
+      "lessFilters": "Fewer filters",
+      "assignedTo": "Responsible employee",
+      "allStaff": "All employees",
+      "field": "Field of study",
+      "allFields": "All fields",
+      "university": "University applied to",
+      "allUniversities": "All universities",
+      "appStatus": "Application status",
+      "allAppStatuses": "All statuses",
+      "hasVisa": "Visa file",
+      "visaStatus": "Visa file status",
+      "hasScholarship": "Scholarship file",
+      "any": "Any",
+      "yes": "Yes",
+      "no": "No",
+      "owedOnly": "Fees still owed",
+      "clearAll": "Clear all",
+      "removeChip": "Remove filter {label}",
+      "activeFiltersLabel": "Active filters",
+      "applySearch": "Search",
+      "fileStatusValues": {
+        "open": "Open",
+        "completed": "Completed",
+        "archived": "Archived"
+      },
+      "appStatusValues": {
+        "preparing": "Preparing",
+        "submitted": "Submitted",
+        "accepted": "Accepted",
+        "refused": "Refused",
+        "withdrawn": "Withdrawn"
+      }
+    },
+    "groups": {
+      "monthCount": "{count, plural, one {# student} other {# students}}",
+      "passportMasked": "Passport: {masked}"
     }
   },
   "documents": {

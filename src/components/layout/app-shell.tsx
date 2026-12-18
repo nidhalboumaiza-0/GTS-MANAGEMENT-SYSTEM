@@ -98,13 +98,12 @@ function AppHeader({
             {t("appName")}
           </span>
         </div>
-        <div className="hidden flex-1 lg:block">{resolvedSearch}</div>
+        <div className="order-last w-full border-t border-border pt-2.5 lg:order-none lg:w-auto lg:flex-1 lg:border-t-0 lg:pt-0">
+          {resolvedSearch}
+        </div>
         <div className="ms-auto">
           <LanguageSwitcher />
         </div>
-      </div>
-      <div className="border-t border-border px-4 py-2.5 lg:hidden">
-        {resolvedSearch}
       </div>
     </header>
   );

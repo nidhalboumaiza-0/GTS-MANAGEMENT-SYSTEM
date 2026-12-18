@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StudentsListView } from "@/features/students";
 import { getStudentsList } from "@/features/students/queries";
+import { parseStudentsSearchParams } from "@/features/students/search-filters";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 
@@ -32,11 +33,8 @@ export default async function StudentsPage({
   await requireUser({ locale: activeLocale });
 
   const sp = await searchParams;
-  const tab = sp.tab === "mine" ? "mine" : "all";
-  const countryCode = typeof sp.country === "string" ? sp.country : undefined;
-  const rawPage = typeof sp.page === "string" ? Number.parseInt(sp.page, 10) : 1;
-  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const filters = parseStudentsSearchParams(sp);
 
-  const data = await getStudentsList(activeLocale, { tab, countryCode, page });
+  const data = await getStudentsList(activeLocale, filters);
   return <StudentsListView data={data} />;
 }

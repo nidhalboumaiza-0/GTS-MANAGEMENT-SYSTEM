@@ -1,3 +1,5 @@
+import type { StudentsFilterState } from "./search-filters";
+
 export type StudentFileStatus = "open" | "completed" | "archived";
 
 export type DocumentChecklistStatus =
@@ -52,6 +54,25 @@ export interface StudentFormOptions {
   currentUserId: string;
 }
 
+export interface StudentUniversityOption {
+  id: string;
+  name: string;
+}
+
+export interface StudentMonthCount {
+  month: string;
+  count: number;
+}
+
+export interface StudentsFilterOptions {
+  countries: StudentCountryOption[];
+  levels: StudentLevelOption[];
+  studyFields: StudentStudyFieldOption[];
+  staffMembers: StudentStaffOption[];
+  universities: StudentUniversityOption[];
+  years: number[];
+}
+
 export interface StudentListItem {
   id: string;
   firstName: string;
@@ -69,20 +90,36 @@ export interface StudentListItem {
   requiredCount: number;
   passportExpiry: string | null;
   passportExpiryState: PassportExpiryState;
+  maskedPassport: string | null;
   canEdit: boolean;
 }
 
 export interface StudentListResult {
   items: StudentListItem[];
   totalCount: number;
+  monthCounts: StudentMonthCount[];
   page: number;
   pageSize: number;
   totalPages: number;
   tab: "all" | "mine";
+  filters: StudentsFilterState;
+  filterOptions: StudentsFilterOptions;
   activeCountry: StudentCountryOption | null;
   staffMembers: StudentStaffOption[];
   isAdmin: boolean;
   currentUserId: string;
+}
+
+export interface GlobalSearchStudentHit {
+  id: string;
+  fullName: string;
+  nameAr: string | null;
+  countryCode: string;
+  countryName: string;
+  levelName: string;
+  status: StudentFileStatus;
+  registeredOn: string;
+  maskedPassport: string | null;
 }
 
 export interface StudentDetail {

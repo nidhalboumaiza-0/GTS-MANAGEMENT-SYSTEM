@@ -6,6 +6,7 @@ import {
   type SidebarCountryLink,
 } from "@/components/layout/app-shell";
 import { LogoutButton } from "@/features/auth";
+import { GlobalStudentSearch } from "@/features/students";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 
@@ -70,7 +71,12 @@ export default async function ProtectedAppLayout({
   );
 
   return (
-    <AppShell navItems={buildNavItems(session.profile.role)} countryLinks={countryLinks} sidebarFooter={sidebarFooter}>
+    <AppShell
+      navItems={buildNavItems(session.profile.role)}
+      countryLinks={countryLinks}
+      searchSlot={<GlobalStudentSearch />}
+      sidebarFooter={sidebarFooter}
+    >
       {children}
     </AppShell>
   );

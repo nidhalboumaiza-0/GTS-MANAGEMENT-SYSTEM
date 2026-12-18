@@ -1,3 +1,4 @@
+export { GlobalStudentSearch } from "./components/global-student-search";
 export { StudentDetailView } from "./components/student-detail-view";
 export { StudentFormView } from "./components/student-form-view";
 export { StudentsListView } from "./components/students-list-view";
@@ -17,6 +18,8 @@ export {
   getTodayInTunis,
 } from "./passport-expiry";
 export { isValidStudentPhone, normalizeStudentPhone } from "./phone-utils";
+export { globalStudentSearchAction } from "./search-actions";
+export { normalizeStudentPhoneDigits, normalizeStudentSearchText } from "./search-normalize";
 export type {
   DuplicateStudentMatch,
   PassportExpiryState,
