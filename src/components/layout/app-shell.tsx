@@ -60,10 +60,12 @@ function DesktopSidebar({
 
 function AppHeader({
   resolvedSearch,
+  notificationsSlot,
   mobileMenuOpen,
   onOpenMobileMenu,
 }: {
   resolvedSearch: React.ReactNode;
+  notificationsSlot?: React.ReactNode;
   mobileMenuOpen: boolean;
   onOpenMobileMenu: () => void;
 }) {
@@ -85,6 +87,7 @@ function AppHeader({
         <div className="ms-auto flex items-center gap-1.5 sm:ms-0 sm:flex-1 sm:justify-between sm:gap-2">
           {resolvedSearch}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {notificationsSlot}
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>
@@ -108,12 +111,14 @@ export function AppShell({
   navItems,
   countryLinks,
   searchSlot,
+  notificationsSlot,
   sidebarFooter,
 }: {
   children: React.ReactNode;
   navItems?: NavItem[];
   countryLinks?: SidebarCountryLink[];
   searchSlot?: React.ReactNode;
+  notificationsSlot?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
 }) {
   const t = useTranslations("shell");
@@ -129,7 +134,7 @@ export function AppShell({
       </a>
       <DesktopSidebar items={items} countryLinks={countryLinks} pathname={pathname} sidebarFooter={sidebarFooter} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader resolvedSearch={resolvedSearch} mobileMenuOpen={mobileMenuOpen} onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+        <AppHeader resolvedSearch={resolvedSearch} notificationsSlot={notificationsSlot} mobileMenuOpen={mobileMenuOpen} onOpenMobileMenu={() => setMobileMenuOpen(true)} />
         <main id="main-content" className="mx-auto w-full max-w-app flex-1 p-4 sm:p-6">
           {children}
         </main>

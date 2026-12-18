@@ -72,6 +72,14 @@ export const KNOWN_ACTION_KEYS = new Set([
   "email_sync_run",
   "email_retention_pruned",
   "email_attachment_viewed",
+  "email_ai_auto_applied",
+  "email_ai_undone",
+  "email_ai_accepted",
+  "email_ai_dismissed",
+  "student_task_created",
+  "student_task_completed",
+  "student_task_reopened",
+  "student_task_deleted",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -107,6 +115,10 @@ export const DEFAULT_FILTER_ACTIONS = [
   "student_photo_deleted",
   "email_assigned",
   "email_sync_run",
+  "email_ai_auto_applied",
+  "email_ai_undone",
+  "email_ai_accepted",
+  "email_ai_dismissed",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([
@@ -150,4 +162,6 @@ export const KNOWN_FIELD_KEYS = new Set([
   "received_on",
   "receipt_attached",
   "documents_sent",
+  "task",
+  "ai_status_note",
 ]);

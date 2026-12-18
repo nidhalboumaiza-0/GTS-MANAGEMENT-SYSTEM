@@ -8,10 +8,11 @@ import {
   FileText,
   KeyRound,
   Settings,
+  Sparkles,
   UserCheck,
   Users,
 } from "lucide-react";
-import { useFormatter } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -98,13 +99,19 @@ function EventFooterMeta({
   itemHref: string | null;
   itemLabel: string | null;
 }) {
+  const t = useTranslations("activity");
   const universityId = typeof item.details.university_id === "string" ? item.details.university_id : null;
   const universityName = typeof item.details.university_name === "string" ? item.details.university_name : null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Badge tone="neutral">{actionLabel}</Badge>
-      {item.actor_id && item.actor_name ? (
+      {item.details.by_ai === true ? (
+        <Badge tone="info">
+          <Sparkles className="size-3" aria-hidden="true" />
+          <span>{t("fallbacks.aiActor")}</span>
+        </Badge>
+      ) : item.actor_id && item.actor_name ? (
         <Link href={`/staff/${item.actor_id}`} className="inline-flex min-h-touch items-center gap-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline sm:min-h-0">
           <span>{item.actor_name}</span>
         </Link>

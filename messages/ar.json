@@ -27,7 +27,8 @@
     "registrationsTitle": "التسجيلات حسب الشهر",
     "aiUsageTitle": "GTS Management — استهلاك الذكاء الاصطناعي",
     "emailsTitle": "GTS Management — رسائل البريد الإلكتروني",
-    "inboxSyncTitle": "GTS Management — مزامنة البريد"
+    "inboxSyncTitle": "GTS Management — مزامنة البريد",
+    "emailsToCheckTitle": "GTS Management — رسائل للمراجعة"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -229,7 +230,8 @@
       "inboxSync": "مزامنة البريد",
       "preview": "معاينة الواجهة",
       "universities": "الجامعات",
-      "registrations": "التسجيلات"
+      "registrations": "التسجيلات",
+      "emailsToCheck": "رسائل للمراجعة"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -514,7 +516,8 @@
       "unknownDocument": "وثيقة",
       "unknownStaff": "عضو",
       "unknownConfig": "إعداد",
-      "emptyValue": "فارغ"
+      "emptyValue": "فارغ",
+      "aiActor": "ذكاء اصطناعي"
     },
     "values": {
       "yes": "نعم",
@@ -603,7 +606,15 @@
       "email_sync_run": "مزامنة صندوق البريد",
       "email_retention_pruned": "تنظيف نصوص الرسائل القديمة",
       "email_attachment_viewed": "فتح مرفق بريد إلكتروني",
-      "exportCsv": "تصدير CSV"
+      "exportCsv": "تصدير CSV",
+      "email_ai_auto_applied": "تحديث تلقائي",
+      "email_ai_undone": "تراجع عن تحديث",
+      "email_ai_accepted": "قبول مقترح",
+      "email_ai_dismissed": "تجاهل رسالة",
+      "student_task_created": "إضافة مهمة",
+      "student_task_completed": "إكمال مهمة",
+      "student_task_reopened": "إعادة فتح مهمة",
+      "student_task_deleted": "حذف مهمة"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -645,7 +656,9 @@
       "paid_on": "تاريخ الدفع",
       "received_on": "تاريخ الاستلام",
       "receipt_attached": "إرفاق وصل",
-      "documents_sent": "الوثائق المرسلة"
+      "documents_sent": "الوثائق المرسلة",
+      "task": "مهمة",
+      "ai_status_note": "ملاحظة التأشيرة"
     },
     "messages": {
       "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
@@ -697,7 +710,15 @@
       "email_assigned": "أسند {actor} رسالة بريد إلكتروني للطالب {student}",
       "email_sync_run": "شغّل {actor} مزامنة صندوق البريد",
       "email_retention_pruned": "نظّف {actor} نصوص الرسائل المنتهية المدة",
-      "email_attachment_viewed": "فتح {actor} مرفق بريد للطالب {student}"
+      "email_attachment_viewed": "فتح {actor} مرفق بريد للطالب {student}",
+      "email_ai_auto_applied": "قام {actor} بتحديث ملف {student}",
+      "email_ai_undone": "تراجع {actor} عن تعديل تلقائي لملف {student}",
+      "email_ai_accepted": "وافق {actor} على المقترحات لملف {student}",
+      "email_ai_dismissed": "تجاهل {actor} رسالة قيد المراجعة",
+      "student_task_created": "أضاف {actor} مهمة للطالب {student}",
+      "student_task_completed": "أكمل {actor} مهمة للطالب {student}",
+      "student_task_reopened": "أعاد {actor} فتح مهمة للطالب {student}",
+      "student_task_deleted": "حذف {actor} مهمة للطالب {student}"
     },
     "title": "سجل النشاط",
     "subtitle": "السجل الكامل لإجراءات الفريق والتغييرات قبل/بعد وعمليات التصدير.",
@@ -2291,7 +2312,9 @@
     "errors": {
       "invalidInput": "طلب غير صالح.",
       "notFound": "الرسالة أو الطالب غير موجود.",
-      "actionFailed": "تعذر تنفيذ هذا الإجراء حالياً."
+      "actionFailed": "تعذر تنفيذ هذا الإجراء حالياً.",
+      "forbidden": "ليست لديك صلاحية تعديل ملف هذا الطالب.",
+      "unmatchedStudent": "يرجى ربط هذا البريد بطالب أولاً."
     },
     "studentTab": {
       "title": "الرسائل الواردة",
@@ -2357,6 +2380,75 @@
         "pruned": "المنظفة",
         "error": "خطأ"
       }
+    },
+    "aiBadge": "ذكاء اصطناعي",
+    "aiCategories": {
+      "acceptance": "قبول",
+      "refusal": "رفض",
+      "documents_requested": "وثائق مطلوبة",
+      "payment_requested": "دفع مطلوب",
+      "interview_invitation": "مقابلة",
+      "visa_update": "تحديث التأشيرة",
+      "refund": "استرداد",
+      "deadline": "موعد نهائي",
+      "info": "معلومة",
+      "other": "أخرى"
+    },
+    "aiUndo": {
+      "sectionTitle": "تحديثات الذكاء الاصطناعي الأخيرة",
+      "button": "تراجع",
+      "undone": "تم التراجع",
+      "success": "تم التراجع عن التعديل واستعادة الحالة السابقة."
+    },
+    "tasks": {
+      "title": "المهام والتذكيرات",
+      "empty": "لا توجد مهام مسجلة لهذا الطالب.",
+      "addLabel": "مهمة جديدة",
+      "addPlaceholder": "مثال: إرسال كشف الأعداد قبل 15 مارس",
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "dueDatePlaceholder": "2027-03-15",
+      "addButton": "إضافة",
+      "sourceEmail": "عرض البريد المصدر"
+    },
+    "toCheck": {
+      "title": "رسائل للمراجعة",
+      "description": "رسائل تحتاج إلى مراجعة بسبب انخفاض الثقة أو توقف الذكاء الاصطناعي.",
+      "count": "{count, plural, =0 {لا توجد رسائل} one {رسالة واحدة} two {رسالتان} few {# رسائل} many {# رسالة} other {# رسالة}}",
+      "emptyTitle": "لا توجد رسائل معلقة",
+      "emptyDescription": "لا توجد رسائل تتطلب المراجعة حالياً.",
+      "confidence": "نسبة الثقة: {pct}%",
+      "aiPausedBadge": "الذكاء متوقف",
+      "unmatched": "طالب غير مرتبط",
+      "showBody": "عرض الرسالة",
+      "hideBody": "إخفاء",
+      "proposedTitle": "التحديثات المقترحة",
+      "noProposal": "لا يوجد إجراء تلقائي مقترح.",
+      "statusPlaceholder": "اختر الحالة",
+      "editTitleLabel": "عنوان المهمة",
+      "editTitlePlaceholder": "مثال: تقديم شهادة اللغة B2",
+      "dismissReasonLabel": "سبب التجاهل",
+      "dismissPlaceholder": "سبب اختياري (مثل إعلان أو مكرر)",
+      "accept": "قبول",
+      "dismiss": "تجاهل",
+      "confirmDismiss": "تأكيد",
+      "cancel": "إلغاء",
+      "accepted": "تم تطبيق التحديثات على ملف الطالب.",
+      "dismissed": "تم تجاهل الرسالة.",
+      "kinds": {
+        "application_status": "حالة الترشح",
+        "task_documents": "وثائق",
+        "task_payment": "دفع",
+        "task_deadline": "موعد نهائي",
+        "task_interview": "مقابلة",
+        "task_refund": "استرداد",
+        "visa_note": "ملاحظة التأشيرة"
+      }
     }
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "bellLabel": "الإشعارات ({count} غير مقروءة)",
+    "markAllRead": "تحديد الكل كمقروء",
+    "empty": "لا توجد إشعارات حالياً."
   }
 }

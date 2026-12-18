@@ -1,8 +1,42 @@
+import type { EmailAiCategory, ProposedEmailChange } from "./ai/schemas";
+
 export interface EmailAttachmentMeta {
   name: string;
   contentType: string;
   size: number;
   part: string;
+}
+
+export interface EmailAiChangeItem {
+  id: string;
+  emailId: string;
+  studentId: string;
+  entity: "applications" | "student_tasks" | "student_files";
+  entityId: string;
+  field: string;
+  beforeValue: unknown;
+  afterValue: unknown;
+  confidence: number;
+  model: string;
+  appliedBy: "ai" | "staff";
+  appliedAt: string;
+  undoneAt: string | null;
+  undoneByName: string | null;
+}
+
+export interface StudentTaskItem {
+  id: string;
+  studentId: string;
+  applicationId: string | null;
+  sourceEmailId: string | null;
+  taskType: string;
+  title: string;
+  dueDate: string | null;
+  createdByAi: boolean;
+  createdByName: string | null;
+  doneAt: string | null;
+  doneByName: string | null;
+  createdAt: string;
 }
 
 export interface EmailListItem {
@@ -22,6 +56,18 @@ export interface EmailListItem {
   attachments: EmailAttachmentMeta[];
   isRestricted: boolean;
   isRead: boolean;
+  summary?: string | null;
+  category?: EmailAiCategory | string | null;
+  deadline?: string | null;
+  urgency?: string | null;
+  confidence?: number | null;
+  modelUsed?: string | null;
+  reviewStatus?: string | null;
+  aiStatus?: string | null;
+  lastError?: string | null;
+  dismissReason?: string | null;
+  proposedChanges?: ProposedEmailChange[];
+  aiChanges?: EmailAiChangeItem[];
 }
 
 export interface SyncRunRecord {
@@ -63,6 +109,13 @@ export interface AdminEmailsQueueBundle {
   restrictedTotal: number;
   unmatchedPage: number;
   restrictedPage: number;
+  pageSize: number;
+}
+
+export interface EmailsToCheckBundle {
+  items: EmailListItem[];
+  total: number;
+  page: number;
   pageSize: number;
 }
 

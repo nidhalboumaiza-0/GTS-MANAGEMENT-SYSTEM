@@ -31,6 +31,7 @@ function useActivityHelpers(): FormatActivityHelpers {
   return React.useMemo(
     () => ({
       unknownActor: t("fallbacks.unknownActor"),
+      aiActor: t("fallbacks.aiActor"),
       unknownStudent: t("fallbacks.unknownStudent"),
       unknownDocument: t("fallbacks.unknownDocument"),
       unknownStaff: t("fallbacks.unknownStaff"),

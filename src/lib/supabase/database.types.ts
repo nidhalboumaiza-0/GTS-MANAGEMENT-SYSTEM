@@ -243,6 +243,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"email_ai_changes": {
+                  Row: {
+                    "after_value": Json | null,"applied_at": string,"applied_by": string,"applied_by_user_id": string | null,"before_value": Json | null,"confidence": number,"created_at": string,"email_id": string,"entity": string,"entity_id": string,"field": string,"id": string,"model": string,"student_id": string,"undone_at": string | null,"undone_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "after_value"?: Json | null,"applied_at"?: string,"applied_by"?: string,"applied_by_user_id"?: string | null,"before_value"?: Json | null,"confidence": number,"created_at"?: string,"email_id": string,"entity": string,"entity_id": string,"field": string,"id"?: string,"model": string,"student_id": string,"undone_at"?: string | null,"undone_by"?: string | null
+                  }
+                  Update: {
+                    "after_value"?: Json | null,"applied_at"?: string,"applied_by"?: string,"applied_by_user_id"?: string | null,"before_value"?: Json | null,"confidence"?: number,"created_at"?: string,"email_id"?: string,"entity"?: string,"entity_id"?: string,"field"?: string,"id"?: string,"model"?: string,"student_id"?: string,"undone_at"?: string | null,"undone_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_ai_changes_applied_by_user_id_fkey"
+      columns: ["applied_by_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_ai_changes_email_id_fkey"
+      columns: ["email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_ai_changes_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_ai_changes_undone_by_fkey"
+      columns: ["undone_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"email_reads": {
                   Row: {
                     "created_at": string,"email_id": string,"id": string,"read_at": string,"user_id": string
@@ -271,14 +309,14 @@ isOneToOne: false
                   ]
                 },"emails": {
                   Row: {
-                    "action_required": string | null,"ai_error": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"is_restricted": boolean,"language": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"received_at": string,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
+                    "action_required": string | null,"ai_attempts": number,"ai_error": string | null,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_required"?: string | null,"ai_error"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"received_at": string,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"ai_attempts"?: number,"ai_error"?: string | null,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Update: {
-                    "action_required"?: string | null,"ai_error"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"received_at"?: string,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"ai_attempts"?: number,"ai_error"?: string | null,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Relationships: [
                     {
@@ -308,6 +346,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body": string | null,"created_at": string,"dedupe_key": string | null,"email_id": string | null,"id": string,"is_important": boolean,"link": string,"read_at": string | null,"student_id": string | null,"task_id": string | null,"title": string,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"email_id"?: string | null,"id"?: string,"is_important"?: boolean,"link": string,"read_at"?: string | null,"student_id"?: string | null,"task_id"?: string | null,"title": string,"type": string,"user_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"email_id"?: string | null,"id"?: string,"is_important"?: boolean,"link"?: string,"read_at"?: string | null,"student_id"?: string | null,"task_id"?: string | null,"title"?: string,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_email_id_fkey"
+      columns: ["email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "student_tasks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -467,14 +543,14 @@ isOneToOne: false
                   ]
                 },"student_files": {
                   Row: {
-                    "country_id": string | null,"created_at": string,"created_by": string | null,"id": string,"kind": string,"scholarship_id": string | null,"status": Database["public"]['Enums']["student_file_status"],"student_id": string,"updated_at": string,"visa_type": string | null,"visa_type_id": string | null
+                    "ai_status_note": string | null,"country_id": string | null,"created_at": string,"created_by": string | null,"id": string,"kind": string,"scholarship_id": string | null,"status": Database["public"]['Enums']["student_file_status"],"student_id": string,"updated_at": string,"visa_type": string | null,"visa_type_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"scholarship_id"?: string | null,"status"?: Database["public"]['Enums']["student_file_status"],"student_id": string,"updated_at"?: string,"visa_type"?: string | null,"visa_type_id"?: string | null
+                    "ai_status_note"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"scholarship_id"?: string | null,"status"?: Database["public"]['Enums']["student_file_status"],"student_id": string,"updated_at"?: string,"visa_type"?: string | null,"visa_type_id"?: string | null
                   }
                   Update: {
-                    "country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"scholarship_id"?: string | null,"status"?: Database["public"]['Enums']["student_file_status"],"student_id"?: string,"updated_at"?: string,"visa_type"?: string | null,"visa_type_id"?: string | null
+                    "ai_status_note"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"scholarship_id"?: string | null,"status"?: Database["public"]['Enums']["student_file_status"],"student_id"?: string,"updated_at"?: string,"visa_type"?: string | null,"visa_type_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -529,6 +605,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_payments_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_tasks": {
+                  Row: {
+                    "application_id": string | null,"created_at": string,"created_by": string | null,"created_by_ai": boolean,"done_at": string | null,"done_by": string | null,"due_date": string | null,"id": string,"metadata": NonNullable<Json>,"reminder_1d_sent_at": string | null,"reminder_3d_sent_at": string | null,"source_email_id": string | null,"student_id": string,"task_type": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_ai"?: boolean,"done_at"?: string | null,"done_by"?: string | null,"due_date"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"reminder_1d_sent_at"?: string | null,"reminder_3d_sent_at"?: string | null,"source_email_id"?: string | null,"student_id": string,"task_type"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_ai"?: boolean,"done_at"?: string | null,"done_by"?: string | null,"due_date"?: string | null,"id"?: string,"metadata"?: NonNullable<Json>,"reminder_1d_sent_at"?: string | null,"reminder_3d_sent_at"?: string | null,"source_email_id"?: string | null,"student_id"?: string,"task_type"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_tasks_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_tasks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_tasks_done_by_fkey"
+      columns: ["done_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_tasks_source_email_id_fkey"
+      columns: ["source_email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_tasks_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
       referencedRelation: "students"
@@ -968,6 +1088,9 @@ isOneToOne: false
 "add_yearly_student_document":
 { Args: { "p_document_type_id": string,"p_student_file_id": string,"p_year_label": string }; Returns: string
                            },
+"ai_apply_application_status":
+{ Args: { "p_application_id": string,"p_confidence": number,"p_email_id": string,"p_model": string,"p_new_status": string }; Returns: string
+                           },
 "build_student_search_text":
 { Args: { "p_application_email": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_name_ar": string,"p_passport_number": string,"p_phone": string }; Returns: string
                            },
@@ -1089,6 +1212,9 @@ isOneToOne: false
                            },
 "set_student_archive_state":
 { Args: { "p_archived": boolean,"p_student_id": string }; Returns: Database["public"]['Enums']["student_file_status"]
+                           },
+"undo_email_ai_change":
+{ Args: { "p_change_id": string }; Returns: Json
                            },
 "upsert_student_credential":
 { Args: { "p_auth_tag": string,"p_email": string,"p_encrypted_password": string,"p_iv": string,"p_student_id": string }; Returns: string

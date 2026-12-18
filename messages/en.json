@@ -27,7 +27,8 @@
     "registrationsTitle": "Registrations by month",
     "aiUsageTitle": "GTS Management — AI usage",
     "emailsTitle": "GTS Management — Emails",
-    "inboxSyncTitle": "GTS Management — Inbox sync"
+    "inboxSyncTitle": "GTS Management — Inbox sync",
+    "emailsToCheckTitle": "GTS Management — Emails to check"
   },
   "auth": {
     "logout": "Sign out",
@@ -229,7 +230,8 @@
       "inboxSync": "Inbox sync",
       "preview": "UI Preview",
       "universities": "Universities",
-      "registrations": "Registrations"
+      "registrations": "Registrations",
+      "emailsToCheck": "Emails to check"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -514,7 +516,8 @@
       "unknownDocument": "Document",
       "unknownStaff": "Staff member",
       "unknownConfig": "Configuration",
-      "emptyValue": "Empty"
+      "emptyValue": "Empty",
+      "aiActor": "AI"
     },
     "values": {
       "yes": "Yes",
@@ -603,7 +606,15 @@
       "email_sync_run": "Inbox sync run",
       "email_retention_pruned": "Expired email bodies pruned",
       "email_attachment_viewed": "Email attachment opened",
-      "exportCsv": "Export CSV"
+      "exportCsv": "Export CSV",
+      "email_ai_auto_applied": "AI update",
+      "email_ai_undone": "AI undone",
+      "email_ai_accepted": "Proposal accepted",
+      "email_ai_dismissed": "Email dismissed",
+      "student_task_created": "Task created",
+      "student_task_completed": "Task completed",
+      "student_task_reopened": "Task reopened",
+      "student_task_deleted": "Task deleted"
     },
     "fields": {
       "first_name": "First name",
@@ -645,7 +656,9 @@
       "paid_on": "Paid date",
       "received_on": "Received date",
       "receipt_attached": "Receipt attached",
-      "documents_sent": "Documents sent"
+      "documents_sent": "Documents sent",
+      "task": "Task",
+      "ai_status_note": "AI visa note"
     },
     "messages": {
       "document_status_changed": "{actor} changed {document} of {student}:",
@@ -697,7 +710,15 @@
       "email_assigned": "{actor} assigned an email to {student}",
       "email_sync_run": "{actor} triggered an inbox sync",
       "email_retention_pruned": "{actor} pruned expired email text copies",
-      "email_attachment_viewed": "{actor} opened an email attachment for {student}"
+      "email_attachment_viewed": "{actor} opened an email attachment for {student}",
+      "email_ai_auto_applied": "{actor} updated {student}’s file",
+      "email_ai_undone": "{actor} undid an AI update for {student}",
+      "email_ai_accepted": "{actor} accepted proposed updates for {student}",
+      "email_ai_dismissed": "{actor} dismissed a review email",
+      "student_task_created": "{actor} added a task for {student}",
+      "student_task_completed": "{actor} completed a task for {student}",
+      "student_task_reopened": "{actor} reopened a task for {student}",
+      "student_task_deleted": "{actor} deleted a task for {student}"
     },
     "title": "Activity log",
     "subtitle": "Complete audit trail of staff actions, before/after changes, and exports.",
@@ -2291,7 +2312,9 @@
     "errors": {
       "invalidInput": "Invalid request.",
       "notFound": "Email or student not found.",
-      "actionFailed": "Unable to complete this action right now."
+      "actionFailed": "Unable to complete this action right now.",
+      "forbidden": "You do not have permission to edit this student.",
+      "unmatchedStudent": "Assign this email to a student first."
     },
     "studentTab": {
       "title": "Received emails",
@@ -2357,6 +2380,75 @@
         "pruned": "Pruned",
         "error": "Error"
       }
+    },
+    "aiBadge": "AI",
+    "aiCategories": {
+      "acceptance": "Acceptance",
+      "refusal": "Refusal",
+      "documents_requested": "Documents requested",
+      "payment_requested": "Payment requested",
+      "interview_invitation": "Interview",
+      "visa_update": "Visa update",
+      "refund": "Refund",
+      "deadline": "Deadline",
+      "info": "Information",
+      "other": "Other"
+    },
+    "aiUndo": {
+      "sectionTitle": "Recent AI updates",
+      "button": "Undo",
+      "undone": "Undone",
+      "success": "AI change undone and previous value restored."
+    },
+    "tasks": {
+      "title": "Tasks & reminders",
+      "empty": "No tasks recorded for this student.",
+      "addLabel": "New task",
+      "addPlaceholder": "e.g. Send transcript before March 15",
+      "dueDateLabel": "Due date",
+      "dueDatePlaceholder": "2027-03-15",
+      "addButton": "Add",
+      "sourceEmail": "Open source email"
+    },
+    "toCheck": {
+      "title": "Emails to check",
+      "description": "Emails needing review due to lower confidence or paused AI. Accept, edit, or dismiss in one click.",
+      "count": "{count, plural, =0 {No emails} one {1 email} other {# emails}}",
+      "emptyTitle": "All caught up",
+      "emptyDescription": "No emails require manual review right now.",
+      "confidence": "Confidence: {pct}%",
+      "aiPausedBadge": "AI paused",
+      "unmatched": "Unmatched student",
+      "showBody": "View email",
+      "hideBody": "Hide",
+      "proposedTitle": "Proposed updates",
+      "noProposal": "No automatic update proposed.",
+      "statusPlaceholder": "Select status",
+      "editTitleLabel": "Task title",
+      "editTitlePlaceholder": "e.g. Submit B2 language certificate",
+      "dismissReasonLabel": "Dismiss reason",
+      "dismissPlaceholder": "Optional reason (e.g. newsletter or duplicate)",
+      "accept": "Accept",
+      "dismiss": "Dismiss",
+      "confirmDismiss": "Confirm",
+      "cancel": "Cancel",
+      "accepted": "Changes applied to the student file.",
+      "dismissed": "Email dismissed.",
+      "kinds": {
+        "application_status": "Application status",
+        "task_documents": "Documents",
+        "task_payment": "Payment",
+        "task_deadline": "Deadline",
+        "task_interview": "Interview",
+        "task_refund": "Refund",
+        "visa_note": "Visa note"
+      }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellLabel": "Notifications ({count} unread)",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications yet."
   }
 }

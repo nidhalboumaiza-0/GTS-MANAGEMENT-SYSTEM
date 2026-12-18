@@ -8,21 +8,25 @@ import {
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { AiBudgetBanner, getStaffBannerBudgetStatus } from "@/features/ai-usage";
 import { LogoutButton } from "@/features/auth";
+import { getEmailsToCheckCount } from "@/features/emails/queries-to-check";
+import { NotificationBell } from "@/features/notifications";
+import { getNotificationsSummary } from "@/features/notifications/queries";
 import { GlobalStudentSearch } from "@/features/students";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 
-function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
+function buildNavItems(role: StaffSession["profile"]["role"], toCheckCount: number): NavItem[] {
   const navItems: NavItem[] = [
     { key: "dashboard", href: "/dashboard", icon: "dashboard" },
     { key: role === "admin" ? "statistics" : "myStatistics", href: "/statistics", icon: "statistics" },
     { key: "students", href: "/students", icon: "students" },
     { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true },
     { key: "universities", href: "/universities", icon: "universities" },
+    { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount },
   ];
   if (role === "admin") {
     navItems.push(
-      { key: "emails", href: "/emails", icon: "emails" },
+      { key: "emails", href: "/emails", icon: "emails", subItem: true },
       { key: "staff", href: "/staff", icon: "staff" },
       { key: "config", href: "/config", icon: "config" },
       { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true },
@@ -58,10 +62,12 @@ export default async function ProtectedAppLayout({
   setRequestLocale(activeLocale);
 
   const session = await requireUser({ locale: activeLocale });
-  const [tAuth, countryLinks, budgetBanner] = await Promise.all([
+  const [tAuth, countryLinks, budgetBanner, notificationsSummary, toCheckCount] = await Promise.all([
     getTranslations("auth"),
     fetchSidebarCountryLinks(session, activeLocale),
     getStaffBannerBudgetStatus(),
+    getNotificationsSummary(activeLocale),
+    getEmailsToCheckCount(session.supabase, session.user.id, session.profile.role),
   ]);
 
   const sidebarFooter = (
@@ -77,9 +83,10 @@ export default async function ProtectedAppLayout({
 
   return (
     <AppShell
-      navItems={buildNavItems(session.profile.role)}
+      navItems={buildNavItems(session.profile.role, toCheckCount)}
       countryLinks={countryLinks}
       searchSlot={<GlobalStudentSearch isAdmin={session.profile.role === "admin"} />}
+      notificationsSlot={<NotificationBell initialSummary={notificationsSummary} />}
       sidebarFooter={sidebarFooter}
     >
       <AiBudgetBanner status={budgetBanner} isAdmin={session.profile.role === "admin"} />

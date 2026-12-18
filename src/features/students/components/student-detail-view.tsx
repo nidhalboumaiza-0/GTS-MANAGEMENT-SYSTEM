@@ -16,7 +16,13 @@ import {
   type ChecklistDocumentItem,
   type OnePerYearTypeOption,
 } from "@/features/documents";
-import { StudentEmailsTab, type StudentEmailsBundle } from "@/features/emails";
+import {
+  StudentEmailsTab,
+  StudentTasksCard,
+  type EmailAiChangeItem,
+  type StudentEmailsBundle,
+  type StudentTaskItem,
+} from "@/features/emails";
 import {
   StudentScholarshipsTab,
   StudentVisaTab,
@@ -40,6 +46,7 @@ interface StudentDetailTabsProps {
   applicationsBundle: StudentApplicationsBundle;
   credentialSummary: StudentCredentialSummary;
   emailsBundle: StudentEmailsBundle;
+  tasksBundle: { tasks: StudentTaskItem[]; aiChanges: EmailAiChangeItem[]; visaAiNote: string | null };
   initialNewAppUniversityId: string | null;
   initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history";
   activityData: ActivityHistoryResult | null;
@@ -77,6 +84,13 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <StudentInfoGrid detail={p.detail} />
+        <StudentTasksCard
+          studentId={p.detail.id}
+          tasks={p.tasksBundle.tasks}
+          aiChanges={p.tasksBundle.aiChanges}
+          visaAiNote={p.tasksBundle.visaAiNote}
+          canEdit={p.detail.canEdit}
+        />
         <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />
         <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
       </TabsContent>
@@ -90,7 +104,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />
       </TabsContent>
       <TabsContent value="emails">
-        <StudentEmailsTab studentId={p.detail.id} bundle={p.emailsBundle} />
+        <StudentEmailsTab studentId={p.detail.id} bundle={p.emailsBundle} canEdit={p.detail.canEdit} />
       </TabsContent>
       {showHistory && p.activityData ? (
         <TabsContent value="history"><ActivityHistoryPanel data={p.activityData} basePath={`/students/${p.detail.id}`} currentFilters={p.activityFilters} preservedParams={{ tab: "history" }} showEmployeeFilter fixedStudentId={p.detail.id} /></TabsContent>

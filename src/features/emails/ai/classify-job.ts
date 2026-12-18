@@ -1,0 +1,174 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { LanguageModel } from "ai";
+import { AiBudgetPausedError, AiNotConfiguredError } from "@/lib/ai";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { applyEmailProposedChanges } from "./apply-changes";
+import { classifyMatchedEmail } from "./classifier";
+import {
+  emitBudgetNotificationsIfNeeded,
+  emitOutcomeNotifications,
+  loadStudentEmailContext,
+  markBudgetPausedEmail,
+  type PendingEmailRow,
+} from "./classify-helpers";
+import { normalizeSafeProposedChanges, shouldAutoApplyClassification } from "./normalize-proposals";
+import { type EmailClassificationOutput, type ProposedEmailChange } from "./schemas";
+
+export interface ClassifyPendingResult {
+  processed: number;
+  autoApplied: number;
+  toCheck: number;
+  failed: number;
+  pausedByBudget: boolean;
+  notConfigured: boolean;
+}
+
+interface ClassifyLoopOpts {
+  admin: SupabaseClient<Database>;
+  fastModelOverride?: LanguageModel;
+  strongModelOverride?: LanguageModel;
+  env?: Record<string, string | undefined>;
+}
+
+async function persistClassificationResult(params: {
+  admin: SupabaseClient<Database>;
+  row: PendingEmailRow;
+  studentFullName: string;
+  classification: EmailClassificationOutput;
+  modelUsed: string;
+  proposals: ProposedEmailChange[];
+  autoApply: boolean;
+}): Promise<{ createdDocumentTask: boolean }> {
+  const { admin, row, classification, proposals, autoApply } = params;
+  const applied =
+    autoApply && proposals.length > 0
+      ? await applyEmailProposedChanges({
+          admin,
+          emailId: row.id,
+          studentId: row.student_id,
+          studentName: params.studentFullName,
+          confidence: classification.confidence,
+          model: params.modelUsed,
+          actorMode: "ai",
+          actorUserId: null,
+          changes: proposals,
+        })
+      : { createdDocumentTask: false };
+
+  const { error } = await admin
+    .from("emails")
+    .update({
+      summary: classification.summary,
+      category: classification.type,
+      deadline: classification.extracted.deadline ?? null,
+      action_required: proposals[0]?.title ?? proposals[0]?.note ?? null,
+      urgency: classification.urgency,
+      language: classification.language,
+      extracted: classification.extracted as unknown as NonNullable<Json>,
+      proposed_changes: proposals as unknown as NonNullable<Json>,
+      confidence: classification.confidence,
+      model_used: params.modelUsed,
+      review_status: autoApply ? "auto_applied" : "to_check",
+      ai_status: "done",
+      ai_error: null,
+      last_error: null,
+      ai_attempts: row.ai_attempts + 1,
+      ai_processed_at: new Date().toISOString(),
+    })
+    .eq("id", row.id);
+
+  if (error) throw new Error(`Failed saving classification: ${error.message}`);
+  return { createdDocumentTask: applied.createdDocumentTask };
+}
+
+async function handleClassifyFailure(params: {
+  err: unknown;
+  row: PendingEmailRow;
+  studentName: string;
+  admin: SupabaseClient<Database>;
+  summary: ClassifyPendingResult;
+}): Promise<"continue" | "stop"> {
+  if (params.err instanceof AiBudgetPausedError) {
+    params.summary.pausedByBudget = true;
+    await markBudgetPausedEmail(params.admin, params.row, params.studentName);
+    await emitBudgetNotificationsIfNeeded(params.admin, true);
+    return "stop";
+  }
+  if (params.err instanceof AiNotConfiguredError) {
+    params.summary.notConfigured = true;
+    return "stop";
+  }
+  const msg = params.err instanceof Error ? params.err.message.slice(0, 400) : "Classification failed";
+  params.summary.failed += 1;
+  await params.admin
+    .from("emails")
+    .update({ ai_status: "failed", ai_error: msg, last_error: msg, ai_attempts: params.row.ai_attempts + 1 })
+    .eq("id", params.row.id);
+  return "continue";
+}
+
+async function processSinglePendingEmail(
+  row: PendingEmailRow,
+  opts: ClassifyLoopOpts,
+  summary: ClassifyPendingResult,
+): Promise<"continue" | "stop"> {
+  const ctx = await loadStudentEmailContext(opts.admin, row.student_id);
+  const studentName = ctx.fullName || ctx.firstName;
+  try {
+    const res = await classifyMatchedEmail({
+      context: { emailId: row.id, subject: row.subject, bodyText: row.body_text, sender: row.sender, senderName: row.sender_name, receivedAt: row.received_at, isRestricted: row.is_restricted, studentFirstName: ctx.firstName, hasVisaFile: ctx.hasVisaFile, applications: ctx.applications, documentTypeCodes: ctx.documentTypeCodes },
+      supabase: opts.admin,
+      fastModelOverride: opts.fastModelOverride,
+      strongModelOverride: opts.strongModelOverride,
+      env: opts.env,
+    });
+    const proposals = normalizeSafeProposedChanges({ classification: res.classification, applications: ctx.applications, defaultApplicationId: row.application_id, hasVisaFile: ctx.hasVisaFile });
+    const autoApply = shouldAutoApplyClassification(res.classification, proposals);
+    const saved = await persistClassificationResult({ admin: opts.admin, row, studentFullName: studentName, classification: res.classification, modelUsed: res.modelUsed, proposals, autoApply });
+    await emitOutcomeNotifications({ admin: opts.admin, emailId: row.id, studentId: row.student_id, studentName, subject: row.subject, classification: res.classification, autoApplied: autoApply, createdDocumentTask: saved.createdDocumentTask });
+    summary.processed += 1;
+    if (autoApply) summary.autoApplied += 1;
+    else summary.toCheck += 1;
+    return "continue";
+  } catch (err) {
+    return handleClassifyFailure({ err, row, studentName, admin: opts.admin, summary });
+  }
+}
+
+export async function classifyPendingMatchedEmails(opts: {
+  admin?: SupabaseClient<Database>;
+  limit?: number;
+  fastModelOverride?: LanguageModel;
+  strongModelOverride?: LanguageModel;
+  env?: Record<string, string | undefined>;
+} = {}): Promise<ClassifyPendingResult> {
+  const admin = opts.admin ?? createAdminClient();
+  const limit = Math.min(50, Math.max(1, opts.limit ?? 20));
+  const summary: ClassifyPendingResult = {
+    processed: 0,
+    autoApplied: 0,
+    toCheck: 0,
+    failed: 0,
+    pausedByBudget: false,
+    notConfigured: false,
+  };
+
+  const { data: pendingRows, error } = await admin
+    .from("emails")
+    .select("id, student_id, application_id, sender, sender_name, subject, body_text, received_at, is_restricted, ai_attempts")
+    .eq("is_restricted", false)
+    .not("student_id", "is", null)
+    .in("ai_status", ["pending", "failed"])
+    .order("received_at", { ascending: true })
+    .limit(limit);
+
+  if (error || !pendingRows || pendingRows.length === 0) return summary;
+  for (const rawRow of pendingRows) {
+    const decision = await processSinglePendingEmail(rawRow as PendingEmailRow, { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env }, summary);
+    if (decision === "stop") break;
+  }
+  if (!summary.pausedByBudget) await emitBudgetNotificationsIfNeeded(admin, false);
+  return summary;
+}

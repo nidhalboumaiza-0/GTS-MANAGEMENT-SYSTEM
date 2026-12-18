@@ -6,6 +6,7 @@ import { getActivityHistory } from "@/features/activity/queries";
 import { getStudentApplicationsData } from "@/features/applications/queries";
 import { getStudentCredentialSummary } from "@/features/credentials/queries";
 import { getStudentEmailsData } from "@/features/emails/queries";
+import { getStudentTasksAndAiChanges } from "@/features/emails/queries-to-check";
 import { getStudentChecklistsBundle } from "@/features/documents/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
@@ -67,12 +68,13 @@ export default async function StudentDetailPage({
   const parsed = parsePageParams(await searchParams, detail.isAdmin);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
   const emailsPage = parsed.initialTab === "emails" ? parsed.activityFilters.page : 1;
-  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, activityData] = await Promise.all([
+  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, activityData] = await Promise.all([
     getStudentChecklistsBundle(activeLocale, detail.id),
     getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
     getStudentCredentialSummary(activeLocale, detail.id),
     getStudentEmailsData(activeLocale, detail.id, emailsPage),
+    getStudentTasksAndAiChanges(activeLocale, detail.id),
     detail.isAdmin ? getActivityHistory(activeLocale, activityFilters) : Promise.resolve(null),
   ]);
 
@@ -87,6 +89,7 @@ export default async function StudentDetailPage({
       applicationsBundle={applicationsBundle}
       credentialSummary={credentialSummary}
       emailsBundle={emailsBundle}
+      tasksBundle={tasksBundle}
       initialNewAppUniversityId={parsed.initialNewAppUniversityId}
       initialTab={parsed.initialTab}
       activityData={activityData}

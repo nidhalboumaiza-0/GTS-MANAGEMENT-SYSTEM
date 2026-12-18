@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { classifyPendingMatchedEmails } from "./ai/classify-job";
 import { resolveMatchingApplicationId } from "./matching";
 import {
   assignEmailSchema,
@@ -152,6 +153,15 @@ export async function triggerManualSyncAction(input: {
 
   const session = await requireAdmin({ locale: parsed.data.locale });
   const result = await runEmailSync({ triggeredByUserId: session.user.id });
+  const classifyResult = await classifyPendingMatchedEmails();
+
+  if (result.runId && classifyResult.processed > 0) {
+    const admin = createAdminClient();
+    await admin
+      .from("sync_runs")
+      .update({ summarised: classifyResult.processed, failed: result.failed + classifyResult.failed })
+      .eq("id", result.runId);
+  }
 
   await session.supabase.rpc("log_activity", {
     p_action: "email_sync_run",
@@ -163,12 +173,15 @@ export async function triggerManualSyncAction(input: {
       matched: result.matched,
       unmatched: result.unmatched,
       restricted: result.restricted,
+      summarised: classifyResult.processed,
       pruned: result.pruned,
     },
   });
 
   revalidatePath(`/${parsed.data.locale}/config/inbox`);
   revalidatePath(`/${parsed.data.locale}/emails`);
+  revalidatePath(`/${parsed.data.locale}/emails/to-check`);
   revalidatePath(`/${parsed.data.locale}/students`);
+  revalidatePath(`/${parsed.data.locale}`, "layout");
   return { result };
 }

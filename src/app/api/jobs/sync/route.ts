@@ -1,29 +1,34 @@
-import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { classifyPendingMatchedEmails } from "@/features/emails/ai/classify-job";
 import { runEmailSync } from "@/features/emails/sync";
+import { authorizeCronRequest } from "@/lib/cron/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-function constantTimeTokenMatch(provided: string, expected: string): boolean {
-  const a = crypto.createHash("sha256").update(provided, "utf8").digest();
-  const b = crypto.createHash("sha256").update(expected, "utf8").digest();
-  return crypto.timingSafeEqual(a, b);
-}
-
 async function handleSyncRequest(request: Request) {
-  const expectedSecret = process.env.CRON_SECRET?.trim() ?? "";
-  if (!expectedSecret) {
-    return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 503 });
+  const denied = authorizeCronRequest(request);
+  if (denied) return denied;
+
+  const syncResult = await runEmailSync({ triggeredByUserId: null });
+  const classifyResult = await classifyPendingMatchedEmails();
+
+  if (syncResult.runId && classifyResult.processed > 0) {
+    const admin = createAdminClient();
+    await admin
+      .from("sync_runs")
+      .update({
+        summarised: classifyResult.processed,
+        failed: syncResult.failed + classifyResult.failed,
+      })
+      .eq("id", syncResult.runId);
   }
 
-  const authHeader = request.headers.get("authorization") ?? "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  if (!token || !constantTimeTokenMatch(token, expectedSecret)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const result = await runEmailSync({ triggeredByUserId: null });
-  return NextResponse.json({ ok: result.status !== "failed", ...result });
+  return NextResponse.json({
+    ok: syncResult.status !== "failed",
+    ...syncResult,
+    classification: classifyResult,
+  });
 }
 
 export async function GET(request: Request) {

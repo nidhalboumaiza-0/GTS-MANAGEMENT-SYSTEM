@@ -25,6 +25,7 @@ export interface FormattedActivityEntry {
 
 export interface FormatActivityHelpers {
   unknownActor: string;
+  aiActor?: string;
   unknownStudent: string;
   unknownDocument: string;
   unknownStaff: string;
@@ -173,6 +174,14 @@ const DIRECT_NAME_ACTIONS = new Set([
   "student_credentials_viewed",
   "email_assigned",
   "email_attachment_viewed",
+  "email_ai_auto_applied",
+  "email_ai_undone",
+  "email_ai_accepted",
+  "email_ai_dismissed",
+  "student_task_created",
+  "student_task_completed",
+  "student_task_reopened",
+  "student_task_deleted",
   ...STUDENT_ACTIONS,
   ...APP_SUMMARY_ACTIONS,
 ]);
@@ -203,10 +212,12 @@ export function formatActivityEntry(
   lookups: ActivityLookupMaps,
   helpers: FormatActivityHelpers,
 ): FormattedActivityEntry {
-  const actor =
-    item.actor_name ??
-    (item.actor_id ? lookups.staffNames[item.actor_id] : null) ??
-    helpers.unknownActor;
+  const isAiActor = item.details.by_ai === true;
+  const actor = isAiActor
+    ? (helpers.aiActor ?? "AI")
+    : (item.actor_name ??
+      (item.actor_id ? lookups.staffNames[item.actor_id] : null) ??
+      helpers.unknownActor);
   const student = asString(item.details.student_name) ?? helpers.unknownStudent;
   const document = getLocalizedDocumentName(
     item.details,

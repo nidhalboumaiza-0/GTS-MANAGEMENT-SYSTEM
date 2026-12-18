@@ -27,7 +27,8 @@
     "registrationsTitle": "Inscriptions par mois",
     "aiUsageTitle": "GTS Management — Consommation IA",
     "emailsTitle": "GTS Management — E-mails",
-    "inboxSyncTitle": "GTS Management — Boîte e-mail"
+    "inboxSyncTitle": "GTS Management — Boîte e-mail",
+    "emailsToCheckTitle": "GTS Management — E-mails à vérifier"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -229,7 +230,8 @@
       "inboxSync": "Boîte e-mail",
       "preview": "Aperçu UI",
       "universities": "Universités",
-      "registrations": "Inscriptions"
+      "registrations": "Inscriptions",
+      "emailsToCheck": "E-mails à vérifier"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -514,7 +516,8 @@
       "unknownDocument": "Document",
       "unknownStaff": "Membre",
       "unknownConfig": "Configuration",
-      "emptyValue": "Vide"
+      "emptyValue": "Vide",
+      "aiActor": "IA"
     },
     "values": {
       "yes": "Oui",
@@ -603,7 +606,15 @@
       "email_sync_run": "Synchronisation de la boîte e-mail",
       "email_retention_pruned": "Nettoyage des anciens textes d'e-mails",
       "email_attachment_viewed": "Pièce jointe d'e-mail consultée",
-      "exportCsv": "Exporter CSV"
+      "exportCsv": "Exporter CSV",
+      "email_ai_auto_applied": "Mise à jour IA",
+      "email_ai_undone": "Annulation IA",
+      "email_ai_accepted": "Proposition acceptée",
+      "email_ai_dismissed": "E-mail ignoré",
+      "student_task_created": "Tâche créée",
+      "student_task_completed": "Tâche terminée",
+      "student_task_reopened": "Tâche rouverte",
+      "student_task_deleted": "Tâche supprimée"
     },
     "fields": {
       "first_name": "Prénom",
@@ -645,7 +656,9 @@
       "paid_on": "Date de paiement",
       "received_on": "Date de réception",
       "receipt_attached": "Reçu joint",
-      "documents_sent": "Documents envoyés"
+      "documents_sent": "Documents envoyés",
+      "task": "Tâche",
+      "ai_status_note": "Note visa IA"
     },
     "messages": {
       "document_status_changed": "{actor} a modifié {document} de {student} :",
@@ -697,7 +710,15 @@
       "email_assigned": "{actor} a assigné un e-mail à {student}",
       "email_sync_run": "{actor} a lancé la synchronisation de la boîte e-mail",
       "email_retention_pruned": "{actor} a nettoyé les anciens textes d'e-mails",
-      "email_attachment_viewed": "{actor} a ouvert une pièce jointe d'e-mail pour {student}"
+      "email_attachment_viewed": "{actor} a ouvert une pièce jointe d'e-mail pour {student}",
+      "email_ai_auto_applied": "{actor} a mis à jour le dossier de {student}",
+      "email_ai_undone": "{actor} a annulé une modification IA pour {student}",
+      "email_ai_accepted": "{actor} a accepté les propositions pour {student}",
+      "email_ai_dismissed": "{actor} a ignoré un e-mail à vérifier",
+      "student_task_created": "{actor} a ajouté une tâche pour {student}",
+      "student_task_completed": "{actor} a terminé une tâche pour {student}",
+      "student_task_reopened": "{actor} a rouvert une tâche pour {student}",
+      "student_task_deleted": "{actor} a supprimé une tâche pour {student}"
     },
     "title": "Journal d'activité",
     "subtitle": "Historique complet des actions, modifications avant/après et exports.",
@@ -2291,7 +2312,9 @@
     "errors": {
       "invalidInput": "Requête invalide.",
       "notFound": "E-mail ou étudiant introuvable.",
-      "actionFailed": "Impossible de traiter cette action pour le moment."
+      "actionFailed": "Impossible de traiter cette action pour le moment.",
+      "forbidden": "Vous n’avez pas la permission de modifier cet étudiant.",
+      "unmatchedStudent": "Associez d’abord cet e-mail à un étudiant."
     },
     "studentTab": {
       "title": "E-mails reçus",
@@ -2357,6 +2380,75 @@
         "pruned": "Nettoyés",
         "error": "Erreur"
       }
+    },
+    "aiBadge": "IA",
+    "aiCategories": {
+      "acceptance": "Acceptation",
+      "refusal": "Refus",
+      "documents_requested": "Documents demandés",
+      "payment_requested": "Paiement demandé",
+      "interview_invitation": "Entretien",
+      "visa_update": "Mise à jour visa",
+      "refund": "Remboursement",
+      "deadline": "Échéance",
+      "info": "Information",
+      "other": "Autre"
+    },
+    "aiUndo": {
+      "sectionTitle": "Mises à jour récentes par IA",
+      "button": "Annuler",
+      "undone": "Annulée",
+      "success": "Modification annulée et état précédent restauré."
+    },
+    "tasks": {
+      "title": "Tâches et rappels",
+      "empty": "Aucune tâche enregistrée pour cet étudiant.",
+      "addLabel": "Nouvelle tâche",
+      "addPlaceholder": "Ex. Envoyer le relevé de notes avant le 15 mars",
+      "dueDateLabel": "Échéance",
+      "dueDatePlaceholder": "2027-03-15",
+      "addButton": "Ajouter",
+      "sourceEmail": "Voir l’e-mail source"
+    },
+    "toCheck": {
+      "title": "E-mails à vérifier",
+      "description": "E-mails classés avec une confiance modérée ou mis en attente. Confirmez, modifiez ou ignorez en un clic.",
+      "count": "{count, plural, =0 {Aucun e-mail} one {1 e-mail} other {# e-mails}}",
+      "emptyTitle": "Tout est à jour",
+      "emptyDescription": "Aucun e-mail ne demande de vérification pour le moment.",
+      "confidence": "Confiance : {pct} %",
+      "aiPausedBadge": "IA en pause",
+      "unmatched": "Étudiant non associé",
+      "showBody": "Voir l’e-mail",
+      "hideBody": "Masquer",
+      "proposedTitle": "Actions proposées",
+      "noProposal": "Aucune action automatique proposée.",
+      "statusPlaceholder": "Choisir un statut",
+      "editTitleLabel": "Libellé de la tâche",
+      "editTitlePlaceholder": "Ex. Envoyer l’attestation B2",
+      "dismissReasonLabel": "Motif du rejet",
+      "dismissPlaceholder": "Motif facultatif (ex. publicité ou doublon)",
+      "accept": "Accepter",
+      "dismiss": "Ignorer",
+      "confirmDismiss": "Confirmer",
+      "cancel": "Annuler",
+      "accepted": "Actions appliquées au dossier.",
+      "dismissed": "E-mail ignoré.",
+      "kinds": {
+        "application_status": "Statut candidature",
+        "task_documents": "Documents",
+        "task_payment": "Paiement",
+        "task_deadline": "Échéance",
+        "task_interview": "Entretien",
+        "task_refund": "Remboursement",
+        "visa_note": "Note visa"
+      }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellLabel": "Notifications ({count} non lues)",
+    "markAllRead": "Tout marquer lu",
+    "empty": "Aucune notification pour le moment."
   }
 }

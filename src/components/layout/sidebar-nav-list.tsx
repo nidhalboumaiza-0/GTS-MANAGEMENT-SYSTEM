@@ -8,20 +8,23 @@ import {
   Inbox,
   LayoutDashboard,
   Mail,
+  MailWarning,
   Settings,
   UserCog,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "emails" | "inboxSync" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
+  key: "students" | "registrations" | "universities" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
   href: string;
-  icon: "students" | "registrations" | "universities" | "emails" | "inboxSync" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
+  icon: "students" | "registrations" | "universities" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
   active?: boolean;
   subItem?: boolean;
+  badge?: number;
 }
 
 const iconMap = {
@@ -29,6 +32,7 @@ const iconMap = {
   registrations: CalendarDays,
   universities: Building2,
   emails: Mail,
+  emailsToCheck: MailWarning,
   inboxSync: Inbox,
   staff: UserCog,
   dashboard: LayoutDashboard,
@@ -41,6 +45,9 @@ function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.active !== undefined) return item.active;
   if (item.href === "/students") {
     return pathname === "/students" || (pathname.startsWith("/students/") && !pathname.startsWith("/students/registrations"));
+  }
+  if (item.href === "/emails") {
+    return pathname === "/emails";
   }
   if (item.href === "/config") {
     return (
@@ -82,7 +89,10 @@ export function SidebarNavList({
               )}
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{t(item.key)}</span>
+              <span className="flex-1 truncate">{t(item.key)}</span>
+              {typeof item.badge === "number" && item.badge > 0 ? (
+                <Badge tone="warning" className="px-1.5 py-0 text-xs tabular-nums">{item.badge}</Badge>
+              ) : null}
             </Link>
           </li>
         );
