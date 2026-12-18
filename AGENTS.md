@@ -9,7 +9,7 @@ Version 2 (17 December 2026). The source of truth is `docs/SPEC.md`. If this fil
 - If the spec is unclear or contradictory, ask. Never invent business rules.
 - Do not upgrade a major version or add a dependency without asking.
 - Before finishing: run lint, type-check, tests and build, fix every error, and check every "Done when" item of the module.
-- End every module by writing a report to `docs/reports/module-XX.md` (XX = module number, two digits), then stop and wait. Do not start the next module.
+- End every module by writing a report to `docs/reports/module-XX.md` (XX = module number, two digits), commit, run `git push` (remote `origin`, public repository: never commit secrets or real student data), then stop and wait. Do not start the next module.
 
 ## Module report (`docs/reports/module-XX.md`)
 1. Summary: what was done, in a few lines.
