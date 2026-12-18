@@ -82,6 +82,19 @@ export async function autoAdvanceStatusAfterUpload(
     .eq("id", doc.id);
 }
 
+export async function removeStorageFileIfUnreferenced(
+  session: StaffSession,
+  storagePath: string,
+): Promise<void> {
+  const { count } = await session.supabase
+    .from("document_files")
+    .select("id", { count: "exact", head: true })
+    .eq("storage_path", storagePath);
+  if ((count ?? 0) === 0) {
+    await session.supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
+  }
+}
+
 export async function removeReplacedFile(
   session: StaffSession,
   docId: string,
@@ -101,9 +114,7 @@ export async function removeReplacedFile(
     .eq("id", oldRow.id);
   if (delErr) return;
 
-  await session.supabase.storage
-    .from(STORAGE_BUCKET)
-    .remove([oldRow.storage_path]);
+  await removeStorageFileIfUnreferenced(session, oldRow.storage_path);
 }
 
 function buildFileDetailsPayload(opts: {

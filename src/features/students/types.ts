@@ -102,6 +102,7 @@ export interface StudentDetail {
   countryCode: string;
   countryName: string;
   levelId: string;
+  levelCode: string;
   levelName: string;
   desiredStudyFieldId: string | null;
   desiredStudyFieldName: string | null;

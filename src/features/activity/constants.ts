@@ -54,6 +54,11 @@ export const KNOWN_ACTION_KEYS = new Set([
   "student_payment_recorded",
   "student_payment_updated",
   "student_payment_deleted",
+  "student_file_created",
+  "student_file_deleted",
+  "document_file_reused",
+  "document_year_added",
+  "visa_scholarship_reported",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [

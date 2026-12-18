@@ -25,6 +25,7 @@ import {
   type StartApplicationStudentOption,
   type UniversityAgencyHistory,
 } from "@/features/applications";
+import type { ScholarshipCatalogItem } from "@/features/visa-scholarships";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setUniversityActiveAction } from "../admin-actions";
@@ -187,10 +188,11 @@ function UniversityDialogsBundle({
 }
 
 export function UniversityDetailView({
-  detail, allLevels, allFields, pickerOptions, agencyHistory, startStudents,
+  detail, allLevels, allFields, pickerOptions, agencyHistory, startStudents, scholarships,
 }: {
   detail: UniversityDetail; allLevels: UniversityLevelOption[]; allFields: UniversityFieldOption[];
   pickerOptions: UniversityPickerOption[]; agencyHistory: UniversityAgencyHistory; startStudents: StartApplicationStudentOption[];
+  scholarships: ScholarshipCatalogItem[];
 }) {
   const t = useTranslations("universities");
   const locale = useLocale() as AppLocale;
@@ -220,7 +222,7 @@ export function UniversityDetailView({
       <UniversityDetailHeaderCard detail={detail} startStudents={startStudents} onOpenReport={() => setDialog("report")} onOpenMerge={() => setDialog("merge")} onOpenToggleActive={() => setDialog("active")} />
       <ReferenceVerificationBanner detail={detail} />
       <UniversityIdentityCard detail={detail} />
-      <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} onOpenAddProgram={() => setDialog("program")} />
+      <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} scholarships={scholarships} onOpenAddProgram={() => setDialog("program")} />
       <UniversityDialogsBundle detail={detail} dialog={dialog} allLevels={allLevels} allFields={allFields} pickerOptions={pickerOptions} pending={pending} onOpenChange={setDialog} onToggleActive={() => void handleToggleActive()} />
     </div>
   );

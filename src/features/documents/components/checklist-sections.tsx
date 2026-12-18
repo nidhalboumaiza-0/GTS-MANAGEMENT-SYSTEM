@@ -1,21 +1,20 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DocumentStatusBadge, FileStatusBadge } from "@/components/ui/badge";
-import {
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type {
   ChecklistDocumentItem,
   ChecklistGroup,
   DocumentFileItem,
   DocumentFileKind,
+  OnePerYearTypeOption,
   StudentFileStatus,
 } from "../types";
+import { AddYearDialog } from "./add-year-dialog";
 import { DocumentChecklistItemCard } from "./document-checklist-item-card";
 import { FilePreviewDialog, RejectDocumentDialog } from "./document-dialogs";
 import type { useChecklistActions } from "./use-checklist-actions";
@@ -34,7 +33,7 @@ export function MissingDocsCallout({ missingItems }: { missingItems: ChecklistDo
       <span className="font-semibold">
         {t("checklist.missingSummary", { count: missingItems.length })}:
       </span>
-      <span>{missingItems.map((i) => i.documentName).join(", ")}</span>
+      <span>{missingItems.map((i) => i.yearLabel ? `${i.documentName} (${i.yearLabel})` : i.documentName).join(", ")}</span>
     </div>
   );
 }
@@ -45,12 +44,16 @@ export function ChecklistHeader({
   fileStatus,
   validatedCount,
   requiredCount,
+  canAddYear,
+  onOpenAddYear,
 }: {
   title?: string;
   description?: string;
   fileStatus?: StudentFileStatus;
   validatedCount: number;
   requiredCount: number;
+  canAddYear?: boolean;
+  onOpenAddYear?: () => void;
 }) {
   const t = useTranslations("documents");
   return (
@@ -63,9 +66,17 @@ export function ChecklistHeader({
           </div>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </div>
-        <span className="text-sm font-semibold tabular-nums text-foreground">
-          {validatedCount}/{requiredCount}
-        </span>
+        <div className="flex items-center gap-3">
+          {canAddYear && onOpenAddYear ? (
+            <Button type="button" size="sm" variant="outline" onClick={onOpenAddYear}>
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span>{t("actions.addYear")}</span>
+            </Button>
+          ) : null}
+          <span className="text-sm font-semibold tabular-nums text-foreground">
+            {validatedCount}/{requiredCount}
+          </span>
+        </div>
       </div>
     </CardHeader>
   );
@@ -109,6 +120,7 @@ export function ChecklistGroupRow({
             onUpload={onUpload}
             onChangeStatus={(docId, target) => void actions.handleStatusChange(docId, target)}
             onRequestReject={actions.setRejectTarget}
+            onReuse={(targetId, sourceId) => void actions.handleReuse(targetId, sourceId)}
             onPreview={(file) => void actions.handleSignedAccess(file, "preview")}
             onDownload={(file) => void actions.handleSignedAccess(file, "download")}
             onReplace={onReplace}
@@ -122,8 +134,12 @@ export function ChecklistGroupRow({
 
 export function ChecklistDialogs({
   actions,
+  studentFileId,
+  onePerYearTypes,
 }: {
   actions: ReturnType<typeof useChecklistActions>;
+  studentFileId?: string;
+  onePerYearTypes?: OnePerYearTypeOption[];
 }) {
   const t = useTranslations("documents");
   const { rejectTarget, removeTarget, previewTarget } = actions;
@@ -149,6 +165,15 @@ export function ChecklistDialogs({
         onConfirm={actions.handleConfirmRemove}
       />
       <FilePreviewDialog preview={previewTarget} onClose={() => actions.setPreviewTarget(null)} />
+      {studentFileId && onePerYearTypes && onePerYearTypes.length > 0 ? (
+        <AddYearDialog
+          open={actions.addYearOpen}
+          types={onePerYearTypes}
+          pending={actions.addingYear}
+          onOpenChange={actions.setAddYearOpen}
+          onConfirm={(typeId, yearLabel) => void actions.handleAddYear(studentFileId, typeId, yearLabel)}
+        />
+      ) : null}
     </>
   );
 }

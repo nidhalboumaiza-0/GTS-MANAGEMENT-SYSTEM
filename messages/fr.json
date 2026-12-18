@@ -495,7 +495,12 @@
       "student_payment_recorded": "Paiement étudiant enregistré",
       "student_payment_updated": "Paiement étudiant modifié",
       "student_payment_deleted": "Paiement étudiant supprimé",
-      "application_documents_updated": "Documents envoyés modifiés"
+      "application_documents_updated": "Documents envoyés modifiés",
+      "student_file_created": "Dossier visa / bourse créé",
+      "student_file_deleted": "Dossier visa / bourse supprimé",
+      "document_file_reused": "Document réutilisé entre dossiers",
+      "document_year_added": "Année ajoutée à un relevé",
+      "visa_scholarship_reported": "Information visa / bourse signalée"
     },
     "fields": {
       "first_name": "Prénom",
@@ -899,7 +904,10 @@
       "tabs": {
         "overview": "Aperçu",
         "history": "Historique",
-        "applications": "Candidatures ({count})"
+        "applications": "Candidatures ({count})",
+        "application": "Candidature (Dossier)",
+        "visa": "Visa ({count})",
+        "scholarships": "Bourses ({count})"
       },
       "sections": {
         "identityAndContact": "Identité et contact",
@@ -992,7 +1000,9 @@
     },
     "badges": {
       "optional": "Optionnel",
-      "translationNeeded": "Traduction requise"
+      "translationNeeded": "Traduction requise",
+      "sensitive": "Document financier confidentiel",
+      "reused": "Réutilisé"
     },
     "files": {
       "none": "Aucun fichier téléversé pour le moment.",
@@ -1016,7 +1026,10 @@
       "download": "Télécharger",
       "replace": "Remplacer",
       "remove": "Supprimer",
-      "openInNewTab": "Ouvrir dans un nouvel onglet"
+      "openInNewTab": "Ouvrir dans un nouvel onglet",
+      "reuse": "Réutiliser un document existant",
+      "addYear": "Ajouter une année",
+      "cancel": "Annuler"
     },
     "upload": {
       "pickerAria": "Téléverser des fichiers pour {name}",
@@ -1027,7 +1040,8 @@
       "progressLabel": "Envoi de {name} ({current}/{total})"
     },
     "hints": {
-      "translationRequiredBeforeValidate": "Téléversez d'abord une traduction pour valider ce document."
+      "translationRequiredBeforeValidate": "Téléversez d'abord une traduction pour valider ce document.",
+      "reuseAvailable": "Déjà téléversé dans un autre dossier de l'étudiant ({count} fichier(s))."
     },
     "dialogs": {
       "reject": {
@@ -1045,13 +1059,22 @@
       "preview": {
         "title": "Aperçu du document",
         "description": "Lien signé temporaire valable 60 secondes."
+      },
+      "addYear": {
+        "title": "Ajouter un relevé annuel",
+        "description": "Ajoutez une entrée séparée pour une autre année académique.",
+        "typeLabel": "Type de relevé",
+        "yearLabel": "Année universitaire",
+        "yearPlaceholder": "ex. 2024-2025"
       }
     },
     "toasts": {
       "uploadedTitle": "{count} fichier(s) téléversé(s)",
       "replacedTitle": "Fichier remplacé",
       "removedTitle": "Fichier supprimé",
-      "statusUpdatedTitle": "Statut du document mis à jour"
+      "statusUpdatedTitle": "Statut du document mis à jour",
+      "reusedTitle": "Document réutilisé sans nouveau téléversement",
+      "yearAddedTitle": "Relevé annuel ajouté"
     },
     "errors": {
       "invalidInput": "Requête invalide.",
@@ -1086,7 +1109,8 @@
       "browseCountry": "Explorer le pays"
     },
     "country": {
-      "totalCount": "{count} établissement(s)"
+      "totalCount": "{count} établissement(s)",
+      "universitiesTab": "Établissements ({count})"
     },
     "actions": {
       "backToExplorer": "Retour à l'explorateur",
@@ -1530,6 +1554,105 @@
       "heicNotSupported": "Format HEIC non pris en charge ; choisissez un fichier JPEG, PNG ou PDF.",
       "unsupportedFileType": "Seuls les fichiers PDF, JPG et PNG sont acceptés.",
       "fileTooLarge": "Le fichier dépasse la limite de 10 Mo."
+    }
+  },
+  "visaScholarships": {
+    "warningOfficialSite": "Les délais, montants et conditions changent chaque année : confirmez toujours sur le site officiel avant de conseiller ou de déposer un dossier.",
+    "visaTypes": {
+      "long_stay_student": "Visa étudiant long séjour",
+      "language_course": "Visa cours de langue",
+      "doctorate": "Visa doctorat"
+    },
+    "studentVisa": {
+      "title": "Dossiers de visa",
+      "subtitle": "Créez un dossier visa pour préparer les pièces consulaires sans bloquer le dossier de candidature.",
+      "viewCountryGuide": "Guide visa du pays",
+      "createButton": "Créer un dossier visa",
+      "dialogTitle": "Créer un dossier visa",
+      "dialogDescription": "Le pays est prérempli à partir du profil de l'étudiant. Choisissez le type de visa.",
+      "countryLabel": "Pays de destination",
+      "typeLabel": "Type de visa",
+      "noAvailableTypes": "Aucun nouveau type de visa disponible pour ce pays",
+      "emptyTitle": "Aucun dossier visa pour l'instant",
+      "emptyDescription": "Cliquez sur « Créer un dossier visa » lorsque l'étudiant prépare son dépôt consulaire.",
+      "noDocsTitle": "Aucune pièce spécifique listée",
+      "noDocsDescription": "Ajoutez des pièces ou consultez le guide visa du pays."
+    },
+    "studentScholarships": {
+      "title": "Dossiers de bourses",
+      "subtitle": "Bourses filtrées selon le pays, le niveau et la filière souhaitée (bourses tunisiennes MESRS toujours affichées).",
+      "addButton": "Ajouter un dossier bourse",
+      "dialogTitle": "Ajouter un dossier bourse",
+      "dialogDescription": "Sélectionnez une bourse adaptée pour générer sa liste de pièces et suivre son avancement.",
+      "selectLabel": "Bourse",
+      "noneMatching": "Aucune bourse correspondante disponible",
+      "showOtherCountries": "Afficher aussi les bourses d'autres pays",
+      "emptyTitle": "Aucun dossier bourse pour l'instant",
+      "emptyDescription": "Ajoutez une bourse adaptée au projet de l'étudiant ou une bourse MESRS.",
+      "noDocsDescription": "Consultez le site officiel de la bourse pour les modalités détaillées."
+    },
+    "scholarships": {
+      "tabCount": "Bourses ({count})",
+      "noSpecificDocs": "Aucun document spécifique listé",
+      "emptyTitle": "Aucune bourse répertoriée",
+      "emptyDescription": "Aucune bourse active correspondante n'est enregistrée pour cette sélection."
+    },
+    "visaGuide": {
+      "title": "Guide visa étudiant",
+      "countryButton": "Guide visa du pays",
+      "backToCountry": "Retour à {country}",
+      "emptyTitle": "Aucune fiche visa disponible",
+      "emptyDescription": "Aucune information visa n'est encore enregistrée pour ce pays.",
+      "sameDocsAs": "Même liste de documents que : {target}"
+    },
+    "fields": {
+      "requiredDocuments": "Documents requis",
+      "translationRequired": "traduction requise",
+      "financialRequirement": "Ressources financières exigées",
+      "visaFee": "Frais de visa",
+      "otherFees": "Autres frais",
+      "processingTime": "Délai de traitement",
+      "whereToApply": "Où déposer",
+      "howToApply": "Comment déposer",
+      "afterArrival": "Démarches après l'arrivée",
+      "notes": "Remarques",
+      "sources": "Sources officielles",
+      "lastChecked": "Dernière vérification : {date}",
+      "amount": "Montant",
+      "deadline": "Date limite",
+      "fields": "Domaines",
+      "levels": "Niveaux"
+    },
+    "actions": {
+      "cancel": "Annuler",
+      "deleteFile": "Supprimer ce dossier",
+      "officialPage": "Site officiel",
+      "reportOutdated": "Signaler une information obsolète",
+      "submitReport": "Envoyer le signalement"
+    },
+    "reportDialog": {
+      "title": "Signaler une information obsolète",
+      "messageLabel": "Détail de la modification constatée",
+      "placeholder": "Ex. nouveau montant de frais, délai modifié ou lien officiel changé..."
+    },
+    "dialogs": {
+      "deleteFile": {
+        "title": "Supprimer ce dossier secondaire ?",
+        "description": "Cette liste et ses liaisons seront retirées. Les fichiers originaux partagés dans d'autres dossiers restent conservés."
+      }
+    },
+    "toasts": {
+      "visaCreatedTitle": "Dossier visa créé",
+      "scholarshipCreatedTitle": "Dossier bourse créé",
+      "fileDeletedTitle": "Dossier supprimé",
+      "reportSentTitle": "Signalement envoyé à la direction"
+    },
+    "errors": {
+      "invalidInput": "Données invalides.",
+      "forbiddenEdit": "Vous n'êtes pas autorisé à modifier cet étudiant.",
+      "notFound": "Élément introuvable.",
+      "alreadyExists": "Ce dossier existe déjà pour cet étudiant.",
+      "actionFailed": "L'opération a échoué."
     }
   }
 }

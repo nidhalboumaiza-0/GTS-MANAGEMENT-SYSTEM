@@ -83,6 +83,19 @@ export const signedAccessSchema = z.object({
   locale: localeEnum,
 });
 
+export const reuseDocumentFilesSchema = z.object({
+  targetStudentDocumentId: z.string().uuid(),
+  sourceStudentDocumentId: z.string().uuid(),
+  locale: localeEnum,
+});
+
+export const addYearlyDocumentSchema = z.object({
+  studentFileId: z.string().uuid(),
+  documentTypeId: z.string().uuid(),
+  yearLabel: z.string().trim().min(1).max(40),
+  locale: localeEnum,
+});
+
 export interface ClientFileClassification {
   ok: true;
   kind: "pdf" | "image";

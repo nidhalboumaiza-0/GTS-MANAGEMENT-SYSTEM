@@ -495,7 +495,12 @@
       "student_payment_recorded": "تسجيل دفعة طالب",
       "student_payment_updated": "تحديث دفعة طالب",
       "student_payment_deleted": "حذف دفعة طالب",
-      "application_documents_updated": "تحديث الوثائق المرسلة"
+      "application_documents_updated": "تحديث الوثائق المرسلة",
+      "student_file_created": "إنشاء ملف تأشيرة أو منحة",
+      "student_file_deleted": "حذف ملف تأشيرة أو منحة",
+      "document_file_reused": "إعادة استخدام وثيقة بين الملفات",
+      "document_year_added": "إضافة سنة لكشف أعداد",
+      "visa_scholarship_reported": "الإبلاغ عن معلومة قديمة في التأشيرة أو المنحة"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -899,7 +904,10 @@
       "tabs": {
         "overview": "نظرة عامة",
         "history": "السجل",
-        "applications": "الترشحات ({count})"
+        "applications": "الترشحات ({count})",
+        "application": "ملف التقديم",
+        "visa": "التأشيرة ({count})",
+        "scholarships": "المنح ({count})"
       },
       "sections": {
         "identityAndContact": "الهوية والاتصال",
@@ -992,7 +1000,9 @@
     },
     "badges": {
       "optional": "اختياري",
-      "translationNeeded": "يتطلب ترجمة"
+      "translationNeeded": "يتطلب ترجمة",
+      "sensitive": "وثيقة مالية حساسة",
+      "reused": "معاد استخدامها"
     },
     "files": {
       "none": "لم يتم رفع أي ملف بعد.",
@@ -1016,7 +1026,10 @@
       "download": "تنزيل",
       "replace": "استبدال",
       "remove": "حذف",
-      "openInNewTab": "فتح في تبويب جديد"
+      "openInNewTab": "فتح في تبويب جديد",
+      "reuse": "إعادة استخدام وثيقة موجودة",
+      "addYear": "إضافة سنة",
+      "cancel": "إلغاء"
     },
     "upload": {
       "pickerAria": "رفع ملفات لـ {name}",
@@ -1027,7 +1040,8 @@
       "progressLabel": "جاري رفع {name} ({current}/{total})"
     },
     "hints": {
-      "translationRequiredBeforeValidate": "يرجى رفع ملف الترجمة قبل المصادقة."
+      "translationRequiredBeforeValidate": "يرجى رفع ملف الترجمة قبل المصادقة.",
+      "reuseAvailable": "تم رفعها مسبقًا في ملف آخر للطالب ({count} ملف)."
     },
     "dialogs": {
       "reject": {
@@ -1045,13 +1059,22 @@
       "preview": {
         "title": "معاينة الوثيقة",
         "description": "رابط معاينة مؤقت صالح لمدة 60 ثانية."
+      },
+      "addYear": {
+        "title": "إضافة سنة لكشف الأعداد",
+        "description": "أنشئ سطرًا منفصلًا لسنة جامعية أخرى.",
+        "typeLabel": "نوع كشف الأعداد",
+        "yearLabel": "السنة الجامعية",
+        "yearPlaceholder": "مثال: 2024-2025"
       }
     },
     "toasts": {
       "uploadedTitle": "تم رفع {count} ملف(ات)",
       "replacedTitle": "تم استبدال الملف",
       "removedTitle": "تم حذف الملف",
-      "statusUpdatedTitle": "تم تحديث حالة الوثيقة"
+      "statusUpdatedTitle": "تم تحديث حالة الوثيقة",
+      "reusedTitle": "تمت إعادة استخدام الوثيقة دون إعادة رفعها",
+      "yearAddedTitle": "تمت إضافة كشف أعداد سنوي"
     },
     "errors": {
       "invalidInput": "طلب غير صالح.",
@@ -1086,7 +1109,8 @@
       "browseCountry": "استكشاف البلد"
     },
     "country": {
-      "totalCount": "{count} مؤسسة"
+      "totalCount": "{count} مؤسسة",
+      "universitiesTab": "الجامعات ({count})"
     },
     "actions": {
       "backToExplorer": "العودة إلى المستكشف",
@@ -1530,6 +1554,105 @@
       "heicNotSupported": "تنسيق HEIC غير مدعوم؛ يرجى اختيار JPEG أو PNG أو PDF.",
       "unsupportedFileType": "يُقبل فقط PDF وJPG وPNG.",
       "fileTooLarge": "يتجاوز الملف الحد الأقصى 10 ميغابايت."
+    }
+  },
+  "visaScholarships": {
+    "warningOfficialSite": "المواعيد والمبالغ تتغير كل سنة: يرجى التأكد دائمًا من الموقع الرسمي قبل التوجيه أو الإيداع.",
+    "visaTypes": {
+      "long_stay_student": "تأشيرة طالب طويلة الأمد",
+      "language_course": "تأشيرة دراسة اللغة",
+      "doctorate": "تأشيرة الدكتوراه"
+    },
+    "studentVisa": {
+      "title": "ملفات التأشيرة",
+      "subtitle": "أنشئ ملف تأشيرة اختياريًا لتحضير الوثائق القنصلية دون تعطيل اكتمال ملف التقديم.",
+      "viewCountryGuide": "دليل التأشيرة للبلد",
+      "createButton": "إنشاء ملف تأشيرة",
+      "dialogTitle": "إنشاء ملف تأشيرة",
+      "dialogDescription": "تم تعبئة البلد تلقائيًا من ملف الطالب. اختر نوع التأشيرة.",
+      "countryLabel": "بلد الوجهة",
+      "typeLabel": "نوع التأشيرة",
+      "noAvailableTypes": "لا توجد أنواع تأشيرة إضافية متاحة لهذا البلد",
+      "emptyTitle": "لا يوجد ملف تأشيرة بعد",
+      "emptyDescription": "انقر على «إنشاء ملف تأشيرة» عندما يبدأ الطالب التحضير للتأشيرة.",
+      "noDocsTitle": "لا توجد وثائق محددة مدرجة",
+      "noDocsDescription": "يمكنك رفع وثائق داعمة أو مراجعة دليل التأشيرة."
+    },
+    "studentScholarships": {
+      "title": "ملفات المنح الدراسية",
+      "subtitle": "منح مصفاة حسب البلد والمستوى والتخصص المطلوب (منح وزارة التعليم العالي التونسية MESRS معروضة دائمًا).",
+      "addButton": "إضافة ملف منحة",
+      "dialogTitle": "إضافة ملف منحة",
+      "dialogDescription": "اختر منحة مناسبة لمتابعة وثائقها وآجالها.",
+      "selectLabel": "المنحة الدراسية",
+      "noneMatching": "لا توجد منحة مطابقة متاحة",
+      "showOtherCountries": "عرض منح البلدان الأخرى أيضًا",
+      "emptyTitle": "لا يوجد ملف منحة بعد",
+      "emptyDescription": "أضف منحة مناسبة لمشروع الطالب أو منحة MESRS التونسية.",
+      "noDocsDescription": "راجع الموقع الرسمي للمنحة للاطلاع على الشروط الكاملة."
+    },
+    "scholarships": {
+      "tabCount": "المنح ({count})",
+      "noSpecificDocs": "لا توجد وثائق محددة مدرجة",
+      "emptyTitle": "لا توجد منح مسجلة",
+      "emptyDescription": "لا توجد منح نشطة مسجلة لهذا البلد أو الجامعة حاليًا."
+    },
+    "visaGuide": {
+      "title": "دليل تأشيرة الطالب",
+      "countryButton": "دليل التأشيرة للبلد",
+      "backToCountry": "العودة إلى {country}",
+      "emptyTitle": "لا توجد بيانات تأشيرة متاحة",
+      "emptyDescription": "لم يتم تسجيل دليل تأشيرة لهذا البلد بعد.",
+      "sameDocsAs": "نفس قائمة الوثائق الخاصة بـ: {target}"
+    },
+    "fields": {
+      "requiredDocuments": "الوثائق المطلوبة",
+      "translationRequired": "الترجمة مطلوبة",
+      "financialRequirement": "الموارد المالية المطلوبة",
+      "visaFee": "رسوم التأشيرة",
+      "otherFees": "رسوم أخرى",
+      "processingTime": "مدة المعالجة",
+      "whereToApply": "مكان الإيداع",
+      "howToApply": "طريقة التقديم",
+      "afterArrival": "إجراءات بعد الوصول",
+      "notes": "ملاحظات",
+      "sources": "المصادر الرسمية",
+      "lastChecked": "آخر تحقق: {date}",
+      "amount": "قيمة المنحة",
+      "deadline": "آخر أجل",
+      "fields": "التخصصات",
+      "levels": "المستويات"
+    },
+    "actions": {
+      "cancel": "إلغاء",
+      "deleteFile": "حذف هذا الملف",
+      "officialPage": "الموقع الرسمي",
+      "reportOutdated": "الإبلاغ عن معلومة قديمة",
+      "submitReport": "إرسال البلاغ"
+    },
+    "reportDialog": {
+      "title": "الإبلاغ عن معلومة قديمة",
+      "messageLabel": "ما الذي تغيّر أو يبدو قديمًا؟",
+      "placeholder": "مثال: تغير مبلغ الرسوم أو الموعد النهائي أو الرابط الرسمي..."
+    },
+    "dialogs": {
+      "deleteFile": {
+        "title": "حذف هذا الملف الثانوي؟",
+        "description": "سيتم حذف قائمة الوثائق هذه، مع بقاء الملفات الأصلية المشتركة محفوظة في الملفات الأخرى."
+      }
+    },
+    "toasts": {
+      "visaCreatedTitle": "تم إنشاء ملف التأشيرة",
+      "scholarshipCreatedTitle": "تم إنشاء ملف المنحة",
+      "fileDeletedTitle": "تم حذف الملف",
+      "reportSentTitle": "تم إرسال البلاغ إلى الإدارة"
+    },
+    "errors": {
+      "invalidInput": "بيانات غير صالحة.",
+      "forbiddenEdit": "غير مسموح لك بتعديل هذا الطالب.",
+      "notFound": "العنصر غير موجود.",
+      "alreadyExists": "هذا الملف موجود بالفعل لهذا الطالب.",
+      "actionFailed": "تعذر تنفيذ العملية."
     }
   }
 }

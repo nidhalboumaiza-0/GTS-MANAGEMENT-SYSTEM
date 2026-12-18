@@ -10,9 +10,11 @@ import {
   removeDocumentFileAction,
   updateDocumentStatusAction,
 } from "../actions";
+import { addYearlyDocumentAction, reuseDocumentFilesAction } from "../file-extra-actions";
 import type {
   ChecklistDocumentItem,
   ChecklistTargetStatus,
+  DocumentActionErrorKey,
   DocumentFileItem,
 } from "../types";
 import type { PreviewTarget } from "./document-dialogs";
@@ -27,26 +29,45 @@ function triggerBrowserDownload(url: string, fileName: string) {
   anchor.remove();
 }
 
-export function useChecklistActions() {
+function useDocMutationRunner() {
   const t = useTranslations("documents");
-  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
-
   const [busyDocId, setBusyDocId] = React.useState<string | null>(null);
+
+  const runForDoc = async (
+    docId: string,
+    fn: () => Promise<{ ok?: boolean; errorKey?: DocumentActionErrorKey }>,
+    successTitleKey: string,
+  ) => {
+    setBusyDocId(docId);
+    const res = await fn();
+    setBusyDocId(null);
+    if (!res.ok) {
+      toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
+      return false;
+    }
+    toast({ title: t(successTitleKey), tone: "success" });
+    router.refresh();
+    return true;
+  };
+
+  return { busyDocId, runForDoc, t, router, toast };
+}
+
+export function useChecklistActions() {
+  const locale = useLocale() as AppLocale;
+  const { busyDocId, runForDoc, t, router, toast } = useDocMutationRunner();
   const [busyFileId, setBusyFileId] = React.useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = React.useState<ChecklistDocumentItem | null>(null);
   const [removeTarget, setRemoveTarget] = React.useState<DocumentFileItem | null>(null);
   const [previewTarget, setPreviewTarget] = React.useState<PreviewTarget | null>(null);
+  const [addYearOpen, setAddYearOpen] = React.useState(false);
+  const [addingYear, setAddingYear] = React.useState(false);
 
   const handleStatusChange = async (docId: string, status: ChecklistTargetStatus, reason?: string) => {
-    setBusyDocId(docId);
-    const res = await updateDocumentStatusAction({ studentDocumentId: docId, targetStatus: status, rejectionReason: reason, locale });
-    setBusyDocId(null);
-    if (!res.ok) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
-    setRejectTarget(null);
-    toast({ title: t("toasts.statusUpdatedTitle"), tone: "success" });
-    router.refresh();
+    const ok = await runForDoc(docId, () => updateDocumentStatusAction({ studentDocumentId: docId, targetStatus: status, rejectionReason: reason, locale }), "toasts.statusUpdatedTitle");
+    if (ok) setRejectTarget(null);
   };
 
   const handleSignedAccess = async (file: DocumentFileItem, mode: "preview" | "download") => {
@@ -54,11 +75,8 @@ export function useChecklistActions() {
     const res = await createDocumentFileSignedUrlAction({ fileId: file.id, mode, locale });
     setBusyFileId(null);
     if (!res.ok || !res.signedUrl) return toast({ title: t(`errors.${res.errorKey ?? "storageError"}`), tone: "danger" });
-    if (mode === "preview") {
-      setPreviewTarget({ signedUrl: res.signedUrl, mimeType: res.mimeType ?? file.mimeType, fileName: res.fileName ?? "document" });
-      return;
-    }
-    triggerBrowserDownload(res.signedUrl, res.fileName ?? "document");
+    if (mode === "preview") setPreviewTarget({ signedUrl: res.signedUrl, mimeType: res.mimeType ?? file.mimeType, fileName: res.fileName ?? "document" });
+    else triggerBrowserDownload(res.signedUrl, res.fileName ?? "document");
   };
 
   const handleConfirmRemove = async () => {
@@ -72,8 +90,22 @@ export function useChecklistActions() {
     router.refresh();
   };
 
+  const handleReuse = (targetDocId: string, sourceDocId: string) =>
+    runForDoc(targetDocId, () => reuseDocumentFilesAction({ targetStudentDocumentId: targetDocId, sourceStudentDocumentId: sourceDocId, locale }), "toasts.reusedTitle");
+
+  const handleAddYear = async (studentFileId: string, documentTypeId: string, yearLabel: string) => {
+    setAddingYear(true);
+    const res = await addYearlyDocumentAction({ studentFileId, documentTypeId, yearLabel, locale });
+    setAddingYear(false);
+    if (!res.ok) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
+    setAddYearOpen(false);
+    toast({ title: t("toasts.yearAddedTitle"), tone: "success" });
+    router.refresh();
+  };
+
   return {
     busyDocId, busyFileId, rejectTarget, setRejectTarget, removeTarget, setRemoveTarget,
-    previewTarget, setPreviewTarget, handleStatusChange, handleSignedAccess, handleConfirmRemove,
+    previewTarget, setPreviewTarget, addYearOpen, setAddYearOpen, addingYear,
+    handleStatusChange, handleSignedAccess, handleConfirmRemove, handleReuse, handleAddYear,
   };
 }

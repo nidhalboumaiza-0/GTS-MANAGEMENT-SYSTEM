@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Briefcase, History, Info, UserCheck } from "lucide-react";
+import { ArrowLeft, Award, Briefcase, History, Info, Stamp, UserCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -9,7 +9,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { ActivityHistoryPanel, type ActivityHistoryResult } from "@/features/activity";
 import { StudentApplicationsTab, type StudentApplicationsBundle } from "@/features/applications";
-import { DocumentChecklist, type ChecklistDocumentItem } from "@/features/documents";
+import {
+  DocumentChecklist,
+  type ChecklistDocumentItem,
+  type OnePerYearTypeOption,
+} from "@/features/documents";
+import {
+  StudentScholarshipsTab,
+  StudentVisaTab,
+  type StudentFilesBundle,
+} from "@/features/visa-scholarships";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setArchiveStudentAction } from "../admin-actions";
@@ -19,10 +28,14 @@ import { StudentHeaderCard, StudentInfoGrid } from "./student-detail-sections";
 
 interface StudentDetailTabsProps {
   detail: StudentDetail;
+  applicationFileId: string | null;
   checklist: ChecklistDocumentItem[];
+  itemsByFileId: Record<string, ChecklistDocumentItem[]>;
+  onePerYearTypes: OnePerYearTypeOption[];
+  studentFilesBundle: StudentFilesBundle;
   applicationsBundle: StudentApplicationsBundle;
   initialNewAppUniversityId: string | null;
-  initialTab: "overview" | "applications" | "history";
+  initialTab: "overview" | "visa" | "scholarships" | "applications" | "history";
   activityData: ActivityHistoryResult | null;
   activityFilters: { action: string; studentId: string; fromDate: string; toDate: string };
 }
@@ -30,17 +43,31 @@ interface StudentDetailTabsProps {
 function StudentDetailTabs(p: StudentDetailTabsProps) {
   const t = useTranslations("students");
   const showHistory = p.detail.isAdmin && p.activityData !== null;
-  const defaultTab = p.initialTab === "history" && showHistory ? "history" : p.initialTab === "applications" ? "applications" : "overview";
+  const defaultTab =
+    p.initialTab === "history" && showHistory
+      ? "history"
+      : p.initialTab === "applications" || p.initialTab === "visa" || p.initialTab === "scholarships"
+        ? p.initialTab
+        : "overview";
+
   return (
     <Tabs defaultValue={defaultTab}>
-      <TabsList>
-        <TabsTrigger value="overview"><UserCheck className="size-4" aria-hidden="true" /><span>{t("detail.tabs.overview")}</span></TabsTrigger>
+      <TabsList className="flex-wrap">
+        <TabsTrigger value="overview"><UserCheck className="size-4" aria-hidden="true" /><span>{t("detail.tabs.application")}</span></TabsTrigger>
+        <TabsTrigger value="visa"><Stamp className="size-4" aria-hidden="true" /><span>{t("detail.tabs.visa", { count: p.studentFilesBundle.visaFiles.length })}</span></TabsTrigger>
+        <TabsTrigger value="scholarships"><Award className="size-4" aria-hidden="true" /><span>{t("detail.tabs.scholarships", { count: p.studentFilesBundle.scholarshipFiles.length })}</span></TabsTrigger>
         <TabsTrigger value="applications"><Briefcase className="size-4" aria-hidden="true" /><span>{t("detail.tabs.applications", { count: p.applicationsBundle.applications.length })}</span></TabsTrigger>
         {showHistory ? <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger> : null}
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <StudentInfoGrid detail={p.detail} />
-        <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
+        <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
+      </TabsContent>
+      <TabsContent value="visa">
+        <StudentVisaTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} canEdit={p.detail.canEdit} visaFiles={p.studentFilesBundle.visaFiles} availableVisaTypes={p.studentFilesBundle.availableVisaTypes} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} />
+      </TabsContent>
+      <TabsContent value="scholarships">
+        <StudentScholarshipsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentLevelCode={p.detail.levelCode} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} scholarshipFiles={p.studentFilesBundle.scholarshipFiles} availableScholarships={p.studentFilesBundle.availableScholarships} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} />
       </TabsContent>
       <TabsContent value="applications">
         <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />

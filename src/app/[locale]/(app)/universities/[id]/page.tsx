@@ -12,6 +12,7 @@ import {
   getUniversityFormOptions,
   getUniversityPickerOptions,
 } from "@/features/universities/queries";
+import { getExplorerScholarships } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 
@@ -42,7 +43,7 @@ export default async function UniversityDetailPage({
   setRequestLocale(activeLocale);
   const session = await requireUser({ locale: activeLocale });
 
-  const [detail, options, pickerOptions, agencyHistory, startStudents] = await Promise.all([
+  const [detail, options, pickerOptions, agencyHistory, startStudents, scholarships] = await Promise.all([
     getUniversityDetail(activeLocale, id),
     getUniversityFormOptions(activeLocale),
     session.profile.role === "admin"
@@ -50,6 +51,7 @@ export default async function UniversityDetailPage({
       : Promise.resolve([]),
     getUniversityAgencyHistory(activeLocale, id),
     getStartApplicationStudents(activeLocale),
+    getExplorerScholarships(activeLocale, { universityId: id }),
   ]);
 
   if (!detail) notFound();
@@ -62,6 +64,7 @@ export default async function UniversityDetailPage({
       pickerOptions={pickerOptions}
       agencyHistory={agencyHistory}
       startStudents={startStudents}
+      scholarships={scholarships}
     />
   );
 }

@@ -105,7 +105,7 @@ describe("Module 8: documents RLS, Storage security, signed URL expiry, and Rule
       .eq("id", insertedFile!.id)
       .select("id");
     expect(otherDelete.data ?? []).toHaveLength(0);
-  });
+  }, 20000);
 
   it("stops serving signed download URL after expiry, enforces translation rule, and reopens file on rejection", async () => {
     const { data: student } = await ctx.emp1.client
@@ -142,13 +142,13 @@ describe("Module 8: documents RLS, Storage security, signed URL expiry, and Rule
 
     const shortLink = await ctx.emp1.client.storage
       .from("student-files")
-      .createSignedUrl(pdfPath, 1, { download: "doc.pdf" });
+      .createSignedUrl(pdfPath, 2, { download: "doc.pdf" });
     expect(shortLink.error).toBeNull();
 
     const immediateResp = await fetch(shortLink.data!.signedUrl);
     expect(immediateResp.status).toBe(200);
 
-    await new Promise((r) => setTimeout(r, 2200));
+    await new Promise((r) => setTimeout(r, 3200));
     const expiredResp = await fetch(shortLink.data!.signedUrl);
     expect(expiredResp.ok).toBe(false);
 

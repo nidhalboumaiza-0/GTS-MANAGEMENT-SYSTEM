@@ -6,8 +6,14 @@ export {
   removeDocumentFileAction,
   updateDocumentStatusAction,
 } from "./actions";
+export { addYearlyDocumentAction, reuseDocumentFilesAction } from "./file-extra-actions";
 export { prepareFileForUpload, type PreparedUploadFile } from "./client-image";
 export { uploadFileToSignedUrl } from "./signed-upload";
+export {
+  excludeSensitiveDocuments,
+  isSensitiveFinancialDocument,
+  SENSITIVE_FINANCIAL_DOCUMENT_CODES,
+} from "./sensitive";
 export {
   buildSuggestedDownloadName,
   CHECKLIST_GROUP_ORDER,
@@ -30,7 +36,11 @@ export type {
   DocumentFileItem,
   DocumentFileKind,
   DocumentMutationResult,
+  DocumentReuseSource,
   FinalizeUploadResult,
+  OnePerYearTypeOption,
   PrepareUploadResult,
   SignedAccessResult,
+  StudentFileKind,
+  StudentFileStatus,
 } from "./types";

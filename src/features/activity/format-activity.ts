@@ -63,6 +63,8 @@ const SELF_AUTH_ACTIONS = new Set(["sign_in", "sign_out", "password_changed"]);
 const FILE_ACTIONS = new Set([
   "document_file_uploaded",
   "document_file_deleted",
+  "document_file_reused",
+  "document_year_added",
   "file_download",
   "file_view",
 ]);

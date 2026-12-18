@@ -3,12 +3,13 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import {
-  CountryExplorerView,
+  CountryExplorerWithScholarships,
   type DoctorateFilter,
   type UniversityListFilters,
   type UniversitySortKey,
 } from "@/features/universities";
 import { getCountryUniversities } from "@/features/universities/queries-explorer";
+import { getExplorerScholarships } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 
@@ -74,5 +75,17 @@ export default async function CountryUniversitiesPage({
   const data = await getCountryUniversities(activeLocale, filters);
   if (!data) notFound();
 
-  return <CountryExplorerView data={data} filters={filters} />;
+  const scholarships = await getExplorerScholarships(activeLocale, {
+    countryId: data.country.id,
+  });
+  const initialTab = sp.tab === "scholarships" ? "scholarships" : "universities";
+
+  return (
+    <CountryExplorerWithScholarships
+      data={data}
+      filters={filters}
+      scholarships={scholarships}
+      initialTab={initialTab}
+    />
+  );
 }

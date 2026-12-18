@@ -1,0 +1,135 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { routing, type AppLocale } from "@/i18n/routing";
+import { requireUser } from "@/lib/auth";
+import {
+  createScholarshipFileSchema,
+  createVisaFileSchema,
+  deleteStudentFileSchema,
+  reportVisaScholarshipSchema,
+} from "./schemas";
+import type { VisaScholarshipActionResult } from "./types";
+
+function revalidateVisaScholarshipPaths(studentId?: string) {
+  for (const loc of routing.locales) {
+    revalidatePath(`/${loc}/universities`);
+    if (studentId) revalidatePath(`/${loc}/students/${studentId}`);
+  }
+}
+
+function mapFileError(message: string): VisaScholarshipActionResult["errorKey"] {
+  const lower = message.toLowerCase();
+  if (lower.includes("forbidden")) return "forbiddenEdit";
+  if (lower.includes("already exists")) return "alreadyExists";
+  if (lower.includes("not found")) return "notFound";
+  return "actionFailed";
+}
+
+export async function createVisaFileAction(input: {
+  studentId: string;
+  visaTypeId: string;
+  locale: AppLocale;
+}): Promise<VisaScholarshipActionResult> {
+  const parsed = createVisaFileSchema.safeParse(input);
+  if (!parsed.success) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const { data: fileId, error } = await session.supabase.rpc("create_visa_student_file", {
+    p_student_id: parsed.data.studentId,
+    p_visa_type_id: parsed.data.visaTypeId,
+  });
+
+  if (error || !fileId) return { errorKey: mapFileError(error?.message ?? "") };
+  revalidateVisaScholarshipPaths(parsed.data.studentId);
+  return { ok: true, fileId };
+}
+
+export async function createScholarshipFileAction(input: {
+  studentId: string;
+  scholarshipId: string;
+  locale: AppLocale;
+}): Promise<VisaScholarshipActionResult> {
+  const parsed = createScholarshipFileSchema.safeParse(input);
+  if (!parsed.success) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const { data: fileId, error } = await session.supabase.rpc(
+    "create_scholarship_student_file",
+    {
+      p_student_id: parsed.data.studentId,
+      p_scholarship_id: parsed.data.scholarshipId,
+    },
+  );
+
+  if (error || !fileId) return { errorKey: mapFileError(error?.message ?? "") };
+  revalidateVisaScholarshipPaths(parsed.data.studentId);
+  return { ok: true, fileId };
+}
+
+export async function deleteStudentFileAction(input: {
+  studentFileId: string;
+  studentId: string;
+  locale: AppLocale;
+}): Promise<VisaScholarshipActionResult> {
+  const parsed = deleteStudentFileSchema.safeParse(input);
+  if (!parsed.success) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const { data: existing } = await session.supabase
+    .from("student_files")
+    .select("id, student_id, kind")
+    .eq("id", parsed.data.studentFileId)
+    .maybeSingle();
+
+  if (!existing || existing.student_id !== parsed.data.studentId || existing.kind === "application") {
+    return { errorKey: "notFound" };
+  }
+
+  const { error } = await session.supabase
+    .from("student_files")
+    .delete()
+    .eq("id", existing.id);
+
+  if (error) return { errorKey: "forbiddenEdit" };
+  revalidateVisaScholarshipPaths(parsed.data.studentId);
+  return { ok: true };
+}
+
+export async function reportVisaScholarshipOutdatedAction(input: {
+  targetKind: "visa" | "scholarship";
+  targetId: string;
+  message: string;
+  locale: AppLocale;
+}): Promise<VisaScholarshipActionResult> {
+  const parsed = reportVisaScholarshipSchema.safeParse(input);
+  if (!parsed.success) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const isVisa = parsed.data.targetKind === "visa";
+  const { data, error } = await session.supabase
+    .from("visa_scholarship_reports")
+    .insert({
+      visa_type_id: isVisa ? parsed.data.targetId : null,
+      scholarship_id: isVisa ? null : parsed.data.targetId,
+      reported_by: session.user.id,
+      message: parsed.data.message.trim(),
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) return { errorKey: "actionFailed" };
+
+  await session.supabase.rpc("log_activity", {
+    p_action: "visa_scholarship_reported",
+    p_entity: "visa_scholarship_reports",
+    p_entity_id: data.id,
+    p_details: {
+      target_kind: parsed.data.targetKind,
+      target_id: parsed.data.targetId,
+    },
+  });
+
+  revalidateVisaScholarshipPaths();
+  return { ok: true };
+}

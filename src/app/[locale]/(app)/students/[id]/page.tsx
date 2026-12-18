@@ -4,9 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getActivityHistory } from "@/features/activity/queries";
 import { getStudentApplicationsData } from "@/features/applications/queries";
-import { getStudentChecklist } from "@/features/documents/queries";
+import { getStudentChecklistsBundle } from "@/features/documents/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
+import { getStudentFilesBundle } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 
@@ -22,12 +23,16 @@ export async function generateMetadata({
 }
 
 function parsePageParams(sp: Record<string, string | string[] | undefined>, isAdmin: boolean) {
-  const initialTab: "overview" | "applications" | "history" =
+  const initialTab: "overview" | "visa" | "scholarships" | "applications" | "history" =
     sp.tab === "history" && isAdmin
       ? "history"
       : sp.tab === "applications"
         ? "applications"
-        : "overview";
+        : sp.tab === "visa"
+          ? "visa"
+          : sp.tab === "scholarships"
+            ? "scholarships"
+            : "overview";
   const initialNewAppUniversityId = typeof sp.newAppFor === "string" ? sp.newAppFor : null;
   const activityFilters = {
     action: typeof sp.action === "string" ? sp.action : "all",
@@ -54,8 +59,9 @@ export default async function StudentDetailPage({
 
   const parsed = parsePageParams(await searchParams, detail.isAdmin);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
-  const [checklist, applicationsBundle, activityData] = await Promise.all([
-    getStudentChecklist(activeLocale, detail.id),
+  const [checklistsBundle, studentFilesBundle, applicationsBundle, activityData] = await Promise.all([
+    getStudentChecklistsBundle(activeLocale, detail.id),
+    getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
     detail.isAdmin ? getActivityHistory(activeLocale, { ...activityFilters, limit: 50 }) : Promise.resolve(null),
   ]);
@@ -63,7 +69,11 @@ export default async function StudentDetailPage({
   return (
     <StudentDetailView
       detail={detail}
-      checklist={checklist}
+      applicationFileId={checklistsBundle.applicationFileId}
+      checklist={checklistsBundle.applicationItems}
+      itemsByFileId={checklistsBundle.itemsByFileId}
+      onePerYearTypes={checklistsBundle.onePerYearTypes}
+      studentFilesBundle={studentFilesBundle}
       applicationsBundle={applicationsBundle}
       initialNewAppUniversityId={parsed.initialNewAppUniversityId}
       initialTab={parsed.initialTab}

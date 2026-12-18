@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, FolderKanban, History, Plus } from "lucide-react";
+import { Award, FileText, FolderKanban, History, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,10 @@ import {
   UniversityAgencyHistoryPanel,
   type UniversityAgencyHistory,
 } from "@/features/applications";
+import {
+  ExplorerScholarshipsPanel,
+  type ScholarshipCatalogItem,
+} from "@/features/visa-scholarships";
 import type { UniversityDetail, UniversityLevelOption } from "../types";
 
 interface LevelSectionSpec {
@@ -169,14 +173,17 @@ export function UniversityDetailTabs({
   detail,
   allLevels,
   agencyHistory,
+  scholarships,
   onOpenAddProgram,
 }: {
   detail: UniversityDetail;
   allLevels: UniversityLevelOption[];
   agencyHistory: UniversityAgencyHistory;
+  scholarships: ScholarshipCatalogItem[];
   onOpenAddProgram: () => void;
 }) {
   const t = useTranslations("universities.detail");
+  const tv = useTranslations("visaScholarships");
   const levelTabs = buildLevelTabs(detail, allLevels);
   return (
     <Tabs defaultValue={levelTabs[0]?.code ?? "programs"}>
@@ -189,12 +196,16 @@ export function UniversityDetailTabs({
         <TabsTrigger value="programs">
           <FolderKanban className="size-4" aria-hidden="true" /><span>{t("tabs.programs", { count: detail.programs.length })}</span>
         </TabsTrigger>
+        <TabsTrigger value="scholarships">
+          <Award className="size-4" aria-hidden="true" /><span>{tv("scholarships.tabCount", { count: scholarships.length })}</span>
+        </TabsTrigger>
         <TabsTrigger value="agency">
           <History className="size-4" aria-hidden="true" /><span>{t("tabs.agencyAndNotes")}</span>
         </TabsTrigger>
       </TabsList>
       {levelTabs.map((spec) => <TabsContent key={spec.code} value={spec.code}><LevelDetailsPanel spec={spec} /></TabsContent>)}
       <TabsContent value="programs"><ProgramsPanel detail={detail} onOpenAddProgram={onOpenAddProgram} /></TabsContent>
+      <TabsContent value="scholarships"><ExplorerScholarshipsPanel scholarships={scholarships} /></TabsContent>
       <AgencyAndNotesTab detail={detail} agencyHistory={agencyHistory} />
     </Tabs>
   );

@@ -6,7 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { groupChecklistItems } from "../schemas";
-import type { ChecklistDocumentItem, StudentFileStatus } from "../types";
+import type {
+  ChecklistDocumentItem,
+  OnePerYearTypeOption,
+  StudentFileStatus,
+} from "../types";
 import {
   ChecklistDialogs,
   ChecklistGroupRow,
@@ -20,6 +24,8 @@ interface DocumentChecklistProps {
   title?: string;
   description?: string;
   fileStatus?: StudentFileStatus;
+  studentFileId?: string;
+  onePerYearTypes?: OnePerYearTypeOption[];
   items: ChecklistDocumentItem[];
   canEdit: boolean;
   emptyTitle?: string;
@@ -84,6 +90,7 @@ export function DocumentChecklist(props: DocumentChecklistProps) {
   const validatedCount = requiredItems.filter((i) => i.status === "validated").length;
   const missingItems = props.items.filter((i) => i.isRequired && i.status === "missing");
   const allValidated = requiredItems.length > 0 && validatedCount === requiredItems.length;
+  const canAddYear = Boolean(props.canEdit && props.studentFileId && props.onePerYearTypes?.length);
 
   return (
     <Card>
@@ -93,6 +100,8 @@ export function DocumentChecklist(props: DocumentChecklistProps) {
         fileStatus={props.fileStatus}
         validatedCount={validatedCount}
         requiredCount={requiredItems.length}
+        canAddYear={canAddYear}
+        onOpenAddYear={() => actions.setAddYearOpen(true)}
       />
       <CardContent className="space-y-5">
         <ProgressBar
@@ -111,7 +120,11 @@ export function DocumentChecklist(props: DocumentChecklistProps) {
           emptyDescription={props.emptyDescription}
         />
       </CardContent>
-      <ChecklistDialogs actions={actions} />
+      <ChecklistDialogs
+        actions={actions}
+        studentFileId={props.studentFileId}
+        onePerYearTypes={props.onePerYearTypes}
+      />
     </Card>
   );
 }

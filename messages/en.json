@@ -495,7 +495,12 @@
       "student_payment_recorded": "Student payment recorded",
       "student_payment_updated": "Student payment updated",
       "student_payment_deleted": "Student payment deleted",
-      "application_documents_updated": "Application documents updated"
+      "application_documents_updated": "Application documents updated",
+      "student_file_created": "Visa / scholarship file created",
+      "student_file_deleted": "Visa / scholarship file deleted",
+      "document_file_reused": "Document reused across files",
+      "document_year_added": "Year added to transcript",
+      "visa_scholarship_reported": "Outdated visa / scholarship info reported"
     },
     "fields": {
       "first_name": "First name",
@@ -899,7 +904,10 @@
       "tabs": {
         "overview": "Overview",
         "history": "History",
-        "applications": "Applications ({count})"
+        "applications": "Applications ({count})",
+        "application": "Application",
+        "visa": "Visa ({count})",
+        "scholarships": "Scholarships ({count})"
       },
       "sections": {
         "identityAndContact": "Identity and contact",
@@ -992,7 +1000,9 @@
     },
     "badges": {
       "optional": "Optional",
-      "translationNeeded": "Translation required"
+      "translationNeeded": "Translation required",
+      "sensitive": "Sensitive financial document",
+      "reused": "Reused"
     },
     "files": {
       "none": "No files uploaded yet.",
@@ -1016,7 +1026,10 @@
       "download": "Download",
       "replace": "Replace",
       "remove": "Remove",
-      "openInNewTab": "Open in new tab"
+      "openInNewTab": "Open in new tab",
+      "reuse": "Reuse existing document",
+      "addYear": "Add year",
+      "cancel": "Cancel"
     },
     "upload": {
       "pickerAria": "Upload files for {name}",
@@ -1027,7 +1040,8 @@
       "progressLabel": "Uploading {name} ({current}/{total})"
     },
     "hints": {
-      "translationRequiredBeforeValidate": "Upload a translation file before validating."
+      "translationRequiredBeforeValidate": "Upload a translation file before validating.",
+      "reuseAvailable": "Already uploaded in another file for this student ({count} file(s))."
     },
     "dialogs": {
       "reject": {
@@ -1045,13 +1059,22 @@
       "preview": {
         "title": "Document preview",
         "description": "Short-lived signed preview link (60 seconds)."
+      },
+      "addYear": {
+        "title": "Add transcript year",
+        "description": "Create a separate entry for another academic year.",
+        "typeLabel": "Transcript type",
+        "yearLabel": "Academic year",
+        "yearPlaceholder": "e.g. 2024-2025"
       }
     },
     "toasts": {
       "uploadedTitle": "{count} file(s) uploaded",
       "replacedTitle": "File replaced",
       "removedTitle": "File removed",
-      "statusUpdatedTitle": "Document status updated"
+      "statusUpdatedTitle": "Document status updated",
+      "reusedTitle": "Document reused without re-uploading",
+      "yearAddedTitle": "Yearly transcript entry added"
     },
     "errors": {
       "invalidInput": "Invalid request.",
@@ -1086,7 +1109,8 @@
       "browseCountry": "Explore country"
     },
     "country": {
-      "totalCount": "{count} institution(s)"
+      "totalCount": "{count} institution(s)",
+      "universitiesTab": "Universities ({count})"
     },
     "actions": {
       "backToExplorer": "Back to explorer",
@@ -1530,6 +1554,105 @@
       "heicNotSupported": "HEIC files are not supported; please choose JPEG, PNG, or PDF.",
       "unsupportedFileType": "Only PDF, JPG, and PNG files are accepted.",
       "fileTooLarge": "File exceeds the 10 MB limit."
+    }
+  },
+  "visaScholarships": {
+    "warningOfficialSite": "Deadlines and amounts change every year — confirm on the official website before advising or submitting.",
+    "visaTypes": {
+      "long_stay_student": "Long-stay student visa",
+      "language_course": "Language course visa",
+      "doctorate": "Doctorate visa"
+    },
+    "studentVisa": {
+      "title": "Visa files",
+      "subtitle": "Create an optional visa checklist for consular preparation without blocking the application file.",
+      "viewCountryGuide": "Country visa guide",
+      "createButton": "Create visa file",
+      "dialogTitle": "Create visa file",
+      "dialogDescription": "Country is prefilled from the student profile. Select the visa type.",
+      "countryLabel": "Destination country",
+      "typeLabel": "Visa type",
+      "noAvailableTypes": "No additional visa types available for this country",
+      "emptyTitle": "No visa file yet",
+      "emptyDescription": "Click \"Create visa file\" when the student starts preparing their visa application.",
+      "noDocsTitle": "No specific documents listed",
+      "noDocsDescription": "Upload supporting files or review the country visa guide."
+    },
+    "studentScholarships": {
+      "title": "Scholarship files",
+      "subtitle": "Scholarships filtered by destination country, level, and desired field (Tunisian MESRS scholarships always shown).",
+      "addButton": "Add scholarship file",
+      "dialogTitle": "Add scholarship file",
+      "dialogDescription": "Choose an eligible scholarship to track its checklist and deadlines.",
+      "selectLabel": "Scholarship",
+      "noneMatching": "No matching scholarship available",
+      "showOtherCountries": "Also show scholarships from other countries",
+      "emptyTitle": "No scholarship file yet",
+      "emptyDescription": "Add a matching scholarship or a Tunisian MESRS scholarship.",
+      "noDocsDescription": "Check the official scholarship page for full application rules."
+    },
+    "scholarships": {
+      "tabCount": "Scholarships ({count})",
+      "noSpecificDocs": "No specific documents listed",
+      "emptyTitle": "No scholarships listed",
+      "emptyDescription": "No active scholarships match this country or university yet."
+    },
+    "visaGuide": {
+      "title": "Student visa guide",
+      "countryButton": "Country visa guide",
+      "backToCountry": "Back to {country}",
+      "emptyTitle": "No visa entries available",
+      "emptyDescription": "No visa reference guide is currently recorded for this country.",
+      "sameDocsAs": "Same document list as: {target}"
+    },
+    "fields": {
+      "requiredDocuments": "Required documents",
+      "translationRequired": "translation required",
+      "financialRequirement": "Financial requirement",
+      "visaFee": "Visa fee",
+      "otherFees": "Other fees",
+      "processingTime": "Processing time",
+      "whereToApply": "Where to apply",
+      "howToApply": "How to apply",
+      "afterArrival": "After arrival",
+      "notes": "Notes",
+      "sources": "Official sources",
+      "lastChecked": "Last checked: {date}",
+      "amount": "Amount",
+      "deadline": "Deadline",
+      "fields": "Fields",
+      "levels": "Levels"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "deleteFile": "Remove this file",
+      "officialPage": "Official website",
+      "reportOutdated": "Report outdated information",
+      "submitReport": "Submit report"
+    },
+    "reportDialog": {
+      "title": "Report outdated information",
+      "messageLabel": "What changed or seems outdated?",
+      "placeholder": "E.g. updated fee amount, changed deadline, or broken official URL..."
+    },
+    "dialogs": {
+      "deleteFile": {
+        "title": "Remove this secondary file?",
+        "description": "This checklist will be deleted. Original files shared with other files remain safely stored."
+      }
+    },
+    "toasts": {
+      "visaCreatedTitle": "Visa file created",
+      "scholarshipCreatedTitle": "Scholarship file created",
+      "fileDeletedTitle": "File removed",
+      "reportSentTitle": "Report submitted to the director"
+    },
+    "errors": {
+      "invalidInput": "Invalid input.",
+      "forbiddenEdit": "You are not allowed to edit this student.",
+      "notFound": "Item not found.",
+      "alreadyExists": "This file already exists for this student.",
+      "actionFailed": "Action failed."
     }
   }
 }

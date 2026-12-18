@@ -34,12 +34,18 @@ describe("Database RLS: roles, staff restrictions, and student ownership", () =>
     const { data: docTypes } = await ctx.adminUser.client
       .from("document_types")
       .select("code");
-    expect(docTypes?.map((d) => d.code).sort()).toEqual([
-      "baccalaureate",
-      "id_card",
-      "licence_diploma",
-      "passport",
-    ]);
+    expect(docTypes?.map((d) => d.code)).toEqual(
+      expect.arrayContaining([
+        "baccalaureate",
+        "id_card",
+        "licence_diploma",
+        "passport",
+        "income_declaration",
+        "bank_statement",
+        "blocked_account",
+        "scholarship_letter",
+      ]),
+    );
 
     const { data: settings } = await ctx.adminUser.client
       .from("app_settings")

@@ -9,6 +9,7 @@ import {
   loadFileLogDetails,
   mapStatusDbError,
   removeReplacedFile,
+  removeStorageFileIfUnreferenced,
   revalidateDocumentPaths,
   STORAGE_BUCKET,
 } from "./action-helpers";
@@ -134,9 +135,7 @@ export async function removeDocumentFileAction(input: {
     .eq("id", fileRow.id);
   if (deleteErr) return { errorKey: "actionFailed" };
 
-  await session.supabase.storage
-    .from(STORAGE_BUCKET)
-    .remove([fileRow.storage_path]);
+  await removeStorageFileIfUnreferenced(session, fileRow.storage_path);
   revalidateDocumentPaths(fileRow.student_id);
   return { ok: true };
 }

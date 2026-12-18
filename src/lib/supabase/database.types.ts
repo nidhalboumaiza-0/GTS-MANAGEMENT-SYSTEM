@@ -179,17 +179,23 @@ isOneToOne: false
                   ]
                 },"document_files": {
                   Row: {
-                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name": string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name": string | null,"reused_from_file_id": string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name"?: string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name"?: string | null,"reused_from_file_id"?: string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"original_name"?: string | null,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"original_name"?: string | null,"reused_from_file_id"?: string | null,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "document_files_reused_from_file_id_fkey"
+      columns: ["reused_from_file_id"]
+isOneToOne: false
+      referencedRelation: "document_files"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "document_files_student_document_id_student_id_fkey"
       columns: ["student_document_id","student_id"]
 isOneToOne: false
@@ -205,14 +211,14 @@ isOneToOne: false
                   ]
                 },"document_types": {
                   Row: {
-                    "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
+                    "code": string,"created_at": string,"id": string,"is_active": boolean,"is_sensitive": boolean,"name_ar": string,"name_en": string,"name_fr": string,"one_per_year": boolean,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order"?: number,"updated_at"?: string
+                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_sensitive"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"one_per_year"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"sort_order"?: number,"updated_at"?: string
+                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_sensitive"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"one_per_year"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -277,16 +283,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"student_documents": {
+                },"scholarship_requirements": {
                   Row: {
-                    "created_at": string,"document_type_id": string,"id": string,"is_required": boolean,"needs_translation": boolean,"note": string | null,"rejection_reason": string | null,"status": Database["public"]['Enums']["document_status"],"status_changed_at": string,"student_id": string,"updated_at": string
+                    "applies_to": string | null,"created_at": string,"document_type_id": string,"id": string,"legalisation_or_apostille": boolean | null,"needs_translation": boolean,"notes": string | null,"scholarship_id": string,"source_label": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"document_type_id": string,"id"?: string,"is_required"?: boolean,"needs_translation"?: boolean,"note"?: string | null,"rejection_reason"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"status_changed_at"?: string,"student_id": string,"updated_at"?: string
+                    "applies_to"?: string | null,"created_at"?: string,"document_type_id": string,"id"?: string,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"scholarship_id": string,"source_label"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"document_type_id"?: string,"id"?: string,"is_required"?: boolean,"needs_translation"?: boolean,"note"?: string | null,"rejection_reason"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"status_changed_at"?: string,"student_id"?: string,"updated_at"?: string
+                    "applies_to"?: string | null,"created_at"?: string,"document_type_id"?: string,"id"?: string,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"scholarship_id"?: string,"source_label"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scholarship_requirements_document_type_id_fkey"
+      columns: ["document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scholarship_requirements_scholarship_id_fkey"
+      columns: ["scholarship_id"]
+isOneToOne: false
+      referencedRelation: "scholarships"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scholarships": {
+                  Row: {
+                    "amount_text": string | null,"country_id": string | null,"country_label": string | null,"created_at": string,"deadline_text": string | null,"duration_text": string | null,"eligibility_for_tunisians": string | null,"fields": string | null,"how_to_apply": string | null,"id": string,"is_active": boolean,"is_all_fields": boolean,"is_mesrs": boolean,"last_checked_at": string | null,"levels": (string)[],"name": string,"notes": string | null,"provider": string | null,"raw_required_documents": NonNullable<Json>,"source": string | null,"source_urls": NonNullable<Json>,"study_field_ids": (string)[],"university_id": string | null,"university_name_raw": string | null,"updated_at": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_text"?: string | null,"country_id"?: string | null,"country_label"?: string | null,"created_at"?: string,"deadline_text"?: string | null,"duration_text"?: string | null,"eligibility_for_tunisians"?: string | null,"fields"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_all_fields"?: boolean,"is_mesrs"?: boolean,"last_checked_at"?: string | null,"levels"?: (string)[],"name": string,"notes"?: string | null,"provider"?: string | null,"raw_required_documents"?: NonNullable<Json>,"source"?: string | null,"source_urls"?: NonNullable<Json>,"study_field_ids"?: (string)[],"university_id"?: string | null,"university_name_raw"?: string | null,"updated_at"?: string,"url"?: string | null
+                  }
+                  Update: {
+                    "amount_text"?: string | null,"country_id"?: string | null,"country_label"?: string | null,"created_at"?: string,"deadline_text"?: string | null,"duration_text"?: string | null,"eligibility_for_tunisians"?: string | null,"fields"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_all_fields"?: boolean,"is_mesrs"?: boolean,"last_checked_at"?: string | null,"levels"?: (string)[],"name"?: string,"notes"?: string | null,"provider"?: string | null,"raw_required_documents"?: NonNullable<Json>,"source"?: string | null,"source_urls"?: NonNullable<Json>,"study_field_ids"?: (string)[],"university_id"?: string | null,"university_name_raw"?: string | null,"updated_at"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scholarships_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scholarships_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_documents": {
+                  Row: {
+                    "created_at": string,"document_type_id": string,"id": string,"is_required": boolean,"needs_translation": boolean,"note": string | null,"rejection_reason": string | null,"status": Database["public"]['Enums']["document_status"],"status_changed_at": string,"student_file_id": string,"student_id": string,"updated_at": string,"year_label": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"document_type_id": string,"id"?: string,"is_required"?: boolean,"needs_translation"?: boolean,"note"?: string | null,"rejection_reason"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"status_changed_at"?: string,"student_file_id": string,"student_id": string,"updated_at"?: string,"year_label"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"document_type_id"?: string,"id"?: string,"is_required"?: boolean,"needs_translation"?: boolean,"note"?: string | null,"rejection_reason"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"status_changed_at"?: string,"student_file_id"?: string,"student_id"?: string,"updated_at"?: string,"year_label"?: string | null
                   }
                   Relationships: [
                     {
@@ -296,10 +354,60 @@ isOneToOne: false
       referencedRelation: "document_types"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "student_documents_student_file_id_fkey"
+      columns: ["student_file_id"]
+isOneToOne: false
+      referencedRelation: "student_files"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "student_documents_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
       referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_files": {
+                  Row: {
+                    "country_id": string | null,"created_at": string,"created_by": string | null,"id": string,"kind": string,"scholarship_id": string | null,"status": Database["public"]['Enums']["student_file_status"],"student_id": string,"updated_at": string,"visa_type": string | null,"visa_type_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"scholarship_id"?: string | null,"status"?: Database["public"]['Enums']["student_file_status"],"student_id": string,"updated_at"?: string,"visa_type"?: string | null,"visa_type_id"?: string | null
+                  }
+                  Update: {
+                    "country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"scholarship_id"?: string | null,"status"?: Database["public"]['Enums']["student_file_status"],"student_id"?: string,"updated_at"?: string,"visa_type"?: string | null,"visa_type_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_files_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_files_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_files_scholarship_id_fkey"
+      columns: ["scholarship_id"]
+isOneToOne: false
+      referencedRelation: "scholarships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_files_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_files_visa_type_id_fkey"
+      columns: ["visa_type_id"]
+isOneToOne: false
+      referencedRelation: "visa_types"
       referencedColumns: ["id"]
     }
                   ]
@@ -607,13 +715,112 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visa_requirements": {
+                  Row: {
+                    "applies_to": string | null,"country_id": string,"created_at": string,"document_type_id": string,"id": string,"last_checked_at": string | null,"legalisation_or_apostille": boolean | null,"needs_translation": boolean,"notes": string | null,"source": string | null,"source_label": string | null,"updated_at": string,"visa_type": string,"visa_type_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applies_to"?: string | null,"country_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"last_checked_at"?: string | null,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"source"?: string | null,"source_label"?: string | null,"updated_at"?: string,"visa_type": string,"visa_type_id": string
+                  }
+                  Update: {
+                    "applies_to"?: string | null,"country_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"last_checked_at"?: string | null,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"source"?: string | null,"source_label"?: string | null,"updated_at"?: string,"visa_type"?: string,"visa_type_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visa_requirements_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visa_requirements_document_type_id_fkey"
+      columns: ["document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visa_requirements_visa_type_id_fkey"
+      columns: ["visa_type_id"]
+isOneToOne: false
+      referencedRelation: "visa_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visa_scholarship_reports": {
+                  Row: {
+                    "created_at": string,"handled_at": string | null,"handled_by": string | null,"id": string,"message": string,"reported_by": string,"scholarship_id": string | null,"status": string,"updated_at": string,"visa_type_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message": string,"reported_by": string,"scholarship_id"?: string | null,"status"?: string,"updated_at"?: string,"visa_type_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"message"?: string,"reported_by"?: string,"scholarship_id"?: string | null,"status"?: string,"updated_at"?: string,"visa_type_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visa_scholarship_reports_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visa_scholarship_reports_reported_by_fkey"
+      columns: ["reported_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visa_scholarship_reports_scholarship_id_fkey"
+      columns: ["scholarship_id"]
+isOneToOne: false
+      referencedRelation: "scholarships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visa_scholarship_reports_visa_type_id_fkey"
+      columns: ["visa_type_id"]
+isOneToOne: false
+      referencedRelation: "visa_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"visa_types": {
+                  Row: {
+                    "after_arrival": string | null,"country_id": string,"created_at": string,"docs_source_visa_type_id": string | null,"financial_requirement": string | null,"how_to_apply": string | null,"id": string,"is_active": boolean,"last_checked_at": string | null,"notes": string | null,"other_fees": string | null,"processing_time": string | null,"raw_required_documents": NonNullable<Json>,"source": string | null,"source_urls": NonNullable<Json>,"updated_at": string,"visa_fee": string | null,"visa_name": string | null,"visa_type": string,"where_to_apply": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "after_arrival"?: string | null,"country_id": string,"created_at"?: string,"docs_source_visa_type_id"?: string | null,"financial_requirement"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"last_checked_at"?: string | null,"notes"?: string | null,"other_fees"?: string | null,"processing_time"?: string | null,"raw_required_documents"?: NonNullable<Json>,"source"?: string | null,"source_urls"?: NonNullable<Json>,"updated_at"?: string,"visa_fee"?: string | null,"visa_name"?: string | null,"visa_type": string,"where_to_apply"?: string | null
+                  }
+                  Update: {
+                    "after_arrival"?: string | null,"country_id"?: string,"created_at"?: string,"docs_source_visa_type_id"?: string | null,"financial_requirement"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"last_checked_at"?: string | null,"notes"?: string | null,"other_fees"?: string | null,"processing_time"?: string | null,"raw_required_documents"?: NonNullable<Json>,"source"?: string | null,"source_urls"?: NonNullable<Json>,"updated_at"?: string,"visa_fee"?: string | null,"visa_name"?: string | null,"visa_type"?: string,"where_to_apply"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visa_types_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visa_types_docs_source_visa_type_id_fkey"
+      columns: ["docs_source_visa_type_id"]
+isOneToOne: false
+      referencedRelation: "visa_types"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "can_edit_student":
+            "add_yearly_student_document":
+{ Args: { "p_document_type_id": string,"p_student_file_id": string,"p_year_label": string }; Returns: string
+                           },
+"can_edit_student":
 { Args: { "target_student_id": string }; Returns: boolean
                            },
 "can_read_student_bucket_object":
@@ -628,6 +835,12 @@ isOneToOne: false
 "copy_requirements":
 { Args: { "p_mode": string,"p_source_country_id": string,"p_source_level_id": string,"p_targets": Json }; Returns: Json
                            },
+"create_scholarship_student_file":
+{ Args: { "p_scholarship_id": string,"p_student_id": string }; Returns: string
+                           },
+"create_visa_student_file":
+{ Args: { "p_student_id": string,"p_visa_type_id": string }; Returns: string
+                           },
 "find_student_duplicates":
 { Args: { "p_application_email"?: string,"p_email"?: string,"p_exclude_student_id"?: string,"p_first_name"?: string,"p_last_name"?: string,"p_name_ar"?: string,"p_passport_number"?: string,"p_phone"?: string }; Returns: {
               "country_id": string,"first_name": string,"id": string,"last_name": string,"level_id": string,"match_reasons": (string)[],"name_ar": string,"status": Database["public"]['Enums']["student_file_status"]
@@ -638,6 +851,9 @@ isOneToOne: false
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_sensitive_document_type":
+{ Args: { "p_document_type_id": string }; Returns: boolean
                            },
 "is_valid_fee_receipt_path":
 { Args: { "object_name": string }; Returns: boolean
@@ -660,8 +876,14 @@ isOneToOne: false
 "normalize_search_text":
 { Args: { "input": string }; Returns: string
                            },
+"recompute_student_file_status":
+{ Args: { "target_file_id": string }; Returns: undefined
+                           },
 "recompute_student_status":
 { Args: { "target_student_id": string }; Returns: undefined
+                           },
+"reuse_student_document_files":
+{ Args: { "p_source_student_document_id": string,"p_target_student_document_id": string }; Returns: number
                            },
 "save_application_documents":
 { Args: { "p_application_id": string,"p_document_type_ids": (string)[] }; Returns: undefined

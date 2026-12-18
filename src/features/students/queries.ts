@@ -119,7 +119,7 @@ function mapListItem(
 async function fetchListReferenceBundle(supabase: StaffSession["supabase"]) {
   return Promise.all([
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar"),
-    supabase.from("levels").select("id, name_fr, name_en, name_ar"),
+    supabase.from("levels").select("id, code, name_fr, name_en, name_ar"),
     supabase.from("profiles").select("id, full_name, is_active").order("full_name", { ascending: true }),
     fetchPassportWarningMonths(supabase),
   ]);
@@ -153,7 +153,13 @@ async function queryStudentsPage(
   if (error) throw new Error(`Failed loading students: ${error.message}`);
   const rows = data ?? [];
   const ids = rows.map((s) => s.id);
-  const docsRes = ids.length ? await supabase.from("student_documents").select("student_id, is_required, status").in("student_id", ids) : { data: [] };
+  const docsRes = ids.length
+    ? await supabase
+        .from("student_documents")
+        .select("student_id, is_required, status, student_files!inner(kind)")
+        .in("student_id", ids)
+        .eq("student_files.kind", "application")
+    : { data: [] };
   return { rows, count, docs: docsRes.data ?? [] };
 }
 
@@ -193,7 +199,7 @@ function assembleStudentDetail(
     phone: s.phone, email: s.email, applicationEmail: s.application_email, address: s.address, passportNumber: s.passport_number,
     passportExpiry: s.passport_expiry, passportExpiryState: getPassportExpiryState(s.passport_expiry, meta.warningMonths, getTodayInTunis()),
     countryId: s.country_id, countryCode: country ? country.code : "", countryName: country ? country.name : "",
-    levelId: s.level_id, levelName: maps.levelById.get(s.level_id) ?? "",
+    levelId: s.level_id, levelCode: "", levelName: maps.levelById.get(s.level_id) ?? "",
     desiredStudyFieldId: s.desired_study_field_id, desiredStudyFieldName: null,
     status: s.status, registeredOn: s.registered_on, note: s.note,
     assignedToId: s.assigned_to, assignedToName: maps.profileById.get(s.assigned_to) ?? "", createdByName: maps.profileById.get(s.created_by) ?? "",
@@ -219,9 +225,11 @@ export async function getStudentDetail(locale: AppLocale, studentId: string): Pr
   const [countriesRes, levelsRes, profilesRes, warningMonths] = refBundle;
   const maps = buildLookupMaps(countriesRes.data ?? [], levelsRes.data ?? [], profilesRes.data ?? [], col);
   const studyFieldMap = new Map((studyFieldRes.data ?? []).map((f) => [f.id, f[col]]));
+  const levelCodeMap = new Map((levelsRes.data ?? []).map((l) => [l.id, l.code]));
   const detail = assembleStudentDetail(studentRes.data, maps, { warningMonths, userId: session.user.id, isAdmin });
   return {
     ...detail,
+    levelCode: levelCodeMap.get(studentRes.data.level_id) ?? "",
     desiredStudyFieldId: studentRes.data.desired_study_field_id,
     desiredStudyFieldName: studentRes.data.desired_study_field_id ? (studyFieldMap.get(studentRes.data.desired_study_field_id) ?? null) : null,
   };

@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertCircle, Clock, Languages } from "lucide-react";
+import { AlertCircle, Clock, CopyCheck, Languages, Lock } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge, DocumentStatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type {
   ChecklistDocumentItem,
@@ -22,16 +23,10 @@ interface DocumentChecklistItemCardProps {
   busyFileId: string | null;
   uploadProgress: UploadProgressState | null;
   uploadError?: string;
-  onUpload: (
-    studentDocumentId: string,
-    files: FileList | File[] | null,
-    kind: DocumentFileKind,
-  ) => void;
-  onChangeStatus: (
-    studentDocumentId: string,
-    targetStatus: Exclude<ChecklistTargetStatus, "rejected">,
-  ) => void;
+  onUpload: (studentDocumentId: string, files: FileList | File[] | null, kind: DocumentFileKind) => void;
+  onChangeStatus: (studentDocumentId: string, targetStatus: Exclude<ChecklistTargetStatus, "rejected">) => void;
   onRequestReject: (item: ChecklistDocumentItem) => void;
+  onReuse: (targetDocId: string, sourceDocId: string) => void;
   onPreview: (file: DocumentFileItem) => void;
   onDownload: (file: DocumentFileItem) => void;
   onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
@@ -41,12 +36,24 @@ interface DocumentChecklistItemCardProps {
 function ItemMetaBadges({ item }: { item: ChecklistDocumentItem }) {
   const t = useTranslations("documents");
   const format = useFormatter();
+  const hasReused = item.files.some((f) => Boolean(f.reusedFromFileId));
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <DocumentStatusBadge status={item.status} />
-      {!item.isRequired ? (
-        <Badge tone="neutral">{t("badges.optional")}</Badge>
+      {item.yearLabel ? <Badge tone="info">{item.yearLabel}</Badge> : null}
+      {!item.isRequired ? <Badge tone="neutral">{t("badges.optional")}</Badge> : null}
+      {item.isSensitive ? (
+        <Badge tone="warning">
+          <Lock className="size-3.5" aria-hidden="true" />
+          <span>{t("badges.sensitive")}</span>
+        </Badge>
+      ) : null}
+      {hasReused ? (
+        <Badge tone="success">
+          <CopyCheck className="size-3.5" aria-hidden="true" />
+          <span>{t("badges.reused")}</span>
+        </Badge>
       ) : null}
       {item.needsTranslation ? (
         <Badge tone="info">
@@ -97,16 +104,15 @@ function ItemHeaderRow({
   item: ChecklistDocumentItem;
   canEdit: boolean;
   isBusy: boolean;
-  onChangeStatus: (
-    studentDocumentId: string,
-    targetStatus: Exclude<ChecklistTargetStatus, "rejected">,
-  ) => void;
+  onChangeStatus: (studentDocumentId: string, targetStatus: Exclude<ChecklistTargetStatus, "rejected">) => void;
   onRequestReject: (item: ChecklistDocumentItem) => void;
 }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">{item.documentName}</h4>
+        <h4 className="text-sm font-semibold text-foreground">
+          {item.yearLabel ? `${item.documentName} — ${item.yearLabel}` : item.documentName}
+        </h4>
         <ItemMetaBadges item={item} />
       </div>
       <DocumentStatusActions
@@ -120,11 +126,42 @@ function ItemHeaderRow({
   );
 }
 
+function ReuseExistingDocBanner({
+  item,
+  isBusy,
+  onReuse,
+}: {
+  item: ChecklistDocumentItem;
+  isBusy: boolean;
+  onReuse: (targetDocId: string, sourceDocId: string) => void;
+}) {
+  const t = useTranslations("documents");
+  if (!item.reusableFrom || item.files.length > 0) return null;
+  const src = item.reusableFrom;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-primary-border bg-primary-subtle p-2.5 text-xs">
+      <span className="text-foreground">
+        {t("hints.reuseAvailable", { count: src.fileCount })}
+      </span>
+      <Button
+        type="button"
+        size="sm"
+        variant="default"
+        disabled={isBusy}
+        data-testid={`reuse-doc-${item.documentCode}`}
+        onClick={() => onReuse(item.id, src.sourceDocumentId)}
+      >
+        <CopyCheck className="size-3.5" aria-hidden="true" />
+        <span>{t("actions.reuse")}</span>
+      </Button>
+    </div>
+  );
+}
+
 export function DocumentChecklistItemCard(props: DocumentChecklistItemCardProps) {
   const { item } = props;
-  const isBusy =
-    props.busyDocId === item.id ||
-    props.uploadProgress?.studentDocumentId === item.id;
+  const isBusy = props.busyDocId === item.id || props.uploadProgress?.studentDocumentId === item.id;
 
   return (
     <li data-testid={`checklist-doc-${item.documentCode}`}>
@@ -137,20 +174,21 @@ export function DocumentChecklistItemCard(props: DocumentChecklistItemCardProps)
             onChangeStatus={props.onChangeStatus}
             onRequestReject={props.onRequestReject}
           />
-          {item.status === "rejected" ? (
-            <RejectionReasonBanner reason={item.rejectionReason} />
-          ) : null}
+          {item.status === "rejected" ? <RejectionReasonBanner reason={item.rejectionReason} /> : null}
           {props.canEdit ? (
-            <DocumentUploadControls
-              studentDocumentId={item.id}
-              documentName={item.documentName}
-              status={item.status}
-              needsTranslation={item.needsTranslation}
-              disabled={isBusy}
-              progress={props.uploadProgress}
-              errorMessage={props.uploadError}
-              onUpload={(files, kind) => props.onUpload(item.id, files, kind)}
-            />
+            <>
+              <ReuseExistingDocBanner item={item} isBusy={isBusy} onReuse={props.onReuse} />
+              <DocumentUploadControls
+                studentDocumentId={item.id}
+                documentName={item.documentName}
+                status={item.status}
+                needsTranslation={item.needsTranslation}
+                disabled={isBusy}
+                progress={props.uploadProgress}
+                errorMessage={props.uploadError}
+                onUpload={(files, kind) => props.onUpload(item.id, files, kind)}
+              />
+            </>
           ) : null}
           <DocumentFileList
             files={item.files}

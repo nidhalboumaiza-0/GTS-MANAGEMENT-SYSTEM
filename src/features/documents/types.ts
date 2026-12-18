@@ -12,6 +12,21 @@ export type ChecklistTargetStatus = "validated" | "to_translate" | "rejected";
 
 export type StudentFileStatus = "open" | "completed" | "archived";
 
+export type StudentFileKind = "application" | "visa" | "scholarship";
+
+export interface DocumentReuseSource {
+  sourceDocumentId: string;
+  sourceFileId: string;
+  sourceFileKind: StudentFileKind;
+  fileCount: number;
+}
+
+export interface OnePerYearTypeOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
 export interface DocumentFileItem {
   id: string;
   studentDocumentId: string;
@@ -23,6 +38,7 @@ export interface DocumentFileItem {
   size: number;
   uploadedById: string;
   uploadedByName: string;
+  reusedFromFileId?: string | null;
   createdAt: string;
 }
 
@@ -33,6 +49,9 @@ export interface ChecklistDocumentItem {
   documentTypeId: string;
   documentCode: string;
   documentName: string;
+  yearLabel?: string | null;
+  onePerYear?: boolean;
+  isSensitive?: boolean;
   isRequired: boolean;
   needsTranslation: boolean;
   status: DocumentChecklistStatus;
@@ -40,6 +59,7 @@ export interface ChecklistDocumentItem {
   statusChangedAt: string;
   note: string | null;
   files: DocumentFileItem[];
+  reusableFrom?: DocumentReuseSource | null;
 }
 
 export interface ChecklistGroup {
