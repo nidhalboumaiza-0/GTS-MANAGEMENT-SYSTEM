@@ -335,6 +335,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"student_credentials": {
+                  Row: {
+                    "auth_tag": string,"email": string,"encrypted_password": string,"id": string,"iv": string,"student_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth_tag": string,"email": string,"encrypted_password": string,"id"?: string,"iv": string,"student_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "auth_tag"?: string,"email"?: string,"encrypted_password"?: string,"id"?: string,"iv"?: string,"student_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_credentials_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: true
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_credentials_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_documents": {
                   Row: {
                     "created_at": string,"document_type_id": string,"id": string,"is_required": boolean,"needs_translation": boolean,"note": string | null,"rejection_reason": string | null,"status": Database["public"]['Enums']["document_status"],"status_changed_at": string,"student_file_id": string,"student_id": string,"updated_at": string,"year_label": string | null
@@ -872,6 +898,11 @@ isOneToOne: false
 "get_passport_warning_months":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"get_student_credential_summary":
+{ Args: { "p_student_id": string }; Returns: {
+              "email": string,"has_credentials": boolean,"updated_at": string,"updated_by": string,"updated_by_name": string
+            }[]
+                           },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -902,6 +933,11 @@ isOneToOne: false
 "normalize_search_text":
 { Args: { "input": string }; Returns: string
                            },
+"read_student_credential_encrypted":
+{ Args: { "p_student_id": string }; Returns: {
+              "auth_tag": string,"email": string,"encrypted_password": string,"iv": string
+            }[]
+                           },
 "recompute_student_file_status":
 { Args: { "target_file_id": string }; Returns: undefined
                            },
@@ -922,6 +958,9 @@ isOneToOne: false
                            },
 "set_student_archive_state":
 { Args: { "p_archived": boolean,"p_student_id": string }; Returns: Database["public"]['Enums']["student_file_status"]
+                           },
+"upsert_student_credential":
+{ Args: { "p_auth_tag": string,"p_email": string,"p_encrypted_password": string,"p_iv": string,"p_student_id": string }; Returns: string
                            }
           }
           Enums: {

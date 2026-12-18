@@ -26,11 +26,16 @@ const AUTH_ACTIONS = new Set([
   "sign_out",
   "password_changed",
   "password_reset",
+  "student_credentials_set",
+  "student_credentials_changed",
+  "student_credentials_viewed",
 ]);
 const DOC_EXTRA_ACTIONS = new Set(["file_download", "file_view"]);
 
 function renderEntityIcon(entity: string) {
   switch (entity) {
+    case "student_credentials":
+      return <KeyRound className="size-4" aria-hidden="true" />;
     case "application_fees":
     case "student_payments":
       return <CreditCard className="size-4" aria-hidden="true" />;

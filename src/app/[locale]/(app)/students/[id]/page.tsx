@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getActivityHistory } from "@/features/activity/queries";
 import { getStudentApplicationsData } from "@/features/applications/queries";
+import { getStudentCredentialSummary } from "@/features/credentials/queries";
 import { getStudentChecklistsBundle } from "@/features/documents/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
@@ -60,10 +61,11 @@ export default async function StudentDetailPage({
 
   const parsed = parsePageParams(await searchParams, detail.isAdmin);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
-  const [checklistsBundle, studentFilesBundle, applicationsBundle, activityData] = await Promise.all([
+  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, activityData] = await Promise.all([
     getStudentChecklistsBundle(activeLocale, detail.id),
     getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
+    getStudentCredentialSummary(activeLocale, detail.id),
     detail.isAdmin ? getActivityHistory(activeLocale, { ...activityFilters, limit: 50 }) : Promise.resolve(null),
   ]);
 
@@ -76,6 +78,7 @@ export default async function StudentDetailPage({
       onePerYearTypes={checklistsBundle.onePerYearTypes}
       studentFilesBundle={studentFilesBundle}
       applicationsBundle={applicationsBundle}
+      credentialSummary={credentialSummary}
       initialNewAppUniversityId={parsed.initialNewAppUniversityId}
       initialTab={parsed.initialTab}
       activityData={activityData}

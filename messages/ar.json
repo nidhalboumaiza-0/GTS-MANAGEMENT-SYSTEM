@@ -512,6 +512,9 @@
       "document_file_reused": "إعادة استخدام وثيقة بين الملفات",
       "document_year_added": "إضافة سنة لكشف أعداد",
       "visa_scholarship_reported": "الإبلاغ عن معلومة قديمة في التأشيرة أو المنحة",
+      "student_credentials_set": "تعيين كلمة مرور بريد التقديم",
+      "student_credentials_changed": "تغيير كلمة مرور بريد التقديم",
+      "student_credentials_viewed": "الاطلاع على كلمة مرور بريد التقديم",
       "exportCsv": "تصدير CSV"
     },
     "fields": {
@@ -593,7 +596,10 @@
       "student_payment_deleted": "حذف {actor} دفعة مالية من {student}",
       "application_documents_updated": "عدّل {actor} الوثائق المرسلة إلى {university} للطالب {student}",
       "document_file_reused": "أعاد {actor} استخدام ملف ({kind}) لوثيقة {document} للطالب {student}",
-      "document_year_added": "أضاف {actor} سنة لوثيقة {document} للطالب {student}"
+      "document_year_added": "أضاف {actor} سنة لوثيقة {document} للطالب {student}",
+      "student_credentials_set": "عيّن {actor} كلمة مرور بريد التقديم للطالب {student}",
+      "student_credentials_changed": "غيّر {actor} كلمة مرور بريد التقديم للطالب {student}",
+      "student_credentials_viewed": "اطّلع {actor} على كلمة مرور بريد التقديم للطالب {student}"
     },
     "title": "سجل النشاط",
     "subtitle": "السجل الكامل لإجراءات الفريق والتغييرات قبل/بعد وعمليات التصدير.",
@@ -1805,6 +1811,54 @@
       "chart": "لا توجد بيانات متاحة بعد.",
       "finance": "لا توجد مدفوعات وكالة مسجلة خلال آخر 12 شهراً.",
       "owed": "لا توجد أرصدة مستحقة على الطلبة."
+    }
+  },
+  "credentials": {
+    "card": {
+      "title": "بريد التقديم",
+      "empty": "لم يتم حفظ كلمة مرور لبريد التقديم بعد.",
+      "emptyWithEmail": "{email} — لم يتم حفظ كلمة مرور بعد.",
+      "updatedByAt": "تم التحديث بواسطة {name} · {date}",
+      "updatedAt": "تم التحديث في {date}"
+    },
+    "fields": {
+      "email": "بريد التقديم",
+      "password": "كلمة المرور"
+    },
+    "actions": {
+      "set": "تعيين",
+      "change": "تغيير",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ...",
+      "copy": "نسخ",
+      "copyEmail": "نسخ بريد التقديم",
+      "copyPassword": "نسخ كلمة مرور التقديم",
+      "showPassword": "إظهار كلمة المرور",
+      "hidePassword": "إخفاء كلمة المرور"
+    },
+    "dialog": {
+      "setTitle": "تعيين كلمة مرور بريد التقديم",
+      "changeTitle": "تغيير كلمة مرور بريد التقديم",
+      "description": "يستخدمه الفريق للوصول إلى بريد التقديم الخاص بالطالب. يُحفظ مشفراً في قاعدة البيانات."
+    },
+    "toasts": {
+      "saved": "تم حفظ كلمة مرور بريد التقديم.",
+      "changed": "تم تحديث كلمة مرور بريد التقديم.",
+      "emailCopied": "تم نسخ بريد التقديم.",
+      "passwordCopied": "تم نسخ كلمة المرور."
+    },
+    "errors": {
+      "emailRequired": "بريد التقديم مطلوب.",
+      "invalidEmail": "أدخل بريداً إلكترونياً صالحاً.",
+      "emailTooLong": "البريد الإلكتروني طويل جداً.",
+      "passwordRequired": "كلمة المرور مطلوبة.",
+      "passwordTooLong": "كلمة المرور طويلة جداً.",
+      "invalidInput": "تحقق من البريد وكلمة المرور.",
+      "forbidden": "يمكن لأعضاء الفريق النشطين فقط الوصول إلى بيانات الدخول.",
+      "notFound": "لا توجد بيانات دخول محفوظة لهذا الطالب.",
+      "decryptFailed": "تعذّر فك تشفير كلمة المرور المحفوظة.",
+      "copyFailed": "تعذّر النسخ إلى الحافظة.",
+      "actionFailed": "تعذّر معالجة بيانات الدخول حالياً."
     }
   }
 }

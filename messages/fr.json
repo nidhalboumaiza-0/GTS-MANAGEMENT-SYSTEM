@@ -512,6 +512,9 @@
       "document_file_reused": "Document réutilisé entre dossiers",
       "document_year_added": "Année ajoutée à un relevé",
       "visa_scholarship_reported": "Information visa / bourse signalée",
+      "student_credentials_set": "Mot de passe e-mail de candidature défini",
+      "student_credentials_changed": "Mot de passe e-mail de candidature modifié",
+      "student_credentials_viewed": "Mot de passe e-mail de candidature consulté",
       "exportCsv": "Exporter CSV"
     },
     "fields": {
@@ -593,7 +596,10 @@
       "student_payment_deleted": "{actor} a supprimé un paiement de {student}",
       "application_documents_updated": "{actor} a modifié les documents envoyés à {university} pour {student}",
       "document_file_reused": "{actor} a réutilisé un fichier ({kind}) pour {document} de {student}",
-      "document_year_added": "{actor} a ajouté une année pour {document} de {student}"
+      "document_year_added": "{actor} a ajouté une année pour {document} de {student}",
+      "student_credentials_set": "{actor} a défini le mot de passe e-mail de candidature de {student}",
+      "student_credentials_changed": "{actor} a modifié le mot de passe e-mail de candidature de {student}",
+      "student_credentials_viewed": "{actor} a consulté le mot de passe e-mail de candidature de {student}"
     },
     "title": "Journal d'activité",
     "subtitle": "Historique complet des actions, modifications avant/après et exports.",
@@ -1805,6 +1811,54 @@
       "chart": "Aucune donnée disponible pour le moment.",
       "finance": "Aucun frais payé enregistré sur les 12 derniers mois.",
       "owed": "Aucun solde restant dû par les étudiants."
+    }
+  },
+  "credentials": {
+    "card": {
+      "title": "E-mail de candidature",
+      "empty": "Aucun mot de passe enregistré pour l'e-mail de candidature.",
+      "emptyWithEmail": "{email} — aucun mot de passe enregistré.",
+      "updatedByAt": "Mis à jour par {name} · {date}",
+      "updatedAt": "Mis à jour le {date}"
+    },
+    "fields": {
+      "email": "E-mail de candidature",
+      "password": "Mot de passe"
+    },
+    "actions": {
+      "set": "Définir",
+      "change": "Modifier",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "copy": "Copier",
+      "copyEmail": "Copier l'e-mail de candidature",
+      "copyPassword": "Copier le mot de passe de candidature",
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe"
+    },
+    "dialog": {
+      "setTitle": "Définir le mot de passe de candidature",
+      "changeTitle": "Modifier le mot de passe de candidature",
+      "description": "Utilisé par l'équipe pour accéder à la boîte de candidature de l'étudiant. Chiffré en base."
+    },
+    "toasts": {
+      "saved": "Mot de passe de candidature enregistré.",
+      "changed": "Mot de passe de candidature mis à jour.",
+      "emailCopied": "E-mail de candidature copié.",
+      "passwordCopied": "Mot de passe copié."
+    },
+    "errors": {
+      "emailRequired": "L'e-mail de candidature est requis.",
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "emailTooLong": "L'adresse e-mail est trop longue.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "passwordTooLong": "Le mot de passe est trop long.",
+      "invalidInput": "Vérifiez l'e-mail et le mot de passe.",
+      "forbidden": "Seuls les membres actifs peuvent accéder aux identifiants.",
+      "notFound": "Aucun identifiant enregistré pour cet étudiant.",
+      "decryptFailed": "Impossible de déchiffrer le mot de passe enregistré.",
+      "copyFailed": "Échec de la copie dans le presse-papiers.",
+      "actionFailed": "Impossible de traiter les identifiants pour le moment."
     }
   }
 }

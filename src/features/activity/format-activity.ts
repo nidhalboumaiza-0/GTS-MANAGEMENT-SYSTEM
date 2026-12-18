@@ -149,7 +149,14 @@ function formatStatusTransition(
   };
 }
 
-const DIRECT_NAME_ACTIONS = new Set(["document_updated", ...STUDENT_ACTIONS, ...APP_SUMMARY_ACTIONS]);
+const DIRECT_NAME_ACTIONS = new Set([
+  "document_updated",
+  "student_credentials_set",
+  "student_credentials_changed",
+  "student_credentials_viewed",
+  ...STUDENT_ACTIONS,
+  ...APP_SUMMARY_ACTIONS,
+]);
 
 function buildSummaryAndTransition(
   item: ActivityLogItem,

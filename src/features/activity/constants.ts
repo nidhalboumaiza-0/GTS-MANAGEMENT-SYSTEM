@@ -59,6 +59,9 @@ export const KNOWN_ACTION_KEYS = new Set([
   "document_file_reused",
   "document_year_added",
   "visa_scholarship_reported",
+  "student_credentials_set",
+  "student_credentials_changed",
+  "student_credentials_viewed",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -86,6 +89,9 @@ export const DEFAULT_FILTER_ACTIONS = [
   "application_status_changed",
   "application_fee_recorded",
   "student_payment_recorded",
+  "student_credentials_set",
+  "student_credentials_changed",
+  "student_credentials_viewed",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([

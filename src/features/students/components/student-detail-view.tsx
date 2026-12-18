@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { ActivityHistoryPanel, type ActivityHistoryResult } from "@/features/activity";
 import { StudentApplicationsTab, type StudentApplicationsBundle } from "@/features/applications";
+import { ApplicationEmailCard, type StudentCredentialSummary } from "@/features/credentials";
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
@@ -35,6 +36,7 @@ interface StudentDetailTabsProps {
   onePerYearTypes: OnePerYearTypeOption[];
   studentFilesBundle: StudentFilesBundle;
   applicationsBundle: StudentApplicationsBundle;
+  credentialSummary: StudentCredentialSummary;
   initialNewAppUniversityId: string | null;
   initialTab: "overview" | "visa" | "scholarships" | "applications" | "history";
   activityData: ActivityHistoryResult | null;
@@ -62,6 +64,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <StudentInfoGrid detail={p.detail} />
+        <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />
         <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
       </TabsContent>
       <TabsContent value="visa">

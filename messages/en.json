@@ -512,6 +512,9 @@
       "document_file_reused": "Document reused across files",
       "document_year_added": "Year added to transcript",
       "visa_scholarship_reported": "Outdated visa / scholarship info reported",
+      "student_credentials_set": "Application email password set",
+      "student_credentials_changed": "Application email password changed",
+      "student_credentials_viewed": "Application email password viewed",
       "exportCsv": "Export CSV"
     },
     "fields": {
@@ -593,7 +596,10 @@
       "student_payment_deleted": "{actor} deleted a payment from {student}",
       "application_documents_updated": "{actor} updated documents sent to {university} for {student}",
       "document_file_reused": "{actor} reused {kind} file for {document} of {student}",
-      "document_year_added": "{actor} added a year entry for {document} of {student}"
+      "document_year_added": "{actor} added a year entry for {document} of {student}",
+      "student_credentials_set": "{actor} set the application email password for {student}",
+      "student_credentials_changed": "{actor} changed the application email password for {student}",
+      "student_credentials_viewed": "{actor} viewed the application email password for {student}"
     },
     "title": "Activity log",
     "subtitle": "Complete audit trail of staff actions, before/after changes, and exports.",
@@ -1805,6 +1811,54 @@
       "chart": "No data available yet.",
       "finance": "No agency fee payments recorded in the last 12 months.",
       "owed": "No unpaid student balances."
+    }
+  },
+  "credentials": {
+    "card": {
+      "title": "Application email",
+      "empty": "No application email password saved yet.",
+      "emptyWithEmail": "{email} — no password saved yet.",
+      "updatedByAt": "Updated by {name} · {date}",
+      "updatedAt": "Updated {date}"
+    },
+    "fields": {
+      "email": "Application email",
+      "password": "Password"
+    },
+    "actions": {
+      "set": "Set password",
+      "change": "Change",
+      "save": "Save",
+      "saving": "Saving...",
+      "copy": "Copy",
+      "copyEmail": "Copy application email",
+      "copyPassword": "Copy application password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "dialog": {
+      "setTitle": "Set application email password",
+      "changeTitle": "Change application email password",
+      "description": "Used by staff to access the student's application inbox. Stored encrypted at rest."
+    },
+    "toasts": {
+      "saved": "Application email password saved.",
+      "changed": "Application email password updated.",
+      "emailCopied": "Application email copied.",
+      "passwordCopied": "Password copied."
+    },
+    "errors": {
+      "emailRequired": "Application email is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "emailTooLong": "Email address is too long.",
+      "passwordRequired": "Password is required.",
+      "passwordTooLong": "Password is too long.",
+      "invalidInput": "Check the email and password fields.",
+      "forbidden": "Only active staff members can access credentials.",
+      "notFound": "No credentials saved for this student.",
+      "decryptFailed": "Unable to decrypt the saved password.",
+      "copyFailed": "Copy to clipboard failed.",
+      "actionFailed": "Unable to process credentials right now."
     }
   }
 }
