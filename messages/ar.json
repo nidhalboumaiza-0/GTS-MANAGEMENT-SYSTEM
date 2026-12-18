@@ -92,7 +92,8 @@
     "noResults": "لا توجد نتائج",
     "loading": "جار التحميل...",
     "remove": "إزالة",
-    "selectedCount": "تم اختيار {count}"
+    "selectedCount": "تم اختيار {count}",
+    "delete": "حذف"
   },
   "statuses": {
     "document": {
@@ -107,6 +108,13 @@
       "open": "مفتوح",
       "completed": "مكتمل",
       "archived": "مؤرشف"
+    },
+    "application": {
+      "preparing": "قيد الإعداد",
+      "submitted": "مُرسَل",
+      "accepted": "مقبول",
+      "refused": "مرفوض",
+      "withdrawn": "مُسحَب"
     }
   },
   "ui": {
@@ -474,7 +482,19 @@
       "university_import": "استيراد دليل الجامعات",
       "university_merge": "دمج جامعتين",
       "university_report_created": "إنشاء بلاغ",
-      "university_report_updated": "معالجة بلاغ"
+      "university_report_updated": "معالجة بلاغ",
+      "application_created": "إضافة ترشح",
+      "application_status_changed": "تغيير حالة ترشح",
+      "application_updated": "تحديث ترشح",
+      "application_deleted": "حذف ترشح",
+      "application_fee_recorded": "دفع رسوم من الوكالة",
+      "application_fee_updated": "تحديث رسوم ترشح",
+      "application_fee_deleted": "حذف رسوم ترشح",
+      "fee_receipt_view": "معاينة وصل دفع",
+      "fee_receipt_download": "تحميل وصل دفع",
+      "student_payment_recorded": "تسجيل دفعة طالب",
+      "student_payment_updated": "تحديث دفعة طالب",
+      "student_payment_deleted": "حذف دفعة طالب"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -504,7 +524,18 @@
       "name_en": "الاسم بالإنجليزية",
       "sort_order": "الترتيب",
       "value": "القيمة",
-      "desired_study_field_id": "مجال الدراسة المطلوب"
+      "desired_study_field_id": "مجال الدراسة المطلوب",
+      "applied_on": "تاريخ الترشح",
+      "is_free": "مجاني",
+      "expected_fee_amount": "الرسوم المتوقعة",
+      "expected_fee_currency": "العملة المتوقعة",
+      "program_id": "البرنامج",
+      "platform_id": "المنصة",
+      "amount": "المبلغ",
+      "currency": "العملة",
+      "paid_on": "تاريخ الدفع",
+      "received_on": "تاريخ الاستلام",
+      "receipt_attached": "إرفاق وصل"
     },
     "messages": {
       "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
@@ -528,7 +559,19 @@
       "sign_out": "سجّل {actor} الخروج",
       "password_changed": "غيّر {actor} كلمة المرور",
       "requirements_copied": "نسخ {actor} المتطلبات ({mode}) إلى {count} وجهة",
-      "generic": "نفّذ {actor} الإجراء {action} ({target})"
+      "generic": "نفّذ {actor} الإجراء {action} ({target})",
+      "application_created": "أضاف {actor} ترشحًا إلى {university} للطالب {student}",
+      "application_status_changed": "غيّر {actor} حالة الترشح في {university} للطالب {student}:",
+      "application_updated": "حدّث {actor} الترشح إلى {university} للطالب {student}",
+      "application_deleted": "حذف {actor} الترشح إلى {university} للطالب {student}",
+      "application_fee_recorded": "سجّل {actor} دفع رسوم {university} عن {student}",
+      "application_fee_updated": "حدّث {actor} رسوم {university} للطالب {student}",
+      "application_fee_deleted": "حذف {actor} رسوم {university} للطالب {student}",
+      "fee_receipt_view": "عاين {actor} وصل دفع رسوم للطالب {student}",
+      "fee_receipt_download": "حمّل {actor} وصل دفع رسوم للطالب {student}",
+      "student_payment_recorded": "سجّل {actor} دفعة مالية من {student}",
+      "student_payment_updated": "حدّث {actor} دفعة مالية من {student}",
+      "student_payment_deleted": "حذف {actor} دفعة مالية من {student}"
     }
   },
   "config": {
@@ -852,7 +895,8 @@
       "archivedReadOnlyNotice": "هذا الملف مؤرشف ولا يمكن للموظف تعديله.",
       "tabs": {
         "overview": "نظرة عامة",
-        "history": "السجل"
+        "history": "السجل",
+        "applications": "الترشحات ({count})"
       },
       "sections": {
         "identityAndContact": "الهوية والاتصال",
@@ -1311,6 +1355,173 @@
       "title": "تعذر تحميل دليل الجامعات",
       "description": "حدث خطأ أثناء تحميل بيانات الجامعات.",
       "retry": "إعادة المحاولة"
+    }
+  },
+  "applications": {
+    "list": {
+      "heading": "الترشحات",
+      "countBadge": "{count} ترشح(ات)",
+      "docsSentCount": "{count} وثيقة مُرسَلة"
+    },
+    "empty": {
+      "title": "لا توجد ترشحات بعد",
+      "description": "أنشئ ترشحًا جديدًا أو اختر من الجامعات المقترحة أدناه."
+    },
+    "actions": {
+      "newApplication": "ترشح جديد",
+      "sameAsPrevious": "نفس وثائق الترشح السابق",
+      "createUniversityInline": "إنشاء جامعة",
+      "createProgramInline": "إنشاء برنامج",
+      "website": "الموقع",
+      "portal": "بوابة الترشح"
+    },
+    "fields": {
+      "country": "البلد",
+      "level": "المستوى",
+      "studyField": "مجال الدراسة",
+      "university": "الجامعة / المؤسسة",
+      "program": "البرنامج / التخصص",
+      "platform": "المنصة",
+      "appliedOn": "تاريخ الترشح",
+      "isFree": "ترشح مجاني",
+      "expectedFee": "الرسوم المتوقعة",
+      "currency": "العملة",
+      "documentsSent": "الوثائق المرسلة ({count})",
+      "note": "ملاحظة",
+      "statusFor": "حالة الترشح لـ {university}"
+    },
+    "form": {
+      "title": "ترشح جديد",
+      "description": "القيم الافتراضية مملوءة تلقائيًا من ملف الطالب والدليل.",
+      "allLevels": "كل المستويات",
+      "allFields": "كل المجالات",
+      "selectUniversity": "اختر من بين {count} جامعة...",
+      "searchUniversity": "اكتب اسم الجامعة...",
+      "noMatchingUniversity": "لا توجد جامعة مطابقة.",
+      "noProgram": "ترشح عام (دون برنامج محدد)",
+      "noPlatform": "بدون منصة (ترشح مباشر)",
+      "notePlaceholder": "ملاحظة اختيارية حول الترشح...",
+      "submit": "حفظ الترشح"
+    },
+    "preview": {
+      "title": "معاينة الدليل — {name}",
+      "howToApply": "كيفية التقديم",
+      "languageRequirement": "المتطلبات اللغوية",
+      "requiredDocuments": "الوثائق المطلوبة لهذا المستوى",
+      "notSpecified": "غير محدد"
+    },
+    "inlineUniversity": {
+      "title": "إنشاء جامعة",
+      "description": "ستُضاف المؤسسة إلى الدليل المشترك للطلبة القادمين.",
+      "name": "اسم المؤسسة",
+      "kind": "النوع",
+      "kinds": {
+        "university": "جامعة",
+        "school": "مدرسة / معهد"
+      },
+      "city": "المدينة",
+      "website": "الموقع الإلكتروني",
+      "portal": "رابط بوابة الترشح",
+      "submit": "إنشاء واختيار"
+    },
+    "inlineProgram": {
+      "title": "إنشاء برنامج",
+      "description": "سيُضاف البرنامج إلى دليل هذه الجامعة.",
+      "name": "اسم البرنامج",
+      "teachingLanguage": "لغة التدريس",
+      "submit": "إنشاء واختيار"
+    },
+    "fees": {
+      "free": "مجاني",
+      "unpaid": "غير مدفوع",
+      "markPaidButton": "تحديد كمدفوع من الوكالة",
+      "paidAmountOn": "مدفوع {amount} بتاريخ {date}",
+      "receipt": "الوصل",
+      "attachReceiptShort": "إرفاق وصل",
+      "markPaidTitle": "تسجيل دفع الرسوم من الوكالة",
+      "attachReceiptTitle": "إرفاق وصل الدفع",
+      "amount": "المبلغ المدفوع",
+      "paidOn": "تاريخ الدفع",
+      "receiptOptional": "وصل الدفع (اختياري، PDF/JPG/PNG)",
+      "chooseReceipt": "اختيار وصل",
+      "uploadReceipt": "رفع الوصل",
+      "confirmPaid": "تأكيد الدفع"
+    },
+    "payments": {
+      "dialogTitle": "تسجيل دفعة من الطالب",
+      "dialogDescription": "يمكن لدفعة واحدة أن تغطي عدة رسوم ترشح.",
+      "amount": "المبلغ المستلم",
+      "receivedOn": "تاريخ الاستلام",
+      "notePlaceholder": "مثال: تسديد رسوم كامبوس فرانس والملف...",
+      "submit": "حفظ الدفعة"
+    },
+    "finance": {
+      "title": "الرسوم والمدفوعات",
+      "recordPayment": "تسجيل دفعة من الطالب",
+      "empty": "لم تُسجل أي رسوم أو مدفوعات لهذا الطالب بعد.",
+      "balanceOwedBadge": "مبلغ مستحق",
+      "settledBadge": "مُسوّى",
+      "paidByAgency": "مدفوع من الوكالة",
+      "receivedFromStudent": "مستلم من الطالب",
+      "balanceOwed": "الباقي المستحق",
+      "paymentsHistory": "سجل الدفعات المستلمة",
+      "deletePaymentTitle": "حذف هذه الدفعة؟",
+      "deletePaymentDescription": "سيتم إعادة احتساب الرصيد المستحق على الطالب فورًا.",
+      "paymentDeleted": "تم حذف الدفعة",
+      "deletePaymentError": "تعذر حذف الدفعة."
+    },
+    "suggested": {
+      "title": "الجامعات المقترحة",
+      "usedByAgency": "مُستعملة سابقًا ({count})",
+      "applyButton": "ترشح"
+    },
+    "startFromExplorer": {
+      "buttonLabel": "بدء ترشح",
+      "dialogTitle": "بدء ترشح — {university}",
+      "dialogDescription": "اختر الطالب لفتح استمارة الترشح مملوءة مسبقًا.",
+      "studentLabel": "الطالب",
+      "studentPlaceholder": "اختر طالبًا...",
+      "searchStudent": "ابحث عن طالب...",
+      "noEditableStudents": "لا توجد ملفات طلبة قابلة للتعديل.",
+      "continueButton": "متابعة"
+    },
+    "agencyHistory": {
+      "empty": "لا توجد ترشحات مسجلة للوكالة في هذه الجامعة بعد.",
+      "totalApplied": "{count} ترشح(ات)",
+      "accepted": "{count} مقبول",
+      "refused": "{count} مرفوض",
+      "submitted": "{count} مُرسَل"
+    },
+    "dialogs": {
+      "delete": {
+        "title": "حذف الترشح في {university}؟",
+        "description": "سيتم حذف الترشح وقائمة الوثائق المرسلة والرسوم المرتبطة به."
+      }
+    },
+    "toasts": {
+      "applicationCreated": "تم حفظ الترشح",
+      "applicationDeleted": "تم حذف الترشح",
+      "statusUpdated": "تم تحديث الحالة",
+      "copiedPreviousDocs": "تم نسخ الوثائق من الترشح السابق",
+      "universityCreated": "تمت إضافة الجامعة إلى الدليل",
+      "programCreated": "تمت إضافة البرنامج إلى الدليل",
+      "feeRecorded": "تم تسجيل دفع الرسوم",
+      "receiptUploaded": "تم رفع الوصل",
+      "paymentRecorded": "تم تسجيل دفعة الطالب"
+    },
+    "errors": {
+      "invalidInput": "بيانات غير صالحة.",
+      "forbidden": "ليست لديك صلاحية لتعديل ملف هذا الطالب.",
+      "notFound": "العنصر غير موجود.",
+      "duplicateApplication": "يوجد ترشح مسجل مسبقًا لهذه الجامعة وهذا البرنامج.",
+      "invalidAmount": "المبلغ أو عدد الأرقام العشرية غير صالح لهذه العملة.",
+      "universityRequired": "يرجى اختيار جامعة.",
+      "nameRequired": "يرجى إدخال اسم صالح.",
+      "storageError": "تعذر رفع الوصل أو الوصول إليه.",
+      "actionFailed": "فشلت العملية.",
+      "heicNotSupported": "تنسيق HEIC غير مدعوم؛ يرجى اختيار JPEG أو PNG أو PDF.",
+      "unsupportedFileType": "يُقبل فقط PDF وJPG وPNG.",
+      "fileTooLarge": "يتجاوز الملف الحد الأقصى 10 ميغابايت."
     }
   }
 }

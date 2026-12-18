@@ -6,6 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  UniversityAgencyHistoryPanel,
+  type UniversityAgencyHistory,
+} from "@/features/applications";
 import type { UniversityDetail, UniversityLevelOption } from "../types";
 
 interface LevelSectionSpec {
@@ -133,7 +137,13 @@ function ProgramsPanel({
   );
 }
 
-function AgencyAndNotesTab({ detail }: { detail: UniversityDetail }) {
+function AgencyAndNotesTab({
+  detail,
+  agencyHistory,
+}: {
+  detail: UniversityDetail;
+  agencyHistory: UniversityAgencyHistory;
+}) {
   const t = useTranslations("universities.detail");
   return (
     <TabsContent value="agency">
@@ -147,7 +157,7 @@ function AgencyAndNotesTab({ detail }: { detail: UniversityDetail }) {
         <Card>
           <CardHeader><CardTitle>{t("agencyHistoryTitle")}</CardTitle></CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">{t("agencyHistoryModule8cHint")}</p>
+            <UniversityAgencyHistoryPanel history={agencyHistory} />
           </CardContent>
         </Card>
       </div>
@@ -156,9 +166,15 @@ function AgencyAndNotesTab({ detail }: { detail: UniversityDetail }) {
 }
 
 export function UniversityDetailTabs({
-  detail, allLevels, onOpenAddProgram,
+  detail,
+  allLevels,
+  agencyHistory,
+  onOpenAddProgram,
 }: {
-  detail: UniversityDetail; allLevels: UniversityLevelOption[]; onOpenAddProgram: () => void;
+  detail: UniversityDetail;
+  allLevels: UniversityLevelOption[];
+  agencyHistory: UniversityAgencyHistory;
+  onOpenAddProgram: () => void;
 }) {
   const t = useTranslations("universities.detail");
   const levelTabs = buildLevelTabs(detail, allLevels);
@@ -179,7 +195,7 @@ export function UniversityDetailTabs({
       </TabsList>
       {levelTabs.map((spec) => <TabsContent key={spec.code} value={spec.code}><LevelDetailsPanel spec={spec} /></TabsContent>)}
       <TabsContent value="programs"><ProgramsPanel detail={detail} onOpenAddProgram={onOpenAddProgram} /></TabsContent>
-      <AgencyAndNotesTab detail={detail} />
+      <AgencyAndNotesTab detail={detail} agencyHistory={agencyHistory} />
     </Tabs>
   );
 }

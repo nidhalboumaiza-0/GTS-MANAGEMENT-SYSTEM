@@ -35,6 +35,7 @@ export interface FormatActivityHelpers {
   roleLabel: (role: string) => string;
   docStatusLabel: (status: string) => string;
   fileStatusLabel: (status: string) => string;
+  appStatusLabel?: (status: string) => string;
   fileKindLabel: (kind: string) => string;
   fieldLabel: (field: string) => string;
   message: (key: string, values: Record<string, string>) => string;
@@ -65,6 +66,20 @@ const FILE_ACTIONS = new Set([
   "file_download",
   "file_view",
 ]);
+const APP_ENTITY_SET = new Set(["applications", "application_fees", "student_payments"]);
+const APP_SUMMARY_ACTIONS = new Set([
+  "application_created",
+  "application_updated",
+  "application_deleted",
+  "application_fee_recorded",
+  "application_fee_updated",
+  "application_fee_deleted",
+  "fee_receipt_view",
+  "fee_receipt_download",
+  "student_payment_recorded",
+  "student_payment_updated",
+  "student_payment_deleted",
+]);
 const CONFIG_ENTITY_PATHS: Record<string, string> = {
   countries: "/config/countries",
   levels: "/config/levels",
@@ -73,42 +88,29 @@ const CONFIG_ENTITY_PATHS: Record<string, string> = {
   app_settings: "/config/settings",
 };
 
+function resolveStudentLink(item: ActivityLogItem, studentName: string, helpers: FormatActivityHelpers) {
+  if (!item.student_id || item.action === "student_deleted" || !item.student_exists) return null;
+  const suffix = APP_ENTITY_SET.has(item.entity) ? "?tab=applications" : "";
+  return { itemHref: `/students/${item.student_id}${suffix}`, itemLabel: `${helpers.itemLabelStudent}: ${studentName}` };
+}
+
 function resolveItemLink(
   item: ActivityLogItem,
   studentName: string,
   targetStaffName: string,
   helpers: FormatActivityHelpers,
 ): { itemHref: string | null; itemLabel: string | null } {
-  if (
-    item.student_id &&
-    item.action !== "student_deleted" &&
-    item.student_exists
-  ) {
-    return {
-      itemHref: `/students/${item.student_id}`,
-      itemLabel: `${helpers.itemLabelStudent}: ${studentName}`,
-    };
-  }
+  const studentLink = resolveStudentLink(item, studentName, helpers);
+  if (studentLink) return studentLink;
   if (item.entity === "profiles" && item.entity_id) {
-    return {
-      itemHref: `/staff/${item.entity_id}`,
-      itemLabel: `${helpers.itemLabelStaff}: ${targetStaffName}`,
-    };
+    return { itemHref: `/staff/${item.entity_id}`, itemLabel: `${helpers.itemLabelStaff}: ${targetStaffName}` };
   }
   if (item.entity === "universities" && item.entity_id) {
-    const uniName = asString(item.details.name) ?? asString(item.details.target_name) ?? helpers.itemLabelConfig;
-    return { itemHref: `/universities/${item.entity_id}`, itemLabel: uniName };
+    return { itemHref: `/universities/${item.entity_id}`, itemLabel: asString(item.details.name) ?? asString(item.details.target_name) ?? helpers.itemLabelConfig };
   }
-  if (item.entity === "university_reports") {
-    return { itemHref: "/universities/reports", itemLabel: helpers.itemLabelConfig };
-  }
-  if (item.entity in CONFIG_ENTITY_PATHS) {
-    return {
-      itemHref: CONFIG_ENTITY_PATHS[item.entity],
-      itemLabel: helpers.itemLabelConfig,
-    };
-  }
-  return { itemHref: null, itemLabel: null };
+  if (item.entity === "university_reports") return { itemHref: "/universities/reports", itemLabel: helpers.itemLabelConfig };
+  const configHref = CONFIG_ENTITY_PATHS[item.entity];
+  return configHref ? { itemHref: configHref, itemLabel: helpers.itemLabelConfig } : { itemHref: null, itemLabel: null };
 }
 
 function buildChangesList(
@@ -116,11 +118,10 @@ function buildChangesList(
   lookups: ActivityLookupMaps,
   helpers: FormatActivityHelpers,
 ): FormattedActivityChange[] {
+  const skipStatus = item.action === "document_status_changed" || item.action === "application_status_changed";
   const changes: FormattedActivityChange[] = [];
   for (const [field, pair] of Object.entries(item.changes)) {
-    if (item.action === "document_status_changed" && field === "status") {
-      continue;
-    }
+    if (skipStatus && field === "status") continue;
     changes.push({
       field: helpers.fieldLabel(field),
       before: formatActivityValue(field, pair.before, lookups, helpers),
@@ -130,71 +131,41 @@ function buildChangesList(
   return changes;
 }
 
-function formatDocumentStatusTransition(
+function formatStatusTransition(
   item: ActivityLogItem,
-  names: { actor: string; student: string; document: string },
+  names: { actor: string; student: string; document: string; university: string },
   helpers: FormatActivityHelpers,
 ): Pick<FormattedActivityEntry, "summary" | "inlineTransition"> {
-  const before =
-    asString(item.changes.status?.before) ??
-    asString(item.details.old_status) ??
-    "missing";
-  const after =
-    asString(item.changes.status?.after) ??
-    asString(item.details.new_status) ??
-    "missing";
+  const isApp = item.action === "application_status_changed";
+  const before = asString(item.changes.status?.before) ?? asString(item.details.old_status) ?? (isApp ? "preparing" : "missing");
+  const after = asString(item.changes.status?.after) ?? asString(item.details.new_status) ?? (isApp ? "preparing" : "missing");
+  const formatStatus = isApp ? (helpers.appStatusLabel ?? ((s: string) => s)) : helpers.docStatusLabel;
   return {
-    summary: helpers.message("document_status_changed", names),
-    inlineTransition: {
-      before: helpers.docStatusLabel(before),
-      after: helpers.docStatusLabel(after),
-    },
+    summary: helpers.message(item.action, names),
+    inlineTransition: { before: formatStatus(before), after: formatStatus(after) },
   };
 }
 
+const DIRECT_NAME_ACTIONS = new Set(["document_updated", ...STUDENT_ACTIONS, ...APP_SUMMARY_ACTIONS]);
+
 function buildSummaryAndTransition(
   item: ActivityLogItem,
-  names: {
-    actor: string;
-    student: string;
-    document: string;
-    targetStaff: string;
-    config: string;
-  },
+  names: { actor: string; student: string; document: string; university: string; targetStaff: string; config: string },
   helpers: FormatActivityHelpers,
 ): Pick<FormattedActivityEntry, "summary" | "inlineTransition"> {
-  if (item.action === "document_status_changed") {
-    return formatDocumentStatusTransition(item, names, helpers);
+  if (item.action === "document_status_changed" || item.action === "application_status_changed") {
+    return formatStatusTransition(item, names, helpers);
   }
   if (FILE_ACTIONS.has(item.action)) {
-    const kind = helpers.fileKindLabel(asString(item.details.kind) ?? "original");
-    return { summary: helpers.message(item.action, { ...names, kind }) };
+    return { summary: helpers.message(item.action, { ...names, kind: helpers.fileKindLabel(asString(item.details.kind) ?? "original") }) };
   }
-  if (item.action === "document_updated" || STUDENT_ACTIONS.has(item.action)) {
-    return { summary: helpers.message(item.action, names) };
-  }
-  if (STAFF_ACTIONS.has(item.action)) {
-    return {
-      summary: helpers.message(item.action, { actor: names.actor, target: names.targetStaff }),
-    };
-  }
-  if (SELF_AUTH_ACTIONS.has(item.action)) {
-    return { summary: helpers.message(item.action, { actor: names.actor }) };
-  }
+  if (DIRECT_NAME_ACTIONS.has(item.action)) return { summary: helpers.message(item.action, names) };
+  if (STAFF_ACTIONS.has(item.action)) return { summary: helpers.message(item.action, { actor: names.actor, target: names.targetStaff }) };
+  if (SELF_AUTH_ACTIONS.has(item.action)) return { summary: helpers.message(item.action, { actor: names.actor }) };
   if (item.action === "requirements_copied") {
-    const count = String(Number(item.details.targets_count ?? 0));
-    const mode = asString(item.details.mode) ?? "add";
-    return {
-      summary: helpers.message("requirements_copied", {
-        actor: names.actor,
-        mode,
-        count,
-      }),
-    };
+    return { summary: helpers.message("requirements_copied", { actor: names.actor, mode: asString(item.details.mode) ?? "add", count: String(Number(item.details.targets_count ?? 0)) }) };
   }
-  return {
-    summary: helpers.message("generic", { actor: names.actor, action: item.action, target: names.config }),
-  };
+  return { summary: helpers.message("generic", { actor: names.actor, action: item.action, target: names.config }) };
 }
 
 export function formatActivityEntry(
@@ -225,11 +196,12 @@ export function formatActivityEntry(
     helpers.unknownConfig,
   );
 
+  const university = asString(item.details.university_name) ?? helpers.unknownConfig;
   const link = resolveItemLink(item, student, targetStaff, helpers);
   const changes = buildChangesList(item, lookups, helpers);
   const text = buildSummaryAndTransition(
     item,
-    { actor, student, document, targetStaff, config },
+    { actor, student, document, university, targetStaff, config },
     helpers,
   );
 

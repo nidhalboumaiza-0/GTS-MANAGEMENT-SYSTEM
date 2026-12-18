@@ -15,6 +15,7 @@ const DOC_STATUSES = new Set([
 ]);
 
 const FILE_STATUSES = new Set(["open", "completed", "archived"]);
+const APP_STATUSES = new Set(["preparing", "submitted", "accepted", "refused", "withdrawn"]);
 
 export function asString(value: unknown): string | null {
   if (typeof value === "string" && value.trim().length > 0) {
@@ -69,6 +70,7 @@ export interface FormatValueTranslator {
   roleLabel: (role: string) => string;
   docStatusLabel: (status: string) => string;
   fileStatusLabel: (status: string) => string;
+  appStatusLabel?: (status: string) => string;
 }
 
 function formatStatusValue(
@@ -77,6 +79,7 @@ function formatStatusValue(
 ): string {
   if (DOC_STATUSES.has(str)) return t.docStatusLabel(str);
   if (FILE_STATUSES.has(str)) return t.fileStatusLabel(str);
+  if (APP_STATUSES.has(str) && t.appStatusLabel) return t.appStatusLabel(str);
   return str;
 }
 

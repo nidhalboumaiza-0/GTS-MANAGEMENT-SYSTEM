@@ -41,6 +41,18 @@ export const KNOWN_ACTION_KEYS = new Set([
   "university_merge",
   "university_report_created",
   "university_report_updated",
+  "application_created",
+  "application_status_changed",
+  "application_updated",
+  "application_deleted",
+  "application_fee_recorded",
+  "application_fee_updated",
+  "application_fee_deleted",
+  "fee_receipt_view",
+  "fee_receipt_download",
+  "student_payment_recorded",
+  "student_payment_updated",
+  "student_payment_deleted",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -63,6 +75,10 @@ export const DEFAULT_FILTER_ACTIONS = [
   "document_file_deleted",
   "file_download",
   "file_view",
+  "application_created",
+  "application_status_changed",
+  "application_fee_recorded",
+  "student_payment_recorded",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([
@@ -94,4 +110,15 @@ export const KNOWN_FIELD_KEYS = new Set([
   "name_en",
   "sort_order",
   "value",
+  "applied_on",
+  "is_free",
+  "expected_fee_amount",
+  "expected_fee_currency",
+  "program_id",
+  "platform_id",
+  "amount",
+  "currency",
+  "paid_on",
+  "received_on",
+  "receipt_attached",
 ]);

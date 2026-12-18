@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import {
+  getStartApplicationStudents,
+  getUniversityAgencyHistory,
+} from "@/features/applications/queries";
 import { UniversityDetailView } from "@/features/universities";
 import {
   getUniversityDetail,
@@ -38,12 +42,14 @@ export default async function UniversityDetailPage({
   setRequestLocale(activeLocale);
   const session = await requireUser({ locale: activeLocale });
 
-  const [detail, options, pickerOptions] = await Promise.all([
+  const [detail, options, pickerOptions, agencyHistory, startStudents] = await Promise.all([
     getUniversityDetail(activeLocale, id),
     getUniversityFormOptions(activeLocale),
     session.profile.role === "admin"
       ? getUniversityPickerOptions(activeLocale)
       : Promise.resolve([]),
+    getUniversityAgencyHistory(activeLocale, id),
+    getStartApplicationStudents(activeLocale),
   ]);
 
   if (!detail) notFound();
@@ -54,6 +60,8 @@ export default async function UniversityDetailPage({
       allLevels={options.levels}
       allFields={options.fields}
       pickerOptions={pickerOptions}
+      agencyHistory={agencyHistory}
+      startStudents={startStudents}
     />
   );
 }

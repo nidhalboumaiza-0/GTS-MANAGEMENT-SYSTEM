@@ -12,7 +12,6 @@ import {
   Mail,
   Pencil,
   Phone,
-  PlusCircle,
 } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +20,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { useToast } from "@/components/ui/toast";
+import {
+  StartApplicationButton,
+  type StartApplicationStudentOption,
+  type UniversityAgencyHistory,
+} from "@/features/applications";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setUniversityActiveAction } from "../admin-actions";
@@ -99,50 +103,29 @@ function UniversityIdentityCard({ detail }: { detail: UniversityDetail }) {
 }
 
 function DetailHeaderActions({
-  detail,
-  onOpenReport,
-  onOpenMerge,
-  onOpenToggleActive,
+  detail, startStudents, onOpenReport, onOpenMerge, onOpenToggleActive,
 }: {
-  detail: UniversityDetail;
-  onOpenReport: () => void;
-  onOpenMerge: () => void;
-  onOpenToggleActive: () => void;
+  detail: UniversityDetail; startStudents: StartApplicationStudentOption[];
+  onOpenReport: () => void; onOpenMerge: () => void; onOpenToggleActive: () => void;
 }) {
   const t = useTranslations("universities");
   return (
     <div className="flex flex-wrap items-center gap-2">
       <FavouriteButton universityId={detail.id} initialFavourite={detail.isFavourite} universityName={detail.name} />
       <Button asChild variant="outline" size="sm">
-        <Link href={`/universities/compare?ids=${detail.id}`}>
-          <GitCompare className="size-4" aria-hidden="true" />
-          <span>{t("actions.compare")}</span>
-        </Link>
+        <Link href={`/universities/compare?ids=${detail.id}`}><GitCompare className="size-4" aria-hidden="true" /><span>{t("actions.compare")}</span></Link>
       </Button>
       <Button asChild variant="outline" size="sm">
-        <Link href={`/universities/${detail.id}/edit`}>
-          <Pencil className="size-4" aria-hidden="true" />
-          <span>{t("actions.edit")}</span>
-        </Link>
+        <Link href={`/universities/${detail.id}/edit`}><Pencil className="size-4" aria-hidden="true" /><span>{t("actions.edit")}</span></Link>
       </Button>
       <Button type="button" variant="outline" size="sm" onClick={onOpenReport}>
-        <AlertTriangle className="size-4" aria-hidden="true" />
-        <span>{t("actions.reportOutdated")}</span>
+        <AlertTriangle className="size-4" aria-hidden="true" /><span>{t("actions.reportOutdated")}</span>
       </Button>
-      <Button type="button" variant="outline" size="sm" disabled title={t("detail.startApplicationModule8cHint")}>
-        <PlusCircle className="size-4" aria-hidden="true" />
-        <span>{t("actions.startApplication")}</span>
-      </Button>
+      <StartApplicationButton universityId={detail.id} universityName={detail.name} students={startStudents} />
       {detail.isAdmin ? (
         <>
-          <Button type="button" variant="outline" size="sm" onClick={onOpenMerge}>
-            <GitMerge className="size-4" aria-hidden="true" />
-            <span>{t("actions.merge")}</span>
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={onOpenToggleActive}>
-            <Archive className="size-4" aria-hidden="true" />
-            <span>{t(detail.isActive ? "actions.deactivate" : "actions.activate")}</span>
-          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={onOpenMerge}><GitMerge className="size-4" aria-hidden="true" /><span>{t("actions.merge")}</span></Button>
+          <Button type="button" variant="outline" size="sm" onClick={onOpenToggleActive}><Archive className="size-4" aria-hidden="true" /><span>{t(detail.isActive ? "actions.deactivate" : "actions.activate")}</span></Button>
         </>
       ) : null}
     </div>
@@ -150,15 +133,10 @@ function DetailHeaderActions({
 }
 
 function UniversityDetailHeaderCard({
-  detail,
-  onOpenReport,
-  onOpenMerge,
-  onOpenToggleActive,
+  detail, startStudents, onOpenReport, onOpenMerge, onOpenToggleActive,
 }: {
-  detail: UniversityDetail;
-  onOpenReport: () => void;
-  onOpenMerge: () => void;
-  onOpenToggleActive: () => void;
+  detail: UniversityDetail; startStudents: StartApplicationStudentOption[];
+  onOpenReport: () => void; onOpenMerge: () => void; onOpenToggleActive: () => void;
 }) {
   const t = useTranslations("universities");
   return (
@@ -172,7 +150,7 @@ function UniversityDetailHeaderCard({
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.name}</h1>
         </div>
-        <DetailHeaderActions detail={detail} onOpenReport={onOpenReport} onOpenMerge={onOpenMerge} onOpenToggleActive={onOpenToggleActive} />
+        <DetailHeaderActions detail={detail} startStudents={startStudents} onOpenReport={onOpenReport} onOpenMerge={onOpenMerge} onOpenToggleActive={onOpenToggleActive} />
       </CardContent>
     </Card>
   );
@@ -209,9 +187,10 @@ function UniversityDialogsBundle({
 }
 
 export function UniversityDetailView({
-  detail, allLevels, allFields, pickerOptions,
+  detail, allLevels, allFields, pickerOptions, agencyHistory, startStudents,
 }: {
-  detail: UniversityDetail; allLevels: UniversityLevelOption[]; allFields: UniversityFieldOption[]; pickerOptions: UniversityPickerOption[];
+  detail: UniversityDetail; allLevels: UniversityLevelOption[]; allFields: UniversityFieldOption[];
+  pickerOptions: UniversityPickerOption[]; agencyHistory: UniversityAgencyHistory; startStudents: StartApplicationStudentOption[];
 }) {
   const t = useTranslations("universities");
   const locale = useLocale() as AppLocale;
@@ -238,10 +217,10 @@ export function UniversityDetailView({
           <span>{t("actions.backToCountry", { country: detail.countryName })}</span>
         </Link>
       </Button>
-      <UniversityDetailHeaderCard detail={detail} onOpenReport={() => setDialog("report")} onOpenMerge={() => setDialog("merge")} onOpenToggleActive={() => setDialog("active")} />
+      <UniversityDetailHeaderCard detail={detail} startStudents={startStudents} onOpenReport={() => setDialog("report")} onOpenMerge={() => setDialog("merge")} onOpenToggleActive={() => setDialog("active")} />
       <ReferenceVerificationBanner detail={detail} />
       <UniversityIdentityCard detail={detail} />
-      <UniversityDetailTabs detail={detail} allLevels={allLevels} onOpenAddProgram={() => setDialog("program")} />
+      <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} onOpenAddProgram={() => setDialog("program")} />
       <UniversityDialogsBundle detail={detail} dialog={dialog} allLevels={allLevels} allFields={allFields} pickerOptions={pickerOptions} pending={pending} onOpenChange={setDialog} onToggleActive={() => void handleToggleActive()} />
     </div>
   );

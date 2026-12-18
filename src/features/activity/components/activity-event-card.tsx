@@ -2,6 +2,8 @@
 
 import {
   ArrowRight,
+  Briefcase,
+  CreditCard,
   ExternalLink,
   FileText,
   KeyRound,
@@ -25,33 +27,37 @@ const AUTH_ACTIONS = new Set([
   "password_changed",
   "password_reset",
 ]);
-const DOC_ENTITIES = new Set(["student_documents", "document_files"]);
 const DOC_EXTRA_ACTIONS = new Set(["file_download", "file_view"]);
 
-function CategoryIcon({
-  action,
-  entity,
-}: {
-  action: string;
-  entity: string;
-}) {
-  if (AUTH_ACTIONS.has(action)) {
-    return <KeyRound className="size-4" aria-hidden="true" />;
+function renderEntityIcon(entity: string) {
+  switch (entity) {
+    case "application_fees":
+    case "student_payments":
+      return <CreditCard className="size-4" aria-hidden="true" />;
+    case "applications":
+      return <Briefcase className="size-4" aria-hidden="true" />;
+    case "profiles":
+      return <UserCheck className="size-4" aria-hidden="true" />;
+    case "students":
+      return <Users className="size-4" aria-hidden="true" />;
+    case "student_documents":
+    case "document_files":
+      return <FileText className="size-4" aria-hidden="true" />;
+    default:
+      return null;
   }
-  if (entity === "profiles" || action.startsWith("staff_")) {
-    return <UserCheck className="size-4" aria-hidden="true" />;
-  }
-  if (entity === "students" || action.startsWith("student_")) {
-    return <Users className="size-4" aria-hidden="true" />;
-  }
-  if (
-    DOC_ENTITIES.has(entity) ||
-    action.startsWith("document_") ||
-    DOC_EXTRA_ACTIONS.has(action)
-  ) {
+}
+
+function CategoryIcon({ action, entity }: { action: string; entity: string }) {
+  if (AUTH_ACTIONS.has(action)) return <KeyRound className="size-4" aria-hidden="true" />;
+  const entityIcon = renderEntityIcon(entity);
+  if (entityIcon) return entityIcon;
+  if (DOC_EXTRA_ACTIONS.has(action) || action.startsWith("document_")) {
     return <FileText className="size-4" aria-hidden="true" />;
   }
-  return <Settings className="size-4" aria-hidden="true" />;
+  return action.startsWith("fee_receipt_")
+    ? <CreditCard className="size-4" aria-hidden="true" />
+    : <Settings className="size-4" aria-hidden="true" />;
 }
 
 function EventChangesChips({ changes }: { changes: FormattedActivityChange[] }) {

@@ -75,25 +75,32 @@ export async function getExplorerHome(
   };
 }
 
+function intersectSets(current: Set<string> | null, nextIds: string[]): Set<string> {
+  const next = new Set(nextIds);
+  return current ? new Set([...current].filter((id) => next.has(id))) : next;
+}
+
 async function resolveFilteredUniversityIds(
   supabase: StaffSession["supabase"],
   refs: CatalogReferenceBundle,
   filters: UniversityListFilters,
 ): Promise<string[] | null> {
-  if (filters.usedOnly) return [];
   let matched: Set<string> | null = null;
-  const lv = filters.levelCode ? refs.levels.find((l) => l.code === filters.levelCode) : undefined;
-  if (filters.levelCode && !lv) return [];
-  if (lv) {
+  if (filters.levelCode) {
+    const lv = refs.levels.find((l) => l.code === filters.levelCode);
+    if (!lv) return [];
     const rows = await fetchAllPaged((from, to) => supabase.from("university_levels").select("university_id").eq("level_id", lv.id).range(from, to));
-    matched = new Set(rows.map((r) => r.university_id));
+    matched = intersectSets(matched, rows.map((r) => r.university_id));
   }
-  const fld = filters.fieldCode ? refs.fields.find((f) => f.code === filters.fieldCode) : undefined;
-  if (filters.fieldCode && !fld) return [];
-  if (fld) {
+  if (filters.fieldCode) {
+    const fld = refs.fields.find((f) => f.code === filters.fieldCode);
+    if (!fld) return [];
     const rows = await fetchAllPaged((from, to) => supabase.from("university_study_fields").select("university_id").eq("study_field_id", fld.id).range(from, to));
-    const fldSet = new Set(rows.map((r) => r.university_id));
-    matched = matched ? new Set([...matched].filter((id) => fldSet.has(id))) : fldSet;
+    matched = intersectSets(matched, rows.map((r) => r.university_id));
+  }
+  if (filters.usedOnly) {
+    const appRows = await fetchAllPaged((from, to) => supabase.from("applications").select("university_id").range(from, to));
+    matched = intersectSets(matched, appRows.map((r) => r.university_id));
   }
   return matched ? [...matched] : null;
 }

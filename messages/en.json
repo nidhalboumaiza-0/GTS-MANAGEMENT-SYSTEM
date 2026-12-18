@@ -92,7 +92,8 @@
     "noResults": "No results",
     "loading": "Loading...",
     "remove": "Remove",
-    "selectedCount": "{count} selected"
+    "selectedCount": "{count} selected",
+    "delete": "Delete"
   },
   "statuses": {
     "document": {
@@ -107,6 +108,13 @@
       "open": "Open",
       "completed": "Completed",
       "archived": "Archived"
+    },
+    "application": {
+      "preparing": "Preparing",
+      "submitted": "Submitted",
+      "accepted": "Accepted",
+      "refused": "Refused",
+      "withdrawn": "Withdrawn"
     }
   },
   "ui": {
@@ -474,7 +482,19 @@
       "university_import": "University catalog import",
       "university_merge": "Universities merged",
       "university_report_created": "Outdated info reported",
-      "university_report_updated": "Report handled"
+      "university_report_updated": "Report handled",
+      "application_created": "Application added",
+      "application_status_changed": "Application status changed",
+      "application_updated": "Application updated",
+      "application_deleted": "Application deleted",
+      "application_fee_recorded": "Fee paid by agency",
+      "application_fee_updated": "Application fee updated",
+      "application_fee_deleted": "Application fee deleted",
+      "fee_receipt_view": "Fee receipt viewed",
+      "fee_receipt_download": "Fee receipt downloaded",
+      "student_payment_recorded": "Student payment recorded",
+      "student_payment_updated": "Student payment updated",
+      "student_payment_deleted": "Student payment deleted"
     },
     "fields": {
       "first_name": "First name",
@@ -504,7 +524,18 @@
       "name_en": "English name",
       "sort_order": "Display order",
       "value": "Value",
-      "desired_study_field_id": "Desired study field"
+      "desired_study_field_id": "Desired study field",
+      "applied_on": "Applied date",
+      "is_free": "Free",
+      "expected_fee_amount": "Expected fee amount",
+      "expected_fee_currency": "Expected currency",
+      "program_id": "Program",
+      "platform_id": "Platform",
+      "amount": "Amount",
+      "currency": "Currency",
+      "paid_on": "Paid date",
+      "received_on": "Received date",
+      "receipt_attached": "Receipt attached"
     },
     "messages": {
       "document_status_changed": "{actor} changed {document} of {student}:",
@@ -528,7 +559,19 @@
       "sign_out": "{actor} signed out",
       "password_changed": "{actor} changed their password",
       "requirements_copied": "{actor} copied requirements ({mode}) to {count} target(s)",
-      "generic": "{actor} performed {action} ({target})"
+      "generic": "{actor} performed {action} ({target})",
+      "application_created": "{actor} added an application to {university} for {student}",
+      "application_status_changed": "{actor} changed the status of {university} for {student}:",
+      "application_updated": "{actor} updated the application to {university} for {student}",
+      "application_deleted": "{actor} deleted the application to {university} for {student}",
+      "application_fee_recorded": "{actor} marked {university} fee as paid for {student}",
+      "application_fee_updated": "{actor} updated the fee for {university} ({student})",
+      "application_fee_deleted": "{actor} deleted the fee for {university} ({student})",
+      "fee_receipt_view": "{actor} viewed a fee receipt for {student}",
+      "fee_receipt_download": "{actor} downloaded a fee receipt for {student}",
+      "student_payment_recorded": "{actor} recorded a payment from {student}",
+      "student_payment_updated": "{actor} updated a payment from {student}",
+      "student_payment_deleted": "{actor} deleted a payment from {student}"
     }
   },
   "config": {
@@ -852,7 +895,8 @@
       "archivedReadOnlyNotice": "This file is archived and cannot be edited by employees.",
       "tabs": {
         "overview": "Overview",
-        "history": "History"
+        "history": "History",
+        "applications": "Applications ({count})"
       },
       "sections": {
         "identityAndContact": "Identity and contact",
@@ -1311,6 +1355,173 @@
       "title": "Unable to load university catalog",
       "description": "An error occurred while loading catalog data.",
       "retry": "Try again"
+    }
+  },
+  "applications": {
+    "list": {
+      "heading": "Applications",
+      "countBadge": "{count} application(s)",
+      "docsSentCount": "{count} document(s) sent"
+    },
+    "empty": {
+      "title": "No applications yet",
+      "description": "Create an application or pick one of the suggested universities below."
+    },
+    "actions": {
+      "newApplication": "New application",
+      "sameAsPrevious": "Same as previous application",
+      "createUniversityInline": "Create university",
+      "createProgramInline": "Create program",
+      "website": "Website",
+      "portal": "Portal"
+    },
+    "fields": {
+      "country": "Country",
+      "level": "Level",
+      "studyField": "Field of study",
+      "university": "University / Institution",
+      "program": "Program",
+      "platform": "Platform",
+      "appliedOn": "Application date",
+      "isFree": "Free application",
+      "expectedFee": "Expected fee",
+      "currency": "Currency",
+      "documentsSent": "Documents sent ({count})",
+      "note": "Note",
+      "statusFor": "Application status for {university}"
+    },
+    "form": {
+      "title": "New application",
+      "description": "Defaults are prefilled from the student file and the catalog.",
+      "allLevels": "All levels",
+      "allFields": "All fields",
+      "selectUniversity": "Choose from {count} university(ies)...",
+      "searchUniversity": "Type university name...",
+      "noMatchingUniversity": "No matching university.",
+      "noProgram": "General application (no specific program)",
+      "noPlatform": "No platform (direct application)",
+      "notePlaceholder": "Optional note on this application...",
+      "submit": "Save application"
+    },
+    "preview": {
+      "title": "Catalog preview — {name}",
+      "howToApply": "How to apply",
+      "languageRequirement": "Language requirement",
+      "requiredDocuments": "Required documents for this level",
+      "notSpecified": "Not specified"
+    },
+    "inlineUniversity": {
+      "title": "Create university",
+      "description": "This institution will be saved to the shared catalog for future students.",
+      "name": "Institution name",
+      "kind": "Kind",
+      "kinds": {
+        "university": "University",
+        "school": "School / Institute"
+      },
+      "city": "City",
+      "website": "Website",
+      "portal": "Application portal URL",
+      "submit": "Create & select"
+    },
+    "inlineProgram": {
+      "title": "Create program",
+      "description": "This program will be saved to the university catalog.",
+      "name": "Program name",
+      "teachingLanguage": "Teaching language",
+      "submit": "Create & select"
+    },
+    "fees": {
+      "free": "Free",
+      "unpaid": "Unpaid",
+      "markPaidButton": "Mark as paid by the agency",
+      "paidAmountOn": "Paid {amount} on {date}",
+      "receipt": "Receipt",
+      "attachReceiptShort": "Attach receipt",
+      "markPaidTitle": "Mark fee as paid by the agency",
+      "attachReceiptTitle": "Attach payment receipt",
+      "amount": "Amount paid",
+      "paidOn": "Date paid",
+      "receiptOptional": "Payment receipt (optional, PDF/JPG/PNG)",
+      "chooseReceipt": "Choose receipt",
+      "uploadReceipt": "Upload receipt",
+      "confirmPaid": "Confirm payment"
+    },
+    "payments": {
+      "dialogTitle": "Record a payment from the student",
+      "dialogDescription": "One payment can cover several application fees.",
+      "amount": "Amount received",
+      "receivedOn": "Date received",
+      "notePlaceholder": "E.g. Campus France + application fees...",
+      "submit": "Save payment"
+    },
+    "finance": {
+      "title": "Fees & student payments",
+      "recordPayment": "Record a payment from the student",
+      "empty": "No fees or student payments recorded yet.",
+      "balanceOwedBadge": "Balance owed",
+      "settledBadge": "Settled",
+      "paidByAgency": "Paid by agency",
+      "receivedFromStudent": "Received from student",
+      "balanceOwed": "Balance owed",
+      "paymentsHistory": "Received payments history",
+      "deletePaymentTitle": "Delete this payment?",
+      "deletePaymentDescription": "The student's balance will be recalculated immediately.",
+      "paymentDeleted": "Payment deleted",
+      "deletePaymentError": "Could not delete this payment."
+    },
+    "suggested": {
+      "title": "Suggested universities",
+      "usedByAgency": "Used by agency ({count})",
+      "applyButton": "Apply"
+    },
+    "startFromExplorer": {
+      "buttonLabel": "Start an application",
+      "dialogTitle": "Start an application — {university}",
+      "dialogDescription": "Choose a student to open the prefilled application form.",
+      "studentLabel": "Student",
+      "studentPlaceholder": "Select a student...",
+      "searchStudent": "Search student...",
+      "noEditableStudents": "No editable student files available.",
+      "continueButton": "Continue"
+    },
+    "agencyHistory": {
+      "empty": "No agency applications recorded for this university yet.",
+      "totalApplied": "{count} applied",
+      "accepted": "{count} accepted",
+      "refused": "{count} refused",
+      "submitted": "{count} submitted"
+    },
+    "dialogs": {
+      "delete": {
+        "title": "Delete application to {university}?",
+        "description": "This deletes the application, its sent documents, and any linked fee records."
+      }
+    },
+    "toasts": {
+      "applicationCreated": "Application saved",
+      "applicationDeleted": "Application deleted",
+      "statusUpdated": "Status updated",
+      "copiedPreviousDocs": "Copied documents from previous application",
+      "universityCreated": "University added to catalog",
+      "programCreated": "Program added to catalog",
+      "feeRecorded": "Agency fee recorded",
+      "receiptUploaded": "Receipt uploaded",
+      "paymentRecorded": "Student payment recorded"
+    },
+    "errors": {
+      "invalidInput": "Invalid input.",
+      "forbidden": "You do not have permission to edit this student file.",
+      "notFound": "Item not found.",
+      "duplicateApplication": "An application already exists for this university and program.",
+      "invalidAmount": "Invalid amount or decimal precision for this currency.",
+      "universityRequired": "Please select a university.",
+      "nameRequired": "Please enter a valid name.",
+      "storageError": "Failed to upload or access receipt.",
+      "actionFailed": "Operation failed.",
+      "heicNotSupported": "HEIC files are not supported; please choose JPEG, PNG, or PDF.",
+      "unsupportedFileType": "Only PDF, JPG, and PNG files are accepted.",
+      "fileTooLarge": "File exceeds the 10 MB limit."
     }
   }
 }

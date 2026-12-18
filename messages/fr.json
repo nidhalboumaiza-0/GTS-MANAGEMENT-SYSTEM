@@ -92,7 +92,8 @@
     "noResults": "Aucun résultat",
     "loading": "Chargement...",
     "remove": "Retirer",
-    "selectedCount": "{count} sélectionné(s)"
+    "selectedCount": "{count} sélectionné(s)",
+    "delete": "Supprimer"
   },
   "statuses": {
     "document": {
@@ -107,6 +108,13 @@
       "open": "Ouvert",
       "completed": "Complet",
       "archived": "Archivé"
+    },
+    "application": {
+      "preparing": "En préparation",
+      "submitted": "Soumise",
+      "accepted": "Acceptée",
+      "refused": "Refusée",
+      "withdrawn": "Retirée"
     }
   },
   "ui": {
@@ -474,7 +482,19 @@
       "university_import": "Import catalogue universités",
       "university_merge": "Fusion d'universités",
       "university_report_created": "Signalement créé",
-      "university_report_updated": "Signalement traité"
+      "university_report_updated": "Signalement traité",
+      "application_created": "Candidature ajoutée",
+      "application_status_changed": "Statut de candidature modifié",
+      "application_updated": "Candidature modifiée",
+      "application_deleted": "Candidature supprimée",
+      "application_fee_recorded": "Frais payé par l'agence",
+      "application_fee_updated": "Frais de candidature modifié",
+      "application_fee_deleted": "Frais de candidature supprimé",
+      "fee_receipt_view": "Reçu consulté",
+      "fee_receipt_download": "Reçu téléchargé",
+      "student_payment_recorded": "Paiement étudiant enregistré",
+      "student_payment_updated": "Paiement étudiant modifié",
+      "student_payment_deleted": "Paiement étudiant supprimé"
     },
     "fields": {
       "first_name": "Prénom",
@@ -504,7 +524,18 @@
       "name_en": "Nom anglais",
       "sort_order": "Ordre d'affichage",
       "value": "Valeur",
-      "desired_study_field_id": "Domaine d'études souhaité"
+      "desired_study_field_id": "Domaine d'études souhaité",
+      "applied_on": "Date de candidature",
+      "is_free": "Gratuit",
+      "expected_fee_amount": "Montant prévu",
+      "expected_fee_currency": "Devise prévue",
+      "program_id": "Programme",
+      "platform_id": "Plateforme",
+      "amount": "Montant",
+      "currency": "Devise",
+      "paid_on": "Date de paiement",
+      "received_on": "Date de réception",
+      "receipt_attached": "Reçu joint"
     },
     "messages": {
       "document_status_changed": "{actor} a modifié {document} de {student} :",
@@ -528,7 +559,19 @@
       "sign_out": "{actor} s'est déconnecté(e)",
       "password_changed": "{actor} a modifié son mot de passe",
       "requirements_copied": "{actor} a copié les exigences ({mode}) vers {count} cible(s)",
-      "generic": "{actor} a effectué {action} ({target})"
+      "generic": "{actor} a effectué {action} ({target})",
+      "application_created": "{actor} a ajouté une candidature à {university} pour {student}",
+      "application_status_changed": "{actor} a modifié le statut de {university} pour {student} :",
+      "application_updated": "{actor} a modifié la candidature à {university} pour {student}",
+      "application_deleted": "{actor} a supprimé la candidature à {university} pour {student}",
+      "application_fee_recorded": "{actor} a marqué les frais de {university} payés pour {student}",
+      "application_fee_updated": "{actor} a mis à jour le frais de {university} pour {student}",
+      "application_fee_deleted": "{actor} a supprimé le frais de {university} pour {student}",
+      "fee_receipt_view": "{actor} a consulté un reçu de frais pour {student}",
+      "fee_receipt_download": "{actor} a téléchargé un reçu de frais pour {student}",
+      "student_payment_recorded": "{actor} a enregistré un paiement de {student}",
+      "student_payment_updated": "{actor} a modifié un paiement de {student}",
+      "student_payment_deleted": "{actor} a supprimé un paiement de {student}"
     }
   },
   "config": {
@@ -852,7 +895,8 @@
       "archivedReadOnlyNotice": "Ce dossier est archivé et ne peut pas être modifié par un employé.",
       "tabs": {
         "overview": "Aperçu",
-        "history": "Historique"
+        "history": "Historique",
+        "applications": "Candidatures ({count})"
       },
       "sections": {
         "identityAndContact": "Identité et contact",
@@ -1311,6 +1355,173 @@
       "title": "Impossible de charger le catalogue",
       "description": "Une erreur est survenue lors du chargement des universités.",
       "retry": "Réessayer"
+    }
+  },
+  "applications": {
+    "list": {
+      "heading": "Candidatures",
+      "countBadge": "{count} candidature(s)",
+      "docsSentCount": "{count} document(s) envoyé(s)"
+    },
+    "empty": {
+      "title": "Aucune candidature pour le moment",
+      "description": "Ajoutez une candidature universitaire ou choisissez parmi les universités suggérées ci-dessous."
+    },
+    "actions": {
+      "newApplication": "Nouvelle candidature",
+      "sameAsPrevious": "Comme la candidature précédente",
+      "createUniversityInline": "Créer une université",
+      "createProgramInline": "Créer un programme",
+      "website": "Site web",
+      "portal": "Portail"
+    },
+    "fields": {
+      "country": "Pays",
+      "level": "Niveau",
+      "studyField": "Domaine d'études",
+      "university": "Université / Établissement",
+      "program": "Programme / Filière",
+      "platform": "Plateforme",
+      "appliedOn": "Date de candidature",
+      "isFree": "Candidature gratuite",
+      "expectedFee": "Frais prévu",
+      "currency": "Devise",
+      "documentsSent": "Documents envoyés ({count})",
+      "note": "Note",
+      "statusFor": "Statut de la candidature pour {university}"
+    },
+    "form": {
+      "title": "Nouvelle candidature",
+      "description": "Les choix sont pré-remplis depuis le dossier étudiant et le catalogue.",
+      "allLevels": "Tous les niveaux",
+      "allFields": "Tous les domaines",
+      "selectUniversity": "Choisir parmi {count} université(s)...",
+      "searchUniversity": "Taper le nom de l'université...",
+      "noMatchingUniversity": "Aucune université correspondante.",
+      "noProgram": "Candidature générale (sans filière précise)",
+      "noPlatform": "Aucune plateforme (candidature directe)",
+      "notePlaceholder": "Précision éventuelle sur la candidature...",
+      "submit": "Enregistrer la candidature"
+    },
+    "preview": {
+      "title": "Aperçu catalogue — {name}",
+      "howToApply": "Comment postuler",
+      "languageRequirement": "Exigences linguistiques",
+      "requiredDocuments": "Documents demandés pour ce niveau",
+      "notSpecified": "Non précisé"
+    },
+    "inlineUniversity": {
+      "title": "Créer une université",
+      "description": "L'établissement sera ajouté au catalogue pour tous les futurs dossiers.",
+      "name": "Nom de l'établissement",
+      "kind": "Type",
+      "kinds": {
+        "university": "Université",
+        "school": "École / Institut"
+      },
+      "city": "Ville",
+      "website": "Site web",
+      "portal": "Lien de candidature",
+      "submit": "Créer et sélectionner"
+    },
+    "inlineProgram": {
+      "title": "Créer un programme",
+      "description": "La filière sera ajoutée au catalogue de cette université.",
+      "name": "Nom du programme",
+      "teachingLanguage": "Langue d'enseignement",
+      "submit": "Créer et sélectionner"
+    },
+    "fees": {
+      "free": "Gratuit",
+      "unpaid": "Non payé",
+      "markPaidButton": "Marquer payé par l'agence",
+      "paidAmountOn": "Payé {amount} le {date}",
+      "receipt": "Reçu",
+      "attachReceiptShort": "Joindre reçu",
+      "markPaidTitle": "Marquer les frais payés par l'agence",
+      "attachReceiptTitle": "Joindre un reçu de paiement",
+      "amount": "Montant payé",
+      "paidOn": "Date de paiement",
+      "receiptOptional": "Reçu de paiement (optionnel, PDF/JPG/PNG)",
+      "chooseReceipt": "Choisir un reçu",
+      "uploadReceipt": "Téléverser le reçu",
+      "confirmPaid": "Confirmer le paiement"
+    },
+    "payments": {
+      "dialogTitle": "Enregistrer un paiement de l'étudiant",
+      "dialogDescription": "Un paiement peut couvrir un ou plusieurs frais de candidature.",
+      "amount": "Montant reçu",
+      "receivedOn": "Date de réception",
+      "notePlaceholder": "Ex. : remboursement Campus France + dossier...",
+      "submit": "Enregistrer le paiement"
+    },
+    "finance": {
+      "title": "Frais et remboursements",
+      "recordPayment": "Enregistrer un paiement de l'étudiant",
+      "empty": "Aucun frais ni paiement enregistré pour cet étudiant.",
+      "balanceOwedBadge": "Reste à payer",
+      "settledBadge": "Soldé",
+      "paidByAgency": "Payé par l'agence",
+      "receivedFromStudent": "Reçu de l'étudiant",
+      "balanceOwed": "Reste dû",
+      "paymentsHistory": "Historique des paiements reçus",
+      "deletePaymentTitle": "Supprimer ce paiement ?",
+      "deletePaymentDescription": "Le solde de l'étudiant sera recalculé immédiatement.",
+      "paymentDeleted": "Paiement supprimé",
+      "deletePaymentError": "Impossible de supprimer ce paiement."
+    },
+    "suggested": {
+      "title": "Universités suggérées",
+      "usedByAgency": "Déjà utilisée ({count})",
+      "applyButton": "Postuler"
+    },
+    "startFromExplorer": {
+      "buttonLabel": "Démarrer une candidature",
+      "dialogTitle": "Démarrer une candidature — {university}",
+      "dialogDescription": "Choisissez l'étudiant pour ouvrir directement le formulaire pré-rempli.",
+      "studentLabel": "Étudiant",
+      "studentPlaceholder": "Sélectionner un étudiant...",
+      "searchStudent": "Rechercher un étudiant...",
+      "noEditableStudents": "Aucun dossier étudiant modifiable.",
+      "continueButton": "Continuer"
+    },
+    "agencyHistory": {
+      "empty": "Aucune candidature de l'agence enregistrée pour cette université.",
+      "totalApplied": "{count} candidature(s)",
+      "accepted": "{count} acceptée(s)",
+      "refused": "{count} refusée(s)",
+      "submitted": "{count} soumise(s)"
+    },
+    "dialogs": {
+      "delete": {
+        "title": "Supprimer la candidature à {university} ?",
+        "description": "Cette action supprime la candidature, ses documents envoyés et les frais associés."
+      }
+    },
+    "toasts": {
+      "applicationCreated": "Candidature enregistrée",
+      "applicationDeleted": "Candidature supprimée",
+      "statusUpdated": "Statut mis à jour",
+      "copiedPreviousDocs": "Documents copiés depuis la candidature précédente",
+      "universityCreated": "Université ajoutée au catalogue",
+      "programCreated": "Programme ajouté au catalogue",
+      "feeRecorded": "Frais payé enregistré",
+      "receiptUploaded": "Reçu téléversé",
+      "paymentRecorded": "Paiement étudiant enregistré"
+    },
+    "errors": {
+      "invalidInput": "Saisie invalide.",
+      "forbidden": "Vous n'avez pas la permission de modifier ce dossier.",
+      "notFound": "Élément introuvable.",
+      "duplicateApplication": "Une candidature existe déjà pour cette université et ce programme.",
+      "invalidAmount": "Montant ou nombre de décimales invalide pour cette devise.",
+      "universityRequired": "Veuillez choisir une université.",
+      "nameRequired": "Veuillez saisir un nom valide.",
+      "storageError": "Erreur lors du transfert du reçu.",
+      "actionFailed": "L'opération a échoué.",
+      "heicNotSupported": "Format HEIC non pris en charge ; choisissez un fichier JPEG, PNG ou PDF.",
+      "unsupportedFileType": "Seuls les fichiers PDF, JPG et PNG sont acceptés.",
+      "fileTooLarge": "Le fichier dépasse la limite de 10 Mo."
     }
   }
 }

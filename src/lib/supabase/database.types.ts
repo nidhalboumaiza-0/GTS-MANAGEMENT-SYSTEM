@@ -55,6 +55,114 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"application_documents": {
+                  Row: {
+                    "application_id": string,"created_at": string,"document_type_id": string,"id": string,"sent_on": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"sent_on"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"sent_on"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_documents_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "application_documents_document_type_id_fkey"
+      columns: ["document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"application_fees": {
+                  Row: {
+                    "amount": number,"application_id": string,"created_at": string,"currency": string,"id": string,"paid_by": string | null,"paid_on": string,"receipt_path": string | null,"recorded_by": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"application_id": string,"created_at"?: string,"currency": string,"id"?: string,"paid_by"?: string | null,"paid_on"?: string,"receipt_path"?: string | null,"recorded_by": string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"application_id"?: string,"created_at"?: string,"currency"?: string,"id"?: string,"paid_by"?: string | null,"paid_on"?: string,"receipt_path"?: string | null,"recorded_by"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_fees_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "application_fees_paid_by_fkey"
+      columns: ["paid_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "application_fees_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "application_fees_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"applications": {
+                  Row: {
+                    "applied_on": string,"created_at": string,"created_by": string | null,"expected_fee_amount": number | null,"expected_fee_currency": string | null,"id": string,"is_free": boolean,"note": string | null,"platform_id": string | null,"program_id": string | null,"status": string,"student_id": string,"university_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id": string,"university_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id"?: string,"university_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "applications_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_platform_id_fkey"
+      columns: ["platform_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_program_id_fkey"
+      columns: ["program_id"]
+isOneToOne: false
+      referencedRelation: "university_programs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"countries": {
                   Row: {
                     "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
@@ -189,6 +297,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "student_documents_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_payments": {
+                  Row: {
+                    "amount": number,"created_at": string,"currency": string,"id": string,"note": string | null,"received_on": string,"recorded_by": string,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"currency": string,"id"?: string,"note"?: string | null,"received_on"?: string,"recorded_by": string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"note"?: string | null,"received_on"?: string,"recorded_by"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_payments_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_payments_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
       referencedRelation: "students"
@@ -482,6 +616,12 @@ isOneToOne: false
             "can_edit_student":
 { Args: { "target_student_id": string }; Returns: boolean
                            },
+"can_read_student_bucket_object":
+{ Args: { "object_name": string }; Returns: boolean
+                           },
+"can_write_student_bucket_object":
+{ Args: { "check_parent"?: boolean,"object_name": string }; Returns: boolean
+                           },
 "complete_password_change":
 { Args: { "target_user_id": string }; Returns: undefined
                            },
@@ -498,6 +638,9 @@ isOneToOne: false
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_valid_fee_receipt_path":
+{ Args: { "object_name": string }; Returns: boolean
                            },
 "is_valid_student_file_path":
 { Args: { "object_name": string }; Returns: boolean

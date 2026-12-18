@@ -7,6 +7,7 @@ export {
   updateDocumentStatusAction,
 } from "./actions";
 export { prepareFileForUpload, type PreparedUploadFile } from "./client-image";
+export { uploadFileToSignedUrl } from "./signed-upload";
 export {
   buildSuggestedDownloadName,
   CHECKLIST_GROUP_ORDER,

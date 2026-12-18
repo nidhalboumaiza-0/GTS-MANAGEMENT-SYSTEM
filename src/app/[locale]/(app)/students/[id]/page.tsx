@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getActivityHistory } from "@/features/activity/queries";
+import { getStudentApplicationsData } from "@/features/applications/queries";
 import { getStudentChecklist } from "@/features/documents/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
@@ -20,6 +21,22 @@ export async function generateMetadata({
   return { title: t("studentDetailTitle"), description: t("description") };
 }
 
+function parsePageParams(sp: Record<string, string | string[] | undefined>, isAdmin: boolean) {
+  const initialTab: "overview" | "applications" | "history" =
+    sp.tab === "history" && isAdmin
+      ? "history"
+      : sp.tab === "applications"
+        ? "applications"
+        : "overview";
+  const initialNewAppUniversityId = typeof sp.newAppFor === "string" ? sp.newAppFor : null;
+  const activityFilters = {
+    action: typeof sp.action === "string" ? sp.action : "all",
+    fromDate: typeof sp.from === "string" ? sp.from : "",
+    toDate: typeof sp.to === "string" ? sp.to : "",
+  };
+  return { initialTab, initialNewAppUniversityId, activityFilters };
+}
+
 export default async function StudentDetailPage({
   params,
   searchParams,
@@ -28,36 +45,28 @@ export default async function StudentDetailPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale, id } = await params;
-  const activeLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const activeLocale: AppLocale = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
   setRequestLocale(activeLocale);
   await requireUser({ locale: activeLocale });
 
   const detail = await getStudentDetail(activeLocale, id);
   if (!detail) notFound();
 
-  const sp = await searchParams;
-  const initialTab = sp.tab === "history" && detail.isAdmin ? "history" : "overview";
-  const activityFilters = {
-    action: typeof sp.action === "string" ? sp.action : "all",
-    studentId: detail.id,
-    fromDate: typeof sp.from === "string" ? sp.from : "",
-    toDate: typeof sp.to === "string" ? sp.to : "",
-  };
-
-  const [checklist, activityData] = await Promise.all([
+  const parsed = parsePageParams(await searchParams, detail.isAdmin);
+  const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
+  const [checklist, applicationsBundle, activityData] = await Promise.all([
     getStudentChecklist(activeLocale, detail.id),
-    detail.isAdmin
-      ? getActivityHistory(activeLocale, { ...activityFilters, limit: 50 })
-      : Promise.resolve(null),
+    getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
+    detail.isAdmin ? getActivityHistory(activeLocale, { ...activityFilters, limit: 50 }) : Promise.resolve(null),
   ]);
 
   return (
     <StudentDetailView
       detail={detail}
       checklist={checklist}
-      initialTab={initialTab}
+      applicationsBundle={applicationsBundle}
+      initialNewAppUniversityId={parsed.initialNewAppUniversityId}
+      initialTab={parsed.initialTab}
       activityData={activityData}
       activityFilters={activityFilters}
     />

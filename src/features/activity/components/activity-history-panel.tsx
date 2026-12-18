@@ -32,6 +32,7 @@ const DOC_STATUS_SET = new Set([
   "rejected",
 ]);
 const FILE_STATUS_SET = new Set(["open", "completed", "archived"]);
+const APP_STATUS_SET = new Set(["preparing", "submitted", "accepted", "refused", "withdrawn"]);
 
 function useActivityHelpers(): FormatActivityHelpers {
   const t = useTranslations("activity");
@@ -54,6 +55,8 @@ function useActivityHelpers(): FormatActivityHelpers {
         DOC_STATUS_SET.has(status) ? tStatuses(`document.${status}`) : status,
       fileStatusLabel: (status: string) =>
         FILE_STATUS_SET.has(status) ? tStatuses(`file.${status}`) : status,
+      appStatusLabel: (status: string) =>
+        APP_STATUS_SET.has(status) ? tStatuses(`application.${status}`) : status,
       fileKindLabel: (kind: string) =>
         kind === "translation" ? t("kinds.translation") : t("kinds.original"),
       fieldLabel: (field: string) =>

@@ -12,34 +12,44 @@ import {
   type SetArchiveStudentInput,
 } from "./schemas";
 
+async function collectBucketFolderFiles(
+  bucket: ReturnType<ReturnType<typeof createAdminClient>["storage"]["from"]>,
+  prefix: string,
+  pathSet: Set<string>,
+  depth = 0,
+): Promise<void> {
+  if (depth > 3) return;
+  const { data: entries } = await bucket.list(prefix, { limit: 1000 });
+  for (const entry of entries ?? []) {
+    if (!entry.name) continue;
+    const childPath = `${prefix}/${entry.name}`;
+    if (entry.id) {
+      pathSet.add(childPath);
+    } else {
+      await collectBucketFolderFiles(bucket, childPath, pathSet, depth + 1);
+    }
+  }
+}
+
 async function collectStudentStoragePaths(
   adminClient: ReturnType<typeof createAdminClient>,
   studentId: string,
 ): Promise<string[]> {
   const pathSet = new Set<string>();
-  const { data: fileRows } = await adminClient
-    .from("document_files")
-    .select("storage_path")
-    .eq("student_id", studentId);
+  const [fileRowsRes, feeRowsRes] = await Promise.all([
+    adminClient.from("document_files").select("storage_path").eq("student_id", studentId),
+    adminClient.from("application_fees").select("receipt_path").eq("student_id", studentId),
+  ]);
 
-  for (const row of fileRows ?? []) {
+  for (const row of fileRowsRes.data ?? []) {
     if (row.storage_path) pathSet.add(row.storage_path);
+  }
+  for (const row of feeRowsRes.data ?? []) {
+    if (row.receipt_path) pathSet.add(row.receipt_path);
   }
 
   const bucket = adminClient.storage.from("student-files");
-  const { data: rootEntries } = await bucket.list(studentId, { limit: 1000 });
-  for (const entry of rootEntries ?? []) {
-    if (!entry.name) continue;
-    const prefix = `${studentId}/${entry.name}`;
-    const { data: nested } = await bucket.list(prefix, { limit: 1000 });
-    if (nested && nested.length > 0) {
-      for (const file of nested) {
-        if (file.name) pathSet.add(`${prefix}/${file.name}`);
-      }
-    } else if (entry.id) {
-      pathSet.add(prefix);
-    }
-  }
+  await collectBucketFolderFiles(bucket, studentId, pathSet);
 
   return Array.from(pathSet);
 }
