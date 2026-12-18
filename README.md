@@ -70,7 +70,7 @@ Public sign-up is disabled: only the admin creates staff accounts. A new employe
 | Forms and validation | react-hook-form and zod |
 | Languages | next-intl (`fr`, `en`, `ar`) |
 | Tests | Vitest (unit and live RLS tests), Playwright (end-to-end) |
-| AI (Phase 2) | AI SDK with Groq open-weight models, Whisper for voice |
+| AI (Phase 2) | AI SDK with Claude (Anthropic Haiku & Sonnet) for emails and assistant, Groq Whisper for voice |
 
 ## Architecture
 
@@ -81,7 +81,7 @@ flowchart LR
     N -->|user session, RLS applies| DB[(Supabase Postgres<br/>RLS + security definer helpers)]
     N -->|secret key, server only| DB
     DB --- L[activity_log<br/>append-only audit trail]
-    N -. Phase 2 .-> G[Groq models<br/>summaries, assistant, voice]
+    N -. Phase 2 .-> G[Claude & Whisper models<br/>emails, assistant, voice, budget]
     M[Agency inbox<br/>forwarded student emails] -. Phase 2, daily 8:00 .-> N
 ```
 
@@ -142,23 +142,26 @@ Copy `.env.example` to `.env.local` and fill it in. **Never commit `.env.local` 
 | `SUPABASE_SECRET_KEY` | Server-only admin tasks (creating staff accounts, imports) |
 | `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` | Linking the Supabase CLI and pushing migrations |
 | `CREDENTIALS_ENCRYPTION_KEY` | Base64 32-byte key encrypting application email passwords; keep a safe copy, losing it makes saved passwords unreadable |
-| `GROQ_API_KEY` | Groq API key for Phase 2 AI features (optional; when empty, the app runs normally and AI features show "not configured") |
-| `GROQ_SUMMARY_MODEL`, `GROQ_CHAT_MODEL`, `GROQ_STT_MODEL` | Groq model IDs selected purely via env variables (changing a model requires only changing one env var) |
+| `ANTHROPIC_API_KEY` | Anthropic API key for Phase 2 Claude features (optional; when empty, the app runs normally and AI features show "not configured") |
+| `AI_FAST_MODEL`, `AI_STRONG_MODEL` | Claude model IDs selected purely via env variables (fast: Claude Haiku 5.5; strong: Claude Sonnet 5.5) |
+| `GROQ_API_KEY`, `GROQ_STT_MODEL` | Groq API key and Whisper model ID used strictly for voice transcription (`whisper-large-v3-turbo`) |
 | `INBOX_*`, `CRON_SECRET` | Phase 2 email sync (empty until Module 14+) |
 
-### Groq models & free-tier limits (verified 2026-12-18)
+### Claude models, capabilities & official pricing (checked 2026-12-18)
 
-Checked against the official [Groq Cloud docs](https://console.groq.com/docs/rate-limits) (`console.groq.com`, 18 December 2026). Legacy Meta Llama IDs (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`) are retired from the self-serve free tier; open-weight GPT-OSS / Qwen models and Whisper v3 Turbo are active:
+Checked against the official [Anthropic Claude API pricing](https://claude.com/pricing) & capabilities docs (`2026-12-18`):
 
-| Role (`env` variable) | Recommended model ID | Tool calling | Structured output (`json_schema`) | Free-tier limits (org-wide) |
-|---|---|---|---|---|
-| `GROQ_SUMMARY_MODEL` | `openai/gpt-oss-20b` | Yes (streaming) | Supported (`JSON mode + Zod` fallback built in) | 10–30 RPM, 100–1,000 RPD, 8,000 TPM, 200,000 TPD |
-| `GROQ_CHAT_MODEL` | `openai/gpt-oss-120b` | Yes (streaming) | Supported (cannot combine `json_schema` + tools in one call) | 10–30 RPM, 100–1,000 RPD, 8,000 TPM, 200,000 TPD |
-| `GROQ_STT_MODEL` | `whisper-large-v3-turbo` | N/A | N/A (audio transcription, max 100 MB) | 10 RPM, 100 RPD, 1,800 ASH (30 min/hr), 7,200 ASD (2 hr/day) |
+| Role (`env` variable) | Model family / ID | Input ($ / MTok) | Output ($ / MTok) | Cache write 5m ($ / MTok) | Cache read ($ / MTok) | Capabilities |
+|---|---|---|---|---|---|---|
+| `AI_FAST_MODEL` | Claude Haiku 5.5 (`claude-haiku-5-5`, ≤ 100K) | $0.10 | $0.50 | $0.125 | $0.01 | Tool use, native structured output, PDF & image input, prompt caching |
+| `AI_FAST_MODEL` (> 100K) | Claude Haiku 5.5 (`claude-haiku-5-5`, > 100K) | $0.50 | $2.50 | $0.625 | $0.05 | Same as above |
+| `AI_STRONG_MODEL` | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2.00 | $10.00 | $2.50 | $0.10 | Tool use, native structured output, PDF & image input, prompt caching |
+| `GROQ_STT_MODEL` (Groq voice only) | `whisper-large-v3-turbo` | Audio STT only | Audio STT only | N/A | N/A | 10 RPM, 100 RPD, 1,800 ASH (30 min/hr), 7,200 ASD (2 hr/day) |
 
 Notes:
-- Cached input tokens do not count toward Groq rate limits; org limits vary dynamically and exact live numbers are visible in **Groq Console → Settings → Limits**.
-- Enable **Zero Data Retention** in Groq Console → Data Controls before using production student or university text. Financial documents (`is_sensitive = true`), restricted emails (verification codes / password resets), and application email passwords are blocked at the application boundary (`src/lib/ai/sensitive-guard.ts`) and never sent to any AI model.
+- Previous generation rates (`claude-haiku-4-5`: $1 / $5 / $0.10 cache read; `claude-sonnet-4-5`: $3 / $15 / $0.30 cache read) remain supported in `src/lib/ai/pricing.ts` if selected by env var.
+- Stable system prompts are sent first with Anthropic ephemeral `cacheControl` so cache reads apply before user content. Monthly spend is capped by `ai_monthly_budget_usd` (`/config/settings`), warning admins at 80% and pausing AI at 100% until raised.
+- Financial documents (`is_sensitive = true`), fee receipts, restricted emails, photos, and application email passwords are blocked at `src/lib/ai/sensitive-guard.ts` and never sent to any model.
 
 Generate the encryption key without displaying it:
 
@@ -249,6 +252,7 @@ To contribute: read `AGENTS.md`, then the module you work on in `docs/SPEC.md`; 
 | 6. Agency configuration | ✅ | 12. Full testing and polish | ✅ |
 | 7. Students | ✅ | | |
 | 8. Documents and checklists | ✅ | 13. AI foundation (`src/lib/ai/`, `ai_usage`, guard) | ✅ |
+| 10B/10C. Photo, stats, palette, dark mode | ✅ | 13B. Claude models and AI budget | ✅ |
 
 **Phase 2: AI (free tier for testing).** A daily 8:00 summary of student emails forwarded to one agency inbox, grouped per student; an assistant side panel with memory that can draft email replies; voice input; AI help to complete the university catalog. Financial documents are never sent to any AI.
 

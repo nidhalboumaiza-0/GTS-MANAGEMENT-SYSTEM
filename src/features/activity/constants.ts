@@ -65,6 +65,9 @@ export const KNOWN_ACTION_KEYS = new Set([
   "student_photo_added",
   "student_photo_updated",
   "student_photo_deleted",
+  "ai_budget_warning_80",
+  "ai_budget_paused_100",
+  "ai_budget_resumed",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [

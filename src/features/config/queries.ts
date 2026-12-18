@@ -143,6 +143,12 @@ function parseIntSetting(raw: unknown, fallback: number): number {
   return fallback;
 }
 
+function parseFloatSetting(raw: unknown, fallback: number): number {
+  const num =
+    typeof raw === "number" ? raw : typeof raw === "string" ? Number.parseFloat(raw) : Number.NaN;
+  return Number.isFinite(num) && num >= 0 ? num : fallback;
+}
+
 function parseLocaleSetting(raw: unknown): AppLocale {
   if (raw === "fr" || raw === "en" || raw === "ar") return raw;
   return "ar";
@@ -175,6 +181,10 @@ export async function getAgencySettings(
     aiDailyLimitPerUser: parseIntSetting(
       map.get("ai_daily_limit_per_user"),
       50,
+    ),
+    aiMonthlyBudgetUsd: parseFloatSetting(
+      map.get("ai_monthly_budget_usd"),
+      25,
     ),
   };
 }

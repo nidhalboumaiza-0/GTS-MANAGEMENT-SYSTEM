@@ -24,7 +24,8 @@
     "dashboardTitle": "Dashboard",
     "statisticsTitle": "Statistics",
     "activityTitle": "Activity log",
-    "registrationsTitle": "Registrations by month"
+    "registrationsTitle": "Registrations by month",
+    "aiUsageTitle": "GTS Management — AI usage"
   },
   "auth": {
     "logout": "Sign out",
@@ -221,6 +222,7 @@
       "myStatistics": "My statistics",
       "activity": "Activity log",
       "config": "Configuration",
+      "aiUsage": "AI usage",
       "preview": "UI Preview",
       "universities": "Universities",
       "registrations": "Registrations"
@@ -590,6 +592,9 @@
       "student_photo_added": "Profile photo added",
       "student_photo_updated": "Profile photo changed",
       "student_photo_deleted": "Profile photo removed",
+      "ai_budget_warning_80": "AI budget warning (80%)",
+      "ai_budget_paused_100": "AI paused (monthly budget reached)",
+      "ai_budget_resumed": "AI budget raised (resumed)",
       "exportCsv": "Export CSV"
     },
     "fields": {
@@ -677,7 +682,10 @@
       "student_credentials_viewed": "{actor} viewed the application email password for {student}",
       "student_photo_added": "{actor} added the profile photo for {student}",
       "student_photo_updated": "{actor} changed the profile photo for {student}",
-      "student_photo_deleted": "{actor} removed the profile photo for {student}"
+      "student_photo_deleted": "{actor} removed the profile photo for {student}",
+      "ai_budget_warning_80": "{actor} triggered the 80% monthly AI budget warning",
+      "ai_budget_paused_100": "AI was automatically paused (100% of monthly budget reached)",
+      "ai_budget_resumed": "{actor} raised the monthly AI budget to resume service"
     },
     "title": "Activity log",
     "subtitle": "Complete audit trail of staff actions, before/after changes, and exports.",
@@ -701,7 +709,8 @@
       "documentTypes": "Document types",
       "requirements": "Requirements matrix",
       "settings": "Settings",
-      "studyFields": "Study fields"
+      "studyFields": "Study fields",
+      "aiUsage": "AI usage"
     },
     "statuses": {
       "active": "Active",
@@ -919,6 +928,8 @@
       "emailRetentionHint": "Number of months synchronized email text is kept before cleanup.",
       "aiDailyLimitLabel": "Daily AI requests per user",
       "aiDailyLimitHint": "Daily assistant request cap per staff member.",
+      "aiMonthlyBudgetLabel": "Monthly AI budget (USD)",
+      "aiMonthlyBudgetHint": "Estimated monthly cap: warns admins at 80% and pauses AI features at 100% until raised.",
       "toasts": {
         "savedTitle": "Settings saved"
       },
@@ -2039,12 +2050,72 @@
       "configured": "AI ready"
     },
     "errors": {
-      "notConfigured": "AI is not configured. Add GROQ_API_KEY to the server environment.",
+      "notConfigured": "AI is not configured. Add ANTHROPIC_API_KEY to the server environment.",
+      "sttNotConfigured": "Voice transcription is not configured (missing GROQ_API_KEY).",
       "rateLimited": "The AI is busy, try again in a minute.",
       "dailyLimitReached": "You have reached your daily AI usage limit.",
+      "budgetPaused": "AI paused: monthly budget reached",
       "sensitiveDataBlocked": "Financial documents and passwords cannot be sent to the AI.",
       "invalidModelOutput": "The AI model returned an invalid response.",
       "unavailable": "The AI service is temporarily unavailable."
+    }
+  },
+  "aiUsage": {
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "budgetCardTitle": "Monthly AI budget",
+    "editBudgetLink": "Edit budget",
+    "dailyChartTitle": "Daily cost (USD)",
+    "systemJobsLabel": "Automated jobs (system)",
+    "budgetStates": {
+      "ok": "Active",
+      "warning": "80% warning",
+      "paused": "Paused (100%)"
+    },
+    "kpi": {
+      "costMonth": "Cost this month",
+      "totalCalls": "AI calls",
+      "cachedTokens": "Cached tokens",
+      "offTopic": "Off-topic"
+    },
+    "tables": {
+      "byFeatureTitle": "By feature",
+      "byModelTitle": "By model",
+      "byUserTitle": "By user and off-topic attempts"
+    },
+    "columns": {
+      "feature": "Feature",
+      "model": "Model",
+      "user": "Staff member",
+      "calls": "Calls",
+      "offTopic": "Off-topic",
+      "inputTokens": "Input",
+      "cachedTokens": "Cached",
+      "outputTokens": "Output",
+      "cost": "Cost"
+    },
+    "empty": {
+      "title": "No AI usage yet this month",
+      "description": "Estimated costs, daily calls, cached tokens, and off-topic counts will appear here once AI features run."
+    },
+    "banner": {
+      "warning80": "Warning: monthly AI spend reached {percent}% ({spent} of {budget}).",
+      "paused": "AI paused: monthly budget reached",
+      "viewUsage": "View AI usage"
+    },
+    "resume": {
+      "button": "Resume",
+      "title": "Raise AI budget and resume",
+      "description": "Set a new monthly USD cap above current spending to re-enable AI features.",
+      "newBudgetLabel": "New monthly budget (USD)",
+      "newBudgetHint": "Must exceed the current month's spend.",
+      "confirm": "Raise budget & resume",
+      "savedToast": "Budget raised: AI service resumed.",
+      "errors": {
+        "invalidInput": "Invalid amount.",
+        "budgetMustExceedSpend": "New budget must exceed current month spending.",
+        "actionFailed": "Unable to update the AI budget."
+      }
     }
   },
   "statistics": {

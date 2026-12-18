@@ -94,6 +94,7 @@ export async function updateAgencySettingsAction(
     passportExpiryWarningMonths,
     emailRetentionMonths,
     aiDailyLimitPerUser,
+    aiMonthlyBudgetUsd,
     locale,
   } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
@@ -104,6 +105,7 @@ export async function updateAgencySettingsAction(
     { key: "passport_expiry_warning_months", value: passportExpiryWarningMonths, updated_at: now },
     { key: "email_retention_months", value: emailRetentionMonths, updated_at: now },
     { key: "ai_daily_limit_per_user", value: aiDailyLimitPerUser, updated_at: now },
+    { key: "ai_monthly_budget_usd", value: aiMonthlyBudgetUsd, updated_at: now },
   ];
 
   const { error } = await session.supabase

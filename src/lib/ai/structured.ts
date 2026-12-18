@@ -3,12 +3,14 @@ import {
   generateText,
   NoObjectGeneratedError,
   Output,
+  type Instructions,
   type LanguageModel,
   type ModelMessage,
 } from "ai";
 import { z } from "zod";
 import { getModelCapabilities } from "./capabilities";
 import { AiFoundationError } from "./errors";
+import { extractTokenUsageBreakdown, type TokenUsageBreakdown } from "./pricing";
 import { runQueuedWithBackoff, type RetryPolicyOptions } from "./rate-limit";
 
 export interface StructuredRunParams<TSchema extends z.ZodType> {
@@ -26,18 +28,35 @@ export interface StructuredRunParams<TSchema extends z.ZodType> {
 export interface StructuredRunResult<T> {
   object: T;
   mode: "structured_output" | "json_mode";
-  inputTokens: number;
-  outputTokens: number;
+  usage: TokenUsageBreakdown;
 }
 
-export function buildModelPromptArgs(opts: {
+/**
+ * Places stable system instructions first with Anthropic ephemeral cache control
+ * so prompt caching applies ahead of dynamic conversation messages or documents.
+ */
+export function buildModelPromptMessages(opts: {
   system?: string;
   prompt?: string;
   messages?: ModelMessage[];
-}) {
-  return opts.messages
-    ? { system: opts.system, messages: opts.messages }
-    : { system: opts.system, prompt: opts.prompt ?? "" };
+}): { instructions?: Instructions; messages: ModelMessage[] } {
+  const instructions: Instructions | undefined =
+    opts.system && opts.system.trim().length > 0
+      ? {
+          role: "system",
+          content: opts.system,
+          providerOptions: {
+            anthropic: { cacheControl: { type: "ephemeral" } },
+          },
+        }
+      : undefined;
+
+  const messages: ModelMessage[] =
+    opts.messages && opts.messages.length > 0
+      ? opts.messages.filter((m) => m.role !== "system")
+      : [{ role: "user", content: opts.prompt ?? "" }];
+
+  return instructions ? { instructions, messages } : { messages };
 }
 
 function extractJsonValue(rawText: string): unknown {
@@ -58,14 +77,13 @@ async function runJsonModeWithZod<TSchema extends z.ZodType>(
 
   const result = await generateText({
     model: params.model,
-    ...buildModelPromptArgs({
+    ...buildModelPromptMessages({
       system: jsonSystem,
       prompt: params.prompt,
       messages: params.messages,
     }),
     temperature: params.temperature ?? 0,
     maxRetries: 0,
-    providerOptions: { groq: { structuredOutputs: false } },
   });
 
   try {
@@ -76,8 +94,7 @@ async function runJsonModeWithZod<TSchema extends z.ZodType>(
     }
     return {
       object: validated.data,
-      inputTokens: result.totalUsage.inputTokens ?? 0,
-      outputTokens: result.totalUsage.outputTokens ?? 0,
+      usage: extractTokenUsageBreakdown(result.totalUsage),
     };
   } catch (err) {
     if (err instanceof AiFoundationError) throw err;
@@ -87,7 +104,7 @@ async function runJsonModeWithZod<TSchema extends z.ZodType>(
 
 /**
  * Generates structured output using native json_schema when supported,
- * falling back to Groq JSON mode + Zod validation if unsupported or rejected.
+ * falling back to JSON + Zod validation if rejected or forced.
  */
 export async function executeStructuredCall<TSchema extends z.ZodType>(
   params: StructuredRunParams<TSchema>,
@@ -101,7 +118,7 @@ export async function executeStructuredCall<TSchema extends z.ZodType>(
         () =>
           generateText({
             model: params.model,
-            ...buildModelPromptArgs(params),
+            ...buildModelPromptMessages(params),
             output: Output.object({ schema: params.schema }),
             temperature: params.temperature ?? 0,
             maxRetries: 0,
@@ -111,17 +128,16 @@ export async function executeStructuredCall<TSchema extends z.ZodType>(
       return {
         object: params.schema.parse(res.output),
         mode: "structured_output",
-        inputTokens: res.totalUsage.inputTokens ?? 0,
-        outputTokens: res.totalUsage.outputTokens ?? 0,
+        usage: extractTokenUsageBreakdown(res.totalUsage),
       };
     } catch (err) {
       if (!NoObjectGeneratedError.isInstance(err)) throw err;
     }
   }
 
-  const jsonResult = await runQueuedWithBackoff(
+  const fallback = await runQueuedWithBackoff(
     () => runJsonModeWithZod(params),
     params.retryPolicy,
   );
-  return { ...jsonResult, mode: "json_mode" };
+  return { ...fallback, mode: "json_mode" };
 }

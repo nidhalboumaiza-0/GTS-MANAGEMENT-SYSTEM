@@ -6,6 +6,7 @@ import {
   type SidebarCountryLink,
 } from "@/components/layout/app-shell";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
+import { AiBudgetBanner, getStaffBannerBudgetStatus } from "@/features/ai-usage";
 import { LogoutButton } from "@/features/auth";
 import { GlobalStudentSearch } from "@/features/students";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -23,6 +24,7 @@ function buildNavItems(role: StaffSession["profile"]["role"]): NavItem[] {
     navItems.push(
       { key: "staff", href: "/staff", icon: "staff" },
       { key: "config", href: "/config", icon: "config" },
+      { key: "aiUsage", href: "/config/ai-usage", icon: "aiUsage", subItem: true },
     );
   }
   return navItems;
@@ -54,9 +56,10 @@ export default async function ProtectedAppLayout({
   setRequestLocale(activeLocale);
 
   const session = await requireUser({ locale: activeLocale });
-  const [tAuth, countryLinks] = await Promise.all([
+  const [tAuth, countryLinks, budgetBanner] = await Promise.all([
     getTranslations("auth"),
     fetchSidebarCountryLinks(session, activeLocale),
+    getStaffBannerBudgetStatus(),
   ]);
 
   const sidebarFooter = (
@@ -77,6 +80,7 @@ export default async function ProtectedAppLayout({
       searchSlot={<GlobalStudentSearch isAdmin={session.profile.role === "admin"} />}
       sidebarFooter={sidebarFooter}
     >
+      <AiBudgetBanner status={budgetBanner} isAdmin={session.profile.role === "admin"} />
       {children}
     </AppShell>
   );

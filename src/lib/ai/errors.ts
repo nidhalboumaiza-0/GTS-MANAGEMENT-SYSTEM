@@ -2,6 +2,7 @@ export type AiErrorCode =
   | "notConfigured"
   | "rateLimited"
   | "dailyLimitReached"
+  | "budgetPaused"
   | "sensitiveDataBlocked"
   | "invalidModelOutput"
   | "unavailable";
@@ -52,5 +53,17 @@ export class AiDailyLimitError extends AiFoundationError {
     this.name = "AiDailyLimitError";
     this.used = used;
     this.limit = limit;
+  }
+}
+
+export class AiBudgetPausedError extends AiFoundationError {
+  readonly spentUsd: number;
+  readonly budgetUsd: number;
+
+  constructor(spentUsd: number, budgetUsd: number) {
+    super("budgetPaused", `AI paused: monthly budget reached ($${spentUsd.toFixed(2)}/$${budgetUsd.toFixed(2)})`);
+    this.name = "AiBudgetPausedError";
+    this.spentUsd = spentUsd;
+    this.budgetUsd = budgetUsd;
   }
 }

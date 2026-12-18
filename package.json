@@ -13,6 +13,7 @@
     "db:types": "npx supabase gen types typescript --remote > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.125",
     "@ai-sdk/groq": "^4.0.99",
     "@hookform/resolvers": "^7.0.22",
     "@supabase/ssr": "^0.12.7",

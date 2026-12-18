@@ -1,4 +1,5 @@
 import "server-only";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGroq } from "@ai-sdk/groq";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -12,12 +13,20 @@ import {
 } from "ai";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
-import { getAiModelId, getGroqApiKey, isAiConfigured, type AiModelRole } from "./env";
+import {
+  getAiModelId,
+  getAnthropicApiKey,
+  getGroqApiKey,
+  isAiConfigured,
+  isSttConfigured,
+  type AiModelRole,
+} from "./env";
 import { AiNotConfiguredError } from "./errors";
+import { estimateAiCostUsd, extractTokenUsageBreakdown, type TokenUsageBreakdown } from "./pricing";
 import { runQueuedWithBackoff, type RetryPolicyOptions } from "./rate-limit";
 import { assertSafeForAi, type AiDocumentMetadata } from "./sensitive-guard";
-import { buildModelPromptArgs, executeStructuredCall } from "./structured";
-import { checkDailyAiQuota, recordAiUsage } from "./usage";
+import { buildModelPromptMessages, executeStructuredCall } from "./structured";
+import { checkDailyAiQuota, checkMonthlyAiBudget, recordAiUsage } from "./usage";
 
 export interface AiCommonOptions {
   feature: string;
@@ -27,7 +36,9 @@ export interface AiCommonOptions {
   recordSystemUsage?: boolean;
   documents?: AiDocumentMetadata[];
   isRestricted?: boolean;
+  offTopic?: boolean;
   skipQuotaCheck?: boolean;
+  skipBudgetCheck?: boolean;
   retryPolicy?: RetryPolicyOptions;
   modelOverride?: LanguageModel;
   env?: Record<string, string | undefined>;
@@ -61,6 +72,7 @@ export interface TranscribeAiAudioOptions {
   userId?: string | null;
   recordSystemUsage?: boolean;
   skipQuotaCheck?: boolean;
+  skipBudgetCheck?: boolean;
   retryPolicy?: RetryPolicyOptions;
   modelOverride?: TranscriptionModel;
   env?: Record<string, string | undefined>;
@@ -78,8 +90,8 @@ function resolveLanguageModel(
   if (!isAiConfigured(env)) throw new AiNotConfiguredError();
   const modelId = getAiModelId(role, env);
   if (!modelId) throw new AiNotConfiguredError(`Missing model env var for role "${role}"`);
-  const groq = createGroq({ apiKey: getGroqApiKey(env) ?? undefined });
-  return { model: groq(modelId), modelId };
+  const anthropic = createAnthropic({ apiKey: getAnthropicApiKey(env) ?? undefined });
+  return { model: anthropic(modelId), modelId };
 }
 
 function resolveTranscriptionModel(
@@ -90,11 +102,25 @@ function resolveTranscriptionModel(
     const id = typeof override === "string" ? override : override.modelId;
     return { model: override, modelId: id };
   }
-  if (!isAiConfigured(env)) throw new AiNotConfiguredError();
+  if (!isSttConfigured(env)) throw new AiNotConfiguredError("Groq STT is not configured");
   const modelId = getAiModelId("stt", env);
   if (!modelId) throw new AiNotConfiguredError('Missing model env var for role "stt"');
   const groq = createGroq({ apiKey: getGroqApiKey(env) ?? undefined });
   return { model: groq.transcription(modelId), modelId };
+}
+
+async function runQuotas(opts: {
+  supabase?: SupabaseClient<Database>;
+  userId?: string | null;
+  skipBudgetCheck?: boolean;
+  skipQuotaCheck?: boolean;
+}) {
+  if (opts.supabase && !opts.skipBudgetCheck) {
+    await checkMonthlyAiBudget(opts.supabase);
+  }
+  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
+    await checkDailyAiQuota(opts.supabase, opts.userId);
+  }
 }
 
 async function trackUsage(params: {
@@ -103,20 +129,26 @@ async function trackUsage(params: {
   recordSystemUsage?: boolean;
   feature: string;
   modelId: string;
-  inputTokens: number;
-  outputTokens: number;
-}) {
+  usage: TokenUsageBreakdown;
+  offTopic?: boolean;
+}): Promise<number> {
+  const costUsd = estimateAiCostUsd({ model: params.modelId, ...params.usage });
   const shouldRecordUser = Boolean(params.supabase && params.userId);
   const shouldRecordSystem = params.recordSystemUsage === true && params.userId === null;
-  if (!shouldRecordUser && !shouldRecordSystem) return;
-  await recordAiUsage({
-    supabase: params.supabase,
-    userId: params.userId ?? null,
-    feature: params.feature,
-    model: params.modelId,
-    inputTokens: params.inputTokens,
-    outputTokens: params.outputTokens,
-  });
+  if (shouldRecordUser || shouldRecordSystem) {
+    await recordAiUsage({
+      supabase: params.supabase,
+      userId: params.userId ?? null,
+      feature: params.feature,
+      model: params.modelId,
+      inputTokens: params.usage.inputTokens,
+      outputTokens: params.usage.outputTokens,
+      cachedTokens: params.usage.cacheReadTokens,
+      costUsd,
+      offTopic: params.offTopic,
+    });
+  }
+  return costUsd;
 }
 
 export async function generateAiText(opts: GenerateAiTextOptions) {
@@ -125,16 +157,15 @@ export async function generateAiText(opts: GenerateAiTextOptions) {
     isRestricted: opts.isRestricted,
     data: { system: opts.system, prompt: opts.prompt, messages: opts.messages },
   });
-  const { model, modelId } = resolveLanguageModel(opts.role ?? "chat", opts.modelOverride, opts.env);
-  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
-    await checkDailyAiQuota(opts.supabase, opts.userId);
-  }
+  const { model, modelId } = resolveLanguageModel(opts.role ?? "fast", opts.modelOverride, opts.env);
+  await runQuotas(opts);
+
   const maxSteps = Math.min(5, Math.max(1, opts.maxSteps ?? 1));
   const result = await runQueuedWithBackoff(
     () =>
       generateText({
         model,
-        ...buildModelPromptArgs(opts),
+        ...buildModelPromptMessages(opts),
         tools: opts.tools,
         stopWhen: stepCountIs(maxSteps),
         temperature: opts.temperature,
@@ -142,10 +173,17 @@ export async function generateAiText(opts: GenerateAiTextOptions) {
       }),
     opts.retryPolicy,
   );
-  const inputTokens = result.totalUsage.inputTokens ?? 0;
-  const outputTokens = result.totalUsage.outputTokens ?? 0;
-  await trackUsage({ ...opts, modelId, inputTokens, outputTokens });
-  return { text: result.text, steps: result.steps, modelId, inputTokens, outputTokens };
+  const usage = extractTokenUsageBreakdown(result.totalUsage);
+  const costUsd = await trackUsage({ ...opts, modelId, usage });
+  return {
+    text: result.text,
+    steps: result.steps,
+    modelId,
+    inputTokens: usage.inputTokens,
+    outputTokens: usage.outputTokens,
+    cachedTokens: usage.cacheReadTokens,
+    costUsd,
+  };
 }
 
 export async function generateAiStructured<TSchema extends z.ZodType>(
@@ -156,10 +194,9 @@ export async function generateAiStructured<TSchema extends z.ZodType>(
     isRestricted: opts.isRestricted,
     data: { system: opts.system, prompt: opts.prompt, messages: opts.messages },
   });
-  const { model, modelId } = resolveLanguageModel(opts.role ?? "summary", opts.modelOverride, opts.env);
-  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
-    await checkDailyAiQuota(opts.supabase, opts.userId);
-  }
+  const { model, modelId } = resolveLanguageModel(opts.role ?? "fast", opts.modelOverride, opts.env);
+  await runQuotas(opts);
+
   const result = await executeStructuredCall({
     model,
     modelId,
@@ -171,16 +208,23 @@ export async function generateAiStructured<TSchema extends z.ZodType>(
     temperature: opts.temperature,
     retryPolicy: opts.retryPolicy,
   });
-  await trackUsage({ ...opts, modelId, inputTokens: result.inputTokens, outputTokens: result.outputTokens });
-  return { ...result, modelId };
+  const costUsd = await trackUsage({ ...opts, modelId, usage: result.usage });
+  return {
+    object: result.object,
+    mode: result.mode,
+    inputTokens: result.usage.inputTokens,
+    outputTokens: result.usage.outputTokens,
+    cachedTokens: result.usage.cacheReadTokens,
+    costUsd,
+    modelId,
+  };
 }
 
 export async function transcribeAiAudio(opts: TranscribeAiAudioOptions) {
   assertSafeForAi({ data: { feature: opts.feature, mediaType: opts.mediaType } });
   const { model, modelId } = resolveTranscriptionModel(opts.modelOverride, opts.env);
-  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) {
-    await checkDailyAiQuota(opts.supabase, opts.userId);
-  }
+  await runQuotas(opts);
+
   const result = await runQueuedWithBackoff(
     () =>
       transcribe({
@@ -191,6 +235,7 @@ export async function transcribeAiAudio(opts: TranscribeAiAudioOptions) {
       }),
     opts.retryPolicy,
   );
-  await trackUsage({ ...opts, modelId, inputTokens: 0, outputTokens: 0 });
+  const zeroUsage = extractTokenUsageBreakdown(null);
+  await trackUsage({ ...opts, modelId, usage: zeroUsage });
   return { text: result.text, language: result.language, durationInSeconds: result.durationInSeconds, modelId };
 }

@@ -87,18 +87,27 @@ describe("Module 13: Rule 22 sensitive-data AI guard", () => {
     expect(spyModel.doGenerateCalls).toHaveLength(0);
   });
 
-  it("blocks accidental leakage of active server secret env values", () => {
-    const prev = process.env.GROQ_API_KEY;
+  it("blocks accidental leakage of active server secret env values including ANTHROPIC_API_KEY", () => {
+    const prevGroq = process.env.GROQ_API_KEY;
+    const prevAnthropic = process.env.ANTHROPIC_API_KEY;
     process.env.GROQ_API_KEY = "gsk_test_secret_value_1234567890";
+    process.env.ANTHROPIC_API_KEY = "sk-ant-test-secret-value-1234567890";
     try {
       expect(() =>
         assertSafeForAi({
           data: { prompt: "Leak gsk_test_secret_value_1234567890 here" },
         }),
       ).toThrow(AiSensitiveDataError);
+      expect(() =>
+        assertSafeForAi({
+          data: { prompt: "Leak sk-ant-test-secret-value-1234567890 here" },
+        }),
+      ).toThrow(AiSensitiveDataError);
     } finally {
-      if (prev === undefined) delete process.env.GROQ_API_KEY;
-      else process.env.GROQ_API_KEY = prev;
+      if (prevGroq === undefined) delete process.env.GROQ_API_KEY;
+      else process.env.GROQ_API_KEY = prevGroq;
+      if (prevAnthropic === undefined) delete process.env.ANTHROPIC_API_KEY;
+      else process.env.ANTHROPIC_API_KEY = prevAnthropic;
     }
   });
 });

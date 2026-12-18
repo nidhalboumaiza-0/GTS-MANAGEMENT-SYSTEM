@@ -89,6 +89,7 @@ export const updateSettingsSchema = z.object({
   passportExpiryWarningMonths: z.coerce.number().int().min(1).max(36),
   emailRetentionMonths: z.coerce.number().int().min(1).max(120),
   aiDailyLimitPerUser: z.coerce.number().int().min(1).max(1000),
+  aiMonthlyBudgetUsd: z.coerce.number().min(0).max(10000),
   locale: localeSchema,
 });
 

@@ -14,11 +14,15 @@ export {
 export {
   getAiModelId,
   getAiStatus,
+  getAnthropicApiKey,
+  getGroqApiKey,
   isAiConfigured,
+  isSttConfigured,
   type AiModelRole,
   type AiStatusSummary,
 } from "./env";
 export {
+  AiBudgetPausedError,
   AiDailyLimitError,
   AiFoundationError,
   AiNotConfiguredError,
@@ -32,6 +36,14 @@ export {
   type FakeLanguageModelOptions,
   type FakeLanguageStep,
 } from "./fake-model";
+export {
+  estimateAiCostUsd,
+  extractTokenUsageBreakdown,
+  MODEL_PRICE_TABLE,
+  resolveModelPricing,
+  type ModelPriceRates,
+  type TokenUsageBreakdown,
+} from "./pricing";
 export {
   calculateBackoffDelayMs,
   createAiWorkQueue,
@@ -47,11 +59,22 @@ export {
   type AiGuardPayload,
 } from "./sensitive-guard";
 export {
+  buildModelPromptMessages,
+  executeStructuredCall,
+} from "./structured";
+export {
   checkDailyAiQuota,
+  checkMonthlyAiBudget,
+  computeBudgetThresholds,
   DEFAULT_AI_DAILY_LIMIT,
+  DEFAULT_AI_MONTHLY_BUDGET_USD,
   getAiDailyLimit,
+  getAiMonthlyBudgetStatus,
   getTodayAiUsageCount,
   getTunisDayStartIso,
+  getTunisMonthStartIso,
   parseDailyLimitValue,
+  parseMonthlyBudgetValue,
   recordAiUsage,
+  type AiMonthlyBudgetStatus,
 } from "./usage";

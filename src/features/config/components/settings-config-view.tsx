@@ -30,10 +30,12 @@ function SettingsFormFields(p: {
   passportMonths: string;
   retentionMonths: string;
   aiLimit: string;
+  aiBudget: string;
   onSummaryLangChange: (v: AppLocale) => void;
   onPassportChange: (v: string) => void;
   onRetentionChange: (v: string) => void;
   onAiLimitChange: (v: string) => void;
+  onAiBudgetChange: (v: string) => void;
 }) {
   const t = useTranslations("config");
   const tLang = useTranslations("languageSwitcher.locales");
@@ -56,7 +58,10 @@ function SettingsFormFields(p: {
         <Input id="setting-retention-months" type="number" dir="ltr" min={1} max={120} placeholder="12" value={p.retentionMonths} onChange={(e) => p.onRetentionChange(e.target.value)} required />
       </FormField>
       <FormField id="setting-ai-limit" label={t("settings.aiDailyLimitLabel")} hint={t("settings.aiDailyLimitHint")} required>
-        <Input id="setting-ai-limit" type="number" dir="ltr" min={1} max={1000} placeholder="20" value={p.aiLimit} onChange={(e) => p.onAiLimitChange(e.target.value)} required />
+        <Input id="setting-ai-limit" type="number" dir="ltr" min={1} max={1000} placeholder="50" value={p.aiLimit} onChange={(e) => p.onAiLimitChange(e.target.value)} required />
+      </FormField>
+      <FormField id="setting-ai-budget" label={t("settings.aiMonthlyBudgetLabel")} hint={t("settings.aiMonthlyBudgetHint")} required>
+        <Input id="setting-ai-budget" type="number" dir="ltr" step="0.5" min={0} max={10000} placeholder="25" value={p.aiBudget} onChange={(e) => p.onAiBudgetChange(e.target.value)} required />
       </FormField>
     </>
   );
@@ -71,6 +76,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
   const [passportMonths, setPassportMonths] = React.useState(String(initial.passportExpiryWarningMonths));
   const [retentionMonths, setRetentionMonths] = React.useState(String(initial.emailRetentionMonths));
   const [aiLimit, setAiLimit] = React.useState(String(initial.aiDailyLimitPerUser));
+  const [aiBudget, setAiBudget] = React.useState(String(initial.aiMonthlyBudgetUsd));
   const [saving, setSaving] = React.useState(false);
   const [errorKey, setErrorKey] = React.useState<string | null>(null);
 
@@ -78,7 +84,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
     e.preventDefault();
     setSaving(true);
     setErrorKey(null);
-    const res = await updateAgencySettingsAction({ summaryLanguage, passportExpiryWarningMonths: Number(passportMonths), emailRetentionMonths: Number(retentionMonths), aiDailyLimitPerUser: Number(aiLimit), locale });
+    const res = await updateAgencySettingsAction({ summaryLanguage, passportExpiryWarningMonths: Number(passportMonths), emailRetentionMonths: Number(retentionMonths), aiDailyLimitPerUser: Number(aiLimit), aiMonthlyBudgetUsd: Number(aiBudget), locale });
     setSaving(false);
     if (res.errorKey) { setErrorKey(res.errorKey); return; }
     toast({ title: t("settings.toasts.savedTitle"), tone: "success" });
@@ -93,7 +99,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
-          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} aiLimit={aiLimit} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onAiLimitChange={setAiLimit} />
+          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} aiLimit={aiLimit} aiBudget={aiBudget} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onAiLimitChange={setAiLimit} onAiBudgetChange={setAiBudget} />
           {errorKey ? <p role="alert" className="text-sm font-medium text-danger-fg">{t(`errors.${errorKey}`)}</p> : null}
           <Button type="submit" disabled={saving}>
             <Save className="size-4" aria-hidden="true" />

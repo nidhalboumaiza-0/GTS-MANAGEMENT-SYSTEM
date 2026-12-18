@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Activity,
   BarChart3,
   Building2,
   CalendarDays,
@@ -14,9 +15,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config";
+  key: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
   href: string;
-  icon: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "config";
+  icon: "students" | "registrations" | "universities" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
   active?: boolean;
   subItem?: boolean;
 }
@@ -29,12 +30,16 @@ const iconMap = {
   dashboard: LayoutDashboard,
   statistics: BarChart3,
   config: Settings,
+  aiUsage: Activity,
 };
 
 function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.active !== undefined) return item.active;
   if (item.href === "/students") {
     return pathname === "/students" || (pathname.startsWith("/students/") && !pathname.startsWith("/students/registrations"));
+  }
+  if (item.href === "/config") {
+    return pathname === "/config" || (pathname.startsWith("/config/") && !pathname.startsWith("/config/ai-usage"));
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

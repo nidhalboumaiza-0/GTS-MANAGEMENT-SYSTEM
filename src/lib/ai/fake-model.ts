@@ -3,7 +3,14 @@ import { APICallError } from "ai";
 import { MockLanguageModelV4, MockTranscriptionModelV4 } from "ai/test";
 
 export type FakeLanguageStep =
-  | { type: "text"; text: string; inputTokens?: number; outputTokens?: number }
+  | {
+      type: "text";
+      text: string;
+      inputTokens?: number;
+      outputTokens?: number;
+      cacheReadTokens?: number;
+      cacheWriteTokens?: number;
+    }
   | {
       type: "tool-call";
       toolCallId: string;
@@ -11,6 +18,8 @@ export type FakeLanguageStep =
       input: string;
       inputTokens?: number;
       outputTokens?: number;
+      cacheReadTokens?: number;
+      cacheWriteTokens?: number;
     };
 
 export interface FakeLanguageModelOptions {
@@ -19,13 +28,17 @@ export interface FakeLanguageModelOptions {
   failWith429Times?: number;
 }
 
-function makeFakeUsage(inputTotal = 12, outputTotal = 8) {
+function makeFakeUsage(step: FakeLanguageStep) {
+  const noCache = step.inputTokens ?? 12;
+  const cacheRead = step.cacheReadTokens ?? 0;
+  const cacheWrite = step.cacheWriteTokens ?? 0;
+  const outputTotal = step.outputTokens ?? 8;
   return {
     inputTokens: {
-      total: inputTotal,
-      noCache: inputTotal,
-      cacheRead: 0,
-      cacheWrite: 0,
+      total: noCache + cacheRead + cacheWrite,
+      noCache,
+      cacheRead,
+      cacheWrite,
     },
     outputTokens: {
       total: outputTotal,
@@ -54,12 +67,12 @@ export function createFakeLanguageModel(
   const failLimit = opts.failWith429Times ?? 0;
 
   return new MockLanguageModelV4({
-    provider: "groq-fake",
-    modelId: opts.modelId ?? "fake/gpt-oss-20b",
+    provider: "anthropic-fake",
+    modelId: opts.modelId ?? "fake/claude-haiku-5-5",
     doGenerate: async () => {
       attempt += 1;
       if (attempt <= failLimit) {
-        throw buildRateLimitError("https://api.groq.com/openai/v1/chat/completions");
+        throw buildRateLimitError("https://api.anthropic.com/v1/messages");
       }
       const step = opts.responses[Math.min(stepIndex, opts.responses.length - 1)];
       stepIndex += 1;
@@ -74,14 +87,14 @@ export function createFakeLanguageModel(
             },
           ],
           finishReason: { unified: "tool-calls" as const, raw: "tool_calls" },
-          usage: makeFakeUsage(step.inputTokens, step.outputTokens),
+          usage: makeFakeUsage(step),
           warnings: [],
         };
       }
       return {
         content: [{ type: "text" as const, text: step.text }],
         finishReason: { unified: "stop" as const, raw: "stop" },
-        usage: makeFakeUsage(step.inputTokens, step.outputTokens),
+        usage: makeFakeUsage(step),
         warnings: [],
       };
     },

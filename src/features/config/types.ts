@@ -84,6 +84,7 @@ export interface AgencySettings {
   passportExpiryWarningMonths: number;
   emailRetentionMonths: number;
   aiDailyLimitPerUser: number;
+  aiMonthlyBudgetUsd: number;
 }
 
 export function getConfigLocalizedName(

@@ -10,6 +10,7 @@ import {
   createFakeLanguageModel,
   generateAiText,
   getAiDailyLimit,
+  getTunisMonthStartIso,
 } from "@/lib/ai";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
 
@@ -29,20 +30,15 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
   }, 60_000);
 
   afterAll(async () => {
-    await ctx.adminService
-      .from("app_settings")
-      .upsert({ key: "ai_daily_limit_per_user", value: originalLimit });
+    await ctx.adminService.from("app_settings").upsert({ key: "ai_daily_limit_per_user", value: originalLimit });
     if (createdUsageIds.length > 0) {
       await ctx.adminService.from("ai_usage").delete().in("id", createdUsageIds);
     }
-    await ctx.adminService
-      .from("ai_usage")
-      .delete()
-      .in("user_id", [ctx.emp1.id, ctx.emp2.id, ctx.adminUser.id]);
+    await ctx.adminService.from("ai_usage").delete().in("user_id", [ctx.emp1.id, ctx.emp2.id, ctx.adminUser.id]);
     await teardownRlsContext(ctx);
   }, 30_000);
 
-  it("blocks direct mutations on ai_usage for all roles and scopes SELECT to admin or owner", async () => {
+  it("blocks direct mutations on ai_usage for all roles and scopes SELECT + admin summary RPC", async () => {
     const anon = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -52,7 +48,7 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
     const adminInsert = await ctx.adminUser.client.from("ai_usage").insert({
       user_id: ctx.adminUser.id,
       feature: "test",
-      model: "fake",
+      model: "claude-haiku-5-5",
       input_tokens: 1,
       output_tokens: 1,
     });
@@ -61,7 +57,7 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
     const empInsert = await ctx.emp1.client.from("ai_usage").insert({
       user_id: ctx.emp1.id,
       feature: "test",
-      model: "fake",
+      model: "claude-haiku-5-5",
       input_tokens: 1,
       output_tokens: 1,
     });
@@ -75,9 +71,12 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
       .insert({
         user_id: null,
         feature: "digest",
-        model: "openai/gpt-oss-20b",
-        input_tokens: 10,
-        output_tokens: 5,
+        model: "claude-haiku-5-5",
+        input_tokens: 100,
+        output_tokens: 50,
+        cached_tokens: 20,
+        cost_usd: 0.0001,
+        off_topic: false,
       })
       .select("id")
       .single();
@@ -85,82 +84,82 @@ describe("Module 13: ai_usage RLS and daily limits", () => {
 
     const { data: u1Id, error: rpc1Err } = await ctx.emp1.client.rpc("record_ai_usage", {
       p_feature: "chat",
-      p_model: "openai/gpt-oss-120b",
-      p_input_tokens: 15,
-      p_output_tokens: 9,
+      p_model: "claude-sonnet-5-5",
+      p_input_tokens: 150,
+      p_output_tokens: 90,
+      p_cached_tokens: 50,
+      p_cost_usd: 0.0012,
+      p_off_topic: true,
     });
     expect(rpc1Err).toBeNull();
     if (u1Id) createdUsageIds.push(u1Id);
 
     const { data: u2Id } = await ctx.emp2.client.rpc("record_ai_usage", {
       p_feature: "chat",
-      p_model: "openai/gpt-oss-120b",
-      p_input_tokens: 8,
-      p_output_tokens: 4,
+      p_model: "claude-haiku-5-5",
+      p_input_tokens: 80,
+      p_output_tokens: 40,
+      p_cached_tokens: 10,
+      p_cost_usd: 0.0003,
+      p_off_topic: false,
     });
     if (u2Id) createdUsageIds.push(u2Id);
 
     const disabledRpc = await ctx.disabledEmp.client.rpc("record_ai_usage", {
       p_feature: "chat",
-      p_model: "fake",
+      p_model: "claude-haiku-5-5",
       p_input_tokens: 1,
       p_output_tokens: 1,
     });
     expect(disabledRpc.error).not.toBeNull();
 
-    const emp1Read = await ctx.emp1.client
-      .from("ai_usage")
-      .select("id, user_id")
-      .in("id", createdUsageIds);
+    const emp1Read = await ctx.emp1.client.from("ai_usage").select("id, cached_tokens, off_topic").in("id", createdUsageIds);
     expect(emp1Read.data?.map((r) => r.id)).toEqual([u1Id]);
+    expect(emp1Read.data?.[0]).toMatchObject({ cached_tokens: 50, off_topic: true });
 
-    const adminRead = await ctx.adminUser.client
-      .from("ai_usage")
-      .select("id")
-      .in("id", createdUsageIds);
+    const adminRead = await ctx.adminUser.client.from("ai_usage").select("id").in("id", createdUsageIds);
     expect(adminRead.data?.length).toBe(3);
 
     const disabledRead = await ctx.disabledEmp.client.from("ai_usage").select("id");
     expect(disabledRead.data ?? []).toEqual([]);
 
+    const month = getTunisMonthStartIso().slice(0, 7);
+    expect((await ctx.emp1.client.rpc("get_admin_ai_usage_summary", { p_month: month })).error).not.toBeNull();
+    expect((await ctx.adminUser.client.rpc("get_admin_ai_usage_summary", { p_month: month })).error).toBeNull();
+
     const adminDelete = await ctx.adminUser.client.from("ai_usage").delete().eq("id", u1Id!);
     expect(adminDelete.error || (adminDelete.count ?? 0) === 0).toBeTruthy();
   });
 
-  it("reads daily limit from app_settings and blocks requests once the user limit is reached", async () => {
-    const empUpdate = await ctx.emp1.client
-      .from("app_settings")
-      .upsert({ key: "ai_daily_limit_per_user", value: 999 });
+  it("enforces daily per-user quota from app_settings", async () => {
+    const empUpdate = await ctx.emp1.client.from("app_settings").upsert({ key: "ai_daily_limit_per_user", value: 999 });
     expect(empUpdate.error).not.toBeNull();
 
-    const adminUpdate = await ctx.adminUser.client
-      .from("app_settings")
-      .upsert({ key: "ai_daily_limit_per_user", value: 2 });
-    expect(adminUpdate.error).toBeNull();
-
+    await ctx.adminUser.client.from("app_settings").upsert({ key: "ai_daily_limit_per_user", value: 2 });
     expect(await getAiDailyLimit(ctx.emp2.client)).toBe(2);
 
     const fake = createFakeLanguageModel({
+      modelId: "claude-haiku-5-5",
       responses: [{ type: "text", text: "ok" }, { type: "text", text: "blocked" }],
     });
     const res = await generateAiText({
       feature: "chat",
-      prompt: "Check second allowed call for emp2",
+      prompt: "Check allowed call",
       supabase: ctx.emp2.client,
       userId: ctx.emp2.id,
+      skipBudgetCheck: true,
       modelOverride: fake,
     });
     expect(res.text).toBe("ok");
 
-    await expect(checkDailyAiQuota(ctx.emp2.client, ctx.emp2.id)).rejects.toBeInstanceOf(
-      AiDailyLimitError,
-    );
+    await expect(checkDailyAiQuota(ctx.emp2.client, ctx.emp2.id)).rejects.toBeInstanceOf(AiDailyLimitError);
     await expect(
       generateAiText({
         feature: "chat",
         prompt: "Third call exceeds limit",
         supabase: ctx.emp2.client,
         userId: ctx.emp2.id,
+        skipBudgetCheck: true,
         modelOverride: fake,
       }),
     ).rejects.toBeInstanceOf(AiDailyLimitError);

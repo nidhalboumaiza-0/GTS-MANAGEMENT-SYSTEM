@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Activity,
   BookOpen,
   CheckSquare,
   Globe,
@@ -19,6 +20,7 @@ const CONFIG_TABS = [
   { key: "requirements", href: "/config/requirements", icon: CheckSquare },
   { key: "studyFields", href: "/config/study-fields", icon: BookOpen },
   { key: "settings", href: "/config/settings", icon: SlidersHorizontal },
+  { key: "aiUsage", href: "/config/ai-usage", icon: Activity },
 ] as const;
 
 export function ConfigSectionNav() {

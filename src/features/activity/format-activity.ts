@@ -62,7 +62,14 @@ const STAFF_ACTIONS = new Set([
   "staff_enabled",
   "password_reset",
 ]);
-const SELF_AUTH_ACTIONS = new Set(["sign_in", "sign_out", "password_changed"]);
+const SELF_AUTH_ACTIONS = new Set([
+  "sign_in",
+  "sign_out",
+  "password_changed",
+  "ai_budget_warning_80",
+  "ai_budget_paused_100",
+  "ai_budget_resumed",
+]);
 const FILE_ACTIONS = new Set([
   "document_file_uploaded",
   "document_file_deleted",

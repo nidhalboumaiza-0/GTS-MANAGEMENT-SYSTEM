@@ -33,6 +33,7 @@ export function buildPalettePages(isAdmin: boolean, tNav: (key: string) => strin
     { id: "page-staff", label: tNav("staff"), href: "/staff", keywords: "staff equipe فريق" },
     { id: "page-activity", label: tNav("activity"), href: "/activity", keywords: "activity journal سجل" },
     { id: "page-config", label: tNav("config"), href: "/config", keywords: "config settings اعدادات" },
+    { id: "page-ai-usage", label: tNav("aiUsage"), href: "/config/ai-usage", keywords: "ai usage cost budget claude ia couts ميزانية" },
   ];
 }
 

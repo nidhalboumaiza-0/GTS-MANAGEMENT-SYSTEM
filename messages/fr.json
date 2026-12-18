@@ -24,7 +24,8 @@
     "dashboardTitle": "Tableau de bord",
     "statisticsTitle": "Statistiques",
     "activityTitle": "Journal d'activité",
-    "registrationsTitle": "Inscriptions par mois"
+    "registrationsTitle": "Inscriptions par mois",
+    "aiUsageTitle": "GTS Management — Consommation IA"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -221,6 +222,7 @@
       "myStatistics": "Mes statistiques",
       "activity": "Journal d'activité",
       "config": "Configuration",
+      "aiUsage": "Consommation IA",
       "preview": "Aperçu UI",
       "universities": "Universités",
       "registrations": "Inscriptions"
@@ -590,6 +592,9 @@
       "student_photo_added": "Photo de profil ajoutée",
       "student_photo_updated": "Photo de profil modifiée",
       "student_photo_deleted": "Photo de profil supprimée",
+      "ai_budget_warning_80": "Alerte budget IA (80 %)",
+      "ai_budget_paused_100": "IA mise en pause (budget atteint)",
+      "ai_budget_resumed": "Budget IA augmenté (reprise)",
       "exportCsv": "Exporter CSV"
     },
     "fields": {
@@ -677,7 +682,10 @@
       "student_credentials_viewed": "{actor} a consulté le mot de passe e-mail de candidature de {student}",
       "student_photo_added": "{actor} a ajouté la photo de profil de {student}",
       "student_photo_updated": "{actor} a modifié la photo de profil de {student}",
-      "student_photo_deleted": "{actor} a supprimé la photo de profil de {student}"
+      "student_photo_deleted": "{actor} a supprimé la photo de profil de {student}",
+      "ai_budget_warning_80": "{actor} a déclenché l'alerte budget IA à 80 %",
+      "ai_budget_paused_100": "L'IA a été mise en pause automatiquement (100 % du budget mensuel atteint)",
+      "ai_budget_resumed": "{actor} a augmenté le budget mensuel IA pour reprendre le service"
     },
     "title": "Journal d'activité",
     "subtitle": "Historique complet des actions, modifications avant/après et exports.",
@@ -701,7 +709,8 @@
       "documentTypes": "Types de documents",
       "requirements": "Matrice des exigences",
       "settings": "Paramètres",
-      "studyFields": "Domaines d'études"
+      "studyFields": "Domaines d'études",
+      "aiUsage": "Consommation IA"
     },
     "statuses": {
       "active": "Actif",
@@ -919,6 +928,8 @@
       "emailRetentionHint": "Durée de conservation du texte des e-mails synchronisés.",
       "aiDailyLimitLabel": "Limite quotidienne IA par utilisateur",
       "aiDailyLimitHint": "Nombre maximal de requêtes à l'assistant par jour et par membre.",
+      "aiMonthlyBudgetLabel": "Budget mensuel IA (USD)",
+      "aiMonthlyBudgetHint": "Plafond mensuel estimé : alerte admin à 80 %, pause automatique des fonctions IA à 100 % jusqu'à augmentation.",
       "toasts": {
         "savedTitle": "Paramètres enregistrés"
       },
@@ -2039,12 +2050,72 @@
       "configured": "IA prête"
     },
     "errors": {
-      "notConfigured": "L'IA n'est pas configurée. Ajoutez GROQ_API_KEY dans l'environnement serveur.",
+      "notConfigured": "L'IA n'est pas configurée. Ajoutez ANTHROPIC_API_KEY dans l'environnement serveur.",
+      "sttNotConfigured": "La transcription vocale n'est pas configurée (GROQ_API_KEY manquant).",
       "rateLimited": "L'IA est occupée, réessayez dans une minute.",
       "dailyLimitReached": "Vous avez atteint votre limite quotidienne d'utilisation de l'IA.",
+      "budgetPaused": "IA en pause : budget mensuel atteint",
       "sensitiveDataBlocked": "Les documents financiers et mots de passe ne peuvent pas être envoyés à l'IA.",
       "invalidModelOutput": "La réponse du modèle IA n'est pas valide.",
       "unavailable": "Le service IA est temporairement indisponible."
+    }
+  },
+  "aiUsage": {
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "budgetCardTitle": "Budget mensuel IA",
+    "editBudgetLink": "Modifier le budget",
+    "dailyChartTitle": "Coût par jour (USD)",
+    "systemJobsLabel": "Tâches automatiques (système)",
+    "budgetStates": {
+      "ok": "Actif",
+      "warning": "Alerte 80 %",
+      "paused": "En pause (100 %)"
+    },
+    "kpi": {
+      "costMonth": "Coût du mois",
+      "totalCalls": "Appels IA",
+      "cachedTokens": "Jetons en cache",
+      "offTopic": "Hors-sujet"
+    },
+    "tables": {
+      "byFeatureTitle": "Par fonctionnalité",
+      "byModelTitle": "Par modèle",
+      "byUserTitle": "Par utilisateur et hors-sujet"
+    },
+    "columns": {
+      "feature": "Fonctionnalité",
+      "model": "Modèle",
+      "user": "Membre",
+      "calls": "Appels",
+      "offTopic": "Hors-sujet",
+      "inputTokens": "Entrée",
+      "cachedTokens": "Cache",
+      "outputTokens": "Sortie",
+      "cost": "Coût"
+    },
+    "empty": {
+      "title": "Aucune utilisation de l'IA ce mois-ci",
+      "description": "Les coûts estimés, appels par jour, jetons en cache et tentatives hors-sujet apparaîtront ici dès les premiers appels."
+    },
+    "banner": {
+      "warning80": "Attention : le budget IA mensuel atteint {percent}% ({spent} sur {budget}).",
+      "paused": "IA en pause : budget mensuel atteint",
+      "viewUsage": "Voir la consommation IA"
+    },
+    "resume": {
+      "button": "Reprendre",
+      "title": "Augmenter le budget IA et reprendre",
+      "description": "Définissez un nouveau plafond mensuel en USD supérieur à la dépense actuelle pour réactiver les fonctions IA.",
+      "newBudgetLabel": "Nouveau budget mensuel (USD)",
+      "newBudgetHint": "Doit dépasser le total dépensé ce mois-ci.",
+      "confirm": "Augmenter et reprendre",
+      "savedToast": "Budget augmenté : le service IA a repris.",
+      "errors": {
+        "invalidInput": "Montant invalide.",
+        "budgetMustExceedSpend": "Le nouveau budget doit dépasser le montant déjà consommé ce mois-ci.",
+        "actionFailed": "Impossible de mettre à jour le budget."
+      }
     }
   },
   "statistics": {
