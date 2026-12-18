@@ -4,22 +4,8 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { getPageItems } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
-
-export type PageItem = number | "ellipsis-start" | "ellipsis-end";
-
-/** Pages to show: first, last, current and its neighbours, with ellipses in between. */
-export function getPageItems(page: number, totalPages: number): PageItem[] {
-  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
-  const start = Math.max(2, Math.min(page - 1, totalPages - 4));
-  const end = Math.min(totalPages - 1, Math.max(page + 1, 5));
-  const items: PageItem[] = [1];
-  if (start > 2) items.push("ellipsis-start");
-  for (let p = start; p <= end; p += 1) items.push(p);
-  if (end < totalPages - 1) items.push("ellipsis-end");
-  items.push(totalPages);
-  return items;
-}
 
 export interface PaginationProps {
   page: number;
@@ -128,7 +114,7 @@ export function Pagination({
     >
       <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
         {from !== undefined && to !== undefined && totalItems !== undefined
-          ? t("range", { from, to, total: totalItems })
+          ? t.rich("range", { from, to, total: totalItems, n: (chunks) => <bdi dir="ltr">{chunks}</bdi> })
           : t("pageOf", { page, totalPages })}
       </p>
       <div className="flex items-center gap-1">
@@ -137,7 +123,7 @@ export function Pagination({
           <span className="hidden md:inline">{t("previous")}</span>
         </PageControl>
         <span className="px-2 text-sm font-medium tabular-nums sm:hidden">
-          {t("compact", { page, totalPages })}
+          <bdi dir="ltr">{page} / {totalPages}</bdi>
         </span>
         <PageNumbers page={page} totalPages={totalPages} getHref={getHref} onPageChange={onPageChange} />
         <PageControl target={page + 1} disabled={page >= totalPages} label={t("next")} {...control}>

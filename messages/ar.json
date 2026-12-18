@@ -186,9 +186,8 @@
       "label": "ترقيم الصفحات",
       "previous": "السابق",
       "next": "التالي",
-      "range": "{from}–{to} من {total}",
+      "range": "<n>{from}–{to}</n> من <n>{total}</n>",
       "pageOf": "الصفحة {page} من {totalPages}",
-      "compact": "{page} / {totalPages}",
       "goTo": "الصفحة {page}"
     }
   },

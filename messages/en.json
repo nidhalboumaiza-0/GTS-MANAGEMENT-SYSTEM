@@ -186,9 +186,8 @@
       "label": "Pagination",
       "previous": "Previous",
       "next": "Next",
-      "range": "{from}–{to} of {total}",
+      "range": "<n>{from}–{to}</n> of <n>{total}</n>",
       "pageOf": "Page {page} of {totalPages}",
-      "compact": "{page} / {totalPages}",
       "goTo": "Page {page}"
     }
   },
