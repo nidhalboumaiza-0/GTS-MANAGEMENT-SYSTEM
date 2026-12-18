@@ -334,7 +334,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Never log passwords, keys, passport numbers, document contents or email contents.
 - `.env*` files are never committed; keep `.env.example` with empty values. Read secrets from `.env.local` only; never print, copy or log their values.
 - Development database: the Supabase cloud project `qefnicuuhtnakbuiujuq` (development only, fake data). Apply migrations with the Supabase CLI (`supabase link`, then `supabase db push`) and generate types from it. Never run a reset or a destructive command against it without asking me.
-- E2E tests run sequentially because they share the cloud database.
+- E2E tests run sequentially because they share the cloud database. Every test deletes the users and rows it created (afterAll, also on failure), and test accounts are never left active.
 
 ## Data and time
 - Store times as `timestamptz`. The agency time zone is `Africa/Tunis`.
@@ -370,6 +370,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Status is shown with text and icon, never with color alone.
 - Confirm destructive actions.
 - Fewest clicks and typing: sensible defaults (today's date, the user's own students, the student's country), autocomplete and pick-lists instead of free text, prefill from data the app already has, create a missing item inline without leaving the form, checkboxes instead of typing lists, keyboard friendly forms. Never ask the user to type something the app already knows.
+- Everything is reachable from anywhere: every count, chart bar, month, name of a student, employee, university or country is a link to its detail page or to the list filtered by it (filters in the URL). Clicking a student row opens the student page. Back returns to the same list, filters and scroll.
 
 ## AI (Phase 2)
 - All model calls go through `lib/ai/`, using the AI SDK with the Groq provider. Env: `GROQ_API_KEY`, `GROQ_SUMMARY_MODEL`, `GROQ_CHAT_MODEL`, `GROQ_STT_MODEL`.
@@ -597,7 +598,9 @@ Done when: "Switzerland + January 2027 + Master" gives the right list; "sei", "Ø
 Read AGENTS.md and docs/SPEC.md.
 Task: admin dashboard.
 - Totals: students, open, completed, archived.
-- Charts with the chart wrapper and token colors: students per country, level, month and employee.
+- Charts with the chart wrapper and token colors: students per country, level and employee.
+- Registrations per month: the dashboard shows only the last 5 months (current month included), each bar clickable. A "See all" link opens a Registrations page with a month picker (year and month, previous and next arrows, current month by default) listing every student registered that month with the count; each row opens the student page, and Back returns to the same month.
+- Every number, bar and name on the dashboard is a link to the matching filtered list or detail page.
 - Files with missing or rejected documents and since when; passports expiring soon. Each links to the student.
 - Applications: count per status, per university and per month; fees paid by the agency per month and per currency, amounts still owed by students; most used universities and fields of study.
 - Activity log with filters by employee, student, action and date, showing before â†’ after for each change; export of the filtered log to CSV (admin only).

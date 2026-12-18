@@ -41,3 +41,6 @@ playwright-report/
 
 # Python cache
 __pycache__/
+
+# local helper scripts
+/tmp/
