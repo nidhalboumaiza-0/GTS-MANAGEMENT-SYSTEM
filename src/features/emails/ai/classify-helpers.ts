@@ -60,7 +60,7 @@ export async function emitBudgetNotificationsIfNeeded(admin: SupabaseClient<Data
 
 export async function loadStudentEmailContext(admin: SupabaseClient<Database>, studentId: string) {
   const [studentRes, appsRes, visaRes, docsRes] = await Promise.all([
-    admin.from("students").select("id, first_name, last_name").eq("id", studentId).single(),
+    admin.from("students").select("id, first_name, last_name, email, application_email").eq("id", studentId).single(),
     admin.from("applications").select("id, status, university_id, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", studentId),
     admin.from("student_files").select("id").eq("student_id", studentId).eq("kind", "visa").limit(1),
     admin.from("document_types").select("code, name_fr").eq("is_active", true).order("sort_order", { ascending: true }),
@@ -83,6 +83,7 @@ export async function loadStudentEmailContext(admin: SupabaseClient<Database>, s
   return {
     firstName: student?.first_name ?? "Student",
     fullName,
+    studentEmails: [student?.email, student?.application_email].filter((v): v is string => Boolean(v)),
     applications,
     hasVisaFile: (visaRes.data ?? []).length > 0,
     documentTypeCodes: (docsRes.data ?? []).map((d) => ({ code: d.code, nameFr: d.name_fr })),

@@ -35,15 +35,20 @@ function formatMinor(amount: number, currency: string, locale: AppLocale): strin
   }
 }
 
+function formatObjectSuggestionValue(o: Record<string, unknown>, locale: AppLocale): string | null {
+  if (typeof o.amount === "number" && typeof o.currency === "string") return formatMinor(o.amount, o.currency, locale);
+  if (typeof o.name === "string") return o.name;
+  if (typeof o.date === "string") return o.label ? `${String(o.label)}: ${o.date}` : o.date;
+  const contactParts = [o.office, o.personName, o.role, o.email, o.phone].filter((v): v is string => typeof v === "string" && Boolean(v.trim()));
+  return contactParts.length > 0 ? contactParts.join(" · ") : null;
+}
+
 function formatSuggestionValue(value: unknown, locale: AppLocale, emptyText: string): string {
   if (value === null || value === undefined || value === "") return emptyText;
   if (typeof value === "string") return value;
   if (Array.isArray(value)) return value.map(String).join(", ");
   if (typeof value === "object") {
-    const o = value as Record<string, unknown>;
-    if (typeof o.amount === "number" && typeof o.currency === "string") return formatMinor(o.amount, o.currency, locale);
-    if (typeof o.name === "string") return o.name;
-    if (typeof o.date === "string") return o.label ? `${String(o.label)}: ${o.date}` : o.date;
+    return formatObjectSuggestionValue(value as Record<string, unknown>, locale) ?? JSON.stringify(value);
   }
   return JSON.stringify(value);
 }

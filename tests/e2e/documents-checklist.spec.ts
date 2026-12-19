@@ -38,6 +38,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
   test("employee uploads PDF and photo from mobile screen, validates to complete file, rejects to reopen, and admin sees history", async ({
     browser,
   }) => {
+    test.setTimeout(180_000);
     const runId = Date.now();
     const empEmail = `e2e-doc-emp-${runId}@example.com`;
     const adminEmail = `e2e-doc-adm-${runId}@example.com`;

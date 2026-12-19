@@ -102,3 +102,27 @@ All checks were executed after the final edit:
 2. Open `/fr/catalog/updates` (linked from the sidebar under Universities or via any pending update badge) to filter `À vérifier` / `Conflits` / `Acceptées` / `Refusées`, inspect source emails, and click **Accepter** or **Refuser**.
 3. Sign in as an employee and open `/fr/catalog/updates` (or `/ar/catalog/updates`) to confirm read-only visibility without Accept/Refuse actions.
 4. Open `/fr/config/settings` as admin to inspect and toggle `Vérification automatique des sites catalogue`.
+
+## Review fixes — Safe Automatic Contacts & Domains
+
+- **Domain allow-list & strict guards** (`src/features/emails/ai/catalog-university-match.ts`):
+  - Auto-adding to `universities.email_domains` now runs ONLY for the real email sender's domain (never domains mentioned inside the email body), and ONLY when all checks pass:
+    - sender is not the student (`students.email` / `students.application_email`), not a known staff/agency auth email (`admin.auth.admin.listUsers` cached per client), and not `INBOX_EMAIL` / its domain (`loadBlockedSenderContext`),
+    - `classification.confidence >= AI_AUTO_APPLY_THRESHOLD` (`0.85`),
+    - domain is not free/ISP mail (`FREE_EMAIL_DOMAINS` extended with `gmx.de`, `gmx.net`, `web.de`, `libero.it`, `orange.fr`, `laposte.net`, `free.fr`, `wanadoo.fr`, `yandex.com`, `mail.ru`, `aol.com`, `topnet.tn`, `planet.tn`, `gnet.tn`, plus `yahoo.*` / `hotmail.*` / `outlook.*` / `live.*` country variants) and not any `*.tn` domain (`isTunisianDomain`),
+    - domain is not already owned by another university (`isDomainOwnedByOtherUniversity`).
+  - Matching now resolves the student's unique/default application university before falling back to sender domain matching so a shared domain owned by another university still routes to the student's university as a conflict suggestion.
+- **Contact auto-creation vs. suggestions** (`src/features/emails/ai/catalog-contacts-sync.ts`, `src/features/emails/ai/catalog-body-contacts.ts`):
+  - Only the real sender creates a `university_contacts` row automatically under the exact same conditions above; non-student/non-`.tn` organizational senders below `0.85` confidence or whose domain belongs to another university emit `catalog_suggestions` (`email_domains` and `contact`) instead.
+  - Contact emails and phones found in the email body become `catalog_suggestions` (`field: "contact"` and `field: "email_domains"`), unless the email's domain is already in that university's `email_domains` (at `>= 0.85` confidence).
+- **Accept support & formatting** (`src/features/universities/suggestions-apply.ts`, `src/features/universities/suggestions-actions.ts`, `src/features/universities/components/catalog-updates-view.tsx`, `messages/{fr,en,ar}.json`):
+  - Accepting an `email_domains` or `contact` suggestion in `/catalog/updates` updates `universities.email_domains` or inserts/updates `university_contacts` through the audited admin flow.
+- **E2E timeout adjustments**:
+  - Updated `tests/e2e/first-login-password.spec.ts` to target the visible row inside `Historique` tabpanel and set `test.setTimeout(180_000)` on `tests/e2e/documents-checklist.spec.ts` (6 remote Storage uploads) plus `test.setTimeout`/`expect` 30s on `visa-and-scholarships.spec.ts`.
+- **Re-verification after final edit**:
+  - `npm run lint`: passed (`0` errors, `0` warnings).
+  - `npm run typecheck`: passed.
+  - `npm run test` (`vitest run`): passed (`49/49` files, `135/135` tests, including 5 new tests in `tests/unit/catalog-contacts-safety.test.ts` plus existing `catalog-ai-module15b.test.ts` and `catalog-updates-module15b.test.ts`).
+  - `npm run build`: passed cleanly.
+  - `npm run test:e2e` (`workers: 1`): passed (`17/17` specs in `6.5m`).
+  - `npx tsx scripts/cleanup-test-accounts.ts`: confirmed `5` kept permanent demo employee accounts and zero stray test accounts.

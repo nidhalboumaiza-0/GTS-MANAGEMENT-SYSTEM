@@ -1777,7 +1777,9 @@
         "url": "Official link",
         "amount_text": "Amount",
         "visa_fee": "Visa fee",
-        "financial_requirement": "Financial requirement"
+        "financial_requirement": "Financial requirement",
+        "email_domains": "Email domain",
+        "contact": "Contact"
       },
       "actions": {
         "accept": "Accept",

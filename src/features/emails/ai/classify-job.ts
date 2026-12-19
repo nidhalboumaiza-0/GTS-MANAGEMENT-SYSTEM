@@ -143,6 +143,8 @@ async function processSinglePendingEmail(
       applications: ctx.applications,
       classification: res.classification,
       modelUsed: res.modelUsed,
+      blockedSenderEmails: ctx.studentEmails,
+      env: opts.env,
     });
     await emitOutcomeNotifications({ admin: opts.admin, emailId: row.id, studentId: row.student_id, studentName, subject: row.subject, classification: res.classification, autoApplied: autoApply, createdDocumentTask: saved.createdDocumentTask });
     summary.processed += 1;

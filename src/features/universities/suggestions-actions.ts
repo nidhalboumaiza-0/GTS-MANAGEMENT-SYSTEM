@@ -63,6 +63,7 @@ export async function acceptCatalogSuggestionAction(input: {
     entityId: claim.claimed.entity_id,
     field: claim.claimed.field,
     newValue: claim.claimed.new_value,
+    sourceEmailId: claim.claimed.source_email_ids?.[0] ?? null,
   });
 
   if (!applied.ok) {

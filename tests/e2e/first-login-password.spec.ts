@@ -115,7 +115,10 @@ test.describe("First-login password change for script-created admin", () => {
 
     await page.goto(`/fr/staff/${createdAdminId}?tab=history`);
     await expect(
-      page.getByText(`${adminName} a modifié son mot de passe`),
+      page
+        .getByRole("tabpanel", { name: "Historique" })
+        .locator("p:visible", { hasText: `${adminName} a modifié son mot de passe` })
+        .first(),
     ).toBeVisible();
   });
 });

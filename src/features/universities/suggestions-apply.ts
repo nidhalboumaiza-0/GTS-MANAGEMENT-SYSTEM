@@ -84,11 +84,74 @@ async function applyUniversityNewProgram(
   return { ok: !error, revalidateUniversityId: entityId };
 }
 
+async function applyUniversityEmailDomain(
+  supabase: StaffSession["supabase"],
+  entityId: string,
+  newValue: unknown,
+  nowIso: string,
+): Promise<SuggestionApplyResult> {
+  if (typeof newValue !== "string" || !newValue.trim()) return { ok: false };
+  const cleanDom = newValue.trim().toLowerCase();
+  const { data: u } = await supabase.from("universities").select("email_domains").eq("id", entityId).maybeSingle();
+  const nextDomains = mergeStringArray(u?.email_domains ?? [], [cleanDom]);
+  const { error } = await supabase.from("universities").update({ email_domains: nextDomains, last_checked_at: nowIso }).eq("id", entityId);
+  return { ok: !error, revalidateUniversityId: entityId };
+}
+
+function cleanOptStr(v: unknown): string | null {
+  return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+
+function parseContactSuggestionInput(newValue: unknown) {
+  if (!newValue || typeof newValue !== "object" || Array.isArray(newValue)) return null;
+  const v = newValue as Record<string, unknown>;
+  const email = cleanOptStr(v.email)?.toLowerCase() ?? null;
+  const phone = cleanOptStr(v.phone);
+  if (!email && !phone) return null;
+  const at = email?.indexOf("@") ?? -1;
+  return {
+    email,
+    phone,
+    office: cleanOptStr(v.office),
+    person_name: cleanOptStr(v.personName),
+    role: cleanOptStr(v.role),
+    email_domain: email && at !== -1 ? email.slice(at + 1) : null,
+  };
+}
+
+async function applyUniversityContact(
+  supabase: StaffSession["supabase"],
+  entityId: string,
+  newValue: unknown,
+  sourceEmailId: string | null,
+): Promise<SuggestionApplyResult> {
+  const parsed = parseContactSuggestionInput(newValue);
+  if (!parsed) return { ok: false };
+  if (parsed.email) {
+    const { data: existing } = await supabase.from("university_contacts").select("id").eq("university_id", entityId).ilike("email", parsed.email).maybeSingle();
+    if (existing) {
+      const { error } = await supabase.from("university_contacts").update({
+        last_seen_at: new Date().toISOString(),
+        phone: parsed.phone ?? undefined,
+        office: parsed.office ?? undefined,
+        person_name: parsed.person_name ?? undefined,
+        role: parsed.role ?? undefined,
+      }).eq("id", existing.id);
+      return { ok: !error, revalidateUniversityId: entityId };
+    }
+  }
+  const { error } = await supabase.from("university_contacts").insert({
+    ...parsed, university_id: entityId, source_email_id: sourceEmailId, created_by_ai: false,
+  });
+  return { ok: !error, revalidateUniversityId: entityId };
+}
+
 async function applyUniversitySuggestion(
   supabase: StaffSession["supabase"],
   entityId: string,
   field: string,
   newValue: unknown,
+  sourceEmailId: string | null,
 ): Promise<SuggestionApplyResult> {
   const nowIso = new Date().toISOString();
   if (field === "default_fee") {
@@ -105,6 +168,8 @@ async function applyUniversitySuggestion(
     const { error } = await supabase.from("universities").update({ language_requirement: newValue, last_checked_at: nowIso }).eq("id", entityId);
     return { ok: !error, revalidateUniversityId: entityId };
   }
+  if (field === "email_domains") return applyUniversityEmailDomain(supabase, entityId, newValue, nowIso);
+  if (field === "contact") return applyUniversityContact(supabase, entityId, newValue, sourceEmailId);
   if (field === "new_program") return applyUniversityNewProgram(supabase, entityId, newValue);
   return applyUniversityDocsAndDeadline(supabase, entityId, field, newValue, nowIso);
 }
@@ -173,8 +238,11 @@ export async function applyCatalogSuggestionChange(params: {
   entityId: string;
   field: string;
   newValue: unknown;
+  sourceEmailId?: string | null;
 }): Promise<SuggestionApplyResult> {
-  if (params.entityType === "university") return applyUniversitySuggestion(params.supabase, params.entityId, params.field, params.newValue);
+  if (params.entityType === "university") {
+    return applyUniversitySuggestion(params.supabase, params.entityId, params.field, params.newValue, params.sourceEmailId ?? null);
+  }
   if (params.entityType === "program") return applyProgramSuggestion(params.supabase, params.entityId, params.field, params.newValue);
   if (params.entityType === "scholarship") return applyScholarshipSuggestion(params.supabase, params.entityId, params.field, params.newValue);
   return applyVisaSuggestion(params.supabase, params.entityId, params.field, params.newValue);

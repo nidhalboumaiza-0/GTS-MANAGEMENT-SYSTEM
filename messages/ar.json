@@ -1777,7 +1777,9 @@
         "url": "الرابط الرسمي",
         "amount_text": "المبلغ",
         "visa_fee": "رسوم التأشيرة",
-        "financial_requirement": "الضمان المالي"
+        "financial_requirement": "الضمان المالي",
+        "email_domains": "نطاق البريد الإلكتروني",
+        "contact": "جهة الاتصال"
       },
       "actions": {
         "accept": "قبول",

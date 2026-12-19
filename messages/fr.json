@@ -1777,7 +1777,9 @@
         "url": "Lien officiel",
         "amount_text": "Montant",
         "visa_fee": "Frais de visa",
-        "financial_requirement": "Ressources financières"
+        "financial_requirement": "Ressources financières",
+        "email_domains": "Domaine e-mail",
+        "contact": "Contact"
       },
       "actions": {
         "accept": "Accepter",

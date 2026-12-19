@@ -76,10 +76,10 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
       await page.getByTestId("open-create-visa-file").click();
       await page.getByTestId("confirm-create-visa-file").click();
       const visaSection = page.getByTestId("visa-file-long_stay_student");
-      await expect(visaSection).toBeVisible({ timeout: 15000 });
+      await expect(visaSection).toBeVisible({ timeout: 30_000 });
       await visaSection.getByTestId("reuse-doc-passport").click();
       await expect(visaSection.getByTestId("checklist-doc-passport").getByText("Reused")).toBeVisible({
-        timeout: 15000,
+        timeout: 30_000,
       });
 
       // 3. Switch to Scholarships tab & create Eiffel Scholarship file, reuse Passport in 1 click

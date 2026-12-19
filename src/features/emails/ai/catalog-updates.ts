@@ -2,7 +2,11 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { syncAutoContactAndDomain } from "./catalog-contacts-sync";
-import { extractDomain, resolveMatchedUniversity } from "./catalog-university-match";
+import {
+  extractDomain,
+  loadBlockedSenderContext,
+  resolveMatchedUniversity,
+} from "./catalog-university-match";
 import {
   emitScholarshipSuggestions,
   emitUniversitySuggestions,
@@ -19,39 +23,29 @@ export async function processCatalogFromEmailClassification(params: {
   applications: Array<{ id: string; universityId: string; universityName: string }>;
   classification: EmailClassificationOutput;
   modelUsed: string;
+  blockedSenderEmails?: string[];
+  env?: Record<string, string | undefined>;
 }) {
-  const senderDomain = extractDomain(params.sender);
-  const univ = await resolveMatchedUniversity({
-    admin: params.admin,
-    senderDomain,
-    applications: params.applications,
-    defaultApplicationId: params.defaultApplicationId,
-    extractedUniversityName: params.classification.extracted.universityName,
-  });
+  const { admin, emailId, studentId, sender, classification } = params;
+  const senderDomain = extractDomain(sender);
+  const [univ, safety] = await Promise.all([
+    resolveMatchedUniversity({
+      admin, senderDomain, applications: params.applications,
+      defaultApplicationId: params.defaultApplicationId, extractedUniversityName: classification.extracted.universityName,
+    }),
+    loadBlockedSenderContext({ admin, studentId, extraBlockedEmails: params.blockedSenderEmails, env: params.env }),
+  ]);
 
   if (univ) {
     await syncAutoContactAndDomain({
-      admin: params.admin,
-      univ,
-      sender: params.sender,
-      senderDomain,
-      emailId: params.emailId,
-      studentId: params.studentId,
-      confidence: params.classification.confidence,
-      model: params.modelUsed,
-      catalog: params.classification.catalog ?? null,
+      admin, univ, sender, senderDomain, safety, emailId, studentId,
+      confidence: classification.confidence, model: params.modelUsed, catalog: classification.catalog ?? null,
     });
-    if (params.classification.catalog) {
-      await emitUniversitySuggestions(params.admin, univ, params.emailId, params.classification.catalog);
-    }
+    if (classification.catalog) await emitUniversitySuggestions(admin, univ, emailId, classification.catalog);
   }
 
-  await emitVisaRuleSuggestions(params.admin, params.studentId, params.emailId, params.classification.catalog ?? null);
-  await emitScholarshipSuggestions(params.admin, {
-    studentId: params.studentId,
-    universityId: univ?.id ?? null,
-    emailId: params.emailId,
-    summary: params.classification.summary,
-    cat: params.classification.catalog ?? null,
+  await emitVisaRuleSuggestions(admin, studentId, emailId, classification.catalog ?? null);
+  await emitScholarshipSuggestions(admin, {
+    studentId, universityId: univ?.id ?? null, emailId, summary: classification.summary, cat: classification.catalog ?? null,
   });
 }
