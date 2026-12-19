@@ -80,6 +80,11 @@ export const KNOWN_ACTION_KEYS = new Set([
   "student_task_completed",
   "student_task_reopened",
   "student_task_deleted",
+  "catalog_contact_added",
+  "catalog_contact_updated",
+  "catalog_contact_deactivated",
+  "catalog_suggestion_accepted",
+  "catalog_suggestion_refused",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -119,6 +124,11 @@ export const DEFAULT_FILTER_ACTIONS = [
   "email_ai_undone",
   "email_ai_accepted",
   "email_ai_dismissed",
+  "catalog_contact_added",
+  "catalog_contact_updated",
+  "catalog_contact_deactivated",
+  "catalog_suggestion_accepted",
+  "catalog_suggestion_refused",
 ] as const;
 
 export const KNOWN_FIELD_KEYS = new Set([
@@ -164,4 +174,6 @@ export const KNOWN_FIELD_KEYS = new Set([
   "documents_sent",
   "task",
   "ai_status_note",
+  "contact",
+  "email_domains",
 ]);

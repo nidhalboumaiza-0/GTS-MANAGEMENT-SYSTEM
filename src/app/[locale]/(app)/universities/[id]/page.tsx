@@ -7,11 +7,16 @@ import {
   getUniversityAgencyHistory,
 } from "@/features/applications/queries";
 import { UniversityDetailView } from "@/features/universities";
+import { getUniversityContactsForDetail } from "@/features/universities/contacts-queries";
 import {
   getUniversityDetail,
   getUniversityFormOptions,
   getUniversityPickerOptions,
 } from "@/features/universities/queries";
+import {
+  getPendingSuggestionsCountByEntity,
+  getUniversityPendingSuggestionsCount,
+} from "@/features/universities/suggestions-queries";
 import { getExplorerScholarships } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
@@ -43,7 +48,7 @@ export default async function UniversityDetailPage({
   setRequestLocale(activeLocale);
   const session = await requireUser({ locale: activeLocale });
 
-  const [detail, options, pickerOptions, agencyHistory, startStudents, scholarships] = await Promise.all([
+  const [detail, options, pickerOptions, agencyHistory, startStudents, scholarships, contacts] = await Promise.all([
     getUniversityDetail(activeLocale, id),
     getUniversityFormOptions(activeLocale),
     session.profile.role === "admin"
@@ -52,9 +57,23 @@ export default async function UniversityDetailPage({
     getUniversityAgencyHistory(activeLocale, id),
     getStartApplicationStudents(activeLocale),
     getExplorerScholarships(activeLocale, { universityId: id }),
+    getUniversityContactsForDetail(activeLocale, id),
   ]);
 
   if (!detail) notFound();
+
+  const [pendingSuggestionsCount, scholarshipPendingCounts] = await Promise.all([
+    getUniversityPendingSuggestionsCount(
+      session.supabase,
+      detail.id,
+      detail.programs.map((p) => p.id),
+    ),
+    getPendingSuggestionsCountByEntity(
+      session.supabase,
+      "scholarship",
+      scholarships.map((s) => s.id),
+    ),
+  ]);
 
   return (
     <UniversityDetailView
@@ -65,6 +84,9 @@ export default async function UniversityDetailPage({
       agencyHistory={agencyHistory}
       startStudents={startStudents}
       scholarships={scholarships}
+      contacts={contacts}
+      pendingSuggestionsCount={pendingSuggestionsCount}
+      scholarshipPendingCounts={scholarshipPendingCounts}
     />
   );
 }

@@ -32,12 +32,14 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setUniversityActiveAction } from "../admin-actions";
 import type {
+  UniversityContactItem,
   UniversityDetail,
   UniversityFieldOption,
   UniversityLevelOption,
   UniversityPickerOption,
 } from "../types";
 import { FavouriteButton, UniversityKindBadge } from "./university-badges";
+import { UniversityContactsCard } from "./university-contacts-card";
 import {
   AddProgramDialog,
   MergeUniversityDialog,
@@ -136,9 +138,10 @@ function DetailHeaderActions({
 }
 
 function UniversityDetailHeaderCard({
-  detail, startStudents, onOpenReport, onOpenMerge, onOpenToggleActive,
+  detail, startStudents, pendingSuggestionsCount, onOpenReport, onOpenMerge, onOpenToggleActive,
 }: {
   detail: UniversityDetail; startStudents: StartApplicationStudentOption[];
+  pendingSuggestionsCount: number;
   onOpenReport: () => void; onOpenMerge: () => void; onOpenToggleActive: () => void;
 }) {
   const t = useTranslations("universities");
@@ -150,6 +153,11 @@ function UniversityDetailHeaderCard({
             <UniversityKindBadge kind={detail.kind} />
             {!detail.isActive ? <Badge tone="warning"><MinusCircle className="size-3.5" aria-hidden="true" /><span>{t("statuses.inactive")}</span></Badge> : null}
             {detail.offersDoctorate ? <Badge tone="success"><GraduationCap className="size-3.5" aria-hidden="true" /><span>{t("badges.doctorate")}</span></Badge> : null}
+            {pendingSuggestionsCount > 0 ? (
+              <Link href="/catalog/updates">
+                <Badge tone="warning">{t("catalogUpdates.pendingBadge", { count: pendingSuggestionsCount })}</Badge>
+              </Link>
+            ) : null}
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.name}</h1>
         </div>
@@ -191,10 +199,14 @@ function UniversityDialogsBundle({
 
 export function UniversityDetailView({
   detail, allLevels, allFields, pickerOptions, agencyHistory, startStudents, scholarships,
+  contacts = [], pendingSuggestionsCount = 0, scholarshipPendingCounts,
 }: {
   detail: UniversityDetail; allLevels: UniversityLevelOption[]; allFields: UniversityFieldOption[];
   pickerOptions: UniversityPickerOption[]; agencyHistory: UniversityAgencyHistory; startStudents: StartApplicationStudentOption[];
   scholarships: ScholarshipCatalogItem[];
+  contacts?: UniversityContactItem[];
+  pendingSuggestionsCount?: number;
+  scholarshipPendingCounts?: Record<string, number>;
 }) {
   const t = useTranslations("universities");
   const locale = useLocale() as AppLocale;
@@ -221,10 +233,11 @@ export function UniversityDetailView({
           <span>{t("actions.backToCountry", { country: detail.countryName })}</span>
         </Link>
       </Button>
-      <UniversityDetailHeaderCard detail={detail} startStudents={startStudents} onOpenReport={() => setDialog("report")} onOpenMerge={() => setDialog("merge")} onOpenToggleActive={() => setDialog("active")} />
+      <UniversityDetailHeaderCard detail={detail} startStudents={startStudents} pendingSuggestionsCount={pendingSuggestionsCount} onOpenReport={() => setDialog("report")} onOpenMerge={() => setDialog("merge")} onOpenToggleActive={() => setDialog("active")} />
       <ReferenceVerificationBanner detail={detail} />
       <UniversityIdentityCard detail={detail} />
-      <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} scholarships={scholarships} onOpenAddProgram={() => setDialog("program")} />
+      <UniversityContactsCard universityId={detail.id} contacts={contacts} isAdmin={detail.isAdmin} />
+      <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} scholarships={scholarships} scholarshipPendingCounts={scholarshipPendingCounts} onOpenAddProgram={() => setDialog("program")} />
       <UniversityDialogsBundle detail={detail} dialog={dialog} allLevels={allLevels} allFields={allFields} pickerOptions={pickerOptions} pending={pending} onOpenChange={setDialog} onToggleActive={() => void handleToggleActive()} />
     </div>
   );

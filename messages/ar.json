@@ -28,7 +28,8 @@
     "aiUsageTitle": "GTS Management — استهلاك الذكاء الاصطناعي",
     "emailsTitle": "GTS Management — رسائل البريد الإلكتروني",
     "inboxSyncTitle": "GTS Management — مزامنة البريد",
-    "emailsToCheckTitle": "GTS Management — رسائل للمراجعة"
+    "emailsToCheckTitle": "GTS Management — رسائل للمراجعة",
+    "catalogUpdatesTitle": "تحديثات الدليل"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -231,7 +232,8 @@
       "preview": "معاينة الواجهة",
       "universities": "الجامعات",
       "registrations": "التسجيلات",
-      "emailsToCheck": "رسائل للمراجعة"
+      "emailsToCheck": "رسائل للمراجعة",
+      "catalogUpdates": "تحديثات الدليل"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -614,7 +616,12 @@
       "student_task_created": "إضافة مهمة",
       "student_task_completed": "إكمال مهمة",
       "student_task_reopened": "إعادة فتح مهمة",
-      "student_task_deleted": "حذف مهمة"
+      "student_task_deleted": "حذف مهمة",
+      "catalog_contact_added": "إضافة جهة اتصال للجامعة",
+      "catalog_contact_updated": "تحديث جهة اتصال للجامعة",
+      "catalog_contact_deactivated": "تعطيل جهة اتصال للجامعة",
+      "catalog_suggestion_accepted": "قبول تحديث الدليل",
+      "catalog_suggestion_refused": "رفض تحديث الدليل"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -658,7 +665,9 @@
       "receipt_attached": "إرفاق وصل",
       "documents_sent": "الوثائق المرسلة",
       "task": "مهمة",
-      "ai_status_note": "ملاحظة التأشيرة"
+      "ai_status_note": "ملاحظة التأشيرة",
+      "contact": "جهة الاتصال",
+      "email_domains": "نطاقات البريد"
     },
     "messages": {
       "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
@@ -718,7 +727,12 @@
       "student_task_created": "أضاف {actor} مهمة للطالب {student}",
       "student_task_completed": "أكمل {actor} مهمة للطالب {student}",
       "student_task_reopened": "أعاد {actor} فتح مهمة للطالب {student}",
-      "student_task_deleted": "حذف {actor} مهمة للطالب {student}"
+      "student_task_deleted": "حذف {actor} مهمة للطالب {student}",
+      "catalog_contact_added": "أضاف {actor} جهة اتصال لـ {university}",
+      "catalog_contact_updated": "حدّث {actor} جهة اتصال لـ {university}",
+      "catalog_contact_deactivated": "عطّل {actor} جهة اتصال لـ {university}",
+      "catalog_suggestion_accepted": "وافق {actor} على تحديث في الدليل",
+      "catalog_suggestion_refused": "رفض {actor} تحديثًا في الدليل"
     },
     "title": "سجل النشاط",
     "subtitle": "السجل الكامل لإجراءات الفريق والتغييرات قبل/بعد وعمليات التصدير.",
@@ -967,7 +981,9 @@
       "toasts": {
         "savedTitle": "تم حفظ الإعدادات"
       },
-      "summaryLanguagePlaceholder": "اختر لغة..."
+      "summaryLanguagePlaceholder": "اختر لغة...",
+      "catalogWebsiteCheckLabel": "التحقق التلقائي من مواقع الدليل",
+      "catalogWebsiteCheckHint": "إعداد فقط (سيتم تفعيل التحقق التلقائي من المواقع في وحدة لاحقة)."
     }
   },
   "students": {
@@ -1675,6 +1691,104 @@
       "title": "تعذر تحميل دليل الجامعات",
       "description": "حدث خطأ أثناء تحميل بيانات الجامعات.",
       "retry": "إعادة المحاولة"
+    },
+    "contacts": {
+      "title": "جهات الاتصال",
+      "addButton": "إضافة جهة اتصال",
+      "emptyTitle": "لا توجد جهات اتصال مسجلة",
+      "emptyDescription": "ستظهر هنا جهات الاتصال المستخرجة من الرسائل أو المضافة من الفريق.",
+      "editTitle": "تعديل جهة الاتصال",
+      "addTitle": "إضافة جهة اتصال",
+      "dialogHint": "بيانات التواصل مع مكتب القبول أو الشؤون الطلابية لهذه الجامعة.",
+      "save": "حفظ",
+      "savedToast": "تم حفظ جهة الاتصال.",
+      "deactivatedToast": "تم تعطيل جهة الاتصال.",
+      "activatedToast": "تم تفعيل جهة الاتصال.",
+      "undoneToast": "تم التراجع عن الإضافة الآلية.",
+      "aiBadge": "ذكاء اصطناعي",
+      "timesSeen": "شوهد {count} مرات",
+      "lastSeen": "آخر ظهور في {date}",
+      "sourceEmail": "البريد المصدر",
+      "undoAi": "تراجع",
+      "copyEmail": "نسخ البريد الإلكتروني",
+      "copyPhone": "نسخ رقم الهاتف",
+      "edit": "تعديل جهة الاتصال",
+      "deactivate": "تعطيل جهة الاتصال",
+      "activate": "إعادة تفعيل جهة الاتصال",
+      "fields": {
+        "office": "المكتب / القسم",
+        "personName": "اسم المسؤول",
+        "role": "الصفة",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف"
+      },
+      "placeholders": {
+        "office": "مثال: مكتب القبول",
+        "personName": "مثال: د. سارة بن علي",
+        "role": "مثال: مسؤولة القبول الدولي",
+        "email": "admissions@university.edu",
+        "phone": "+33 1 40 00 00 00"
+      }
+    },
+    "catalogUpdates": {
+      "title": "تحديثات الدليل للمراجعة",
+      "subtitleAdmin": "اقتراحات استخرجها الذكاء الاصطناعي من البريد الوارد. يمكنك قبول أو رفض كل تحديث.",
+      "subtitleStaff": "اقتراحات مستخرجة من البريد الوارد (للقراءة فقط؛ المدير يعتمد التحديثات).",
+      "pendingBadge": "{count} تحديث(ات) للمراجعة",
+      "emptyTitle": "لا توجد تحديثات في الانتظار",
+      "emptyDescription": "الدليل متطابق مع الرسائل المحللة.",
+      "emptyValue": "غير محدد",
+      "oldValue": "القيمة الحالية",
+      "newValue": "القيمة المكتشفة",
+      "sources": "الرسائل المصدرية",
+      "noVisibleSource": "مصدر محمي أو مخفي",
+      "decidedBy": "القرار بواسطة {name} في {date}",
+      "timesSeen": "شوهد {count} مرات",
+      "acceptedToast": "تم تحديث الدليل.",
+      "refusedToast": "تم رفض الاقتراح.",
+      "filters": {
+        "open": "للمراجعة",
+        "conflict": "تعارضات",
+        "accepted": "مقبولة",
+        "refused": "مرفوضة",
+        "all": "الكل"
+      },
+      "statuses": {
+        "pending": "قيد الانتظار",
+        "conflict": "تعارض",
+        "accepted": "مقبول",
+        "refused": "مرفوض"
+      },
+      "entityTypes": {
+        "university": "جامعة",
+        "program": "برنامج",
+        "scholarship": "منحة",
+        "visa_rule": "تأشيرة"
+      },
+      "fields": {
+        "default_fee": "الرسوم الافتراضية",
+        "fee": "رسوم البرنامج",
+        "application_url": "رابط التقديم",
+        "language_requirement": "مستوى اللغة",
+        "required_documents": "الوثائق المطلوبة",
+        "deadline": "الموعد النهائي",
+        "new_program": "برنامج جديد",
+        "deadline_text": "الموعد النهائي",
+        "url": "الرابط الرسمي",
+        "amount_text": "المبلغ",
+        "visa_fee": "رسوم التأشيرة",
+        "financial_requirement": "الضمان المالي"
+      },
+      "actions": {
+        "accept": "قبول",
+        "refuse": "رفض"
+      },
+      "errors": {
+        "invalidInput": "طلب غير صالح.",
+        "alreadyHandled": "تمت معالجة هذا الاقتراح مسبقًا.",
+        "notFound": "الاقتراح غير موجود.",
+        "actionFailed": "تعذر تطبيق هذا القرار."
+      }
     }
   },
   "applications": {
@@ -1924,7 +2038,8 @@
       "amount": "قيمة المنحة",
       "deadline": "آخر أجل",
       "fields": "التخصصات",
-      "levels": "المستويات"
+      "levels": "المستويات",
+      "pendingUpdatesBadge": "{count} تحديث(ات) للمراجعة"
     },
     "actions": {
       "cancel": "إلغاء",
@@ -2316,7 +2431,8 @@
       "forbidden": "ليست لديك صلاحية تعديل ملف هذا الطالب.",
       "unmatchedStudent": "يرجى ربط هذا البريد بطالب أولاً.",
       "selectApplication": "يرجى اختيار الترشح المستهدف أولاً.",
-      "changedSinceAi": "تم تغيير الحالة يدوياً بعد تحديث الذكاء الاصطناعي."
+      "changedSinceAi": "تم تغيير الحالة يدوياً بعد تحديث الذكاء الاصطناعي.",
+      "alreadyHandled": "تمت معالجة هذا البريد مسبقًا."
     },
     "studentTab": {
       "title": "الرسائل الواردة",

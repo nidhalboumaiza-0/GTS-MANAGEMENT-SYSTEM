@@ -7,7 +7,6 @@ import {
   getStudentNotificationRecipients,
 } from "@/lib/notifications/server";
 import type { Database } from "@/lib/supabase/database.types";
-import type { EmailAiApplicationContext } from "./classifier";
 import type { EmailClassificationOutput } from "./schemas";
 
 export interface PendingEmailRow {
@@ -62,18 +61,19 @@ export async function emitBudgetNotificationsIfNeeded(admin: SupabaseClient<Data
 export async function loadStudentEmailContext(admin: SupabaseClient<Database>, studentId: string) {
   const [studentRes, appsRes, visaRes, docsRes] = await Promise.all([
     admin.from("students").select("id, first_name, last_name").eq("id", studentId).single(),
-    admin.from("applications").select("id, status, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", studentId),
+    admin.from("applications").select("id, status, university_id, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", studentId),
     admin.from("student_files").select("id").eq("student_id", studentId).eq("kind", "visa").limit(1),
     admin.from("document_types").select("code, name_fr").eq("is_active", true).order("sort_order", { ascending: true }),
   ]);
 
   const student = studentRes.data;
   const fullName = student ? `${student.first_name} ${student.last_name}`.trim() : "";
-  const applications: EmailAiApplicationContext[] = (appsRes.data ?? []).map((a) => {
+  const applications = (appsRes.data ?? []).map((a) => {
     const uni = a.universities as { name?: string } | null;
     const prog = a.university_programs as { name?: string } | null;
     return {
       id: a.id,
+      universityId: a.university_id,
       universityName: uni?.name ?? "University",
       programName: prog?.name ?? null,
       status: a.status,

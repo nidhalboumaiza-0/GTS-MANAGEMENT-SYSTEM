@@ -9,6 +9,7 @@ import {
   type UniversitySortKey,
 } from "@/features/universities";
 import { getCountryUniversities } from "@/features/universities/queries-explorer";
+import { getPendingSuggestionsCountByEntity } from "@/features/universities/suggestions-queries";
 import { getExplorerScholarships } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
@@ -69,7 +70,7 @@ export default async function CountryUniversitiesPage({
     ? locale
     : routing.defaultLocale;
   setRequestLocale(activeLocale);
-  await requireUser({ locale: activeLocale });
+  const session = await requireUser({ locale: activeLocale });
 
   const filters = parseFilters(code, sp);
   const data = await getCountryUniversities(activeLocale, filters);
@@ -78,6 +79,11 @@ export default async function CountryUniversitiesPage({
   const scholarships = await getExplorerScholarships(activeLocale, {
     countryId: data.country.id,
   });
+  const scholarshipPendingCounts = await getPendingSuggestionsCountByEntity(
+    session.supabase,
+    "scholarship",
+    scholarships.map((s) => s.id),
+  );
   const initialTab = sp.tab === "scholarships" ? "scholarships" : "universities";
 
   return (
@@ -85,6 +91,7 @@ export default async function CountryUniversitiesPage({
       data={data}
       filters={filters}
       scholarships={scholarships}
+      scholarshipPendingCounts={scholarshipPendingCounts}
       initialTab={initialTab}
     />
   );

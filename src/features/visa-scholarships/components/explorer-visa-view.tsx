@@ -50,7 +50,7 @@ function VisaDocumentsSection({ guide }: { guide: VisaGuideItem }) {
   );
 }
 
-function VisaGuideHeader({ guide, onReport }: { guide: VisaGuideItem; onReport: () => void }) {
+function VisaGuideHeader({ guide, pendingSuggestions, onReport }: { guide: VisaGuideItem; pendingSuggestions: number; onReport: () => void }) {
   const t = useTranslations("visaScholarships");
   const format = useFormatter();
   const typeLabel = t(`visaTypes.${guide.visaType}`, { defaultValue: guide.visaType });
@@ -61,6 +61,11 @@ function VisaGuideHeader({ guide, onReport }: { guide: VisaGuideItem; onReport: 
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle>{guide.visaName || typeLabel}</CardTitle>
           <Badge tone="info">{typeLabel}</Badge>
+          {pendingSuggestions > 0 ? (
+            <Link href="/catalog/updates">
+              <Badge tone="warning">{t("fields.pendingUpdatesBadge", { count: pendingSuggestions })}</Badge>
+            </Link>
+          ) : null}
         </div>
         {guide.lastCheckedAt ? (
           <p className="text-xs text-muted-foreground">
@@ -78,11 +83,11 @@ function VisaGuideHeader({ guide, onReport }: { guide: VisaGuideItem; onReport: 
   );
 }
 
-function VisaGuideCard({ guide, onReport }: { guide: VisaGuideItem; onReport: () => void }) {
+function VisaGuideCard({ guide, pendingSuggestions, onReport }: { guide: VisaGuideItem; pendingSuggestions: number; onReport: () => void }) {
   const t = useTranslations("visaScholarships");
   return (
     <Card>
-      <VisaGuideHeader guide={guide} onReport={onReport} />
+      <VisaGuideHeader guide={guide} pendingSuggestions={pendingSuggestions} onReport={onReport} />
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <GuideInfoBlock label={t("fields.financialRequirement")} value={guide.financialRequirement} />
@@ -114,9 +119,11 @@ function VisaGuideCard({ guide, onReport }: { guide: VisaGuideItem; onReport: ()
 export function ExplorerVisaView({
   country,
   guides,
+  pendingSuggestionCounts,
 }: {
   country: { id: string; code: string; name: string };
   guides: VisaGuideItem[];
+  pendingSuggestionCounts?: Record<string, number>;
 }) {
   const t = useTranslations("visaScholarships");
   const [reportTarget, setReportTarget] = React.useState<{ kind: "visa" | "scholarship"; id: string; label: string } | null>(null);
@@ -148,7 +155,7 @@ export function ExplorerVisaView({
       ) : (
         <div className="space-y-4">
           {guides.map((g) => (
-            <VisaGuideCard key={g.id} guide={g} onReport={() => setReportTarget({ kind: "visa", id: g.id, label: `${country.name} — ${g.visaName ?? g.visaType}` })} />
+            <VisaGuideCard key={g.id} guide={g} pendingSuggestions={pendingSuggestionCounts?.[g.id] ?? 0} onReport={() => setReportTarget({ kind: "visa", id: g.id, label: `${country.name} — ${g.visaName ?? g.visaType}` })} />
           ))}
         </div>
       )}

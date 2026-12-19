@@ -183,6 +183,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"catalog_suggestions": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"entity_id": string,"entity_type": string,"field": string,"id": string,"new_value": NonNullable<Json>,"new_value_hash": string | null,"old_value": Json | null,"source_email_ids": (string)[],"status": string,"times_seen": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"entity_id": string,"entity_type": string,"field": string,"id"?: string,"new_value": NonNullable<Json>,"new_value_hash"?: never,"old_value"?: Json | null,"source_email_ids"?: (string)[],"status"?: string,"times_seen"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"entity_id"?: string,"entity_type"?: string,"field"?: string,"id"?: string,"new_value"?: NonNullable<Json>,"new_value_hash"?: never,"old_value"?: Json | null,"source_email_ids"?: (string)[],"status"?: string,"times_seen"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "catalog_suggestions_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"countries": {
                   Row: {
                     "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
@@ -245,14 +265,14 @@ isOneToOne: false
                   ]
                 },"email_ai_changes": {
                   Row: {
-                    "after_value": Json | null,"applied_at": string,"applied_by": string,"applied_by_user_id": string | null,"before_value": Json | null,"confidence": number,"created_at": string,"email_id": string,"entity": string,"entity_id": string,"field": string,"id": string,"model": string,"student_id": string,"undone_at": string | null,"undone_by": string | null
+                    "after_value": Json | null,"applied_at": string,"applied_by": string,"applied_by_user_id": string | null,"before_value": Json | null,"confidence": number,"created_at": string,"email_id": string,"entity": string,"entity_id": string,"field": string,"id": string,"model": string,"student_id": string | null,"undone_at": string | null,"undone_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "after_value"?: Json | null,"applied_at"?: string,"applied_by"?: string,"applied_by_user_id"?: string | null,"before_value"?: Json | null,"confidence": number,"created_at"?: string,"email_id": string,"entity": string,"entity_id": string,"field": string,"id"?: string,"model": string,"student_id": string,"undone_at"?: string | null,"undone_by"?: string | null
+                    "after_value"?: Json | null,"applied_at"?: string,"applied_by"?: string,"applied_by_user_id"?: string | null,"before_value"?: Json | null,"confidence": number,"created_at"?: string,"email_id": string,"entity": string,"entity_id": string,"field": string,"id"?: string,"model": string,"student_id"?: string | null,"undone_at"?: string | null,"undone_by"?: string | null
                   }
                   Update: {
-                    "after_value"?: Json | null,"applied_at"?: string,"applied_by"?: string,"applied_by_user_id"?: string | null,"before_value"?: Json | null,"confidence"?: number,"created_at"?: string,"email_id"?: string,"entity"?: string,"entity_id"?: string,"field"?: string,"id"?: string,"model"?: string,"student_id"?: string,"undone_at"?: string | null,"undone_by"?: string | null
+                    "after_value"?: Json | null,"applied_at"?: string,"applied_by"?: string,"applied_by_user_id"?: string | null,"before_value"?: Json | null,"confidence"?: number,"created_at"?: string,"email_id"?: string,"entity"?: string,"entity_id"?: string,"field"?: string,"id"?: string,"model"?: string,"student_id"?: string | null,"undone_at"?: string | null,"undone_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -782,6 +802,44 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_contacts": {
+                  Row: {
+                    "country_id": string | null,"created_at": string,"created_by_ai": boolean,"email": string | null,"email_domain": string | null,"first_seen_at": string,"id": string,"is_active": boolean,"last_seen_at": string,"office": string | null,"person_name": string | null,"phone": string | null,"role": string | null,"scholarship_id": string | null,"source_email_id": string | null,"times_seen": number,"university_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "country_id"?: string | null,"created_at"?: string,"created_by_ai"?: boolean,"email"?: string | null,"email_domain"?: string | null,"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"last_seen_at"?: string,"office"?: string | null,"person_name"?: string | null,"phone"?: string | null,"role"?: string | null,"scholarship_id"?: string | null,"source_email_id"?: string | null,"times_seen"?: number,"university_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "country_id"?: string | null,"created_at"?: string,"created_by_ai"?: boolean,"email"?: string | null,"email_domain"?: string | null,"first_seen_at"?: string,"id"?: string,"is_active"?: boolean,"last_seen_at"?: string,"office"?: string | null,"person_name"?: string | null,"phone"?: string | null,"role"?: string | null,"scholarship_id"?: string | null,"source_email_id"?: string | null,"times_seen"?: number,"university_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_contacts_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_contacts_scholarship_id_fkey"
+      columns: ["scholarship_id"]
+isOneToOne: false
+      referencedRelation: "scholarships"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_contacts_source_email_id_fkey"
+      columns: ["source_email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_contacts_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
       referencedColumns: ["id"]
     }
                   ]

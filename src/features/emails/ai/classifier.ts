@@ -53,6 +53,8 @@ const EMAIL_CLASSIFIER_SYSTEM_PROMPT = [
   "- hasDoubt: true when ambiguous, multi-meaning, or type='other' with uncertainty.",
   "- summary: 1 to 3 concise sentences in French for agency staff (never invent deadlines or amounts).",
   "- extracted: universityName, programName, amountMinor (integer minor units: x100 for EUR/CHF/RON, x1000 for TND), currency (3-letter ISO), deadline (YYYY-MM-DD or null), documentsList, referenceNumber.",
+  "- catalog (optional object, unknown stays null/[]): senderOffice, contactPersonName, contactRole, contactEmails, contactPhones, emailDomain, applicationUrl, deadlines, feeAmountMinor, feeCurrency, feeProgramName, feeIsStudentSpecific, requiredDocuments, languageLevel, programs, visaRules.",
+  "- CATALOG FEE RULE: Never invent values. Amounts specific to one student (personal discount, student-specific scholarship award, personal balance due, individual installment) are NOT catalog fees: set feeIsStudentSpecific=true and feeAmountMinor=null.",
   "- proposedChanges: ONLY safe non-destructive proposals among application_status (preparing/submitted/accepted/refused/withdrawn), task_documents, task_payment, task_deadline, task_interview, task_refund, visa_note.",
   "NEVER propose recording payments/fees as paid, sending emails, deleting records, or changing student personal data.",
 ].join("\n");

@@ -124,7 +124,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       const removeDialog = page.getByRole("alertdialog");
       await expect(removeDialog).toBeVisible();
       await removeDialog.getByRole("button", { name: "Supprimer" }).click();
-      await expect(passportCard.getByText("Fichiers originaux (1)")).toBeVisible({ timeout: 10_000 });
+      await expect(passportCard.getByText("Fichiers originaux (1)")).toBeVisible({ timeout: 20_000 });
 
       // Upload & validate remaining non-translation docs
       for (const code of ["baccalaureate", "id_card"]) {
@@ -134,13 +134,13 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
           mimeType: "application/pdf",
           buffer: TINY_PDF_BYTES,
         });
-        await expect(card.getByRole("button", { name: "Valider" })).toBeVisible({ timeout: 15_000 });
+        await expect(card.getByRole("button", { name: "Valider" })).toBeVisible({ timeout: 20_000 });
         await card.getByRole("button", { name: "Valider" }).click();
-        await expect(card.getByText("Validé", { exact: true })).toBeVisible({ timeout: 10_000 });
+        await expect(card.getByText("Validé", { exact: true })).toBeVisible({ timeout: 20_000 });
       }
 
       await passportCard.getByRole("button", { name: "Valider" }).click();
-      await expect(passportCard.getByText("Validé", { exact: true })).toBeVisible({ timeout: 10_000 });
+      await expect(passportCard.getByText("Validé", { exact: true })).toBeVisible({ timeout: 20_000 });
 
       // Master doc requiring translation: upload original -> mark À traduire -> upload translation -> validate
       const licenceCard = page.getByTestId("checklist-doc-licence_diploma");
@@ -149,7 +149,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         mimeType: "application/pdf",
         buffer: TINY_PDF_BYTES,
       });
-      await expect(licenceCard.getByRole("button", { name: "À traduire" })).toBeVisible({ timeout: 15_000 });
+      await expect(licenceCard.getByRole("button", { name: "À traduire" })).toBeVisible({ timeout: 20_000 });
       await licenceCard.getByRole("button", { name: "À traduire" }).click();
       await expect(licenceCard.getByRole("button", { name: "Valider" })).toHaveCount(0);
 
@@ -158,10 +158,10 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         mimeType: "application/pdf",
         buffer: TINY_PDF_BYTES,
       });
-      await expect(licenceCard.getByText("Traduit", { exact: true })).toBeVisible({ timeout: 15_000 });
+      await expect(licenceCard.getByText("Traduit", { exact: true })).toBeVisible({ timeout: 20_000 });
       await licenceCard.getByRole("button", { name: "Valider" }).click();
 
-      await expect(page.getByText("4/4").first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText("4/4").first()).toBeVisible({ timeout: 20_000 });
       await expect(page.getByText("Complet", { exact: true }).first()).toBeVisible();
 
       // Reject a validated document -> requires reason, reopens completed file

@@ -2,6 +2,7 @@ export { AdminImportView } from "./components/admin-import-view";
 export { AdminReportsView } from "./components/admin-reports-view";
 export { AdminStudyFieldsView } from "./components/admin-study-fields-view";
 export { CompareUniversitiesView } from "./components/compare-universities-view";
+export { CatalogUpdatesView } from "./components/catalog-updates-view";
 export { CountryExplorerWithScholarships } from "./components/country-explorer-tabs";
 export { CountryExplorerView } from "./components/country-explorer-view";
 export { ExplorerHomeView } from "./components/explorer-home-view";
@@ -10,6 +11,7 @@ export {
   SpecialtyDetailView,
   SpecialtyIndexView,
 } from "./components/specialty-explorer-view";
+export { UniversityContactsCard } from "./components/university-contacts-card";
 export { UniversityDetailView } from "./components/university-detail-view";
 export { UniversityFormView } from "./components/university-form-view";
 export {
@@ -28,11 +30,16 @@ export {
   type StudyFieldSeedDef,
 } from "./study-field-catalog";
 export type {
+  CatalogSuggestionEntityType,
+  CatalogSuggestionItem,
+  CatalogSuggestionSourceEmail,
+  CatalogSuggestionStatus,
   CountryExplorerResult,
   DoctorateFilter,
   SpecialtyCountryGroup,
   SpecialtySummaryItem,
   StudyFieldAdminItem,
+  UniversityContactItem,
   UniversityCountryOption,
   UniversityCountrySummary,
   UniversityDetail,

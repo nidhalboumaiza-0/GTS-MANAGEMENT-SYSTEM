@@ -187,3 +187,11 @@ export interface StudyFieldAdminItem {
   isActive: boolean;
   aliasCount: number;
 }
+
+export type {
+  CatalogSuggestionEntityType,
+  CatalogSuggestionItem,
+  CatalogSuggestionSourceEmail,
+  CatalogSuggestionStatus,
+  UniversityContactItem,
+} from "./catalog-types";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Award, FileText, FolderKanban, History, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -100,6 +100,23 @@ function LevelDetailsPanel({ spec }: { spec: LevelSectionSpec }) {
   );
 }
 
+function ProgramFeeBadge({ feeAmount, feeCurrency }: { feeAmount: number | null; feeCurrency: string | null }) {
+  const format = useFormatter();
+  if (feeAmount === null || !feeCurrency) return null;
+  const upper = feeCurrency.trim().toUpperCase();
+  const decimals = upper === "TND" ? 3 : 2;
+  return (
+    <Badge tone="neutral">
+      {format.number(feeAmount / 10 ** decimals, {
+        style: "currency",
+        currency: upper,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })}
+    </Badge>
+  );
+}
+
 function ProgramsPanel({
   detail,
   onOpenAddProgram,
@@ -130,6 +147,7 @@ function ProgramsPanel({
                     {p.levelName ? <Badge tone="neutral">{p.levelName}</Badge> : null}
                     {p.studyFieldName ? <Badge tone="info">{p.studyFieldName}</Badge> : null}
                     {p.teachingLanguage ? <Badge tone="neutral">{p.teachingLanguage}</Badge> : null}
+                    <ProgramFeeBadge feeAmount={p.feeAmount} feeCurrency={p.feeCurrency} />
                   </div>
                 </div>
               </li>
@@ -174,12 +192,14 @@ export function UniversityDetailTabs({
   allLevels,
   agencyHistory,
   scholarships,
+  scholarshipPendingCounts,
   onOpenAddProgram,
 }: {
   detail: UniversityDetail;
   allLevels: UniversityLevelOption[];
   agencyHistory: UniversityAgencyHistory;
   scholarships: ScholarshipCatalogItem[];
+  scholarshipPendingCounts?: Record<string, number>;
   onOpenAddProgram: () => void;
 }) {
   const t = useTranslations("universities.detail");
@@ -205,7 +225,7 @@ export function UniversityDetailTabs({
       </TabsList>
       {levelTabs.map((spec) => <TabsContent key={spec.code} value={spec.code}><LevelDetailsPanel spec={spec} /></TabsContent>)}
       <TabsContent value="programs"><ProgramsPanel detail={detail} onOpenAddProgram={onOpenAddProgram} /></TabsContent>
-      <TabsContent value="scholarships"><ExplorerScholarshipsPanel scholarships={scholarships} /></TabsContent>
+      <TabsContent value="scholarships"><ExplorerScholarshipsPanel scholarships={scholarships} pendingSuggestionCounts={scholarshipPendingCounts} /></TabsContent>
       <AgencyAndNotesTab detail={detail} agencyHistory={agencyHistory} />
     </Tabs>
   );

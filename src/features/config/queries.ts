@@ -186,5 +186,6 @@ export async function getAgencySettings(
       map.get("ai_monthly_budget_usd"),
       25,
     ),
+    catalogWebsiteCheckEnabled: map.get("catalog_website_check_enabled") === true,
   };
 }

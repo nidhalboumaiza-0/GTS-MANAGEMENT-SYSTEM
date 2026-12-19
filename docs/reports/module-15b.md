@@ -1,0 +1,104 @@
+# Module 15B Report — Catalog Kept Up to Date from Emails (& Module 15 Hardening)
+
+## 1. Summary
+
+Completed Section 0 hardening for Module 15 (`acceptEmailToCheckAction` / `dismissEmailToCheckAction` student application ownership verification and atomic conditional `review_status = 'to_check'` claim preventing double Accept/Dismiss), and implemented Module 15B so the same AI email classification pass extracts university contacts, email domains, fees, deadlines, required documents, application URLs, programs, scholarship updates, and visa rules.
+
+New organizational contacts and sender email domains are added automatically (audited in `email_ai_changes` and `activity_log` with `by_ai: true` and full Undo support via `undo_email_ai_change`), while catalog value changes (fees, URLs, documents, deadlines, programs, scholarships, visa rules) are queued and deduplicated in `catalog_suggestions` (`pending` or `conflict`) for admin review at `/catalog/updates`.
+
+## 2. Files Created, Changed, Deleted & Migrations Added
+
+### Migrations
+- `supabase/migrations/20261218220000_module15b_catalog_updates.sql` — creates `university_contacts` (migrating existing `universities.contact_email` and `phone` and commenting them as `@deprecated`) and `catalog_suggestions` (unique dedupe index `(entity_type, entity_id, field, new_value_hash)`), adds RLS + `protect_university_contacts_ai_flag()`, seeds `app_settings.catalog_website_check_enabled = false`, extends `email_ai_changes` + `undo_email_ai_change` for `university_contacts` / `universities`, and extends `log_activity`.
+
+### Created Files
+- `src/features/emails/ai/catalog-university-match.ts` — strict university matcher (`extractDomain`, `isOrganizationalDomain`, `resolveMatchedUniversity`).
+- `src/features/emails/ai/catalog-contacts-sync.ts` — auto-creates/bumps `university_contacts`, adds new `universities.email_domains`, bumps `last_checked_at`, and records `email_ai_changes` + `activity_log`.
+- `src/features/emails/ai/catalog-suggestions-upsert.ts` — deduplicates `catalog_suggestions`, skips `accepted`/`refused`, increments `times_seen` + appends `source_email_ids`.
+- `src/features/emails/ai/catalog-suggestions-emit.ts` — emits university, program, visa rule, and scholarship suggestions (skipping student-specific amounts).
+- `src/features/emails/ai/catalog-updates.ts` — orchestrates catalog updates inside the existing classification pipeline.
+- `src/features/universities/catalog-types.ts` — TypeScript interfaces for contacts and catalog suggestions.
+- `src/features/universities/contacts-queries.ts` — `"server-only"` queries including exported `getUniversityContacts(universityId)` and `getUniversityContactsForDetail(locale, universityId)`.
+- `src/features/universities/contacts-actions.ts` — admin Server Actions for adding/editing/deactivating university contacts (`saveUniversityContactAction`, `setUniversityContactActiveAction`).
+- `src/features/universities/suggestions-queries.ts` — sidebar count badge, per-entity badge counts, and paginated `/catalog/updates` query.
+- `src/features/universities/suggestions-apply.ts` — admin catalog update applicator across university, program, scholarship, and visa rule fields.
+- `src/features/universities/suggestions-actions.ts` — admin `acceptCatalogSuggestionAction` and `refuseCatalogSuggestionAction` with atomic claim and `log_activity`.
+- `src/features/universities/components/university-contacts-card.tsx` & `university-contact-dialog.tsx` — university page Contacts section (AI badge, Copy email/phone, Undo, admin Add/Edit/Deactivate).
+- `src/features/universities/components/catalog-updates-view.tsx` & `src/app/[locale]/(app)/catalog/updates/page.tsx` — `/catalog/updates` review queue (admin Accept/Refuse, employee read-only).
+- `tests/unit/module15-hardening.test.ts` — unit test for Section 0 application ownership & double Accept/Dismiss idempotency.
+- `tests/unit/catalog-ai-module15b.test.ts` — mock-model unit tests for AI contact/domain extraction, fee suggestions, conflicts, repeats (`times_seen = 2`), refused skipping, and personal discount filtering.
+- `tests/rls/catalog-updates-module15b.test.ts` — live Supabase RLS + Undo + repeat suggestion + atomic accept tests.
+- `tests/e2e/catalog-updates-module15b.spec.ts` — sequential Playwright E2E test (AI contact + Undo on university page, admin Accept fee on `/catalog/updates`, program fee visible in UI, employee read-only & Arabic RTL check).
+
+### Changed Files
+- `src/features/emails/ai/actions.ts`, `classifier.ts`, `classify-helpers.ts`, `classify-job.ts`, `schemas.ts`, `src/features/emails/types.ts`
+- `src/features/universities/types.ts`, `queries.ts`, `index.ts`, `components/university-detail-view.tsx`, `components/university-detail-tabs.tsx`, `components/country-explorer-tabs.tsx`
+- `src/features/visa-scholarships/components/explorer-scholarships-panel.tsx`, `components/explorer-visa-view.tsx`
+- `src/app/[locale]/(app)/universities/[id]/page.tsx`, `universities/country/[code]/page.tsx`, `universities/country/[code]/visa/page.tsx`, `layout.tsx`
+- `src/components/layout/sidebar-nav-list.tsx`
+- `src/features/config/types.ts`, `queries.ts`, `schemas.ts`, `matrix-actions.ts`, `components/settings-config-view.tsx`
+- `src/features/activity/constants.ts`, `format-activity.ts`
+- `src/features/students/components/command-palette.tsx` (added `try/catch` around async search action so transient errors cannot leave loading stuck)
+- `src/lib/supabase/database.types.ts`
+- `messages/fr.json`, `messages/en.json`, `messages/ar.json`
+- `playwright.config.ts`, `tests/e2e/documents-checklist.spec.ts`, `tests/rls/email-ai-notifications-module15.test.ts`
+
+### Deleted Files
+- None.
+
+## 3. Verification Commands Run
+
+All checks were executed after the final edit:
+
+- `npx supabase db push --remote --yes; npm run db:types` — exited `0` (migration `20261218220000_module15b_catalog_updates.sql` pushed and types regenerated).
+- `npm run lint` (`eslint --max-warnings 0`) — passed (`0` errors, `0` warnings).
+- `npm run typecheck` (`next typegen && tsc --noEmit`) — passed (`0` errors).
+- `npm run test` (`vitest run`) — passed: `48/48` test files, `130/130` tests (unit + live Supabase RLS tests).
+- `npm run build` (`next build`) — passed cleanly (`/[locale]/catalog/updates` built).
+- `npm run test:e2e` (`playwright test`, sequential `workers: 1`) — passed: `17/17` specs passed (`8.3m`).
+- `npx tsx scripts/cleanup-test-accounts.ts` — confirmed `5` permanent renamed demo employee accounts and `0` temporary E2E accounts left behind.
+
+## 4. Requirements & "Done When" Checklist
+
+- **Section 0 Hardening**:
+  - `acceptEmailToCheckAction` verifies all target `applicationId`s belong to `emailRow.student_id` (`invalidInput` on mismatch) — verified in `tests/unit/module15-hardening.test.ts`.
+  - Conditional update `review_status = 'to_check'` prevents double Accept and Dismiss after Accept (`alreadyHandled`) — verified in `tests/unit/module15-hardening.test.ts`.
+- **Database & RLS**:
+  - `university_contacts` & `catalog_suggestions` tables created, `universities.contact_email`/`phone` migrated & deprecated in SQL comments, `catalog_website_check_enabled = false` seeded — verified in `20261218220000_module15b_catalog_updates.sql`.
+  - Non-admin cannot insert `created_by_ai = true` contacts or accept/refuse suggestions via RLS — verified in `tests/rls/catalog-updates-module15b.test.ts`.
+- **Single-Call Extraction & Strict Matching**:
+  - Extended `emailClassificationSchema` & `EMAIL_CLASSIFIER_SYSTEM_PROMPT` (`catalog` object + student-specific fee exclusion) — verified in `tests/unit/catalog-ai-module15b.test.ts`.
+- **Automatic Contacts & Undo**:
+  - Admissions email creates AI contact + adds domain + records `email_ai_changes` / `activity_log`; `undo_email_ai_change` deletes contact & removes domain — verified in `tests/rls/catalog-updates-module15b.test.ts` and `tests/e2e/catalog-updates-module15b.spec.ts`.
+- **Suggestions Queue (`/catalog/updates`), Badges & Accept/Refuse**:
+  - Fees create `pending`/`conflict` suggestions, repeats increment `times_seen`, refused stays blocked, student discounts are ignored — verified in `tests/unit/catalog-ai-module15b.test.ts` & `tests/rls/catalog-updates-module15b.test.ts`.
+  - Badges appear on sidebar, University header, Scholarships, and Visa guide pages; admin Accept updates `university_programs` fee and logs `catalog_suggestion_accepted`; employees see read-only view — verified in `tests/e2e/catalog-updates-module15b.spec.ts`.
+- **University Page & Config Setting**:
+  - Contacts section displays office, person, role, email/phone with Copy buttons, AI badge, Undo, source email link, and admin CRUD; `getUniversityContacts(universityId)` exported from `src/features/universities/queries.ts` & `contacts-queries.ts`.
+  - `catalog_website_check_enabled` toggle added in `/config/settings` (`SettingsConfigView`).
+
+## 5. Skills Used
+
+- `ui-ux-pro-max`: queried `python .agents/skills/ui-ux-pro-max/scripts/search.py "contacts list diff suggestion review badge" --domain ux` before designing the Contacts card and `/catalog/updates` diff cards/badges (applied contextual badges without competing live regions, single-line pill truncation safety, semantic tokens, light/dark parity, and RTL logical spacing).
+
+## 6. Differences from SPEC & Design Decisions
+
+- Added scholarship suggestion support (`deadline_text`, `url`, `required_documents`) matched via the university or the student's `scholarship` `student_files` row when the summary/office indicates a scholarship email.
+- Displayed program fees via a small `ProgramFeeBadge` inside `UniversityDetailTabs` (`ProgramsPanel`) so accepted `program.fee` updates are immediately visible on the university detail page.
+- Raised sequential Playwright timeouts slightly in `playwright.config.ts` (`timeout: 120_000`, `expect: 25_000`, `actionTimeout: 20_000`) and `tests/e2e/documents-checklist.spec.ts` (`20_000`) so remote Supabase cloud Storage/Auth latency spikes do not time out mid-batch, plus added `try/catch` error recovery to `useCommandSearchQuery` in `command-palette.tsx`.
+
+## 7. Problems, Known Limits & Open Questions
+
+- `catalog_website_check_enabled` is stored and editable in `/config/settings` (default `false`) as requested; automated website crawling is deferred to a later module.
+- Live Anthropic classification was not executed in tests; all AI extraction tests use `MockLanguageModelV4` (`createFakeLanguageModel`).
+
+## 8. Manual Steps Required
+
+- None beyond existing Module 14/15 environment variables (`ANTHROPIC_API_KEY`, `INBOX_EMAIL`, `INBOX_APP_PASSWORD`, `CRON_SECRET`) when testing with a live inbox or live Claude API.
+
+## 9. How to Test It Yourself
+
+1. Sign in as admin, open `/fr/universities/<id>` to view, add, edit, copy, or undo entries in the **Contacts** section.
+2. Open `/fr/catalog/updates` (linked from the sidebar under Universities or via any pending update badge) to filter `À vérifier` / `Conflits` / `Acceptées` / `Refusées`, inspect source emails, and click **Accepter** or **Refuser**.
+3. Sign in as an employee and open `/fr/catalog/updates` (or `/ar/catalog/updates`) to confirm read-only visibility without Accept/Refuse actions.
+4. Open `/fr/config/settings` as admin to inspect and toggle `Vérification automatique des sites catalogue`.

@@ -5,6 +5,7 @@ import { AiBudgetPausedError, AiNotConfiguredError } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { applyEmailProposedChanges } from "./apply-changes";
+import { processCatalogFromEmailClassification } from "./catalog-updates";
 import { classifyMatchedEmail } from "./classifier";
 import {
   emitBudgetNotificationsIfNeeded,
@@ -133,6 +134,16 @@ async function processSinglePendingEmail(
     const proposals = normalizeSafeProposedChanges({ classification: res.classification, applications: ctx.applications, defaultApplicationId: row.application_id, hasVisaFile: ctx.hasVisaFile });
     const autoApply = shouldAutoApplyClassification(res.classification, proposals);
     const saved = await persistClassificationResult({ admin: opts.admin, row, studentFullName: studentName, classification: res.classification, modelUsed: res.modelUsed, proposals, autoApply });
+    await processCatalogFromEmailClassification({
+      admin: opts.admin,
+      emailId: row.id,
+      studentId: row.student_id,
+      sender: row.sender,
+      defaultApplicationId: row.application_id,
+      applications: ctx.applications,
+      classification: res.classification,
+      modelUsed: res.modelUsed,
+    });
     await emitOutcomeNotifications({ admin: opts.admin, emailId: row.id, studentId: row.student_id, studentName, subject: row.subject, classification: res.classification, autoApplied: autoApply, createdDocumentTask: saved.createdDocumentTask });
     summary.processed += 1;
     if (autoApply) summary.autoApplied += 1;

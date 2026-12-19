@@ -103,6 +103,7 @@ const CONFIG_ENTITY_PATHS: Record<string, string> = {
   requirements: "/config/requirements",
   app_settings: "/config/settings",
   sync_runs: "/config/inbox",
+  catalog_suggestions: "/catalog/updates",
 };
 
 function resolveStudentLink(item: ActivityLogItem, studentName: string, helpers: FormatActivityHelpers) {
@@ -128,6 +129,9 @@ function resolveItemLink(
   }
   if (item.entity === "universities" && item.entity_id) {
     return { itemHref: `/universities/${item.entity_id}`, itemLabel: asString(item.details.name) ?? asString(item.details.target_name) ?? helpers.itemLabelConfig };
+  }
+  if (item.entity === "university_contacts" && asString(item.details.university_id)) {
+    return { itemHref: `/universities/${asString(item.details.university_id)}`, itemLabel: helpers.itemLabelConfig };
   }
   if (item.entity === "university_reports") return { itemHref: "/universities/reports", itemLabel: helpers.itemLabelConfig };
   const configHref = CONFIG_ENTITY_PATHS[item.entity];
@@ -182,6 +186,11 @@ const DIRECT_NAME_ACTIONS = new Set([
   "student_task_completed",
   "student_task_reopened",
   "student_task_deleted",
+  "catalog_contact_added",
+  "catalog_contact_updated",
+  "catalog_contact_deactivated",
+  "catalog_suggestion_accepted",
+  "catalog_suggestion_refused",
   ...STUDENT_ACTIONS,
   ...APP_SUMMARY_ACTIONS,
 ]);
@@ -213,37 +222,16 @@ export function formatActivityEntry(
   helpers: FormatActivityHelpers,
 ): FormattedActivityEntry {
   const isAiActor = item.details.by_ai === true;
-  const actor = isAiActor
-    ? (helpers.aiActor ?? "AI")
-    : (item.actor_name ??
-      (item.actor_id ? lookups.staffNames[item.actor_id] : null) ??
-      helpers.unknownActor);
+  const fallbackActor = item.actor_name ?? (item.actor_id ? lookups.staffNames[item.actor_id] : null) ?? helpers.unknownActor;
+  const actor = isAiActor ? (helpers.aiActor ?? "AI") : fallbackActor;
   const student = asString(item.details.student_name) ?? helpers.unknownStudent;
-  const document = getLocalizedDocumentName(
-    item.details,
-    locale,
-    helpers.unknownDocument,
-  );
-  const targetStaff =
-    asString(item.details.target_name) ??
-    (item.entity === "profiles" && item.entity_id
-      ? lookups.staffNames[item.entity_id]
-      : null) ??
-    helpers.unknownStaff;
-  const config = getLocalizedConfigName(
-    item.details,
-    locale,
-    helpers.unknownConfig,
-  );
-
+  const document = getLocalizedDocumentName(item.details, locale, helpers.unknownDocument);
+  const staffFallback = item.entity === "profiles" && item.entity_id ? lookups.staffNames[item.entity_id] : null;
+  const targetStaff = asString(item.details.target_name) ?? staffFallback ?? helpers.unknownStaff;
+  const config = getLocalizedConfigName(item.details, locale, helpers.unknownConfig);
   const university = asString(item.details.university_name) ?? helpers.unknownConfig;
   const link = resolveItemLink(item, student, targetStaff, helpers);
   const changes = buildChangesList(item, lookups, helpers);
-  const text = buildSummaryAndTransition(
-    item,
-    { actor, student, document, university, targetStaff, config },
-    helpers,
-  );
-
+  const text = buildSummaryAndTransition(item, { actor, student, document, university, targetStaff, config }, helpers);
   return { ...text, changes, ...link };
 }

@@ -95,6 +95,7 @@ export async function updateAgencySettingsAction(
     emailRetentionMonths,
     aiDailyLimitPerUser,
     aiMonthlyBudgetUsd,
+    catalogWebsiteCheckEnabled,
     locale,
   } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
@@ -106,6 +107,7 @@ export async function updateAgencySettingsAction(
     { key: "email_retention_months", value: emailRetentionMonths, updated_at: now },
     { key: "ai_daily_limit_per_user", value: aiDailyLimitPerUser, updated_at: now },
     { key: "ai_monthly_budget_usd", value: aiMonthlyBudgetUsd, updated_at: now },
+    { key: "catalog_website_check_enabled", value: catalogWebsiteCheckEnabled, updated_at: now },
   ];
 
   const { error } = await session.supabase

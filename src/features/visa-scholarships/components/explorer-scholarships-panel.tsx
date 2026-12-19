@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Link } from "@/i18n/navigation";
 import type { ScholarshipCatalogItem } from "../types";
 import { OutdatedInfoReportDialog } from "./outdated-info-report-dialog";
 
@@ -33,7 +34,7 @@ function ScholarshipMetaGrid({ item }: { item: ScholarshipCatalogItem }) {
   );
 }
 
-function ScholarshipCardHeader({ item, onReport }: { item: ScholarshipCatalogItem; onReport: () => void }) {
+function ScholarshipCardHeader({ item, pendingSuggestions, onReport }: { item: ScholarshipCatalogItem; pendingSuggestions: number; onReport: () => void }) {
   const t = useTranslations("visaScholarships");
   const format = useFormatter();
 
@@ -45,6 +46,11 @@ function ScholarshipCardHeader({ item, onReport }: { item: ScholarshipCatalogIte
           {item.isMesrs ? <Badge tone="info">MESRS</Badge> : null}
           {item.provider ? <Badge tone="neutral">{item.provider}</Badge> : null}
           {item.countryCode && item.countryName ? <CountryLabel code={item.countryCode} name={item.countryName} size="sm" /> : null}
+          {pendingSuggestions > 0 ? (
+            <Link href="/catalog/updates">
+              <Badge tone="warning">{t("fields.pendingUpdatesBadge", { count: pendingSuggestions })}</Badge>
+            </Link>
+          ) : null}
         </div>
         {item.lastCheckedAt ? (
           <p className="text-xs text-muted-foreground">
@@ -88,12 +94,12 @@ function ScholarshipSourcesFooter({ urls }: { urls: string[] }) {
   );
 }
 
-function ScholarshipCard({ item, onReport }: { item: ScholarshipCatalogItem; onReport: () => void }) {
+function ScholarshipCard({ item, pendingSuggestions, onReport }: { item: ScholarshipCatalogItem; pendingSuggestions: number; onReport: () => void }) {
   const t = useTranslations("visaScholarships");
   const docs = item.rawRequiredDocuments;
   return (
     <Card>
-      <ScholarshipCardHeader item={item} onReport={onReport} />
+      <ScholarshipCardHeader item={item} pendingSuggestions={pendingSuggestions} onReport={onReport} />
       <CardContent className="space-y-3 text-sm">
         <ScholarshipMetaGrid item={item} />
         {item.eligibilityForTunisians ? <p dir="ltr" className="text-xs text-muted-foreground">{item.eligibilityForTunisians}</p> : null}
@@ -114,7 +120,13 @@ function ScholarshipCard({ item, onReport }: { item: ScholarshipCatalogItem; onR
   );
 }
 
-export function ExplorerScholarshipsPanel({ scholarships }: { scholarships: ScholarshipCatalogItem[] }) {
+export function ExplorerScholarshipsPanel({
+  scholarships,
+  pendingSuggestionCounts,
+}: {
+  scholarships: ScholarshipCatalogItem[];
+  pendingSuggestionCounts?: Record<string, number>;
+}) {
   const t = useTranslations("visaScholarships");
   const [reportTarget, setReportTarget] = React.useState<{ kind: "visa" | "scholarship"; id: string; label: string } | null>(null);
 
@@ -129,7 +141,7 @@ export function ExplorerScholarshipsPanel({ scholarships }: { scholarships: Scho
       ) : (
         <div className="space-y-4">
           {scholarships.map((item) => (
-            <ScholarshipCard key={item.id} item={item} onReport={() => setReportTarget({ kind: "scholarship", id: item.id, label: item.name })} />
+            <ScholarshipCard key={item.id} item={item} pendingSuggestions={pendingSuggestionCounts?.[item.id] ?? 0} onReport={() => setReportTarget({ kind: "scholarship", id: item.id, label: item.name })} />
           ))}
         </div>
       )}

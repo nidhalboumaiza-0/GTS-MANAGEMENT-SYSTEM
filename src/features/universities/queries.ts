@@ -196,3 +196,5 @@ export async function getStudyFieldsAdmin(locale: AppLocale): Promise<StudyField
     sortOrder: f.sort_order, isActive: f.is_active, aliasCount: aliasCounts.get(f.id) ?? 0,
   }));
 }
+
+export { getUniversityContacts } from "./contacts-queries";

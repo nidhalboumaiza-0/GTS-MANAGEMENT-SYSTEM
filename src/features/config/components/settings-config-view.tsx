@@ -25,17 +25,44 @@ import type { AppLocale } from "@/i18n/routing";
 import { updateAgencySettingsAction } from "../matrix-actions";
 import type { AgencySettings } from "../types";
 
+function CatalogWebsiteCheckToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  const t = useTranslations("config");
+  return (
+    <div className="space-y-1.5 rounded-control border border-border bg-surface-subtle p-3">
+      <label htmlFor="setting-catalog-website-check" className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+        <input
+          id="setting-catalog-website-check"
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="size-4 rounded border-border accent-primary"
+        />
+        <span>{t("settings.catalogWebsiteCheckLabel")}</span>
+      </label>
+      <p className="text-xs text-muted-foreground">{t("settings.catalogWebsiteCheckHint")}</p>
+    </div>
+  );
+}
+
 function SettingsFormFields(p: {
   summaryLanguage: AppLocale;
   passportMonths: string;
   retentionMonths: string;
   aiLimit: string;
   aiBudget: string;
+  catalogWebsiteCheck: boolean;
   onSummaryLangChange: (v: AppLocale) => void;
   onPassportChange: (v: string) => void;
   onRetentionChange: (v: string) => void;
   onAiLimitChange: (v: string) => void;
   onAiBudgetChange: (v: string) => void;
+  onCatalogWebsiteCheckChange: (v: boolean) => void;
 }) {
   const t = useTranslations("config");
   const tLang = useTranslations("languageSwitcher.locales");
@@ -63,6 +90,7 @@ function SettingsFormFields(p: {
       <FormField id="setting-ai-budget" label={t("settings.aiMonthlyBudgetLabel")} hint={t("settings.aiMonthlyBudgetHint")} required>
         <Input id="setting-ai-budget" type="number" dir="ltr" step="0.5" min={0} max={10000} placeholder="25" value={p.aiBudget} onChange={(e) => p.onAiBudgetChange(e.target.value)} required />
       </FormField>
+      <CatalogWebsiteCheckToggle checked={p.catalogWebsiteCheck} onChange={p.onCatalogWebsiteCheckChange} />
     </>
   );
 }
@@ -77,6 +105,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
   const [retentionMonths, setRetentionMonths] = React.useState(String(initial.emailRetentionMonths));
   const [aiLimit, setAiLimit] = React.useState(String(initial.aiDailyLimitPerUser));
   const [aiBudget, setAiBudget] = React.useState(String(initial.aiMonthlyBudgetUsd));
+  const [catalogWebsiteCheck, setCatalogWebsiteCheck] = React.useState(initial.catalogWebsiteCheckEnabled);
   const [saving, setSaving] = React.useState(false);
   const [errorKey, setErrorKey] = React.useState<string | null>(null);
 
@@ -84,7 +113,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
     e.preventDefault();
     setSaving(true);
     setErrorKey(null);
-    const res = await updateAgencySettingsAction({ summaryLanguage, passportExpiryWarningMonths: Number(passportMonths), emailRetentionMonths: Number(retentionMonths), aiDailyLimitPerUser: Number(aiLimit), aiMonthlyBudgetUsd: Number(aiBudget), locale });
+    const res = await updateAgencySettingsAction({ summaryLanguage, passportExpiryWarningMonths: Number(passportMonths), emailRetentionMonths: Number(retentionMonths), aiDailyLimitPerUser: Number(aiLimit), aiMonthlyBudgetUsd: Number(aiBudget), catalogWebsiteCheckEnabled: catalogWebsiteCheck, locale });
     setSaving(false);
     if (res.errorKey) { setErrorKey(res.errorKey); return; }
     toast({ title: t("settings.toasts.savedTitle"), tone: "success" });
@@ -99,7 +128,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
-          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} aiLimit={aiLimit} aiBudget={aiBudget} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onAiLimitChange={setAiLimit} onAiBudgetChange={setAiBudget} />
+          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} aiLimit={aiLimit} aiBudget={aiBudget} catalogWebsiteCheck={catalogWebsiteCheck} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onAiLimitChange={setAiLimit} onAiBudgetChange={setAiBudget} onCatalogWebsiteCheckChange={setCatalogWebsiteCheck} />
           {errorKey ? <p role="alert" className="text-sm font-medium text-danger-fg">{t(`errors.${errorKey}`)}</p> : null}
           <Button type="submit" disabled={saving}>
             <Save className="size-4" aria-hidden="true" />

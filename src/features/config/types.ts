@@ -85,6 +85,7 @@ export interface AgencySettings {
   emailRetentionMonths: number;
   aiDailyLimitPerUser: number;
   aiMonthlyBudgetUsd: number;
+  catalogWebsiteCheckEnabled: boolean;
 }
 
 export function getConfigLocalizedName(

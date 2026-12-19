@@ -16,11 +16,13 @@ export function CountryExplorerWithScholarships({
   data,
   filters,
   scholarships,
+  scholarshipPendingCounts,
   initialTab,
 }: {
   data: CountryExplorerResult;
   filters: UniversityListFilters;
   scholarships: ScholarshipCatalogItem[];
+  scholarshipPendingCounts?: Record<string, number>;
   initialTab: "universities" | "scholarships";
 }) {
   const t = useTranslations("universities");
@@ -51,7 +53,7 @@ export function CountryExplorerWithScholarships({
           <CountryExplorerView data={data} filters={filters} />
         </TabsContent>
         <TabsContent value="scholarships">
-          <ExplorerScholarshipsPanel scholarships={scholarships} />
+          <ExplorerScholarshipsPanel scholarships={scholarships} pendingSuggestionCounts={scholarshipPendingCounts} />
         </TabsContent>
       </Tabs>
     </div>

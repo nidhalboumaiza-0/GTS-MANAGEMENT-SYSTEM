@@ -56,6 +56,33 @@ export const emailExtractedSchema = z.object({
   referenceNumber: z.string().max(120).nullable().default(null),
 });
 
+export const catalogExtractionSchema = z.object({
+  senderOffice: z.string().max(120).nullable().default(null),
+  contactPersonName: z.string().max(160).nullable().default(null),
+  contactRole: z.string().max(160).nullable().default(null),
+  contactEmails: z.array(z.string().max(180)).max(5).default([]),
+  contactPhones: z.array(z.string().max(60)).max(5).default([]),
+  emailDomain: z.string().max(120).nullable().default(null),
+  applicationUrl: z.string().max(300).nullable().default(null),
+  deadlines: z.array(z.object({ label: z.string().max(150), date: z.string().max(40).nullable().default(null) })).max(5).default([]),
+  feeAmountMinor: z.number().int().nonnegative().nullable().default(null),
+  feeCurrency: z.string().regex(/^[A-Z]{3}$/).nullable().default(null),
+  feeProgramName: z.string().max(200).nullable().default(null),
+  feeIsStudentSpecific: z.boolean().default(false),
+  requiredDocuments: z.array(z.string().max(160)).max(15).default([]),
+  languageLevel: z.string().max(120).nullable().default(null),
+  programs: z.array(z.string().max(160)).max(10).default([]),
+  visaRules: z.object({
+    visaType: z.string().max(80).nullable().default(null),
+    summary: z.string().max(400).nullable().default(null),
+    feeText: z.string().max(120).nullable().default(null),
+    financialRequirement: z.string().max(250).nullable().default(null),
+    requiredDocuments: z.array(z.string().max(160)).max(10).default([]),
+  }).nullable().default(null),
+});
+
+export type CatalogExtractionOutput = z.infer<typeof catalogExtractionSchema>;
+
 export const emailClassificationSchema = z.object({
   type: z.enum(EMAIL_AI_CATEGORIES),
   confidence: z.number().min(0).max(1),
@@ -73,6 +100,7 @@ export const emailClassificationSchema = z.object({
     referenceNumber: null,
   }),
   proposedChanges: z.array(proposedChangeSchema).max(10).default([]),
+  catalog: catalogExtractionSchema.nullable().optional(),
 });
 
 export type EmailClassificationOutput = z.infer<typeof emailClassificationSchema>;

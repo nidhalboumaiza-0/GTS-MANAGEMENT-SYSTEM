@@ -109,14 +109,18 @@ function useCommandSearchQuery(open: boolean, query: string, locale: AppLocale, 
     if (!open || !trimmed) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      const res = await globalCommandSearchAction({ query: trimmed, locale });
-      if (cancelled) return;
-      setResult({
-        query: trimmed,
-        students: res.students,
-        universities: res.universities,
-        isAdmin: res.isAdmin || initialIsAdmin,
-      });
+      try {
+        const res = await globalCommandSearchAction({ query: trimmed, locale });
+        if (cancelled) return;
+        setResult({
+          query: trimmed,
+          students: res.students,
+          universities: res.universities,
+          isAdmin: res.isAdmin || initialIsAdmin,
+        });
+      } catch {
+        if (!cancelled) setResult({ query: trimmed, students: [], universities: [], isAdmin: initialIsAdmin });
+      }
     }, 200);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [open, trimmed, locale, initialIsAdmin]);

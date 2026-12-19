@@ -5,14 +5,14 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  timeout: 90_000,
+  timeout: 120_000,
   expect: {
-    timeout: 15_000,
+    timeout: 25_000,
   },
   use: {
     baseURL: "http://127.0.0.1:3000",
     channel: "chrome",
-    actionTimeout: 15_000,
+    actionTimeout: 20_000,
   },
   webServer: {
     command: "npm run start -- -H 127.0.0.1 -p 3000",

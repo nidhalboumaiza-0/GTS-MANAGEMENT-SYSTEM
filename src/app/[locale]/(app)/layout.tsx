@@ -12,16 +12,22 @@ import { getEmailsToCheckCount } from "@/features/emails/queries-to-check";
 import { NotificationBell } from "@/features/notifications";
 import { getNotificationsSummary } from "@/features/notifications/queries";
 import { GlobalStudentSearch } from "@/features/students";
+import { getCatalogUpdatesCount } from "@/features/universities/suggestions-queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 
-function buildNavItems(role: StaffSession["profile"]["role"], toCheckCount: number): NavItem[] {
+function buildNavItems(
+  role: StaffSession["profile"]["role"],
+  toCheckCount: number,
+  catalogUpdatesCount: number,
+): NavItem[] {
   const navItems: NavItem[] = [
     { key: "dashboard", href: "/dashboard", icon: "dashboard" },
     { key: role === "admin" ? "statistics" : "myStatistics", href: "/statistics", icon: "statistics" },
     { key: "students", href: "/students", icon: "students" },
     { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true },
     { key: "universities", href: "/universities", icon: "universities" },
+    { key: "catalogUpdates", href: "/catalog/updates", icon: "catalogUpdates", subItem: true, badge: catalogUpdatesCount },
     { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount },
   ];
   if (role === "admin") {
@@ -62,12 +68,13 @@ export default async function ProtectedAppLayout({
   setRequestLocale(activeLocale);
 
   const session = await requireUser({ locale: activeLocale });
-  const [tAuth, countryLinks, budgetBanner, notificationsSummary, toCheckCount] = await Promise.all([
+  const [tAuth, countryLinks, budgetBanner, notificationsSummary, toCheckCount, catalogUpdatesCount] = await Promise.all([
     getTranslations("auth"),
     fetchSidebarCountryLinks(session, activeLocale),
     getStaffBannerBudgetStatus(),
     getNotificationsSummary(activeLocale),
     getEmailsToCheckCount(session.supabase, session.user.id, session.profile.role),
+    getCatalogUpdatesCount(session.supabase),
   ]);
 
   const sidebarFooter = (
@@ -83,7 +90,7 @@ export default async function ProtectedAppLayout({
 
   return (
     <AppShell
-      navItems={buildNavItems(session.profile.role, toCheckCount)}
+      navItems={buildNavItems(session.profile.role, toCheckCount, catalogUpdatesCount)}
       countryLinks={countryLinks}
       searchSlot={<GlobalStudentSearch isAdmin={session.profile.role === "admin"} />}
       notificationsSlot={<NotificationBell initialSummary={notificationsSummary} />}

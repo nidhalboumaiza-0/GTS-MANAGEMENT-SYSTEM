@@ -10,8 +10,8 @@ export interface EmailAttachmentMeta {
 export interface EmailAiChangeItem {
   id: string;
   emailId: string;
-  studentId: string;
-  entity: "applications" | "student_tasks" | "student_files";
+  studentId: string | null;
+  entity: "applications" | "student_tasks" | "student_files" | "university_contacts" | "universities";
   entityId: string;
   field: string;
   beforeValue: unknown;

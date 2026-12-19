@@ -84,7 +84,7 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
 
     const { data: appAfter } = await ctx.adminService.from("applications").select("status").eq("id", app1!.id).single();
     expect(appAfter?.status).toBe("accepted");
-    const { data: changeRows } = await ctx.adminService.from("email_ai_changes").select("id").eq("email_id", email1!.id);
+    const { data: changeRows } = await ctx.adminService.from("email_ai_changes").select("id").eq("email_id", email1!.id).eq("entity", "applications");
     expect(changeRows?.length).toBe(1);
     const changeId = changeRows![0].id;
 

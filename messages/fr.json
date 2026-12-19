@@ -28,7 +28,8 @@
     "aiUsageTitle": "GTS Management — Consommation IA",
     "emailsTitle": "GTS Management — E-mails",
     "inboxSyncTitle": "GTS Management — Boîte e-mail",
-    "emailsToCheckTitle": "GTS Management — E-mails à vérifier"
+    "emailsToCheckTitle": "GTS Management — E-mails à vérifier",
+    "catalogUpdatesTitle": "Mises à jour du catalogue"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -231,7 +232,8 @@
       "preview": "Aperçu UI",
       "universities": "Universités",
       "registrations": "Inscriptions",
-      "emailsToCheck": "E-mails à vérifier"
+      "emailsToCheck": "E-mails à vérifier",
+      "catalogUpdates": "Mises à jour catalogue"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -614,7 +616,12 @@
       "student_task_created": "Tâche créée",
       "student_task_completed": "Tâche terminée",
       "student_task_reopened": "Tâche rouverte",
-      "student_task_deleted": "Tâche supprimée"
+      "student_task_deleted": "Tâche supprimée",
+      "catalog_contact_added": "Contact université ajouté",
+      "catalog_contact_updated": "Contact université modifié",
+      "catalog_contact_deactivated": "Contact université désactivé",
+      "catalog_suggestion_accepted": "Suggestion catalogue acceptée",
+      "catalog_suggestion_refused": "Suggestion catalogue refusée"
     },
     "fields": {
       "first_name": "Prénom",
@@ -658,7 +665,9 @@
       "receipt_attached": "Reçu joint",
       "documents_sent": "Documents envoyés",
       "task": "Tâche",
-      "ai_status_note": "Note visa IA"
+      "ai_status_note": "Note visa IA",
+      "contact": "Contact",
+      "email_domains": "Domaines e-mail"
     },
     "messages": {
       "document_status_changed": "{actor} a modifié {document} de {student} :",
@@ -718,7 +727,12 @@
       "student_task_created": "{actor} a ajouté une tâche pour {student}",
       "student_task_completed": "{actor} a terminé une tâche pour {student}",
       "student_task_reopened": "{actor} a rouvert une tâche pour {student}",
-      "student_task_deleted": "{actor} a supprimé une tâche pour {student}"
+      "student_task_deleted": "{actor} a supprimé une tâche pour {student}",
+      "catalog_contact_added": "{actor} a ajouté un contact pour {university}",
+      "catalog_contact_updated": "{actor} a modifié un contact pour {university}",
+      "catalog_contact_deactivated": "{actor} a désactivé un contact pour {university}",
+      "catalog_suggestion_accepted": "{actor} a accepté une mise à jour du catalogue",
+      "catalog_suggestion_refused": "{actor} a refusé une mise à jour du catalogue"
     },
     "title": "Journal d'activité",
     "subtitle": "Historique complet des actions, modifications avant/après et exports.",
@@ -967,7 +981,9 @@
       "toasts": {
         "savedTitle": "Paramètres enregistrés"
       },
-      "summaryLanguagePlaceholder": "Choisir une langue..."
+      "summaryLanguagePlaceholder": "Choisir une langue...",
+      "catalogWebsiteCheckLabel": "Vérification automatique des sites catalogue",
+      "catalogWebsiteCheckHint": "Réglage uniquement (vérification automatique activée dans un module ultérieur)."
     }
   },
   "students": {
@@ -1675,6 +1691,104 @@
       "title": "Impossible de charger le catalogue",
       "description": "Une erreur est survenue lors du chargement des universités.",
       "retry": "Réessayer"
+    },
+    "contacts": {
+      "title": "Contacts",
+      "addButton": "Ajouter un contact",
+      "emptyTitle": "Aucun contact enregistré",
+      "emptyDescription": "Les contacts extraits des e-mails ou saisis par l'équipe apparaîtront ici.",
+      "editTitle": "Modifier le contact",
+      "addTitle": "Ajouter un contact",
+      "dialogHint": "Coordonnées d'admission ou de scolarité pour cette université.",
+      "save": "Enregistrer",
+      "savedToast": "Contact enregistré.",
+      "deactivatedToast": "Contact désactivé.",
+      "activatedToast": "Contact réactivé.",
+      "undoneToast": "Ajout IA annulé.",
+      "aiBadge": "IA",
+      "timesSeen": "Vu {count} fois",
+      "lastSeen": "Vu le {date}",
+      "sourceEmail": "E-mail source",
+      "undoAi": "Annuler",
+      "copyEmail": "Copier l'e-mail",
+      "copyPhone": "Copier le téléphone",
+      "edit": "Modifier le contact",
+      "deactivate": "Désactiver le contact",
+      "activate": "Réactiver le contact",
+      "fields": {
+        "office": "Bureau / service",
+        "personName": "Nom du contact",
+        "role": "Fonction",
+        "email": "E-mail",
+        "phone": "Téléphone"
+      },
+      "placeholders": {
+        "office": "Ex. Service des admissions",
+        "personName": "Ex. Dr. Claire Martin",
+        "role": "Ex. Responsable des admissions internationales",
+        "email": "admissions@universite.edu",
+        "phone": "+33 1 40 00 00 00"
+      }
+    },
+    "catalogUpdates": {
+      "title": "Mises à jour du catalogue à vérifier",
+      "subtitleAdmin": "Suggestions détectées par l'IA dans les e-mails entrants. Acceptez ou refusez chaque changement.",
+      "subtitleStaff": "Suggestions détectées dans les e-mails entrants (lecture seule ; un administrateur valide les mises à jour).",
+      "pendingBadge": "{count} suggestion(s) à vérifier",
+      "emptyTitle": "Aucune suggestion en attente",
+      "emptyDescription": "Le catalogue est à jour selon les e-mails analysés.",
+      "emptyValue": "Non renseigné",
+      "oldValue": "Valeur actuelle",
+      "newValue": "Valeur détectée",
+      "sources": "E-mails sources",
+      "noVisibleSource": "Source protégée ou masquée",
+      "decidedBy": "Décidé par {name} le {date}",
+      "timesSeen": "Vu {count} fois",
+      "acceptedToast": "Mise à jour appliquée au catalogue.",
+      "refusedToast": "Suggestion refusée.",
+      "filters": {
+        "open": "À vérifier",
+        "conflict": "Conflits",
+        "accepted": "Acceptées",
+        "refused": "Refusées",
+        "all": "Toutes"
+      },
+      "statuses": {
+        "pending": "En attente",
+        "conflict": "Conflit",
+        "accepted": "Acceptée",
+        "refused": "Refusée"
+      },
+      "entityTypes": {
+        "university": "Université",
+        "program": "Programme",
+        "scholarship": "Bourse",
+        "visa_rule": "Visa"
+      },
+      "fields": {
+        "default_fee": "Frais par défaut",
+        "fee": "Frais du programme",
+        "application_url": "Lien de candidature",
+        "language_requirement": "Niveau de langue",
+        "required_documents": "Documents requis",
+        "deadline": "Date limite",
+        "new_program": "Nouveau programme",
+        "deadline_text": "Date limite",
+        "url": "Lien officiel",
+        "amount_text": "Montant",
+        "visa_fee": "Frais de visa",
+        "financial_requirement": "Ressources financières"
+      },
+      "actions": {
+        "accept": "Accepter",
+        "refuse": "Refuser"
+      },
+      "errors": {
+        "invalidInput": "Requête invalide.",
+        "alreadyHandled": "Cette suggestion a déjà été traitée.",
+        "notFound": "Suggestion introuvable.",
+        "actionFailed": "Impossible d'appliquer cette décision."
+      }
     }
   },
   "applications": {
@@ -1924,7 +2038,8 @@
       "amount": "Montant",
       "deadline": "Date limite",
       "fields": "Domaines",
-      "levels": "Niveaux"
+      "levels": "Niveaux",
+      "pendingUpdatesBadge": "{count} mise(s) à jour à vérifier"
     },
     "actions": {
       "cancel": "Annuler",
@@ -2316,7 +2431,8 @@
       "forbidden": "Vous n’avez pas la permission de modifier cet étudiant.",
       "unmatchedStudent": "Associez d’abord cet e-mail à un étudiant.",
       "selectApplication": "Sélectionnez d'abord une candidature cible.",
-      "changedSinceAi": "Modifié manuellement depuis la mise à jour IA — annulation automatique bloquée."
+      "changedSinceAi": "Modifié manuellement depuis la mise à jour IA — annulation automatique bloquée.",
+      "alreadyHandled": "Cet e-mail a déjà été traité."
     },
     "studentTab": {
       "title": "E-mails reçus",

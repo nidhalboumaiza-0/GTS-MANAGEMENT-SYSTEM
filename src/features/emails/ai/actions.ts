@@ -17,6 +17,8 @@ function revalidateEmailAndStudentRoutes(locale: string, studentId?: string | nu
   revalidatePath(`/${locale}/emails/to-check`);
   revalidatePath(`/${locale}/emails`);
   revalidatePath(`/${locale}/students`);
+  revalidatePath(`/${locale}/universities`, "layout");
+  revalidatePath(`/${locale}/catalog/updates`);
   revalidatePath(`/${locale}`, "layout");
   if (studentId) revalidatePath(`/${locale}/students/${studentId}`);
 }
@@ -58,6 +60,22 @@ async function loadStudentFullName(session: StaffSession, studentId: string): Pr
   return data ? `${data.first_name} ${data.last_name}`.trim() : "";
 }
 
+async function verifyApplicationsBelongToStudent(
+  session: StaffSession,
+  studentId: string,
+  changes: ProposedEmailChange[],
+): Promise<boolean> {
+  const appIds = [...new Set(changes.map((c) => c.applicationId).filter((v): v is string => Boolean(v)))];
+  if (appIds.length === 0) return true;
+  const { data } = await session.supabase
+    .from("applications")
+    .select("id")
+    .eq("student_id", studentId)
+    .in("id", appIds);
+  const ownedIds = new Set((data ?? []).map((r) => r.id));
+  return appIds.every((id) => ownedIds.has(id));
+}
+
 export async function acceptEmailToCheckAction(input: {
   emailId: string;
   changes: ProposedEmailChange[];
@@ -67,14 +85,28 @@ export async function acceptEmailToCheckAction(input: {
   if (!parsed.success) return { errorKey: "invalidInput" };
 
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data: emailRow } = await session.supabase.from("emails").select("id, student_id, confidence, model_used, is_restricted").eq("id", parsed.data.emailId).maybeSingle();
+  const { data: emailRow } = await session.supabase
+    .from("emails")
+    .select("id, student_id, confidence, model_used, is_restricted")
+    .eq("id", parsed.data.emailId)
+    .maybeSingle();
   if (!emailRow || emailRow.is_restricted) return { errorKey: "notFound" };
   if (!emailRow.student_id) return { errorKey: "unmatchedStudent" };
   if (!(await ensureStudentEditPermission(session, emailRow.student_id))) return { errorKey: "forbidden" };
   if (parsed.data.changes.some((c) => c.kind === "application_status" && !c.applicationId)) return { errorKey: "selectApplication" };
+  if (!(await verifyApplicationsBelongToStudent(session, emailRow.student_id, parsed.data.changes))) return { errorKey: "invalidInput" };
+
+  const admin = createAdminClient();
+  const { data: claimed } = await admin
+    .from("emails")
+    .update({ review_status: "confirmed", ai_status: "done" })
+    .eq("id", emailRow.id)
+    .eq("review_status", "to_check")
+    .select("id")
+    .maybeSingle();
+  if (!claimed) return { errorKey: "alreadyHandled" };
 
   const studentName = await loadStudentFullName(session, emailRow.student_id);
-  const admin = createAdminClient();
   await applyEmailProposedChanges({
     admin,
     userSupabase: session.supabase,
@@ -87,9 +119,6 @@ export async function acceptEmailToCheckAction(input: {
     actorUserId: session.user.id,
     changes: parsed.data.changes,
   });
-
-  const { error: updErr } = await admin.from("emails").update({ review_status: "confirmed", ai_status: "done" }).eq("id", emailRow.id);
-  if (updErr) return { errorKey: "actionFailed" };
 
   await session.supabase.rpc("log_activity", { p_action: "email_ai_accepted", p_entity: "emails", p_entity_id: emailRow.id, p_student_id: emailRow.student_id, p_details: { student_name: studentName, changes_count: parsed.data.changes.length } });
   revalidateEmailAndStudentRoutes(parsed.data.locale, emailRow.student_id);
@@ -119,11 +148,15 @@ export async function dismissEmailToCheckAction(input: {
 
   const cleanReason = parsed.data.reason?.trim() || null;
   const admin = createAdminClient();
-  const { error } = await admin
+  const { data: claimed, error } = await admin
     .from("emails")
     .update({ review_status: "ignored", ai_status: "skipped_human", dismiss_reason: cleanReason })
-    .eq("id", emailRow.id);
+    .eq("id", emailRow.id)
+    .eq("review_status", "to_check")
+    .select("id")
+    .maybeSingle();
   if (error) return { errorKey: "actionFailed" };
+  if (!claimed) return { errorKey: "alreadyHandled" };
 
   await session.supabase.rpc("log_activity", {
     p_action: "email_ai_dismissed",

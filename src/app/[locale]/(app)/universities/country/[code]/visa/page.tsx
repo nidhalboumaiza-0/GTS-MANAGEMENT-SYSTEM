@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { getPendingSuggestionsCountByEntity } from "@/features/universities/suggestions-queries";
 import { ExplorerVisaView } from "@/features/visa-scholarships";
 import { getCountryVisaGuides } from "@/features/visa-scholarships/queries";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -28,10 +29,22 @@ export default async function CountryVisaPage({
     ? locale
     : routing.defaultLocale;
   setRequestLocale(activeLocale);
-  await requireUser({ locale: activeLocale });
+  const session = await requireUser({ locale: activeLocale });
 
   const data = await getCountryVisaGuides(activeLocale, code);
   if (!data) notFound();
 
-  return <ExplorerVisaView country={data.country} guides={data.guides} />;
+  const pendingSuggestionCounts = await getPendingSuggestionsCountByEntity(
+    session.supabase,
+    "visa_rule",
+    data.guides.map((g) => g.id),
+  );
+
+  return (
+    <ExplorerVisaView
+      country={data.country}
+      guides={data.guides}
+      pendingSuggestionCounts={pendingSuggestionCounts}
+    />
+  );
 }
