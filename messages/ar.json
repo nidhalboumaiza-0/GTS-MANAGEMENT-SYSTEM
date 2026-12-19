@@ -2314,7 +2314,9 @@
       "notFound": "الرسالة أو الطالب غير موجود.",
       "actionFailed": "تعذر تنفيذ هذا الإجراء حالياً.",
       "forbidden": "ليست لديك صلاحية تعديل ملف هذا الطالب.",
-      "unmatchedStudent": "يرجى ربط هذا البريد بطالب أولاً."
+      "unmatchedStudent": "يرجى ربط هذا البريد بطالب أولاً.",
+      "selectApplication": "يرجى اختيار الترشح المستهدف أولاً.",
+      "changedSinceAi": "تم تغيير الحالة يدوياً بعد تحديث الذكاء الاصطناعي."
     },
     "studentTab": {
       "title": "الرسائل الواردة",
@@ -2442,7 +2444,10 @@
         "task_interview": "مقابلة",
         "task_refund": "استرداد",
         "visa_note": "ملاحظة التأشيرة"
-      }
+      },
+      "aiFailedFinalBadge": "تعذّرت القراءة",
+      "aiFailedFinal": "تعذّر على الذكاء الاصطناعي قراءة هذه الرسالة.",
+      "selectApplicationPlaceholder": "اختر الترشح المستهدف"
     }
   },
   "notifications": {

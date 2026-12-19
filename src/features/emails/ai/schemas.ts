@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const AI_AUTO_APPLY_THRESHOLD = 0.85;
 export const AI_ESCALATE_CONFIDENCE_THRESHOLD = 0.6;
+export const AI_MAX_ATTEMPTS = 3;
 export const MAX_EMAIL_BODY_CHARS_FOR_AI = 6000;
 
 export const EMAIL_AI_CATEGORIES = [

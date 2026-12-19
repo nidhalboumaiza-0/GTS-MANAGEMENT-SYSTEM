@@ -161,3 +161,38 @@ export async function markBudgetPausedEmail(
     })),
   );
 }
+
+export async function markFailedFinalEmail(
+  admin: SupabaseClient<Database>,
+  row: PendingEmailRow,
+  studentFullName: string,
+  errorMsg: string,
+) {
+  const nextAttempts = row.ai_attempts + 1;
+  await admin
+    .from("emails")
+    .update({
+      ai_status: "failed_final",
+      review_status: "to_check",
+      ai_error: errorMsg,
+      last_error: errorMsg,
+      ai_attempts: nextAttempts,
+    })
+    .eq("id", row.id);
+
+  const { recipientIds } = await getStudentNotificationRecipients(admin, row.student_id);
+  await createNotificationsBatch(
+    admin,
+    recipientIds.map((userId) => ({
+      userId,
+      studentId: row.student_id,
+      emailId: row.id,
+      type: "email_to_check",
+      title: `Lecture IA impossible — à vérifier : ${studentFullName}`,
+      body: errorMsg,
+      link: "/emails/to-check",
+      isImportant: true,
+      dedupeKey: `email:${row.id}:failed_final`,
+    })),
+  );
+}

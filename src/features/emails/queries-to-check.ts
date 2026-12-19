@@ -97,6 +97,27 @@ export async function getEmailsToCheckCount(
   return count ?? 0;
 }
 
+async function fetchApplicationsByStudentIds(
+  supabase: SupabaseClient<Database>,
+  studentIds: string[],
+): Promise<Map<string, Array<{ id: string; universityName: string; programName: string | null; status: string }>>> {
+  const map = new Map<string, Array<{ id: string; universityName: string; programName: string | null; status: string }>>();
+  if (studentIds.length === 0) return map;
+  const { data } = await supabase
+    .from("applications")
+    .select("id, student_id, status, universities!applications_university_id_fkey(name), university_programs(name)")
+    .in("student_id", studentIds);
+
+  for (const row of data ?? []) {
+    const uni = row.universities as { name?: string } | null;
+    const prog = row.university_programs as { name?: string } | null;
+    const list = map.get(row.student_id) ?? [];
+    list.push({ id: row.id, universityName: uni?.name ?? "University", programName: prog?.name ?? null, status: row.status });
+    map.set(row.student_id, list);
+  }
+  return map;
+}
+
 export async function getEmailsToCheckData(locale: AppLocale, page = 1): Promise<EmailsToCheckBundle> {
   const session = await requireUser({ locale });
   const safePage = Number.isFinite(page) && page >= 1 ? Math.trunc(page) : 1;
@@ -115,8 +136,14 @@ export async function getEmailsToCheckData(locale: AppLocale, page = 1): Promise
     session.supabase.from("email_reads").select("email_id").eq("user_id", session.user.id),
   ]);
 
+  const rows = (listRes.data ?? []) as Array<Record<string, unknown>>;
+  const studentIds = [...new Set(rows.map((r) => asNullableStr(r.student_id)).filter((v): v is string => Boolean(v)))];
+  const appsByStudent = await fetchApplicationsByStudentIds(session.supabase, studentIds);
   const readIds = new Set((readsRes.data ?? []).map((x) => x.email_id));
-  const items = (listRes.data ?? []).map((r) => mapToCheckRow(r as unknown as Record<string, unknown>, readIds));
+  const items = rows.map((r) => {
+    const item = mapToCheckRow(r, readIds);
+    return { ...item, studentApplications: item.studentId ? (appsByStudent.get(item.studentId) ?? []) : [] };
+  });
   return { items, total: listRes.count ?? 0, page: safePage, pageSize: PAGE_SIZE };
 }
 

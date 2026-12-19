@@ -2314,7 +2314,9 @@
       "notFound": "E-mail ou étudiant introuvable.",
       "actionFailed": "Impossible de traiter cette action pour le moment.",
       "forbidden": "Vous n’avez pas la permission de modifier cet étudiant.",
-      "unmatchedStudent": "Associez d’abord cet e-mail à un étudiant."
+      "unmatchedStudent": "Associez d’abord cet e-mail à un étudiant.",
+      "selectApplication": "Sélectionnez d'abord une candidature cible.",
+      "changedSinceAi": "Modifié manuellement depuis la mise à jour IA — annulation automatique bloquée."
     },
     "studentTab": {
       "title": "E-mails reçus",
@@ -2442,7 +2444,10 @@
         "task_interview": "Entretien",
         "task_refund": "Remboursement",
         "visa_note": "Note visa"
-      }
+      },
+      "aiFailedFinalBadge": "Lecture impossible",
+      "aiFailedFinal": "L'IA n'a pas pu lire cet e-mail.",
+      "selectApplicationPlaceholder": "Choisir une candidature"
     }
   },
   "notifications": {

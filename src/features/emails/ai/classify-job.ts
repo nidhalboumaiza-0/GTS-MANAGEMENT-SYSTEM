@@ -11,10 +11,11 @@ import {
   emitOutcomeNotifications,
   loadStudentEmailContext,
   markBudgetPausedEmail,
+  markFailedFinalEmail,
   type PendingEmailRow,
 } from "./classify-helpers";
 import { normalizeSafeProposedChanges, shouldAutoApplyClassification } from "./normalize-proposals";
-import { type EmailClassificationOutput, type ProposedEmailChange } from "./schemas";
+import { AI_MAX_ATTEMPTS, type EmailClassificationOutput, type ProposedEmailChange } from "./schemas";
 
 export interface ClassifyPendingResult {
   processed: number;
@@ -102,10 +103,15 @@ async function handleClassifyFailure(params: {
   }
   const msg = params.err instanceof Error ? params.err.message.slice(0, 400) : "Classification failed";
   params.summary.failed += 1;
-  await params.admin
-    .from("emails")
-    .update({ ai_status: "failed", ai_error: msg, last_error: msg, ai_attempts: params.row.ai_attempts + 1 })
-    .eq("id", params.row.id);
+  const nextAttempts = params.row.ai_attempts + 1;
+  if (nextAttempts >= AI_MAX_ATTEMPTS) {
+    await markFailedFinalEmail(params.admin, params.row, params.studentName, msg);
+  } else {
+    await params.admin
+      .from("emails")
+      .update({ ai_status: "failed", ai_error: msg, last_error: msg, ai_attempts: nextAttempts })
+      .eq("id", params.row.id);
+  }
   return "continue";
 }
 
@@ -137,6 +143,10 @@ async function processSinglePendingEmail(
   }
 }
 
+function shouldSkipPendingRow(row: PendingEmailRow & { review_status?: string | null }): boolean {
+  return row.review_status === "confirmed" || row.review_status === "ignored" || row.ai_attempts >= AI_MAX_ATTEMPTS;
+}
+
 export async function classifyPendingMatchedEmails(opts: {
   admin?: SupabaseClient<Database>;
   limit?: number;
@@ -157,16 +167,20 @@ export async function classifyPendingMatchedEmails(opts: {
 
   const { data: pendingRows, error } = await admin
     .from("emails")
-    .select("id, student_id, application_id, sender, sender_name, subject, body_text, received_at, is_restricted, ai_attempts")
+    .select("id, student_id, application_id, sender, sender_name, subject, body_text, received_at, is_restricted, ai_attempts, review_status")
     .eq("is_restricted", false)
     .not("student_id", "is", null)
     .in("ai_status", ["pending", "failed"])
+    .lt("ai_attempts", AI_MAX_ATTEMPTS)
+    .or("review_status.is.null,review_status.not.in.(confirmed,ignored)")
     .order("received_at", { ascending: true })
     .limit(limit);
 
   if (error || !pendingRows || pendingRows.length === 0) return summary;
   for (const rawRow of pendingRows) {
-    const decision = await processSinglePendingEmail(rawRow as PendingEmailRow, { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env }, summary);
+    const row = rawRow as PendingEmailRow & { review_status?: string | null };
+    if (shouldSkipPendingRow(row)) continue;
+    const decision = await processSinglePendingEmail(row, { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env }, summary);
     if (decision === "stop") break;
   }
   if (!summary.pausedByBudget) await emitBudgetNotificationsIfNeeded(admin, false);

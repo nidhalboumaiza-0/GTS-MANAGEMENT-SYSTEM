@@ -1,9 +1,11 @@
+import { MockLanguageModelV4 } from "ai/test";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
 import { classifyPendingMatchedEmails } from "@/features/emails/ai/classify-job";
 import { runRemindersAndDigestJob } from "@/features/emails/ai/reminders-job";
+import { AI_MAX_ATTEMPTS } from "@/features/emails/ai/schemas";
 import { createFakeLanguageModel } from "@/lib/ai";
 import { getTunisMonthStartIso } from "@/lib/ai/usage";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
@@ -124,6 +126,35 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
     const { data: pausedRow } = await ctx.adminService.from("emails").select("review_status, last_error").eq("id", pausedEmail!.id).single();
     expect(pausedRow?.review_status).toBe("to_check");
     expect(pausedRow?.last_error).toBe("AI paused");
+
+    // Human decision wins: staff dismisses paused email -> budget restored -> classifier ignores it
+    await ctx.adminService.from("emails").update({ review_status: "ignored", ai_status: "skipped_human", dismiss_reason: "Doublon" }).eq("id", pausedEmail!.id);
+    await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: 25 });
+    const afterHumanDismiss = await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: fakeFastAccept });
+    expect(afterHumanDismiss.processed).toBe(0);
+    const { data: tasksAfterDismiss } = await ctx.adminService.from("student_tasks").select("id").eq("source_email_id", pausedEmail!.id);
+    expect(tasksAfterDismiss?.length).toBe(0);
+
+    // Retry cap in live DB: 3 crashes -> failed_final + 4th run ignores it
+    const { data: crashEmail } = await ctx.adminService.from("emails").insert({ message_id: `<mod15-crash-${Date.now()}@example.com>`, student_id: stu1!.id, sender: "err@univ.de", subject: "Bad JSON", body_text: "bad", received_at: new Date().toISOString(), is_restricted: false, ai_status: "pending" }).select("id").single();
+    createdEmailIds.push(crashEmail!.id);
+    let liveCrashCalls = 0;
+    const crashingModel = new MockLanguageModelV4({
+      provider: "anthropic-fake",
+      modelId: "fake/crash-live",
+      doGenerate: async () => { liveCrashCalls += 1; throw new Error("Live crash test"); },
+    });
+    for (let i = 0; i < AI_MAX_ATTEMPTS + 1; i += 1) {
+      await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: crashingModel });
+    }
+    expect(liveCrashCalls).toBe(AI_MAX_ATTEMPTS);
+    const { data: finalRow } = await ctx.adminService.from("emails").select("ai_status, ai_attempts, review_status").eq("id", crashEmail!.id).single();
+    expect(finalRow).toMatchObject({ ai_status: "failed_final", ai_attempts: AI_MAX_ATTEMPTS, review_status: "to_check" });
+
+    // Undo safety: if human manually changed status after AI update, undo raises 'Changed since AI update'
+    const { data: manualChange } = await ctx.adminService.from("email_ai_changes").insert({ email_id: email1!.id, student_id: stu1!.id, entity: "applications", entity_id: app1!.id, field: "status", before_value: "preparing", after_value: "accepted", confidence: 0.96, model: "fake/claude-haiku-5-5", applied_by: "ai" }).select("id").single();
+    const { error: staleUndoErr } = await ctx.emp1.client.rpc("undo_email_ai_change", { p_change_id: manualChange!.id });
+    expect(staleUndoErr?.message).toContain("Changed since AI update");
     expect(getTunisMonthStartIso()).toMatch(/T/);
   }, 60_000);
 });

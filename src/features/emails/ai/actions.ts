@@ -44,11 +44,18 @@ export async function undoEmailAiChangeAction(input: {
     p_change_id: parsed.data.changeId,
   });
   if (error) {
-    return { errorKey: error.message.includes("Forbidden") ? "forbidden" : "actionFailed" };
+    if (error.message.includes("Forbidden")) return { errorKey: "forbidden" };
+    if (error.message.includes("Changed since AI update")) return { errorKey: "changedSinceAi" };
+    return { errorKey: "actionFailed" };
   }
 
   revalidateEmailAndStudentRoutes(parsed.data.locale, changeRow?.student_id);
   return {};
+}
+
+async function loadStudentFullName(session: StaffSession, studentId: string): Promise<string> {
+  const { data } = await session.supabase.from("students").select("first_name, last_name").eq("id", studentId).single();
+  return data ? `${data.first_name} ${data.last_name}`.trim() : "";
 }
 
 export async function acceptEmailToCheckAction(input: {
@@ -60,23 +67,13 @@ export async function acceptEmailToCheckAction(input: {
   if (!parsed.success) return { errorKey: "invalidInput" };
 
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data: emailRow } = await session.supabase
-    .from("emails")
-    .select("id, student_id, confidence, model_used, is_restricted")
-    .eq("id", parsed.data.emailId)
-    .maybeSingle();
-
+  const { data: emailRow } = await session.supabase.from("emails").select("id, student_id, confidence, model_used, is_restricted").eq("id", parsed.data.emailId).maybeSingle();
   if (!emailRow || emailRow.is_restricted) return { errorKey: "notFound" };
   if (!emailRow.student_id) return { errorKey: "unmatchedStudent" };
   if (!(await ensureStudentEditPermission(session, emailRow.student_id))) return { errorKey: "forbidden" };
+  if (parsed.data.changes.some((c) => c.kind === "application_status" && !c.applicationId)) return { errorKey: "selectApplication" };
 
-  const { data: stu } = await session.supabase
-    .from("students")
-    .select("first_name, last_name")
-    .eq("id", emailRow.student_id)
-    .single();
-  const studentName = stu ? `${stu.first_name} ${stu.last_name}`.trim() : "";
-
+  const studentName = await loadStudentFullName(session, emailRow.student_id);
   const admin = createAdminClient();
   await applyEmailProposedChanges({
     admin,
@@ -91,17 +88,10 @@ export async function acceptEmailToCheckAction(input: {
     changes: parsed.data.changes,
   });
 
-  const { error: updErr } = await admin.from("emails").update({ review_status: "confirmed" }).eq("id", emailRow.id);
+  const { error: updErr } = await admin.from("emails").update({ review_status: "confirmed", ai_status: "done" }).eq("id", emailRow.id);
   if (updErr) return { errorKey: "actionFailed" };
 
-  await session.supabase.rpc("log_activity", {
-    p_action: "email_ai_accepted",
-    p_entity: "emails",
-    p_entity_id: emailRow.id,
-    p_student_id: emailRow.student_id,
-    p_details: { student_name: studentName, changes_count: parsed.data.changes.length },
-  });
-
+  await session.supabase.rpc("log_activity", { p_action: "email_ai_accepted", p_entity: "emails", p_entity_id: emailRow.id, p_student_id: emailRow.student_id, p_details: { student_name: studentName, changes_count: parsed.data.changes.length } });
   revalidateEmailAndStudentRoutes(parsed.data.locale, emailRow.student_id);
   return {};
 }
@@ -131,7 +121,7 @@ export async function dismissEmailToCheckAction(input: {
   const admin = createAdminClient();
   const { error } = await admin
     .from("emails")
-    .update({ review_status: "ignored", dismiss_reason: cleanReason })
+    .update({ review_status: "ignored", ai_status: "skipped_human", dismiss_reason: cleanReason })
     .eq("id", emailRow.id);
   if (error) return { errorKey: "actionFailed" };
 

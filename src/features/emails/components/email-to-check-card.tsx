@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, ChevronUp, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ChevronUp, Sparkles, X } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,20 @@ import { EmailBodyViewer } from "./email-body-viewer";
 
 const EDITABLE_STATUSES = ["preparing", "submitted", "accepted", "refused", "withdrawn"] as const;
 
+function ToCheckStatusBadges({ email }: { email: EmailListItem }) {
+  const t = useTranslations("emails");
+  const confidencePct = email.confidence !== null && email.confidence !== undefined ? Math.round(email.confidence * 100) : null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {email.category ? <Badge tone="neutral">{t(`aiCategories.${email.category}`)}</Badge> : null}
+      {confidencePct !== null ? <Badge tone="warning">{t("toCheck.confidence", { pct: confidencePct })}</Badge> : null}
+      {email.lastError === "AI paused" ? <Badge tone="danger">{t("toCheck.aiPausedBadge")}</Badge> : null}
+      {email.aiStatus === "failed_final" ? <Badge tone="danger">{t("toCheck.aiFailedFinalBadge")}</Badge> : null}
+      <CardTitle className="truncate text-base">{email.subject || t("noSubject")}</CardTitle>
+    </div>
+  );
+}
+
 function ToCheckCardHeader({
   email,
   dateLabel,
@@ -30,19 +44,13 @@ function ToCheckCardHeader({
   onToggleBody: () => void;
 }) {
   const t = useTranslations("emails");
-  const confidencePct = email.confidence !== null && email.confidence !== undefined ? Math.round(email.confidence * 100) : null;
   const senderLabel = email.senderName ? `${email.senderName} <${email.sender}>` : email.sender;
 
   return (
     <CardHeader className="pb-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {email.category ? <Badge tone="neutral">{t(`aiCategories.${email.category}`)}</Badge> : null}
-            {confidencePct !== null ? <Badge tone="warning">{t("toCheck.confidence", { pct: confidencePct })}</Badge> : null}
-            {email.lastError === "AI paused" ? <Badge tone="danger">{t("toCheck.aiPausedBadge")}</Badge> : null}
-            <CardTitle className="truncate text-base">{email.subject || t("noSubject")}</CardTitle>
-          </div>
+          <ToCheckStatusBadges email={email} />
           <p className="text-xs text-muted-foreground">
             {email.studentId && email.studentName ? (
               <Link href={`/students/${email.studentId}?tab=emails`} className="font-medium text-primary hover:underline">{email.studentName}</Link>
@@ -61,17 +69,51 @@ function ToCheckCardHeader({
   );
 }
 
+function ApplicationStatusProposalFields({
+  change,
+  studentApplications,
+  onPatch,
+}: {
+  change: ProposedEmailChange;
+  studentApplications: NonNullable<EmailListItem["studentApplications"]>;
+  onPatch: (patch: Partial<ProposedEmailChange>) => void;
+}) {
+  const t = useTranslations("emails");
+  const tApp = useTranslations("applications");
+  return (
+    <div className="flex flex-1 flex-col gap-2 sm:flex-row">
+      <Select value={change.applicationId ?? ""} onValueChange={(v) => onPatch({ applicationId: v || null })}>
+        <SelectTrigger aria-required="true" className="sm:flex-1">
+          <SelectValue placeholder={t("toCheck.selectApplicationPlaceholder")} />
+        </SelectTrigger>
+        <SelectContent>
+          {studentApplications.map((app) => (
+            <SelectItem key={app.id} value={app.id}>
+              {app.programName ? `${app.universityName} — ${app.programName}` : app.universityName}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={change.targetStatus ?? "submitted"} onValueChange={(v) => onPatch({ targetStatus: v as ProposedEmailChange["targetStatus"] })}>
+        <SelectTrigger className="sm:w-44"><SelectValue placeholder={t("toCheck.statusPlaceholder")} /></SelectTrigger>
+        <SelectContent>{EDITABLE_STATUSES.map((st) => <SelectItem key={st} value={st}>{tApp(`statuses.${st}`)}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 function ProposedChangesEditor({
   emailId,
   changes,
+  studentApplications,
   onChange,
 }: {
   emailId: string;
   changes: ProposedEmailChange[];
+  studentApplications: NonNullable<EmailListItem["studentApplications"]>;
   onChange: (index: number, patch: Partial<ProposedEmailChange>) => void;
 }) {
   const t = useTranslations("emails");
-  const tApp = useTranslations("applications");
   if (changes.length === 0) return <p className="text-xs text-muted-foreground">{t("toCheck.noProposal")}</p>;
 
   return (
@@ -81,10 +123,7 @@ function ProposedChangesEditor({
         <div key={`${emailId}-prop-${idx}`} className="flex flex-col gap-2 rounded-control border border-border p-2.5 sm:flex-row sm:items-center">
           <Badge tone="neutral" className="shrink-0">{t(`toCheck.kinds.${c.kind}`)}</Badge>
           {c.kind === "application_status" ? (
-            <Select value={c.targetStatus ?? "submitted"} onValueChange={(v) => onChange(idx, { targetStatus: v as ProposedEmailChange["targetStatus"] })}>
-              <SelectTrigger className="sm:w-52"><SelectValue placeholder={t("toCheck.statusPlaceholder")} /></SelectTrigger>
-              <SelectContent>{EDITABLE_STATUSES.map((st) => <SelectItem key={st} value={st}>{tApp(`statuses.${st}`)}</SelectItem>)}</SelectContent>
-            </Select>
+            <ApplicationStatusProposalFields change={c} studentApplications={studentApplications} onPatch={(p) => onChange(idx, p)} />
           ) : (
             <>
               <Input aria-label={t("toCheck.editTitleLabel")} placeholder={t("toCheck.editTitlePlaceholder")} value={c.title ?? c.note ?? ""} onChange={(e) => onChange(idx, c.kind === "visa_note" ? { note: e.target.value } : { title: e.target.value })} className="flex-1" />
@@ -97,16 +136,8 @@ function ProposedChangesEditor({
   );
 }
 
-function ReviewFooterActions({
-  hasStudent,
-  busy,
-  showDismiss,
-  dismissReason,
-  onReasonChange,
-  onShowDismiss,
-  onAccept,
-  onConfirmDismiss,
-}: {
+function ReviewFooterActions(p: {
+  canAccept: boolean;
   hasStudent: boolean;
   busy: "accept" | "dismiss" | null;
   showDismiss: boolean;
@@ -117,21 +148,21 @@ function ReviewFooterActions({
   onConfirmDismiss: () => void;
 }) {
   const t = useTranslations("emails");
-  if (showDismiss) {
+  if (p.showDismiss) {
     return (
       <div className="flex flex-col gap-2 rounded-control border border-border bg-surface-subtle p-2.5 sm:flex-row">
-        <Input aria-label={t("toCheck.dismissReasonLabel")} placeholder={t("toCheck.dismissPlaceholder")} value={dismissReason} onChange={(e) => onReasonChange(e.target.value)} className="flex-1" />
+        <Input aria-label={t("toCheck.dismissReasonLabel")} placeholder={t("toCheck.dismissPlaceholder")} value={p.dismissReason} onChange={(e) => p.onReasonChange(e.target.value)} className="flex-1" />
         <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="destructive" disabled={busy !== null} onClick={onConfirmDismiss}><span>{t("toCheck.confirmDismiss")}</span></Button>
-          <Button type="button" size="sm" variant="ghost" disabled={busy !== null} onClick={() => onShowDismiss(false)}><span>{t("toCheck.cancel")}</span></Button>
+          <Button type="button" size="sm" variant="destructive" disabled={p.busy !== null} onClick={p.onConfirmDismiss}><span>{t("toCheck.confirmDismiss")}</span></Button>
+          <Button type="button" size="sm" variant="ghost" disabled={p.busy !== null} onClick={() => p.onShowDismiss(false)}><span>{t("toCheck.cancel")}</span></Button>
         </div>
       </div>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {hasStudent ? <Button type="button" size="sm" disabled={busy !== null} onClick={onAccept}><Check className="size-4" aria-hidden="true" /><span>{t("toCheck.accept")}</span></Button> : null}
-      <Button type="button" size="sm" variant="outline" disabled={busy !== null} onClick={() => onShowDismiss(true)}><X className="size-4" aria-hidden="true" /><span>{t("toCheck.dismiss")}</span></Button>
+      {p.hasStudent ? <Button type="button" size="sm" disabled={!p.canAccept || p.busy !== null} onClick={p.onAccept}><Check className="size-4" aria-hidden="true" /><span>{t("toCheck.accept")}</span></Button> : null}
+      <Button type="button" size="sm" variant="outline" disabled={p.busy !== null} onClick={() => p.onShowDismiss(true)}><X className="size-4" aria-hidden="true" /><span>{t("toCheck.dismiss")}</span></Button>
     </div>
   );
 }
@@ -148,6 +179,7 @@ export function EmailToCheckCard({ email }: { email: EmailListItem }) {
   const [dismissReason, setDismissReason] = React.useState("");
   const [busy, setBusy] = React.useState<"accept" | "dismiss" | null>(null);
   const dateLabel = format.dateTime(new Date(email.receivedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Tunis" });
+  const missingApp = changes.some((c) => c.kind === "application_status" && !c.applicationId);
 
   async function runReviewAction(mode: "accept" | "dismiss") {
     setBusy(mode);
@@ -164,15 +196,21 @@ export function EmailToCheckCard({ email }: { email: EmailListItem }) {
     <Card>
       <ToCheckCardHeader email={email} dateLabel={dateLabel} showBody={showBody} onToggleBody={() => setShowBody((v) => !v)} />
       <CardContent className="space-y-3">
+        {email.aiStatus === "failed_final" ? (
+          <div className="flex items-start gap-2 rounded-control border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-fg">
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <p>{t("toCheck.aiFailedFinal")}</p>
+          </div>
+        ) : null}
         {email.summary ? (
           <div className="flex items-start gap-2 rounded-control border border-border bg-surface-subtle px-3 py-2 text-xs text-foreground">
             <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
             <p>{email.summary}</p>
           </div>
         ) : null}
-        <ProposedChangesEditor emailId={email.id} changes={changes} onChange={(idx, patch) => setChanges((p) => p.map((c, i) => (i === idx ? { ...c, ...patch } : c)))} />
+        <ProposedChangesEditor emailId={email.id} changes={changes} studentApplications={email.studentApplications ?? []} onChange={(idx, patch) => setChanges((p) => p.map((c, i) => (i === idx ? { ...c, ...patch } : c)))} />
         {showBody ? <EmailBodyViewer bodyText={email.bodyText} bodyPrunedAt={email.bodyPrunedAt} /> : null}
-        <ReviewFooterActions hasStudent={Boolean(email.studentId)} busy={busy} showDismiss={showDismiss} dismissReason={dismissReason} onReasonChange={setDismissReason} onShowDismiss={setShowDismiss} onAccept={() => runReviewAction("accept")} onConfirmDismiss={() => runReviewAction("dismiss")} />
+        <ReviewFooterActions canAccept={!missingApp} hasStudent={Boolean(email.studentId)} busy={busy} showDismiss={showDismiss} dismissReason={dismissReason} onReasonChange={setDismissReason} onShowDismiss={setShowDismiss} onAccept={() => runReviewAction("accept")} onConfirmDismiss={() => runReviewAction("dismiss")} />
       </CardContent>
     </Card>
   );

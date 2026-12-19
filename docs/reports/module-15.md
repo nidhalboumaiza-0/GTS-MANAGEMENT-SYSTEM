@@ -86,3 +86,22 @@ Implemented AI-powered understanding for matched non-restricted emails (`AI_FAST
 
 1. Optionally run `npx tsx scripts/classify-sample.ts` once `ANTHROPIC_API_KEY` is configured in `.env.local` to verify live Claude structured classification on sample French email text.
 2. Sign in as admin or an employee, check the notification bell in the header, open `/emails/to-check` from the sidebar to Accept/Dismiss queued items, and open a student's Overview/Emails tabs to inspect AI badges, toggle tasks, and click **Undo**.
+
+## 10. Review Fixes (`fix: module 15 review findings`)
+
+1. **Unambiguous application matching for status changes**:
+   - Replaced the fallback to `applications[0]` in [normalize-proposals.ts](file:///f:/GTS%20Management/src/features/emails/ai/normalize-proposals.ts) with `resolveCertainApplication()`: an `application_status` change targets an application only when `emails.application_id` matches, the extracted university name matches **exactly one** student application, or the student has **exactly one** application. Any AI-supplied `applicationId` outside those rules is ignored.
+   - When ambiguous across multiple applications, auto-apply is blocked (`shouldAutoApplyClassification` returns `false`), the email goes to `to_check`, and [email-to-check-card.tsx](file:///f:/GTS%20Management/src/features/emails/components/email-to-check-card.tsx) renders a required application picker `<Select>` before **Accept** is enabled. Task proposals may still be created with `application_id = null`.
+2. **Retry cap (`AI_MAX_ATTEMPTS = 3`)**:
+   - Added `AI_MAX_ATTEMPTS = 3` in [schemas.ts](file:///f:/GTS%20Management/src/features/emails/ai/schemas.ts) and updated [classify-job.ts](file:///f:/GTS%20Management/src/features/emails/ai/classify-job.ts) + [20261218210000_module15_review_fixes.sql](file:///f:/GTS%20Management/supabase/migrations/20261218210000_module15_review_fixes.sql) (`failed_final` constraint). Pending queries only read `ai_attempts < AI_MAX_ATTEMPTS`; hitting 3 failures sets `ai_status = 'failed_final'`, `review_status = 'to_check'`, notifies recipients once (`dedupe_key = email:<id>:failed_final`), and displays `"AI could not read this email"` (`fr`/`en`/`ar`).
+3. **Human decision wins over AI**:
+   - `acceptEmailToCheckAction` sets `ai_status = 'done'` (`review_status = 'confirmed'`) and `dismissEmailToCheckAction` sets `ai_status = 'skipped_human'` (`review_status = 'ignored'`), and [classify-job.ts](file:///f:/GTS%20Management/src/features/emails/ai/classify-job.ts) skips `confirmed` / `ignored` emails so the job never reclassifies human-reviewed messages.
+4. **Undo safety**:
+   - Updated `undo_email_ai_change` in [20261218210000_module15_review_fixes.sql](file:///f:/GTS%20Management/supabase/migrations/20261218210000_module15_review_fixes.sql) to verify the application's current `status` still equals `after_value` before restoring `before_value`, raising `'Changed since AI update'` otherwise and showing a localized error toast in [actions.ts](file:///f:/GTS%20Management/src/features/emails/ai/actions.ts).
+5. **Verification after review fixes**:
+   - `npm run lint`: passed (`0` errors, `0` warnings).
+   - `npm run typecheck`: passed.
+   - `npm run test` (`vitest run`): `45/45` files passed (`126/126` tests), including [email-ai-review-fixes.test.ts](file:///f:/GTS%20Management/tests/unit/email-ai-review-fixes.test.ts) (`4` unit tests) and [email-ai-notifications-module15.test.ts](file:///f:/GTS%20Management/tests/rls/email-ai-notifications-module15.test.ts).
+   - `npm run build`: passed cleanly.
+   - `npm run test:e2e` (`playwright test`, sequential `workers: 1`): `16/16` specs passed (`10.0m`).
+

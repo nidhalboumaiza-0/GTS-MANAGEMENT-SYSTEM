@@ -31,42 +31,56 @@ function makeEmptyProposal(kind: ProposedEmailChange["kind"]): ProposedEmailChan
   };
 }
 
-function findMatchingApplication(
+/**
+ * Resolves a target application ONLY when unambiguous:
+ * 1) email.application_id is explicitly matched
+ * 2) extracted university name matches exactly 1 student application
+ * 3) student has only 1 application
+ * Never guesses applications[0] when multiple candidates exist.
+ */
+export function resolveCertainApplication(
   applications: AppMatchCandidate[],
-  preferredId: string | null,
+  defaultApplicationId: string | null,
   extractedUniversity: string | null,
 ): AppMatchCandidate | null {
-  if (preferredId) {
-    const exact = applications.find((a) => a.id === preferredId);
+  if (defaultApplicationId) {
+    const exact = applications.find((a) => a.id === defaultApplicationId);
     if (exact) return exact;
   }
-  if (extractedUniversity) {
-    const needle = extractedUniversity.trim().toLowerCase();
-    const byName = applications.find(
-      (a) => a.universityName.toLowerCase().includes(needle) || needle.includes(a.universityName.toLowerCase()),
-    );
-    if (byName) return byName;
+  const needle = extractedUniversity?.trim().toLowerCase() ?? "";
+  if (needle) {
+    const nameMatches = applications.filter((a) => {
+      const uni = a.universityName.toLowerCase();
+      return uni.includes(needle) || needle.includes(uni);
+    });
+    if (nameMatches.length === 1) return nameMatches[0];
+    if (nameMatches.length > 1) return null;
   }
-  return applications[0] ?? null;
+  return applications.length === 1 ? applications[0] : null;
+}
+
+function resolveStatusTargetForEmail(
+  emailType: EmailClassificationOutput["type"],
+  certainApp: AppMatchCandidate | null,
+): ProposedEmailChange["targetStatus"] | null {
+  if (emailType === "acceptance") return "accepted";
+  if (emailType === "refusal") return "refused";
+  if (emailType === "interview_invitation" && certainApp?.status === "preparing") return "submitted";
+  return null;
 }
 
 function sanitizeProposal(
   proposal: ProposedEmailChange,
   emailType: EmailClassificationOutput["type"],
-  applications: AppMatchCandidate[],
-  fallbackAppId: string | null,
+  certainApp: AppMatchCandidate | null,
+  hasApplications: boolean,
 ): ProposedEmailChange | null {
-  const matchedApp = findMatchingApplication(applications, proposal.applicationId ?? fallbackAppId, null);
-  const appId = matchedApp?.id ?? null;
-
-  if (proposal.kind !== "application_status") return { ...proposal, applicationId: appId };
-  if (!appId) return null;
-  if (emailType === "acceptance") return { ...proposal, applicationId: appId, targetStatus: "accepted" };
-  if (emailType === "refusal") return { ...proposal, applicationId: appId, targetStatus: "refused" };
-  if (emailType === "interview_invitation" && matchedApp?.status === "preparing") {
-    return { ...proposal, applicationId: appId, targetStatus: "submitted" };
-  }
-  return null;
+  // Ignore any AI-supplied applicationId unless it matches the unambiguous target application
+  const verifiedAppId = certainApp?.id ?? null;
+  if (proposal.kind !== "application_status") return { ...proposal, applicationId: verifiedAppId };
+  if (!hasApplications) return null;
+  const targetStatus = resolveStatusTargetForEmail(emailType, certainApp);
+  return targetStatus ? { ...proposal, applicationId: verifiedAppId, targetStatus } : null;
 }
 
 function formatPaymentSuffix(amt: number | null, cur: string | null): string {
@@ -92,29 +106,30 @@ function buildDefaultTitle(classification: EmailClassificationOutput): string {
 
 function deriveDecisionProposals(
   classification: EmailClassificationOutput,
-  defaultApp: AppMatchCandidate | null,
+  certainApp: AppMatchCandidate | null,
+  hasApplications: boolean,
   title: string,
   deadline: string | null,
 ): ProposedEmailChange[] {
-  if (classification.type === "acceptance" || classification.type === "refusal") {
-    const targetStatus = classification.type === "acceptance" ? "accepted" : "refused";
-    if (!defaultApp || defaultApp.status === targetStatus) return [];
-    return [{ ...makeEmptyProposal("application_status"), applicationId: defaultApp.id, targetStatus, dueDate: deadline }];
-  }
+  const verifiedAppId = certainApp?.id ?? null;
   if (classification.type === "interview_invitation") {
     const res: ProposedEmailChange[] = [];
-    if (defaultApp?.status === "preparing") {
-      res.push({ ...makeEmptyProposal("application_status"), applicationId: defaultApp.id, targetStatus: "submitted", dueDate: deadline });
+    if (certainApp?.status === "preparing") {
+      res.push({ ...makeEmptyProposal("application_status"), applicationId: certainApp.id, targetStatus: "submitted", dueDate: deadline });
     }
-    res.push({ ...makeEmptyProposal("task_interview"), applicationId: defaultApp?.id ?? null, title, dueDate: deadline });
+    res.push({ ...makeEmptyProposal("task_interview"), applicationId: verifiedAppId, title, dueDate: deadline });
     return res;
   }
-  return [];
+  if (!hasApplications) return [];
+  const targetStatus = resolveStatusTargetForEmail(classification.type, certainApp);
+  if (!targetStatus || certainApp?.status === targetStatus) return [];
+  return [{ ...makeEmptyProposal("application_status"), applicationId: verifiedAppId, targetStatus, dueDate: deadline }];
 }
 
 function deriveFallbackProposals(
   classification: EmailClassificationOutput,
-  defaultApp: AppMatchCandidate | null,
+  certainApp: AppMatchCandidate | null,
+  hasApplications: boolean,
   hasVisaFile: boolean,
 ): ProposedEmailChange[] {
   const deadline = classification.extracted.deadline ?? null;
@@ -125,7 +140,7 @@ function deriveFallbackProposals(
     const withAmount = classification.type === "payment_requested" || classification.type === "refund";
     return [{
       ...makeEmptyProposal(simpleTaskKind),
-      applicationId: defaultApp?.id ?? null,
+      applicationId: certainApp?.id ?? null,
       title,
       dueDate: deadline,
       amountMinor: withAmount ? classification.extracted.amountMinor : null,
@@ -135,7 +150,7 @@ function deriveFallbackProposals(
   if (classification.type === "visa_update" && hasVisaFile) {
     return [{ ...makeEmptyProposal("visa_note"), dueDate: deadline, note: classification.summary }];
   }
-  return deriveDecisionProposals(classification, defaultApp, title, deadline);
+  return deriveDecisionProposals(classification, certainApp, hasApplications, title, deadline);
 }
 
 export function normalizeSafeProposedChanges(params: {
@@ -144,18 +159,19 @@ export function normalizeSafeProposedChanges(params: {
   defaultApplicationId: string | null;
   hasVisaFile: boolean;
 }): ProposedEmailChange[] {
-  const defaultApp = findMatchingApplication(
+  const certainApp = resolveCertainApplication(
     params.applications,
     params.defaultApplicationId,
     params.classification.extracted.universityName,
   );
+  const hasApps = params.applications.length > 0;
   const sanitized = params.classification.proposedChanges
-    .map((p) => sanitizeProposal(p, params.classification.type, params.applications, defaultApp?.id ?? null))
+    .map((p) => sanitizeProposal(p, params.classification.type, certainApp, hasApps))
     .filter((p): p is ProposedEmailChange => p !== null);
 
   return sanitized.length > 0
     ? sanitized
-    : deriveFallbackProposals(params.classification, defaultApp, params.hasVisaFile);
+    : deriveFallbackProposals(params.classification, certainApp, hasApps, params.hasVisaFile);
 }
 
 export function shouldAutoApplyClassification(
@@ -164,5 +180,8 @@ export function shouldAutoApplyClassification(
 ): boolean {
   if (classification.confidence < AI_AUTO_APPLY_THRESHOLD) return false;
   if (classification.hasDoubt || classification.type === "other") return false;
+  if (normalizedChanges.some((c) => c.kind === "application_status" && !c.applicationId)) {
+    return false;
+  }
   return classification.type === "info" || normalizedChanges.length > 0;
 }

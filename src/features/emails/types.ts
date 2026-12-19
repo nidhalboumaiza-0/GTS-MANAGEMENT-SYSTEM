@@ -68,6 +68,7 @@ export interface EmailListItem {
   dismissReason?: string | null;
   proposedChanges?: ProposedEmailChange[];
   aiChanges?: EmailAiChangeItem[];
+  studentApplications?: Array<{ id: string; universityName: string; programName: string | null; status: string }>;
 }
 
 export interface SyncRunRecord {

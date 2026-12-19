@@ -2314,7 +2314,9 @@
       "notFound": "Email or student not found.",
       "actionFailed": "Unable to complete this action right now.",
       "forbidden": "You do not have permission to edit this student.",
-      "unmatchedStudent": "Assign this email to a student first."
+      "unmatchedStudent": "Assign this email to a student first.",
+      "selectApplication": "Please select a target application first.",
+      "changedSinceAi": "Changed since AI update — manual edit cannot be undone automatically."
     },
     "studentTab": {
       "title": "Received emails",
@@ -2442,7 +2444,10 @@
         "task_interview": "Interview",
         "task_refund": "Refund",
         "visa_note": "Visa note"
-      }
+      },
+      "aiFailedFinalBadge": "AI failed",
+      "aiFailedFinal": "AI could not read this email.",
+      "selectApplicationPlaceholder": "Select target application"
     }
   },
   "notifications": {
