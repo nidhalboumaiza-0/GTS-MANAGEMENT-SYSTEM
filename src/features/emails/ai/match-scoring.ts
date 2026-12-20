@@ -1,5 +1,7 @@
-import crypto from "node:crypto";
 import { AI_MATCH_AUTO_LINK_THRESHOLD, type StudentIdentifierExtraction } from "./schemas";
+import { hashPassportForMatch, normalizePassportForMatch } from "./match-redact";
+
+export { hashPassportForMatch, normalizePassportForMatch, redactIdentifiersForAi, type RedactedMatchInput } from "./match-redact";
 
 export type MatchReasonCode =
   | "same_passport"
@@ -32,17 +34,6 @@ export interface EmailAiMatchCandidate {
   score: number;
   tier: "sure" | "likely" | "weak";
   reasons: MatchReasonCode[];
-}
-
-export function normalizePassportForMatch(raw: string | null | undefined): string {
-  if (!raw) return "";
-  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
-}
-
-export function hashPassportForMatch(raw: string | null | undefined): string | null {
-  const norm = normalizePassportForMatch(raw);
-  if (norm.length < 5) return null;
-  return crypto.createHash("sha256").update(norm).digest("hex");
 }
 
 function normalizeTextForMatch(raw: string | null | undefined): string {
@@ -114,12 +105,13 @@ function collectMatchSignals(
   student: MatchStudentRecord,
   apps: MatchApplicationRecord[],
   extracted: StudentIdentifierExtraction,
-  targetPassportHash: string | null,
+  targetPassportHashes: Set<string>,
   refTokens: Set<string>,
 ) {
   const reasons: MatchReasonCode[] = [];
   let score = 0;
-  if (targetPassportHash && targetPassportHash === hashPassportForMatch(student.passportNumber)) {
+  const stuHash = hashPassportForMatch(student.passportNumber);
+  if (stuHash && targetPassportHashes.has(stuHash)) {
     reasons.push("same_passport");
     score = 0.98;
   }
@@ -141,10 +133,10 @@ function scoreSingleStudent(
   student: MatchStudentRecord,
   apps: MatchApplicationRecord[],
   extracted: StudentIdentifierExtraction,
-  targetPassportHash: string | null,
+  targetPassportHashes: Set<string>,
   refTokens: Set<string>,
 ): EmailAiMatchCandidate | null {
-  const { reasons, score, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHash, refTokens);
+  const { reasons, score, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHashes, refTokens);
   if (reasons.length === 0) return null;
   return {
     studentId: student.id,
@@ -161,9 +153,15 @@ export function scoreStudentCandidates(params: {
   extracted: StudentIdentifierExtraction;
   students: MatchStudentRecord[];
   applications: MatchApplicationRecord[];
+  preExtractedPassportHashes?: string[];
+  preExtractedRefTokens?: string[];
 }): EmailAiMatchCandidate[] {
-  const targetPassportHash = hashPassportForMatch(params.extracted.passportNumber);
+  const targetPassportHashes = new Set<string>(params.preExtractedPassportHashes ?? []);
+  const extractedHash = hashPassportForMatch(params.extracted.passportNumber);
+  if (extractedHash) targetPassportHashes.add(extractedHash);
   const refTokens = collectReferenceTokens(params.extracted);
+  for (const r of params.preExtractedRefTokens ?? []) refTokens.add(normalizePassportForMatch(r));
+
   const appsByStudent = new Map<string, MatchApplicationRecord[]>();
   for (const app of params.applications) {
     const list = appsByStudent.get(app.studentId) ?? [];
@@ -177,7 +175,7 @@ export function scoreStudentCandidates(params: {
       student,
       appsByStudent.get(student.id) ?? [],
       params.extracted,
-      targetPassportHash,
+      targetPassportHashes,
       refTokens,
     );
     if (cand) scored.push(cand);

@@ -6,10 +6,50 @@ import { emitOutcomeNotifications } from "@/features/emails/ai/classify-helpers"
 import {
   hashPassportForMatch,
   pickAutoLinkCandidate,
+  redactIdentifiersForAi,
   scoreStudentCandidates,
 } from "@/features/emails/ai/match-scoring";
 
 describe("Module 15E: AI unmatched student matching & importance", () => {
+  it("redacts passport and reference numbers before calling the AI and keeps exact hash matching", () => {
+    const red = redactIdentifiersForAi(
+      "RDV Almaviva ALM-99881 pour Amira Ben Salah, passeport: AB123456, dossier: DOS-2027-441.",
+    );
+    expect(red.redactedText).not.toContain("AB123456");
+    expect(red.redactedText).not.toContain("ALM-99881");
+    expect(red.redactedText).not.toContain("DOS-2027-441");
+    expect(red.redactedText).toContain("[passport]");
+    expect(red.redactedText).toContain("[ref]");
+    expect(red.passportHashes).toContain(hashPassportForMatch("AB123456"));
+    expect(red.refTokens).toEqual(expect.arrayContaining(["ALM99881", "DOS2027441"]));
+
+    const candidates = scoreStudentCandidates({
+      extracted: {
+        fullNameLatin: "Amira Ben Salah",
+        fullNameArabic: null,
+        dateOfBirth: null,
+        universityName: null,
+        programName: null,
+        passportNumber: null,
+        referenceNumbers: [],
+        appointmentNumber: null,
+        nationality: null,
+      },
+      preExtractedPassportHashes: red.passportHashes,
+      preExtractedRefTokens: red.refTokens,
+      students: [
+        { id: "s-1", firstName: "Amira", lastName: "Ben Salah", nameAr: "أميرة بن صالح", passportNumber: "AB123456" },
+        { id: "s-2", firstName: "Amira", lastName: "Ben Salah", nameAr: "أميرة بن صالح", passportNumber: "ZZ999999" },
+      ],
+      applications: [],
+    });
+
+    expect(candidates[0].studentId).toBe("s-1");
+    expect(candidates[0].tier).toBe("sure");
+    expect(candidates[0].reasons).toContain("same_passport");
+    expect(pickAutoLinkCandidate(candidates)?.studentId).toBe("s-1");
+  });
+
   it("auto-links Almaviva appointment email on unique exact passport match", () => {
     const candidates = scoreStudentCandidates({
       extracted: {

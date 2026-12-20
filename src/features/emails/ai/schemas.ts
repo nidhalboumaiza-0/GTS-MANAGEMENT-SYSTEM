@@ -113,12 +113,12 @@ export const studentIdentifierExtractionSchema = z.object({
   fullNameLatin: z.string().max(160).nullable().default(null),
   fullNameArabic: z.string().max(160).nullable().default(null),
   dateOfBirth: z.string().max(32).nullable().default(null),
-  passportNumber: z.string().max(40).nullable().default(null),
-  referenceNumbers: z.array(z.string().max(80)).max(10).default([]),
-  appointmentNumber: z.string().max(80).nullable().default(null),
   universityName: z.string().max(200).nullable().default(null),
   programName: z.string().max(200).nullable().default(null),
-  nationality: z.string().max(80).nullable().default(null),
+  passportNumber: z.string().max(40).nullable().optional().default(null),
+  referenceNumbers: z.array(z.string().max(80)).max(10).optional().default([]),
+  appointmentNumber: z.string().max(80).nullable().optional().default(null),
+  nationality: z.string().max(80).nullable().optional().default(null),
 });
 
 export type StudentIdentifierExtraction = z.infer<typeof studentIdentifierExtractionSchema>;
