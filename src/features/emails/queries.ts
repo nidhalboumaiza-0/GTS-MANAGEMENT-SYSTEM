@@ -168,9 +168,11 @@ export async function getAdminEmailsQueueData(locale: AppLocale, unmatchedPage =
   const uRange = buildPaginationRange(unmatchedPage, PAGE_SIZE);
   const rRange = buildPaginationRange(restrictedPage, PAGE_SIZE);
 
+  const queueCols =
+    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, ai_match_status, ai_match_candidates, importance, importance_reason, ai_attachment_meta";
   const [uRes, rRes, readsRes] = await Promise.all([
-    session.supabase.from("emails").select("*", { count: "exact" }).is("student_id", null).eq("is_restricted", false).order("received_at", { ascending: false }).range(uRange.from, uRange.to),
-    session.supabase.from("emails").select("*", { count: "exact" }).eq("is_restricted", true).order("received_at", { ascending: false }).range(rRange.from, rRange.to),
+    session.supabase.from("emails").select(queueCols, { count: "exact" }).is("student_id", null).eq("is_restricted", false).order("received_at", { ascending: false }).range(uRange.from, uRange.to),
+    session.supabase.from("emails").select(queueCols, { count: "exact" }).eq("is_restricted", true).order("received_at", { ascending: false }).range(rRange.from, rRange.to),
     session.supabase.from("email_reads").select("email_id").eq("user_id", session.user.id),
   ]);
 

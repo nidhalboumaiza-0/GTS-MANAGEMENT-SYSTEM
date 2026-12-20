@@ -1303,6 +1303,11 @@ isOneToOne: false
 "save_country_level_requirements":
 { Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
                            },
+"search_emails_fts":
+{ Args: { "p_limit"?: number,"p_query": string,"p_student_id"?: string }; Returns: {
+              "category": string,"id": string,"importance": number,"received_at": string,"sender": string,"student_id": string,"subject": string,"summary": string
+            }[]
+                           },
 "search_students":
 { Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_page"?: number,"p_page_size"?: number,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: Json
                            },
