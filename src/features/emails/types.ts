@@ -14,11 +14,21 @@ export interface AiAttachmentAuditMetaClient {
   fallbackTextOnly?: boolean;
 }
 
+export interface EmailAiMatchCandidateClient {
+  studentId: string;
+  studentName: string;
+  applicationId: string | null;
+  universityName: string | null;
+  score: number;
+  tier: "sure" | "likely" | "weak";
+  reasons: string[];
+}
+
 export interface EmailAiChangeItem {
   id: string;
   emailId: string;
   studentId: string | null;
-  entity: "applications" | "student_tasks" | "student_files" | "university_contacts" | "universities";
+  entity: "applications" | "student_tasks" | "student_files" | "university_contacts" | "universities" | "emails";
   entityId: string;
   field: string;
   beforeValue: unknown;
@@ -67,6 +77,10 @@ export interface EmailListItem {
   category?: EmailAiCategory | string | null;
   deadline?: string | null;
   urgency?: string | null;
+  importance?: number | null;
+  importanceReason?: string | null;
+  aiMatchStatus?: string | null;
+  aiMatchCandidates?: EmailAiMatchCandidateClient[];
   confidence?: number | null;
   modelUsed?: string | null;
   reviewStatus?: string | null;

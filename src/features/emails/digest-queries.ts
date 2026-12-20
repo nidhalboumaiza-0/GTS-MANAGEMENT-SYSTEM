@@ -8,7 +8,8 @@ export interface DigestFilterParams { from?: string; to?: string; studentId?: st
 export interface DigestEmailItem {
   id: string; studentId: string; studentName: string; isOwnStudent: boolean;
   subject: string; sender: string; receivedAt: string; category: string | null;
-  urgency: string | null; deadline: string | null; summary: string | null;
+  urgency: string | null; importance: number | null; importanceReason: string | null;
+  deadline: string | null; summary: string | null;
   bodyText: string | null; reviewStatus: string | null; autoAppliedCount: number;
   aiAttachmentMeta?: AiAttachmentAuditMetaClient | null;
 }
@@ -32,7 +33,10 @@ function mapDigestItem(r: Record<string, unknown>, stu: { id: string; first_name
   return {
     id, studentId: stu.id, studentName: `${stu.first_name} ${stu.last_name}`.trim(), isOwnStudent: stu.assigned_to === uid,
     subject: String(r.subject ?? ""), sender: String(r.sender ?? ""), receivedAt: String(r.received_at ?? ""),
-    category: optStr(r.category), urgency: optStr(r.urgency), deadline: optStr(r.deadline),
+    category: optStr(r.category), urgency: optStr(r.urgency),
+    importance: typeof r.importance === "number" ? r.importance : null,
+    importanceReason: optStr(r.importance_reason),
+    deadline: optStr(r.deadline),
     summary: optStr(r.summary) ? maskIbansInText(optStr(r.summary)) : null,
     bodyText: optStr(r.body_text) ? maskIbansInText(optStr(r.body_text)) : null,
     reviewStatus: optStr(r.review_status),
@@ -48,7 +52,14 @@ function sortDigestGroups(groupMap: Map<string, DigestStudentGroup>) {
     : a.studentName.localeCompare(b.studentName),
   );
   for (const g of groups) {
-    g.items.sort((a, b) => (a.urgency === "high") !== (b.urgency === "high") ? (a.urgency === "high" ? -1 : 1) : b.receivedAt.localeCompare(a.receivedAt));
+    g.items.sort((a, b) => {
+      const impA = a.importance ?? 3;
+      const impB = b.importance ?? 3;
+      if ((impA >= 4) !== (impB >= 4)) return impA >= 4 ? -1 : 1;
+      if ((a.urgency === "high") !== (b.urgency === "high")) return a.urgency === "high" ? -1 : 1;
+      if (impA !== impB) return impB - impA;
+      return b.receivedAt.localeCompare(a.receivedAt);
+    });
   }
   return groups;
 }
@@ -81,7 +92,7 @@ export async function getDailyDigestData(locale: AppLocale, filters: DigestFilte
   const fromIso = filters.from ? `${filters.from}T00:00:00.000Z` : new Date(Date.now() - 86_400_000).toISOString();
   let query = session.supabase
     .from("emails")
-    .select("id, student_id, subject, sender, received_at, category, urgency, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to)")
+    .select("id, student_id, subject, sender, received_at, category, urgency, importance, importance_reason, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to)")
     .eq("is_restricted", false).not("student_id", "is", null).gte("received_at", fromIso)
     .order("received_at", { ascending: false }).limit(200);
   if (!isAdmin) query = query.eq("students.assigned_to", session.user.id);

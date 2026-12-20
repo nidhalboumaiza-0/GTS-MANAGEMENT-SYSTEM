@@ -2616,6 +2616,26 @@
         "fetch_error": "erreur de lecture",
         "other": "ignoré"
       }
+    },
+    "importance": {
+      "badge": "Importance {score}/5"
+    },
+    "aiMatch": {
+      "linkedByAi": "Lié par l’IA",
+      "candidatesTitle": "Étudiants suggérés par l’IA",
+      "linkButton": "Lier à cet étudiant",
+      "linkedSuccess": "E-mail lié à l’étudiant.",
+      "tiers": {
+        "sure": "Correspondance sûre",
+        "likely": "Probable",
+        "weak": "Faible"
+      },
+      "reasons": {
+        "same_passport": "Même passeport",
+        "same_reference": "Même numéro de référence",
+        "same_name_and_university": "Même nom et candidature à {university}",
+        "same_name": "Même nom uniquement"
+      }
     }
   },
   "notifications": {

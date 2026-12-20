@@ -11,8 +11,10 @@ import { Pagination } from "@/components/ui/pagination";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "@/i18n/navigation";
 import type { AdminEmailsQueueBundle, EmailListItem } from "../types";
+import { AiMatchCandidatesPanel } from "./ai-match-candidates";
 import { AssignEmailDialog } from "./assign-email-dialog";
 import { EmailBodyViewer } from "./email-body-viewer";
+import { SkippedAttachmentsBadge } from "./skipped-attachments-badge";
 
 function QueueEmailCard({
   email,
@@ -42,6 +44,7 @@ function QueueEmailCard({
               ) : (
                 <Badge tone="warning"><MailWarning className="size-3" aria-hidden="true" /><span>{t("admin.unmatchedBadge")}</span></Badge>
               )}
+              <SkippedAttachmentsBadge meta={email.aiAttachmentMeta} />
               <CardTitle className="truncate text-base">{email.subject || t("noSubject")}</CardTitle>
             </div>
             <p className="truncate text-xs text-muted-foreground">
@@ -57,6 +60,7 @@ function QueueEmailCard({
         </div>
       </CardHeader>
       <CardContent className="pt-1">
+        {showAssign ? <AiMatchCandidatesPanel emailId={email.id} candidates={email.aiMatchCandidates} /> : null}
         <EmailBodyViewer bodyText={email.bodyText} bodyPrunedAt={email.bodyPrunedAt} />
       </CardContent>
     </Card>

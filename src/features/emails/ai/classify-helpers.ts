@@ -96,6 +96,18 @@ export async function loadStudentEmailContext(admin: SupabaseClient<Database>, s
   };
 }
 
+function isLowNoiseMarketingEmail(classification: EmailClassificationOutput, createdDocumentTask: boolean): boolean {
+  const imp = classification.importance ?? 3;
+  return imp === 1 && !createdDocumentTask && (classification.type === "info" || classification.type === "other");
+}
+
+function outcomeNotifMeta(autoApplied: boolean, createdDocumentTask: boolean) {
+  if (!autoApplied) return { notifType: "email_to_check" as const, prefix: "E-mail à vérifier" };
+  return createdDocumentTask
+    ? { notifType: "documents_requested" as const, prefix: "Documents demandés par e-mail" }
+    : { notifType: "email_auto_applied" as const, prefix: "Mise à jour automatique par IA" };
+}
+
 export async function emitOutcomeNotifications(params: {
   admin: SupabaseClient<Database>;
   emailId: string;
@@ -106,20 +118,15 @@ export async function emitOutcomeNotifications(params: {
   autoApplied: boolean;
   createdDocumentTask: boolean;
 }) {
+  if (isLowNoiseMarketingEmail(params.classification, params.createdDocumentTask)) return;
   const { recipientIds } = await getStudentNotificationRecipients(params.admin, params.studentId);
   if (recipientIds.length === 0) return;
 
+  const imp = params.classification.importance ?? 3;
   const link = params.autoApplied ? `/students/${params.studentId}?tab=emails` : "/emails/to-check";
-  const notifType = params.autoApplied
-    ? params.createdDocumentTask
-      ? "documents_requested"
-      : "email_auto_applied"
-    : "email_to_check";
-  const prefix = params.autoApplied
-    ? params.createdDocumentTask
-      ? "Documents demandés par e-mail"
-      : "Mise à jour automatique par IA"
-    : "E-mail à vérifier";
+  const { notifType, prefix } = outcomeNotifMeta(params.autoApplied, params.createdDocumentTask);
+  const impTag = imp >= 4 ? `[${imp}/5] ` : "";
+  const isImportant = imp >= 4 || params.classification.urgency === "high" || !params.autoApplied || params.createdDocumentTask;
 
   await createNotificationsBatch(
     params.admin,
@@ -128,10 +135,10 @@ export async function emitOutcomeNotifications(params: {
       studentId: params.studentId,
       emailId: params.emailId,
       type: notifType,
-      title: `${prefix} : ${params.studentName}`,
+      title: `${impTag}${prefix} : ${params.studentName}`,
       body: maskIbansInText(params.classification.summary || params.subject),
       link,
-      isImportant: params.classification.urgency === "high" || !params.autoApplied || params.createdDocumentTask,
+      isImportant,
       dedupeKey: `email:${params.emailId}:${notifType}`,
     })),
   );

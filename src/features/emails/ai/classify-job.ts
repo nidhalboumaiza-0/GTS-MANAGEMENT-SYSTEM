@@ -44,6 +44,28 @@ interface ClassifyLoopOpts {
   env?: Record<string, string | undefined>;
 }
 
+function buildClassificationUpdate(params: {
+  row: PendingEmailRow;
+  classification: EmailClassificationOutput;
+  modelUsed: string;
+  proposals: ProposedEmailChange[];
+  autoApply: boolean;
+  attachmentMeta?: AiAttachmentAuditMeta;
+}) {
+  const { row, classification, proposals, autoApply } = params;
+  return {
+    summary: classification.summary, category: classification.type,
+    deadline: classification.extracted.deadline ?? null, action_required: proposals[0]?.title ?? proposals[0]?.note ?? null,
+    urgency: classification.urgency, importance: classification.importance ?? 3, importance_reason: classification.importanceReason ?? null,
+    language: classification.language, extracted: classification.extracted as unknown as NonNullable<Json>,
+    proposed_changes: proposals as unknown as NonNullable<Json>, confidence: classification.confidence,
+    model_used: params.modelUsed, review_status: autoApply ? "auto_applied" : "to_check",
+    ai_status: "done", ai_error: null, last_error: null, ai_attempts: row.ai_attempts + 1,
+    ai_processed_at: new Date().toISOString(),
+    ...(params.attachmentMeta ? { ai_attachment_meta: params.attachmentMeta as unknown as NonNullable<Json> } : {}),
+  };
+}
+
 async function persistClassificationResult(params: {
   admin: SupabaseClient<Database>;
   row: PendingEmailRow;
@@ -58,41 +80,12 @@ async function persistClassificationResult(params: {
   const applied =
     autoApply && proposals.length > 0
       ? await applyEmailProposedChanges({
-          admin,
-          emailId: row.id,
-          studentId: row.student_id,
-          studentName: params.studentFullName,
-          confidence: classification.confidence,
-          model: params.modelUsed,
-          actorMode: "ai",
-          actorUserId: null,
-          changes: proposals,
+          admin, emailId: row.id, studentId: row.student_id, studentName: params.studentFullName,
+          confidence: classification.confidence, model: params.modelUsed, actorMode: "ai", actorUserId: null, changes: proposals,
         })
       : { createdDocumentTask: false };
 
-  const { error } = await admin
-    .from("emails")
-    .update({
-      summary: classification.summary,
-      category: classification.type,
-      deadline: classification.extracted.deadline ?? null,
-      action_required: proposals[0]?.title ?? proposals[0]?.note ?? null,
-      urgency: classification.urgency,
-      language: classification.language,
-      extracted: classification.extracted as unknown as NonNullable<Json>,
-      proposed_changes: proposals as unknown as NonNullable<Json>,
-      confidence: classification.confidence,
-      model_used: params.modelUsed,
-      review_status: autoApply ? "auto_applied" : "to_check",
-      ai_status: "done",
-      ai_error: null,
-      last_error: null,
-      ai_attempts: row.ai_attempts + 1,
-      ai_processed_at: new Date().toISOString(),
-      ...(params.attachmentMeta ? { ai_attachment_meta: params.attachmentMeta as unknown as NonNullable<Json> } : {}),
-    })
-    .eq("id", row.id);
-
+  const { error } = await admin.from("emails").update(buildClassificationUpdate(params)).eq("id", row.id);
   if (error) throw new Error(`Failed saving classification: ${error.message}`);
   return { createdDocumentTask: applied.createdDocumentTask };
 }

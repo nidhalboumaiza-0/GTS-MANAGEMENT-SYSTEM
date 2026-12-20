@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { classifyPendingMatchedEmails } from "@/features/emails/ai/classify-job";
+import { matchPendingUnmatchedEmails } from "@/features/emails/ai/match-job";
 import { runEmailSync } from "@/features/emails/sync";
 import { authorizeCronRequest } from "@/lib/cron/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,6 +12,7 @@ async function handleSyncRequest(request: Request) {
   if (denied) return denied;
 
   const syncResult = await runEmailSync({ triggeredByUserId: null });
+  const matchResult = await matchPendingUnmatchedEmails();
   const classifyResult = await classifyPendingMatchedEmails();
 
   if (syncResult.runId && classifyResult.processed > 0) {
@@ -19,7 +21,7 @@ async function handleSyncRequest(request: Request) {
       .from("sync_runs")
       .update({
         summarised: classifyResult.processed,
-        failed: syncResult.failed + classifyResult.failed,
+        failed: syncResult.failed + matchResult.failed + classifyResult.failed,
       })
       .eq("id", syncResult.runId);
   }
@@ -27,6 +29,7 @@ async function handleSyncRequest(request: Request) {
   return NextResponse.json({
     ok: syncResult.status !== "failed",
     ...syncResult,
+    matching: matchResult,
     classification: classifyResult,
   });
 }

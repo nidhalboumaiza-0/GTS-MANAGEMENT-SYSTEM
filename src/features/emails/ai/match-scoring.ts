@@ -1,0 +1,198 @@
+import crypto from "node:crypto";
+import { AI_MATCH_AUTO_LINK_THRESHOLD, type StudentIdentifierExtraction } from "./schemas";
+
+export type MatchReasonCode =
+  | "same_passport"
+  | "same_reference"
+  | "same_name_and_university"
+  | "same_name";
+
+export interface MatchStudentRecord {
+  id: string;
+  firstName: string;
+  lastName: string;
+  nameAr: string | null;
+  passportNumber: string | null;
+  countryCode?: string | null;
+}
+
+export interface MatchApplicationRecord {
+  id: string;
+  studentId: string;
+  universityName: string;
+  programName: string | null;
+  referenceText?: string | null;
+}
+
+export interface EmailAiMatchCandidate {
+  studentId: string;
+  studentName: string;
+  applicationId: string | null;
+  universityName: string | null;
+  score: number;
+  tier: "sure" | "likely" | "weak";
+  reasons: MatchReasonCode[];
+}
+
+export function normalizePassportForMatch(raw: string | null | undefined): string {
+  if (!raw) return "";
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function hashPassportForMatch(raw: string | null | undefined): string | null {
+  const norm = normalizePassportForMatch(raw);
+  if (norm.length < 5) return null;
+  return crypto.createHash("sha256").update(norm).digest("hex");
+}
+
+function normalizeTextForMatch(raw: string | null | undefined): string {
+  if (!raw) return "";
+  return raw
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[\u064B-\u065F\u0640]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0600-\u06FF\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function doesNameMatchStudent(extracted: StudentIdentifierExtraction, student: MatchStudentRecord): boolean {
+  const latFull = normalizeTextForMatch(`${student.firstName} ${student.lastName}`);
+  const latRev = normalizeTextForMatch(`${student.lastName} ${student.firstName}`);
+  const arFull = normalizeTextForMatch(student.nameAr);
+
+  const exLat = normalizeTextForMatch(extracted.fullNameLatin);
+  const exAr = normalizeTextForMatch(extracted.fullNameArabic);
+
+  if (exLat.length >= 4 && (latFull === exLat || latRev === exLat || latFull.includes(exLat) || exLat.includes(latFull))) {
+    return true;
+  }
+  return Boolean(exAr.length >= 4 && arFull && (arFull === exAr || arFull.includes(exAr) || exAr.includes(arFull)));
+}
+
+function findMatchingUniversityApp(
+  apps: MatchApplicationRecord[],
+  extracted: StudentIdentifierExtraction,
+): MatchApplicationRecord | null {
+  const uniNeedle = normalizeTextForMatch(extracted.universityName);
+  if (!uniNeedle || uniNeedle.length < 3) return null;
+  const matches = apps.filter((a) => {
+    const u = normalizeTextForMatch(a.universityName);
+    return u && (u.includes(uniNeedle) || uniNeedle.includes(u));
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function collectReferenceTokens(extracted: StudentIdentifierExtraction): Set<string> {
+  const out = new Set<string>();
+  const rawList = [...(extracted.referenceNumbers ?? []), extracted.appointmentNumber ?? ""];
+  for (const r of rawList) {
+    const clean = normalizePassportForMatch(r);
+    if (clean.length >= 5) out.add(clean);
+  }
+  return out;
+}
+
+function findReferenceApp(apps: MatchApplicationRecord[], refTokens: Set<string>): MatchApplicationRecord | null {
+  if (refTokens.size === 0) return null;
+  return apps.find((a) => {
+    const refNorm = normalizePassportForMatch(a.referenceText);
+    return refNorm.length >= 5 && refTokens.has(refNorm);
+  }) ?? null;
+}
+
+function tierForScore(score: number): EmailAiMatchCandidate["tier"] {
+  if (score >= AI_MATCH_AUTO_LINK_THRESHOLD) return "sure";
+  return score >= 0.7 ? "likely" : "weak";
+}
+
+function collectMatchSignals(
+  student: MatchStudentRecord,
+  apps: MatchApplicationRecord[],
+  extracted: StudentIdentifierExtraction,
+  targetPassportHash: string | null,
+  refTokens: Set<string>,
+) {
+  const reasons: MatchReasonCode[] = [];
+  let score = 0;
+  if (targetPassportHash && targetPassportHash === hashPassportForMatch(student.passportNumber)) {
+    reasons.push("same_passport");
+    score = 0.98;
+  }
+  const refApp = findReferenceApp(apps, refTokens);
+  if (refApp) {
+    reasons.push("same_reference");
+    score = Math.max(score, 0.95);
+  }
+  const nameMatch = doesNameMatchStudent(extracted, student);
+  const uniApp = nameMatch ? findMatchingUniversityApp(apps, extracted) : null;
+  if (nameMatch) {
+    reasons.push(uniApp ? "same_name_and_university" : "same_name");
+    score = Math.max(score, uniApp ? 0.78 : 0.45);
+  }
+  return { reasons, score, matchedApp: refApp ?? uniApp };
+}
+
+function scoreSingleStudent(
+  student: MatchStudentRecord,
+  apps: MatchApplicationRecord[],
+  extracted: StudentIdentifierExtraction,
+  targetPassportHash: string | null,
+  refTokens: Set<string>,
+): EmailAiMatchCandidate | null {
+  const { reasons, score, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHash, refTokens);
+  if (reasons.length === 0) return null;
+  return {
+    studentId: student.id,
+    studentName: `${student.firstName} ${student.lastName}`.trim(),
+    applicationId: matchedApp?.id ?? null,
+    universityName: matchedApp?.universityName ?? null,
+    score,
+    tier: tierForScore(score),
+    reasons,
+  };
+}
+
+export function scoreStudentCandidates(params: {
+  extracted: StudentIdentifierExtraction;
+  students: MatchStudentRecord[];
+  applications: MatchApplicationRecord[];
+}): EmailAiMatchCandidate[] {
+  const targetPassportHash = hashPassportForMatch(params.extracted.passportNumber);
+  const refTokens = collectReferenceTokens(params.extracted);
+  const appsByStudent = new Map<string, MatchApplicationRecord[]>();
+  for (const app of params.applications) {
+    const list = appsByStudent.get(app.studentId) ?? [];
+    list.push(app);
+    appsByStudent.set(app.studentId, list);
+  }
+
+  const scored: EmailAiMatchCandidate[] = [];
+  for (const student of params.students) {
+    const cand = scoreSingleStudent(
+      student,
+      appsByStudent.get(student.id) ?? [],
+      params.extracted,
+      targetPassportHash,
+      refTokens,
+    );
+    if (cand) scored.push(cand);
+  }
+
+  return scored
+    .sort((a, b) => b.score - a.score || a.studentName.localeCompare(b.studentName))
+    .slice(0, 3);
+}
+
+export function pickAutoLinkCandidate(candidates: EmailAiMatchCandidate[]): EmailAiMatchCandidate | null {
+  if (candidates.length === 0) return null;
+  const top = candidates[0];
+  if (top.tier !== "sure" || top.score < AI_MATCH_AUTO_LINK_THRESHOLD) return null;
+  const second = candidates[1];
+  if (second && second.tier === "sure") return null;
+  return top;
+}

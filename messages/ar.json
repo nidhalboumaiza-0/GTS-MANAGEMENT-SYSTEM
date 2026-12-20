@@ -2616,6 +2616,26 @@
         "fetch_error": "خطأ في القراءة",
         "other": "تم التخطي"
       }
+    },
+    "importance": {
+      "badge": "الأهمية {score}/5"
+    },
+    "aiMatch": {
+      "linkedByAi": "مرتبط بالذكاء الاصطناعي",
+      "candidatesTitle": "الطلاب المقترحون من الذكاء الاصطناعي",
+      "linkButton": "ربط بهذا الطالب",
+      "linkedSuccess": "تم ربط البريد بالطالب.",
+      "tiers": {
+        "sure": "تطابق مؤكد",
+        "likely": "محتمل",
+        "weak": "ضعيف"
+      },
+      "reasons": {
+        "same_passport": "نفس رقم الجواز",
+        "same_reference": "نفس رقم المرجع",
+        "same_name_and_university": "نفس الاسم وتقديم إلى {university}",
+        "same_name": "نفس الاسم فقط"
+      }
     }
   },
   "notifications": {

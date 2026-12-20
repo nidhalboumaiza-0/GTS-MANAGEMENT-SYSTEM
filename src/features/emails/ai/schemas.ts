@@ -89,6 +89,8 @@ export const emailClassificationSchema = z.object({
   hasDoubt: z.boolean().default(false),
   summary: z.string().trim().min(1).max(600),
   urgency: z.enum(["high", "normal", "low"]).default("normal"),
+  importance: z.number().int().min(1).max(5).default(3).optional(),
+  importanceReason: z.string().max(240).nullable().default(null).optional(),
   language: z.string().max(12).nullable().default(null),
   extracted: emailExtractedSchema.default({
     universityName: null,
@@ -104,6 +106,22 @@ export const emailClassificationSchema = z.object({
 });
 
 export type EmailClassificationOutput = z.infer<typeof emailClassificationSchema>;
+
+export const AI_MATCH_AUTO_LINK_THRESHOLD = 0.9;
+
+export const studentIdentifierExtractionSchema = z.object({
+  fullNameLatin: z.string().max(160).nullable().default(null),
+  fullNameArabic: z.string().max(160).nullable().default(null),
+  dateOfBirth: z.string().max(32).nullable().default(null),
+  passportNumber: z.string().max(40).nullable().default(null),
+  referenceNumbers: z.array(z.string().max(80)).max(10).default([]),
+  appointmentNumber: z.string().max(80).nullable().default(null),
+  universityName: z.string().max(200).nullable().default(null),
+  programName: z.string().max(200).nullable().default(null),
+  nationality: z.string().max(80).nullable().default(null),
+});
+
+export type StudentIdentifierExtraction = z.infer<typeof studentIdentifierExtractionSchema>;
 
 export const reviewDecisionSchema = z.object({
   emailId: z.string().uuid(),

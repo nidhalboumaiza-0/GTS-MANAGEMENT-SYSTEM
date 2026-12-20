@@ -92,6 +92,9 @@ function mapStudentEmailItem(
     category: asNullableStr(r.category),
     deadline: asNullableStr(r.deadline),
     urgency: asNullableStr(r.urgency),
+    importance: asNullableNum(r.importance),
+    importanceReason: asNullableStr(r.importance_reason),
+    aiMatchStatus: asNullableStr(r.ai_match_status),
     confidence: asNullableNum(r.confidence),
     modelUsed: asNullableStr(r.model_used),
     reviewStatus: asNullableStr(r.review_status),
@@ -114,7 +117,7 @@ export async function getStudentEmailsData(locale: AppLocale, studentId: string,
   const session = await requireUser({ locale });
   const range = buildPaginationRange(page, PAGE_SIZE);
   const cols =
-    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes, ai_attachment_meta, email_reads(id)";
+    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, importance, importance_reason, ai_match_status, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes, ai_attachment_meta, email_reads(id)";
 
   const [listRes, unreadCount, changesRes] = await Promise.all([
     session.supabase.from("emails").select(cols, { count: "exact" }).eq("student_id", studentId).eq("is_restricted", false).order("received_at", { ascending: false }).range(range.from, range.to),
@@ -136,20 +139,27 @@ function mapQueueRow(r: Record<string, unknown>, readIds: Set<string>): EmailLis
   return {
     id,
     imapUid: typeof r.imap_uid === "number" ? r.imap_uid : null,
-    studentId: typeof r.student_id === "string" ? r.student_id : null,
+    studentId: asNullableStr(r.student_id),
     studentName: null,
-    applicationId: typeof r.application_id === "string" ? r.application_id : null,
+    applicationId: asNullableStr(r.application_id),
     universityName: null,
-    matchedBy: typeof r.matched_by === "string" ? r.matched_by : null,
+    matchedBy: asNullableStr(r.matched_by),
     sender: String(r.sender ?? ""),
-    senderName: typeof r.sender_name === "string" ? r.sender_name : null,
+    senderName: asNullableStr(r.sender_name),
     subject: String(r.subject ?? ""),
     receivedAt: String(r.received_at ?? ""),
-    bodyText: typeof r.body_text === "string" ? r.body_text : null,
-    bodyPrunedAt: typeof r.body_pruned_at === "string" ? r.body_pruned_at : null,
+    bodyText: asNullableStr(r.body_text),
+    bodyPrunedAt: asNullableStr(r.body_pruned_at),
     attachments: parseAttachmentsList(r.attachments),
     isRestricted: Boolean(r.is_restricted),
     isRead: readIds.has(id),
+    aiMatchStatus: asNullableStr(r.ai_match_status),
+    aiMatchCandidates: Array.isArray(r.ai_match_candidates)
+      ? (r.ai_match_candidates as EmailListItem["aiMatchCandidates"])
+      : [],
+    importance: asNullableNum(r.importance),
+    importanceReason: asNullableStr(r.importance_reason),
+    aiAttachmentMeta: (r.ai_attachment_meta as EmailListItem["aiAttachmentMeta"]) ?? null,
   };
 }
 
