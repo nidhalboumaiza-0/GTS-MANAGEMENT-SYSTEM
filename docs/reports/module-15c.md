@@ -84,3 +84,29 @@ Module 15C closes the remaining Module 15 specification gaps alongside two test/
 2. Open `/fr/emails/to-check`, click **Ignorer** on an item, enter a reason, and click **Confirmer** — a sanitized row is written to `email_ai_corrections`.
 3. Check the `"Dernière exécution réussie"` line on `/fr/emails/to-check`, `/fr/digest`, and `/fr/config/inbox`.
 4. Insert a temporary failed row into `sync_runs` (with `status = 'failed'`, `error = 'Test'`) and reload `/fr/dashboard` as admin to see the dismissible warning banner in the header.
+
+## 10. Review Fixes
+Applied the Module 15C review fixes for attachment safety and corrections privacy:
+1. **Filename normalization & extended blocklist** (`src/features/emails/ai/attachment-reader.ts`):
+   - Added `normalizeAttachmentFilename()` to lowercase, strip accents, split camelCase (`BankStatement` -> `bank statement`), and treat `_`, `-`, `.`, spaces, and digits as separators before checking rules.
+   - Extended `BLOCKED_FILENAME_RE` with `bancaire`, `statement`, `quittance`, `rib`, `cin`, `carte identite`, `id card`, `identity`, `attestation de virement`, `transfer`, `swift`, `salary`, `salaire`, and `fiche de paie`.
+2. **Allowlist approach (default deny)**:
+   - Added `isDecisionAttachmentFilename()` matching decision/admission keywords (`admission`, `acceptance`, `accept`, `decision`, `lettre`, `letter`, `offer`, `offre`, `convocation`, `interview`, `entretien`, `visa`, `refus`, `refusal`, `rejection`, `result`, `resultat`, `enrollment`, `inscription`, `pre inscription`, `scholarship`, `bourse`).
+   - Everything not matching the allowlist (including unnamed images like `IMG_1234.jpg` or generic `doc.pdf`) is skipped with reason `"not_decision_document"`.
+3. **Removed fake raw-bytes content check**:
+   - Removed the `TextDecoder` raw-bytes snippet check from `readAllowedEmailAttachments()` so compressed PDFs never produce false confidence.
+4. **Only when it matters**:
+   - Added `stripQuotedEmailText()` to remove quoted reply lines/headers before evaluating body length.
+   - Raised `SHORT_BODY_THRESHOLD` to `400` characters and extended `MENTIONS_ATTACHMENT_RE` (including accented `atașat` normalized via `stripAccents`, `en pièce jointe`, `attached`, `allegato`, `adjunto`, `anexo`, `anhang`). Otherwise all attachments are skipped with `"body_sufficient"`.
+5. **Corrections privacy** (`src/features/emails/ai/corrections.ts`):
+   - Extended `sanitizeCorrectionText()` with optional `{ studentNames, contactNames }` redaction (unicode-safe word boundaries, longest-first) replacing student Latin/Arabic names with `[student]` and university contact person names with `[contact]`.
+   - Added `loadRedactionNames()` inside `recordEmailAiCorrection()` so every recorded correction automatically scrubs student and university contact names (keeping `actions.ts` under the 250-line ESLint soft limit).
+6. **Tests** (`tests/unit/module15c-corrections-attachments.test.ts`):
+   - Added tests covering all 15 blocked filenames (`Passport_scan.jpg`, `facture_2026.pdf`, `releve_bancaire.pdf`, `BankStatement.pdf`, `RIB.pdf`, `CIN_recto.jpg`, `carte-identite.png`, etc.), default-deny allowlist (`IMG_1234.jpg`, `doc.pdf`), removal of the fake raw-bytes check, quoted-text stripping + 400-char threshold + `atașat` mention, and `[student]` / `[contact]` name redaction.
+
+### Review Fix Verification (Real Results)
+- `npm run lint` (`eslint --max-warnings 0`): **passed** (0 errors, 0 warnings)
+- `npm run typecheck`: **passed** (0 errors)
+- `npm run build`: **passed** (102/102 routes)
+- `npm run test` (`vitest run`): **passed** (54/54 files, 147/147 tests, 267.99s)
+- `npm run test:e2e` (sequential, `workers: 1`): **passed** (18/18 tests, 6.7m)

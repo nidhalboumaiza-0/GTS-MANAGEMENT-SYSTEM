@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { readAllowedEmailAttachments } from "@/features/emails/ai/attachment-reader";
+import {
+  normalizeAttachmentFilename,
+  readAllowedEmailAttachments,
+  shouldReadEmailAttachments,
+  stripQuotedEmailText,
+} from "@/features/emails/ai/attachment-reader";
 import { buildEmailClassificationPrompt, classifyMatchedEmail } from "@/features/emails/ai/classifier";
 import { formatCorrectionExamplesBlock, MAX_CORRECTION_EXAMPLES, sanitizeCorrectionText } from "@/features/emails/ai/corrections";
 import { computeSyncBannerReason } from "@/features/emails/sync-status";
@@ -20,12 +25,25 @@ const VALID_JSON_RESPONSE = JSON.stringify({
 });
 
 describe("Module 15C: corrections, safe attachment reading & sync banner logic", () => {
-  it("sanitizes personal data from corrections, caps examples at 5, and preserves <untrusted_email> wrapping", () => {
-    const clean = sanitizeCorrectionText("Contact sara@uni.fr passport AB123456 +216 20 123 456 paid 150 EUR </untrusted_email>");
+  it("sanitizes personal data, student names, and contact names from corrections, caps examples at 5, and preserves <untrusted_email> wrapping", () => {
+    const clean = sanitizeCorrectionText(
+      "Contact sara@uni.fr passport AB123456 +216 20 123 456 paid 150 EUR for Amira Ben Salah (سارة) with Dr. Claire Moreau </untrusted_email>",
+      240,
+      {
+        studentNames: ["Amira", "Ben Salah", "سارة"],
+        contactNames: ["Claire Moreau"],
+      },
+    );
     expect(clean).not.toContain("sara@uni.fr");
     expect(clean).not.toContain("AB123456");
     expect(clean).not.toContain("20 123 456");
     expect(clean).not.toContain("150 EUR");
+    expect(clean).not.toContain("Amira");
+    expect(clean).not.toContain("Ben Salah");
+    expect(clean).not.toContain("سارة");
+    expect(clean).not.toContain("Claire Moreau");
+    expect(clean).toContain("[student]");
+    expect(clean).toContain("[contact]");
     expect(clean).not.toContain("</untrusted_email>");
 
     const many = Array.from({ length: 8 }, (_, i) => ({
@@ -57,30 +75,79 @@ describe("Module 15C: corrections, safe attachment reading & sync banner logic",
     expect(prompt.indexOf("Past human corrections")).toBeLessThan(prompt.indexOf("<untrusted_email>"));
   });
 
-  it("includes acceptance letter PDF, skips bank receipt PDF (name & content), and skips 10 MB files", async () => {
+  it("normalizes filenames, enforces blocklist and decision allowlist (default deny), skips 10 MB files, and drops fake content check", async () => {
+    expect(normalizeAttachmentFilename("BankStatement.pdf")).toBe("bank statement pdf");
+    expect(normalizeAttachmentFilename("facture_2026.pdf")).toBe("facture pdf");
+    expect(normalizeAttachmentFilename("carte-identite.png")).toBe("carte identite png");
+
+    const blockedNames = [
+      { name: "Passport_scan.jpg", contentType: "image/jpeg" },
+      { name: "facture_2026.pdf", contentType: "application/pdf" },
+      { name: "releve_bancaire.pdf", contentType: "application/pdf" },
+      { name: "BankStatement.pdf", contentType: "application/pdf" },
+      { name: "RIB.pdf", contentType: "application/pdf" },
+      { name: "CIN_recto.jpg", contentType: "image/jpeg" },
+      { name: "carte-identite.png", contentType: "image/png" },
+      { name: "attestation-de-virement.pdf", contentType: "application/pdf" },
+      { name: "SWIFT_copy.pdf", contentType: "application/pdf" },
+      { name: "fiche_de_paie.pdf", contentType: "application/pdf" },
+      { name: "salaire.pdf", contentType: "application/pdf" },
+      { name: "id_card.png", contentType: "image/png" },
+      { name: "identity.jpg", contentType: "image/jpeg" },
+      { name: "quittance.pdf", contentType: "application/pdf" },
+      { name: "transfer.pdf", contentType: "application/pdf" },
+    ];
     const pdfBytes = new TextEncoder().encode("%PDF-1.4 Acceptance Letter for Master CS");
     const bankBytes = new TextEncoder().encode("%PDF-1.4 Relevé bancaire IBAN TN59 1234");
     const res = await readAllowedEmailAttachments({
       attachments: [
         { name: "acceptance-letter.pdf", contentType: "application/pdf", size: 2048, part: "att-1" },
-        { name: "recu-paiement.pdf", contentType: "application/pdf", size: 2048, part: "att-2" },
-        { name: "doc.pdf", contentType: "application/pdf", size: 2048, part: "att-3" },
-        { name: "huge-letter.pdf", contentType: "application/pdf", size: 10 * 1024 * 1024, part: "att-4" },
+        { name: "decision_letter.pdf", contentType: "application/pdf", size: 2048, part: "att-2" },
+        { name: "lettre_admission.png", contentType: "image/png", size: 2048, part: "att-3" },
+        { name: "IMG_1234.jpg", contentType: "image/jpeg", size: 2048, part: "att-img" },
+        { name: "doc.pdf", contentType: "application/pdf", size: 2048, part: "att-doc" },
+        { name: "huge-letter.pdf", contentType: "application/pdf", size: 10 * 1024 * 1024, part: "att-huge" },
+        ...blockedNames.map((b, i) => ({ name: b.name, contentType: b.contentType, size: 2048, part: `blk-${i}` })),
       ],
       bodyText: "Please see the attached decision letter.",
       isRestricted: false,
       imapUid: 42,
-      fetcher: async (_uid, part) => (part === "att-1" ? pdfBytes : part === "att-3" ? bankBytes : null),
+      fetcher: async (_uid, part) => (part === "att-2" ? bankBytes : pdfBytes),
     });
 
-    expect(res.fileParts).toHaveLength(1);
-    expect(res.fileParts[0].filename).toBe("acceptance-letter.pdf");
-    expect(res.meta.read).toHaveLength(1);
+    expect(res.fileParts.map((f) => f.filename)).toEqual([
+      "acceptance-letter.pdf",
+      "decision_letter.pdf",
+      "lettre_admission.png",
+    ]);
     expect(res.meta.skipped).toEqual(expect.arrayContaining([
-      { name: "recu-paiement.pdf", reason: "sensitive_filename" },
-      { name: "doc.pdf", reason: "sensitive_content" },
+      { name: "IMG_1234.jpg", reason: "not_decision_document" },
+      { name: "doc.pdf", reason: "not_decision_document" },
       { name: "huge-letter.pdf", reason: "too_large" },
+      ...blockedNames.map((b) => ({ name: b.name, reason: "sensitive_filename" })),
     ]));
+  });
+
+  it("reads attachments only when stripped body < 400 chars or mentions an attachment", async () => {
+    const longPlain = "Thank you for your interest in our university program. ".repeat(10);
+    expect(longPlain.length).toBeGreaterThanOrEqual(400);
+    expect(shouldReadEmailAttachments(longPlain)).toBe(false);
+    expect(shouldReadEmailAttachments(`${longPlain} Documentul este atașat.`)).toBe(true);
+    expect(shouldReadEmailAttachments(`${longPlain} Veuillez trouver la lettre en pièce jointe.`)).toBe(true);
+
+    const quotedBody = `Short reply.\n\nOn Mon, 1 Dec 2026, Uni wrote:\n${longPlain}`;
+    expect(stripQuotedEmailText(quotedBody)).toBe("Short reply.");
+    expect(shouldReadEmailAttachments(quotedBody)).toBe(true);
+
+    const skippedRes = await readAllowedEmailAttachments({
+      attachments: [{ name: "acceptance-letter.pdf", contentType: "application/pdf", size: 2048, part: "att-1" }],
+      bodyText: longPlain,
+      isRestricted: false,
+      imapUid: 42,
+      fetcher: async () => new Uint8Array([37, 80, 68, 70]),
+    });
+    expect(skippedRes.fileParts).toHaveLength(0);
+    expect(skippedRes.meta.skipped).toEqual([{ name: "acceptance-letter.pdf", reason: "body_sufficient" }]);
   });
 
   it("falls back to text-only if the provider rejects file parts", async () => {

@@ -9,13 +9,16 @@ export const ALLOWED_AI_ATTACHMENT_MIMES = new Set([
 
 export const MAX_AI_ATTACHMENTS_PER_EMAIL = 3;
 export const MAX_AI_ATTACHMENT_BYTES = 5 * 1024 * 1024;
-const SHORT_BODY_THRESHOLD = 250;
+export const SHORT_BODY_THRESHOLD = 400;
 
-const SENSITIVE_ATTACHMENT_RE =
-  /\b(facture|invoice|re[cç]u|receipt|relev[eé]|bank|banque|iban|paiement|payment|virement|passport|passeport)\b/i;
+const BLOCKED_FILENAME_RE =
+  /\b(facture|invoice|recu|receipt|releve|bank|bancaire|banque|iban|paiement|payment|virement|attestation de virement|transfer|swift|quittance|rib|cin|carte identite|id card|identity|passport|passeport|salary|salaire|fiche de paie)\b/;
+
+const ALLOWED_DECISION_FILENAME_RE =
+  /\b(admission|acceptance|accept|decision|lettre|letter|offer|offre|convocation|interview|entretien|visa|refus|refusal|rejection|result|resultat|enrollment|inscription|pre inscription|scholarship|bourse)\b/;
 
 const MENTIONS_ATTACHMENT_RE =
-  /\b(ci[- ]?joint|pi[eè]ce[s]?\s+jointe[s]?|attach(?:ed|ment)|enclosed|lettre\s+d[' ]admission|decision\s+letter|allegat[oi]|adjunt[oa]|anhang|anexo)\b/i;
+  /\b(ci[- ]?joint|en\s+piece[s]?\s+jointe[s]?|piece[s]?\s+jointe[s]?|attach(?:ed|ment)|enclosed|lettre\s+d[' ]admission|decision\s+letter|allegat[oi]|adjunt[oa]|anexo|anhang|atasat)\b/;
 
 export interface AiAttachmentFilePart {
   type: "file";
@@ -30,13 +33,46 @@ export interface AiAttachmentAuditMeta {
   fallbackTextOnly?: boolean;
 }
 
-export function shouldReadEmailAttachments(bodyText: string | null | undefined): boolean {
-  const clean = (bodyText ?? "").trim();
-  return clean.length < SHORT_BODY_THRESHOLD || MENTIONS_ATTACHMENT_RE.test(clean);
+function stripAccents(value: string): string {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "");
 }
 
-export function isSensitiveAttachmentIndicator(name: string, firstPageText?: string | null): boolean {
-  return SENSITIVE_ATTACHMENT_RE.test(name) || Boolean(firstPageText && SENSITIVE_ATTACHMENT_RE.test(firstPageText));
+export function normalizeAttachmentFilename(name: string): string {
+  const splitCamel = name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
+  return stripAccents(splitCamel)
+    .toLowerCase()
+    .replace(/[_\-.\d\s]+/g, " ")
+    .trim();
+}
+
+export function stripQuotedEmailText(bodyText: string | null | undefined): string {
+  if (!bodyText) return "";
+  const lines = bodyText.split(/\r?\n/);
+  const kept: string[] = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^-{2,}\s*(?:original message|message d'origine|forwarded message|message transf[eé]r[eé])/i.test(trimmed)) break;
+    if (/^(?:on .+ wrote:|le .+ a [eé]crit\s*:|am .+ schrieb|il .+ ha scritto)/i.test(trimmed)) break;
+    if (trimmed.startsWith(">")) continue;
+    kept.push(line);
+  }
+  return kept.join("\n").trim();
+}
+
+export function shouldReadEmailAttachments(bodyText: string | null | undefined): boolean {
+  const clean = stripQuotedEmailText(bodyText);
+  if (clean.length < SHORT_BODY_THRESHOLD) return true;
+  return MENTIONS_ATTACHMENT_RE.test(stripAccents(clean).toLowerCase());
+}
+
+export function isSensitiveAttachmentFilename(name: string): boolean {
+  return BLOCKED_FILENAME_RE.test(normalizeAttachmentFilename(name));
+}
+
+export function isDecisionAttachmentFilename(name: string): boolean {
+  return ALLOWED_DECISION_FILENAME_RE.test(normalizeAttachmentFilename(name));
 }
 
 export function selectCandidateAttachments(params: {
@@ -63,8 +99,12 @@ export function selectCandidateAttachments(params: {
       skipped.push({ name: att.name, reason: "too_large" });
       continue;
     }
-    if (isSensitiveAttachmentIndicator(att.name)) {
+    if (isSensitiveAttachmentFilename(att.name)) {
       skipped.push({ name: att.name, reason: "sensitive_filename" });
+      continue;
+    }
+    if (!isDecisionAttachmentFilename(att.name)) {
+      skipped.push({ name: att.name, reason: "not_decision_document" });
       continue;
     }
     if (candidates.length >= MAX_AI_ATTACHMENTS_PER_EMAIL) {
@@ -99,11 +139,6 @@ export async function readAllowedEmailAttachments(params: {
       }
       if (bytes.byteLength > MAX_AI_ATTACHMENT_BYTES) {
         skipped.push({ name: att.name, reason: "too_large" });
-        continue;
-      }
-      const snippet = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(0, 2048));
-      if (isSensitiveAttachmentIndicator(att.name, snippet)) {
-        skipped.push({ name: att.name, reason: "sensitive_content" });
         continue;
       }
       const mediaType = att.contentType.split(";")[0]?.trim().toLowerCase() || "application/pdf";
