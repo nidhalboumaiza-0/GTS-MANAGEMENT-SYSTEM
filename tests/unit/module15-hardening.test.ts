@@ -46,6 +46,7 @@ describe("Module 15 Hardening (Section 0): application ownership & atomic idempo
       from(table: string) {
         return {
           select: () => ({ eq: () => ({ single: async () => ({ data: { first_name: "Lina", last_name: "Ben" } }) }) }),
+          insert: async () => ({ error: null }),
           update: (patch: { review_status: string }) => ({
             eq: () => ({
               eq: (_c2: string, expected: string) => ({

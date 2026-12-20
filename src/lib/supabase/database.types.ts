@@ -301,6 +301,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_ai_corrections": {
+                  Row: {
+                    "action": string,"corrected_by": string | null,"corrected_proposals": NonNullable<Json>,"corrected_type": string | null,"created_at": string,"email_id": string,"id": string,"original_proposals": NonNullable<Json>,"original_type": string | null,"reason": string | null,"student_id": string,"summary_snapshot": string | null,"university_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"corrected_by"?: string | null,"corrected_proposals"?: NonNullable<Json>,"corrected_type"?: string | null,"created_at"?: string,"email_id": string,"id"?: string,"original_proposals"?: NonNullable<Json>,"original_type"?: string | null,"reason"?: string | null,"student_id": string,"summary_snapshot"?: string | null,"university_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"corrected_by"?: string | null,"corrected_proposals"?: NonNullable<Json>,"corrected_type"?: string | null,"created_at"?: string,"email_id"?: string,"id"?: string,"original_proposals"?: NonNullable<Json>,"original_type"?: string | null,"reason"?: string | null,"student_id"?: string,"summary_snapshot"?: string | null,"university_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_ai_corrections_corrected_by_fkey"
+      columns: ["corrected_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_ai_corrections_email_id_fkey"
+      columns: ["email_id"]
+isOneToOne: false
+      referencedRelation: "emails"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_ai_corrections_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "email_ai_corrections_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"email_reads": {
                   Row: {
                     "created_at": string,"email_id": string,"id": string,"read_at": string,"user_id": string
@@ -329,14 +367,14 @@ isOneToOne: false
                   ]
                 },"emails": {
                   Row: {
-                    "action_required": string | null,"ai_attempts": number,"ai_error": string | null,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
+                    "action_required": string | null,"ai_attachment_meta": NonNullable<Json>,"ai_attempts": number,"ai_error": string | null,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_required"?: string | null,"ai_attempts"?: number,"ai_error"?: string | null,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Update: {
-                    "action_required"?: string | null,"ai_attempts"?: number,"ai_error"?: string | null,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Relationships: [
                     {

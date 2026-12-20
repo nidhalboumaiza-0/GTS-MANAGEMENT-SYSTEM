@@ -5,8 +5,15 @@ import { AiBudgetPausedError, AiNotConfiguredError } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { applyEmailProposedChanges } from "./apply-changes";
+import {
+  parseAttachmentsList,
+  readAllowedEmailAttachments,
+  type AiAttachmentAuditMeta,
+} from "./attachment-reader";
 import { processCatalogFromEmailClassification } from "./catalog-updates";
 import { classifyMatchedEmail } from "./classifier";
+import { loadRelevantCorrectionExamples } from "./corrections";
+import { ImapFlowInboxClient } from "../imap-client";
 import {
   emitBudgetNotificationsIfNeeded,
   emitOutcomeNotifications,
@@ -42,6 +49,7 @@ async function persistClassificationResult(params: {
   modelUsed: string;
   proposals: ProposedEmailChange[];
   autoApply: boolean;
+  attachmentMeta?: AiAttachmentAuditMeta;
 }): Promise<{ createdDocumentTask: boolean }> {
   const { admin, row, classification, proposals, autoApply } = params;
   const applied =
@@ -78,6 +86,7 @@ async function persistClassificationResult(params: {
       last_error: null,
       ai_attempts: row.ai_attempts + 1,
       ai_processed_at: new Date().toISOString(),
+      ...(params.attachmentMeta ? { ai_attachment_meta: params.attachmentMeta as unknown as NonNullable<Json> } : {}),
     })
     .eq("id", row.id);
 
@@ -116,6 +125,38 @@ async function handleClassifyFailure(params: {
   return "continue";
 }
 
+async function fetchStreamToBytes(stream: AsyncIterable<Uint8Array>): Promise<Uint8Array> {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for await (const chunk of stream) {
+    chunks.push(chunk);
+    total += chunk.byteLength;
+    if (total > 5 * 1024 * 1024 + 1) break;
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
+}
+
+async function loadAttachmentsForEmail(row: PendingEmailRow) {
+  const inbox = new ImapFlowInboxClient();
+  return readAllowedEmailAttachments({
+    attachments: parseAttachmentsList(row.attachments),
+    bodyText: row.body_text,
+    isRestricted: row.is_restricted,
+    imapUid: row.imap_uid ?? null,
+    fetcher: async (uid, part) => {
+      if (!inbox.isConfigured()) return null;
+      const dl = await inbox.withReadOnlyMailbox((m) => m.downloadPart(uid, part));
+      return dl ? fetchStreamToBytes(dl.content) : null;
+    },
+  });
+}
+
 async function processSinglePendingEmail(
   row: PendingEmailRow,
   opts: ClassifyLoopOpts,
@@ -124,27 +165,20 @@ async function processSinglePendingEmail(
   const ctx = await loadStudentEmailContext(opts.admin, row.student_id);
   const studentName = ctx.fullName || ctx.firstName;
   try {
-    const res = await classifyMatchedEmail({
-      context: { emailId: row.id, subject: row.subject, bodyText: row.body_text, sender: row.sender, senderName: row.sender_name, receivedAt: row.received_at, isRestricted: row.is_restricted, studentFirstName: ctx.firstName, hasVisaFile: ctx.hasVisaFile, applications: ctx.applications, documentTypeCodes: ctx.documentTypeCodes },
-      supabase: opts.admin,
-      fastModelOverride: opts.fastModelOverride,
-      strongModelOverride: opts.strongModelOverride,
-      env: opts.env,
+    const corrections = await loadRelevantCorrectionExamples(opts.admin, {
+      universityIds: ctx.applications.map((a) => a.universityId),
     });
+    const attResult = await loadAttachmentsForEmail(row);
+    const res = await classifyMatchedEmail({
+      context: { emailId: row.id, subject: row.subject, bodyText: row.body_text, sender: row.sender, senderName: row.sender_name, receivedAt: row.received_at, isRestricted: row.is_restricted, studentFirstName: ctx.firstName, hasVisaFile: ctx.hasVisaFile, applications: ctx.applications, documentTypeCodes: ctx.documentTypeCodes, correctionExamples: corrections, attachmentFileParts: attResult.fileParts },
+      supabase: opts.admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env,
+    });
+    if (res.fallbackTextOnly) attResult.meta.fallbackTextOnly = true;
     const proposals = normalizeSafeProposedChanges({ classification: res.classification, applications: ctx.applications, defaultApplicationId: row.application_id, hasVisaFile: ctx.hasVisaFile });
     const autoApply = shouldAutoApplyClassification(res.classification, proposals);
-    const saved = await persistClassificationResult({ admin: opts.admin, row, studentFullName: studentName, classification: res.classification, modelUsed: res.modelUsed, proposals, autoApply });
+    const saved = await persistClassificationResult({ admin: opts.admin, row, studentFullName: studentName, classification: res.classification, modelUsed: res.modelUsed, proposals, autoApply, attachmentMeta: attResult.meta });
     await processCatalogFromEmailClassification({
-      admin: opts.admin,
-      emailId: row.id,
-      studentId: row.student_id,
-      sender: row.sender,
-      defaultApplicationId: row.application_id,
-      applications: ctx.applications,
-      classification: res.classification,
-      modelUsed: res.modelUsed,
-      blockedSenderEmails: ctx.studentEmails,
-      env: opts.env,
+      admin: opts.admin, emailId: row.id, studentId: row.student_id, sender: row.sender, defaultApplicationId: row.application_id, applications: ctx.applications, classification: res.classification, modelUsed: res.modelUsed, blockedSenderEmails: ctx.studentEmails, env: opts.env,
     });
     await emitOutcomeNotifications({ admin: opts.admin, emailId: row.id, studentId: row.student_id, studentName, subject: row.subject, classification: res.classification, autoApplied: autoApply, createdDocumentTask: saved.createdDocumentTask });
     summary.processed += 1;
@@ -160,38 +194,33 @@ function shouldSkipPendingRow(row: PendingEmailRow & { review_status?: string | 
   return row.review_status === "confirmed" || row.review_status === "ignored" || row.ai_attempts >= AI_MAX_ATTEMPTS;
 }
 
+async function fetchPendingEmailRows(admin: SupabaseClient<Database>, limit: number, emailIds?: string[]) {
+  let query = admin
+    .from("emails")
+    .select("id, student_id, application_id, sender, sender_name, subject, body_text, received_at, is_restricted, ai_attempts, review_status, attachments, imap_uid")
+    .eq("is_restricted", false)
+    .not("student_id", "is", null)
+    .in("ai_status", ["pending", "failed"])
+    .lt("ai_attempts", AI_MAX_ATTEMPTS)
+    .or("review_status.is.null,review_status.not.in.(confirmed,ignored)");
+  if (emailIds && emailIds.length > 0) query = query.in("id", emailIds);
+  const { data, error } = await query.order("received_at", { ascending: true }).limit(limit);
+  return error || !data ? [] : (data as Array<PendingEmailRow & { review_status?: string | null }>);
+}
+
 export async function classifyPendingMatchedEmails(opts: {
   admin?: SupabaseClient<Database>;
   limit?: number;
+  emailIds?: string[];
   fastModelOverride?: LanguageModel;
   strongModelOverride?: LanguageModel;
   env?: Record<string, string | undefined>;
 } = {}): Promise<ClassifyPendingResult> {
   const admin = opts.admin ?? createAdminClient();
   const limit = Math.min(50, Math.max(1, opts.limit ?? 20));
-  const summary: ClassifyPendingResult = {
-    processed: 0,
-    autoApplied: 0,
-    toCheck: 0,
-    failed: 0,
-    pausedByBudget: false,
-    notConfigured: false,
-  };
-
-  const { data: pendingRows, error } = await admin
-    .from("emails")
-    .select("id, student_id, application_id, sender, sender_name, subject, body_text, received_at, is_restricted, ai_attempts, review_status")
-    .eq("is_restricted", false)
-    .not("student_id", "is", null)
-    .in("ai_status", ["pending", "failed"])
-    .lt("ai_attempts", AI_MAX_ATTEMPTS)
-    .or("review_status.is.null,review_status.not.in.(confirmed,ignored)")
-    .order("received_at", { ascending: true })
-    .limit(limit);
-
-  if (error || !pendingRows || pendingRows.length === 0) return summary;
-  for (const rawRow of pendingRows) {
-    const row = rawRow as PendingEmailRow & { review_status?: string | null };
+  const summary: ClassifyPendingResult = { processed: 0, autoApplied: 0, toCheck: 0, failed: 0, pausedByBudget: false, notConfigured: false };
+  const pendingRows = await fetchPendingEmailRows(admin, limit, opts.emailIds);
+  for (const row of pendingRows) {
     if (shouldSkipPendingRow(row)) continue;
     const decision = await processSinglePendingEmail(row, { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env }, summary);
     if (decision === "stop") break;

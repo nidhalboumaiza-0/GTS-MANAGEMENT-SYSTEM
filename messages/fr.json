@@ -234,7 +234,8 @@
       "registrations": "Inscriptions",
       "emailsToCheck": "E-mails à vérifier",
       "catalogUpdates": "Mises à jour",
-      "catalogUpdatesTooltip": "Mises à jour du catalogue"
+      "catalogUpdatesTooltip": "Mises à jour du catalogue",
+      "digest": "Résumé quotidien"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -2568,6 +2569,38 @@
       "aiFailedFinalBadge": "Lecture impossible",
       "aiFailedFinal": "L'IA n'a pas pu lire cet e-mail.",
       "selectApplicationPlaceholder": "Choisir une candidature"
+    },
+    "syncStatus": {
+      "lastSuccess": "Dernière exécution réussie : {date}",
+      "neverSucceeded": "Aucune exécution réussie enregistrée.",
+      "bannerFailed": "La dernière synchronisation ou classification des e-mails a échoué.",
+      "bannerStale": "Aucune synchronisation réussie depuis plus de 24 heures.",
+      "openInboxConfig": "Voir la boîte e-mail",
+      "dismiss": "Masquer pour cette session"
+    },
+    "digest": {
+      "title": "Résumé quotidien",
+      "subtitle": "{count} e-mail(s) dans la période sélectionnée.",
+      "ownStudent": "Mon étudiant",
+      "urgentBadge": "Urgent",
+      "autoAppliedBadge": "{count} action(s) IA",
+      "deadlineBadge": "Échéance : {date}",
+      "showOriginal": "Afficher le texte original",
+      "hideOriginal": "Masquer le texte",
+      "openEmail": "Ouvrir l'e-mail",
+      "noOriginalText": "(Texte original indisponible)",
+      "emptyTitle": "Aucun e-mail sur cette période",
+      "emptyDescription": "Modifiez les filtres ou revenez après la prochaine synchronisation.",
+      "filters": {
+        "from": "Du",
+        "to": "Au",
+        "student": "Étudiant",
+        "allStudents": "Tous les étudiants",
+        "category": "Catégorie",
+        "allCategories": "Toutes les catégories",
+        "urgentOnly": "Urgents uniquement",
+        "apply": "Filtrer"
+      }
     }
   },
   "notifications": {

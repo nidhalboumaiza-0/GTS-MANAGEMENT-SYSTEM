@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { Database } from "@/lib/supabase/database.types";
 import { applyEmailProposedChanges } from "./apply-changes";
+import { didHumanEditProposals, recordEmailAiCorrection } from "./corrections";
 import {
   acceptProposedChangesSchema,
   createStudentTaskSchema,
@@ -76,20 +78,53 @@ async function verifyApplicationsBelongToStudent(
   return appIds.every((id) => ownedIds.has(id));
 }
 
-export async function acceptEmailToCheckAction(input: {
-  emailId: string;
-  changes: ProposedEmailChange[];
-  locale: string;
-}): Promise<{ errorKey?: string }> {
+async function recordCorrectionHelper(
+  admin: ReturnType<typeof createAdminClient>,
+  params: {
+    emailId: string;
+    studentId: string;
+    applicationId: string | null;
+    category: string | null;
+    summary: string | null;
+    originalProposals: ProposedEmailChange[];
+    correctedProposals: ProposedEmailChange[];
+    action: "accepted_edited" | "dismissed";
+    reason: string | null;
+    userId: string;
+  },
+) {
+  const appUniv = params.applicationId
+    ? (await admin.from("applications").select("university_id").eq("id", params.applicationId).maybeSingle()).data?.university_id ?? null
+    : null;
+  await recordEmailAiCorrection(admin, {
+    emailId: params.emailId,
+    studentId: params.studentId,
+    universityId: appUniv,
+    originalType: params.category,
+    originalProposals: params.originalProposals,
+    correctedType: params.action === "accepted_edited" ? params.category : null,
+    correctedProposals: params.correctedProposals,
+    action: params.action,
+    reason: params.reason,
+    summarySnapshot: params.summary,
+    correctedBy: params.userId,
+  });
+}
+
+function asProposalList(raw: unknown): ProposedEmailChange[] {
+  return Array.isArray(raw) ? (raw as ProposedEmailChange[]) : [];
+}
+
+async function claimEmailToCheck(admin: ReturnType<typeof createAdminClient>, emailId: string, patch: Database["public"]["Tables"]["emails"]["Update"]) {
+  const { data, error } = await admin.from("emails").update(patch).eq("id", emailId).eq("review_status", "to_check").select("id").maybeSingle();
+  return { claimed: data, error };
+}
+
+export async function acceptEmailToCheckAction(input: { emailId: string; changes: ProposedEmailChange[]; locale: string }): Promise<{ errorKey?: string }> {
   const parsed = acceptProposedChangesSchema.safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
-
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data: emailRow } = await session.supabase
-    .from("emails")
-    .select("id, student_id, confidence, model_used, is_restricted")
-    .eq("id", parsed.data.emailId)
-    .maybeSingle();
+  const { data: emailRow } = await session.supabase.from("emails").select("id, student_id, application_id, category, summary, proposed_changes, confidence, model_used, is_restricted").eq("id", parsed.data.emailId).maybeSingle();
   if (!emailRow || emailRow.is_restricted) return { errorKey: "notFound" };
   if (!emailRow.student_id) return { errorKey: "unmatchedStudent" };
   if (!(await ensureStudentEditPermission(session, emailRow.student_id))) return { errorKey: "forbidden" };
@@ -97,75 +132,41 @@ export async function acceptEmailToCheckAction(input: {
   if (!(await verifyApplicationsBelongToStudent(session, emailRow.student_id, parsed.data.changes))) return { errorKey: "invalidInput" };
 
   const admin = createAdminClient();
-  const { data: claimed } = await admin
-    .from("emails")
-    .update({ review_status: "confirmed", ai_status: "done" })
-    .eq("id", emailRow.id)
-    .eq("review_status", "to_check")
-    .select("id")
-    .maybeSingle();
+  const { claimed } = await claimEmailToCheck(admin, emailRow.id, { review_status: "confirmed", ai_status: "done" });
   if (!claimed) return { errorKey: "alreadyHandled" };
 
   const studentName = await loadStudentFullName(session, emailRow.student_id);
-  await applyEmailProposedChanges({
-    admin,
-    userSupabase: session.supabase,
-    emailId: emailRow.id,
-    studentId: emailRow.student_id,
-    studentName,
-    confidence: Number(emailRow.confidence ?? 0.5),
-    model: emailRow.model_used ?? "staff",
-    actorMode: "staff",
-    actorUserId: session.user.id,
-    changes: parsed.data.changes,
-  });
-
+  await applyEmailProposedChanges({ admin, userSupabase: session.supabase, emailId: emailRow.id, studentId: emailRow.student_id, studentName, confidence: Number(emailRow.confidence ?? 0.5), model: emailRow.model_used ?? "staff", actorMode: "staff", actorUserId: session.user.id, changes: parsed.data.changes });
+  const origProposals = asProposalList(emailRow.proposed_changes);
+  if (didHumanEditProposals(origProposals, parsed.data.changes)) {
+    await recordCorrectionHelper(admin, { emailId: emailRow.id, studentId: emailRow.student_id, applicationId: emailRow.application_id, category: emailRow.category, summary: emailRow.summary, originalProposals: origProposals, correctedProposals: parsed.data.changes, action: "accepted_edited", reason: null, userId: session.user.id });
+  }
   await session.supabase.rpc("log_activity", { p_action: "email_ai_accepted", p_entity: "emails", p_entity_id: emailRow.id, p_student_id: emailRow.student_id, p_details: { student_name: studentName, changes_count: parsed.data.changes.length } });
   revalidateEmailAndStudentRoutes(parsed.data.locale, emailRow.student_id);
   return {};
 }
 
-export async function dismissEmailToCheckAction(input: {
-  emailId: string;
-  reason?: string;
-  locale: string;
-}): Promise<{ errorKey?: string }> {
+async function canDismissEmail(session: StaffSession, studentId: string | null): Promise<boolean> {
+  return studentId ? ensureStudentEditPermission(session, studentId) : session.profile.role === "admin";
+}
+
+export async function dismissEmailToCheckAction(input: { emailId: string; reason?: string; locale: string }): Promise<{ errorKey?: string }> {
   const parsed = dismissEmailCheckSchema.safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
-
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data: emailRow } = await session.supabase
-    .from("emails")
-    .select("id, student_id, is_restricted")
-    .eq("id", parsed.data.emailId)
-    .maybeSingle();
+  const { data: emailRow } = await session.supabase.from("emails").select("id, student_id, application_id, category, summary, proposed_changes, is_restricted").eq("id", parsed.data.emailId).maybeSingle();
   if (!emailRow || emailRow.is_restricted) return { errorKey: "notFound" };
-
-  const allowed = emailRow.student_id
-    ? await ensureStudentEditPermission(session, emailRow.student_id)
-    : session.profile.role === "admin";
-  if (!allowed) return { errorKey: "forbidden" };
+  if (!(await canDismissEmail(session, emailRow.student_id))) return { errorKey: "forbidden" };
 
   const cleanReason = parsed.data.reason?.trim() || null;
   const admin = createAdminClient();
-  const { data: claimed, error } = await admin
-    .from("emails")
-    .update({ review_status: "ignored", ai_status: "skipped_human", dismiss_reason: cleanReason })
-    .eq("id", emailRow.id)
-    .eq("review_status", "to_check")
-    .select("id")
-    .maybeSingle();
+  const { claimed, error } = await claimEmailToCheck(admin, emailRow.id, { review_status: "ignored", ai_status: "skipped_human", dismiss_reason: cleanReason });
   if (error) return { errorKey: "actionFailed" };
   if (!claimed) return { errorKey: "alreadyHandled" };
-
-  await session.supabase.rpc("log_activity", {
-    p_action: "email_ai_dismissed",
-    p_entity: "emails",
-    p_entity_id: emailRow.id,
-    p_student_id: emailRow.student_id ?? undefined,
-    p_details: cleanReason ? { reason: cleanReason } : {},
-  });
-
+  if (emailRow.student_id) {
+    await recordCorrectionHelper(admin, { emailId: emailRow.id, studentId: emailRow.student_id, applicationId: emailRow.application_id, category: emailRow.category, summary: emailRow.summary, originalProposals: asProposalList(emailRow.proposed_changes), correctedProposals: [], action: "dismissed", reason: cleanReason, userId: session.user.id });
+  }
+  await session.supabase.rpc("log_activity", { p_action: "email_ai_dismissed", p_entity: "emails", p_entity_id: emailRow.id, p_student_id: emailRow.student_id ?? undefined, p_details: cleanReason ? { reason: cleanReason } : {} });
   revalidateEmailAndStudentRoutes(parsed.data.locale, emailRow.student_id);
   return {};
 }

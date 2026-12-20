@@ -234,7 +234,8 @@
       "registrations": "التسجيلات",
       "emailsToCheck": "رسائل للمراجعة",
       "catalogUpdates": "تحديثات الدليل",
-      "catalogUpdatesTooltip": "تحديثات الدليل"
+      "catalogUpdatesTooltip": "تحديثات الدليل",
+      "digest": "الملخص اليومي"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -2568,6 +2569,38 @@
       "aiFailedFinalBadge": "تعذّرت القراءة",
       "aiFailedFinal": "تعذّر على الذكاء الاصطناعي قراءة هذه الرسالة.",
       "selectApplicationPlaceholder": "اختر الترشح المستهدف"
+    },
+    "syncStatus": {
+      "lastSuccess": "آخر تشغيل ناجح: {date}",
+      "neverSucceeded": "لم يتم تسجيل أي تشغيل ناجح بعد.",
+      "bannerFailed": "فشل آخر تشغيل لمزامنة أو تصنيف البريد الإلكتروني.",
+      "bannerStale": "لم يتم تسجيل تشغيل ناجح منذ أكثر من 24 ساعة.",
+      "openInboxConfig": "فتح إعدادات البريد",
+      "dismiss": "إخفاء لهذه الجلسة"
+    },
+    "digest": {
+      "title": "الملخص اليومي",
+      "subtitle": "{count} رسالة في الفترة المحددة.",
+      "ownStudent": "طالبي",
+      "urgentBadge": "عاجل",
+      "autoAppliedBadge": "{count} تحديث ذكي",
+      "deadlineBadge": "الموعد النهائي: {date}",
+      "showOriginal": "إظهار النص الأصلي",
+      "hideOriginal": "إخفاء النص",
+      "openEmail": "فتح الرسالة",
+      "noOriginalText": "(النص الأصلي غير متاح)",
+      "emptyTitle": "لا توجد رسائل في هذه الفترة",
+      "emptyDescription": "عدّل عوامل التصفية أو تحقق بعد المزامنة القادمة.",
+      "filters": {
+        "from": "من",
+        "to": "إلى",
+        "student": "الطالب",
+        "allStudents": "جميع الطلاب",
+        "category": "الفئة",
+        "allCategories": "جميع الفئات",
+        "urgentOnly": "العاجل فقط",
+        "apply": "تصفية"
+      }
     }
   },
   "notifications": {

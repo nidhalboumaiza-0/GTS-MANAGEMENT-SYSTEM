@@ -69,6 +69,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - The secret key lives only in `lib/supabase/admin.ts` (`server-only`). Use it only for staff account management and scheduled jobs, always after an explicit check.
 - RLS on every table with explicit policies, tested with an admin, an employee, a second employee and a disabled employee.
 - Role checks in policies use `security definer` helper functions (`is_admin()`, `is_active_staff()`, `can_edit_student(id)`) with `set search_path = ''`, so policies on `profiles` are not recursive.
+- In RLS policies always write `(select auth.uid())`, `(select public.is_admin())`, `(select public.is_active_staff())` so Postgres evaluates them once per query (InitPlan).
 - Use `getClaims()` or `getUser()` on the server; never trust `getSession()`.
 - Disabling an employee sets `is_active = false` and bans the auth user, so access stops immediately.
 - Public sign-up is disabled. Only the admin creates staff accounts.

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { InboxSyncView } from "@/features/emails";
+import { LastRunStatusLine } from "@/features/emails/components/sync-status-banner";
 import { getAdminInboxSyncData } from "@/features/emails/queries";
+import { getSyncHealthStatus } from "@/features/emails/sync-status";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireAdmin } from "@/lib/auth";
 
@@ -27,6 +29,14 @@ export default async function ConfigInboxPage({
   setRequestLocale(activeLocale);
   await requireAdmin({ locale: activeLocale });
 
-  const data = await getAdminInboxSyncData(activeLocale);
-  return <InboxSyncView status={data.status} runs={data.runs} />;
+  const [data, syncStatus] = await Promise.all([
+    getAdminInboxSyncData(activeLocale),
+    getSyncHealthStatus(),
+  ]);
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end"><LastRunStatusLine status={syncStatus} /></div>
+      <InboxSyncView status={data.status} runs={data.runs} />
+    </div>
+  );
 }

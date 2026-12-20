@@ -76,10 +76,10 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
       }],
     });
 
-    const run1 = await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: fakeFastAccept });
+    const run1 = await classifyPendingMatchedEmails({ admin: ctx.adminService, emailIds: [email1!.id], fastModelOverride: fakeFastAccept });
     const { data: emailAfter } = await ctx.adminService.from("emails").select("ai_status, review_status, category, confidence, proposed_changes, last_error, ai_error").eq("id", email1!.id).single();
     expect({ run1, emailAfter }).toMatchObject({ run1: { failed: 0, pausedByBudget: false, notConfigured: false, autoApplied: 1 }, emailAfter: { ai_status: "done", review_status: "auto_applied" } });
-    const run2 = await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: fakeFastAccept });
+    const run2 = await classifyPendingMatchedEmails({ admin: ctx.adminService, emailIds: [email1!.id], fastModelOverride: fakeFastAccept });
     expect(run2.processed).toBe(0);
 
     const { data: appAfter } = await ctx.adminService.from("applications").select("status").eq("id", app1!.id).single();
@@ -121,7 +121,7 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
     await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: 0 });
     const { data: pausedEmail } = await ctx.adminService.from("emails").insert({ message_id: `<mod15-paused-${Date.now()}@example.com>`, student_id: stu1!.id, sender: "office@univ.de", subject: "Queued while AI paused", body_text: "Test", received_at: new Date().toISOString(), is_restricted: false, ai_status: "pending" }).select("id").single();
     createdEmailIds.push(pausedEmail!.id);
-    const pausedRun = await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: fakeFastAccept });
+    const pausedRun = await classifyPendingMatchedEmails({ admin: ctx.adminService, emailIds: [pausedEmail!.id], fastModelOverride: fakeFastAccept });
     expect(pausedRun.pausedByBudget).toBe(true);
     const { data: pausedRow } = await ctx.adminService.from("emails").select("review_status, last_error").eq("id", pausedEmail!.id).single();
     expect(pausedRow?.review_status).toBe("to_check");
@@ -130,7 +130,7 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
     // Human decision wins: staff dismisses paused email -> budget restored -> classifier ignores it
     await ctx.adminService.from("emails").update({ review_status: "ignored", ai_status: "skipped_human", dismiss_reason: "Doublon" }).eq("id", pausedEmail!.id);
     await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: 25 });
-    const afterHumanDismiss = await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: fakeFastAccept });
+    const afterHumanDismiss = await classifyPendingMatchedEmails({ admin: ctx.adminService, emailIds: [pausedEmail!.id], fastModelOverride: fakeFastAccept });
     expect(afterHumanDismiss.processed).toBe(0);
     const { data: tasksAfterDismiss } = await ctx.adminService.from("student_tasks").select("id").eq("source_email_id", pausedEmail!.id);
     expect(tasksAfterDismiss?.length).toBe(0);
@@ -145,7 +145,7 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
       doGenerate: async () => { liveCrashCalls += 1; throw new Error("Live crash test"); },
     });
     for (let i = 0; i < AI_MAX_ATTEMPTS + 1; i += 1) {
-      await classifyPendingMatchedEmails({ admin: ctx.adminService, fastModelOverride: crashingModel });
+      await classifyPendingMatchedEmails({ admin: ctx.adminService, emailIds: [crashEmail!.id], fastModelOverride: crashingModel });
     }
     expect(liveCrashCalls).toBe(AI_MAX_ATTEMPTS);
     const { data: finalRow } = await ctx.adminService.from("emails").select("ai_status, ai_attempts, review_status").eq("id", crashEmail!.id).single();

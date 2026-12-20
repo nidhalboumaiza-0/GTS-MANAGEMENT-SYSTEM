@@ -146,7 +146,7 @@ async function processDailyDigest(admin: SupabaseClient<Database>, now: Date, fo
       type: "daily_digest",
       title: `Résumé quotidien (${todayTunis})`,
       body: `${matchingEmails.length} e-mails, ${toCheckCount} à vérifier, ${tasksCount} tâches ouvertes`,
-      link: toCheckCount > 0 ? "/emails/to-check" : "/students",
+      link: "/digest",
       isImportant: toCheckCount > 0,
       dedupeKey: `daily_digest:${todayTunis}`,
     });

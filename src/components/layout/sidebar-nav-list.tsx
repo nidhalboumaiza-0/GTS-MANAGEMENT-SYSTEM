@@ -20,9 +20,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "catalogUpdates" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
+  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
   href: string;
-  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
+  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
   active?: boolean;
   subItem?: boolean;
   badge?: number;
@@ -33,6 +33,7 @@ const iconMap = {
   registrations: CalendarDays,
   universities: Building2,
   catalogUpdates: RefreshCw,
+  digest: Inbox,
   emails: Mail,
   emailsToCheck: MailWarning,
   inboxSync: Inbox,

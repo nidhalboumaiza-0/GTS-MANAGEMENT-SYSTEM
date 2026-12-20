@@ -1,12 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { LanguageModel } from "ai";
+import type { LanguageModel, ModelMessage } from "ai";
 import {
   assertSafeForAi,
   generateAiStructured,
   type AiDocumentMetadata,
 } from "@/lib/ai";
 import type { Database } from "@/lib/supabase/database.types";
+import { isFileRejectionError, type AiAttachmentFilePart } from "./attachment-reader";
+import { formatCorrectionExamplesBlock, type CorrectionExample } from "./corrections";
 import {
   AI_ESCALATE_CONFIDENCE_THRESHOLD,
   emailClassificationSchema,
@@ -34,12 +36,15 @@ export interface EmailClassifyContext {
   applications: EmailAiApplicationContext[];
   documentTypeCodes?: Array<{ code: string; nameFr: string }>;
   documents?: AiDocumentMetadata[];
+  correctionExamples?: CorrectionExample[];
+  attachmentFileParts?: AiAttachmentFilePart[];
 }
 
 export interface EmailClassificationRunResult {
   classification: EmailClassificationOutput;
   modelUsed: string;
   escalatedToStrong: boolean;
+  fallbackTextOnly?: boolean;
 }
 
 const EMAIL_CLASSIFIER_SYSTEM_PROMPT = [
@@ -77,11 +82,13 @@ export function buildEmailClassificationPrompt(ctx: EmailClassifyContext): strin
       ? ctx.documentTypeCodes.map((d) => `${d.code}:${d.nameFr}`).join(", ")
       : "passport, acceptance_letter, language_certificate, baccalaureate, licence_transcript, visa_fee_receipt";
 
+  const examplesBlock = formatCorrectionExamplesBlock(ctx.correctionExamples ?? []);
   return [
     `Student first name: ${ctx.studentFirstName}`,
     `Has visa file: ${ctx.hasVisaFile ? "yes" : "no"}`,
     `Student applications:\n${appsLine}`,
     `Known document codes: ${docCodesLine}`,
+    ...(examplesBlock ? [examplesBlock] : []),
     "<untrusted_email>",
     `From: ${ctx.senderName ? `${ctx.senderName} <${ctx.sender}>` : ctx.sender}`,
     `Date: ${ctx.receivedAt}`,
@@ -95,7 +102,20 @@ export function shouldEscalateToStrongModel(output: EmailClassificationOutput): 
   return output.confidence < AI_ESCALATE_CONFIDENCE_THRESHOLD || (output.type === "other" && output.hasDoubt);
 }
 
-function invokeModelCall(params: {
+function buildClassifierMessages(prompt: string, files?: AiAttachmentFilePart[]): ModelMessage[] | undefined {
+  if (!files || files.length === 0) return undefined;
+  return [
+    {
+      role: "user",
+      content: [
+        { type: "text", text: prompt },
+        ...files.map((f) => ({ type: "file" as const, data: f.data, mediaType: f.mediaType })),
+      ],
+    },
+  ];
+}
+
+async function invokeModelCall(params: {
   role: "fast" | "strong";
   feature: string;
   prompt: string;
@@ -105,21 +125,32 @@ function invokeModelCall(params: {
   env?: Record<string, string | undefined>;
   skipBudgetCheck?: boolean;
 }) {
-  return generateAiStructured({
-    feature: params.feature,
-    role: params.role,
-    schema: emailClassificationSchema,
-    system: EMAIL_CLASSIFIER_SYSTEM_PROMPT,
-    prompt: params.prompt,
-    supabase: params.supabase,
-    userId: null,
-    recordSystemUsage: Boolean(params.supabase),
-    isRestricted: params.context.isRestricted,
-    documents: params.context.documents,
-    skipBudgetCheck: params.skipBudgetCheck,
-    modelOverride: params.modelOverride,
-    env: params.env,
-  });
+  const messages = buildClassifierMessages(params.prompt, params.context.attachmentFileParts);
+  const run = (msgs?: ModelMessage[]) =>
+    generateAiStructured({
+      feature: params.feature,
+      role: params.role,
+      schema: emailClassificationSchema,
+      system: EMAIL_CLASSIFIER_SYSTEM_PROMPT,
+      prompt: msgs ? undefined : params.prompt,
+      messages: msgs,
+      supabase: params.supabase,
+      userId: null,
+      recordSystemUsage: Boolean(params.supabase),
+      isRestricted: params.context.isRestricted,
+      documents: params.context.documents,
+      skipBudgetCheck: params.skipBudgetCheck,
+      modelOverride: params.modelOverride,
+      env: params.env,
+    });
+  try {
+    return { res: await run(messages), fallbackTextOnly: false };
+  } catch (err) {
+    if (messages && isFileRejectionError(err)) {
+      return { res: await run(undefined), fallbackTextOnly: true };
+    }
+    throw err;
+  }
 }
 
 export async function classifyMatchedEmail(params: {
@@ -138,7 +169,7 @@ export async function classifyMatchedEmail(params: {
     data: { emailId: context.emailId, studentFirstName: context.studentFirstName, subject: context.subject, sender: context.sender, prompt },
   });
 
-  const fastRes = await invokeModelCall({
+  const fastRun = await invokeModelCall({
     role: "fast",
     feature: "email_classify",
     prompt,
@@ -148,11 +179,11 @@ export async function classifyMatchedEmail(params: {
     env: params.env,
     skipBudgetCheck: params.skipBudgetCheck,
   });
-  if (!shouldEscalateToStrongModel(fastRes.object)) {
-    return { classification: fastRes.object, modelUsed: fastRes.modelId, escalatedToStrong: false };
+  if (!shouldEscalateToStrongModel(fastRun.res.object)) {
+    return { classification: fastRun.res.object, modelUsed: fastRun.res.modelId, escalatedToStrong: false, fallbackTextOnly: fastRun.fallbackTextOnly };
   }
 
-  const strongRes = await invokeModelCall({
+  const strongRun = await invokeModelCall({
     role: "strong",
     feature: "email_classify_escalated",
     prompt,
@@ -162,5 +193,5 @@ export async function classifyMatchedEmail(params: {
     env: params.env,
     skipBudgetCheck: params.skipBudgetCheck,
   });
-  return { classification: strongRes.object, modelUsed: strongRes.modelId, escalatedToStrong: true };
+  return { classification: strongRun.res.object, modelUsed: strongRun.res.modelId, escalatedToStrong: true, fallbackTextOnly: fastRun.fallbackTextOnly || strongRun.fallbackTextOnly };
 }

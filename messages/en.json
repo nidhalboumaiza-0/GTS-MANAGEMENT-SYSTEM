@@ -234,7 +234,8 @@
       "registrations": "Registrations",
       "emailsToCheck": "Emails to check",
       "catalogUpdates": "Catalog updates",
-      "catalogUpdatesTooltip": "Catalog updates"
+      "catalogUpdatesTooltip": "Catalog updates",
+      "digest": "Daily digest"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -2568,6 +2569,38 @@
       "aiFailedFinalBadge": "AI failed",
       "aiFailedFinal": "AI could not read this email.",
       "selectApplicationPlaceholder": "Select target application"
+    },
+    "syncStatus": {
+      "lastSuccess": "Last successful run: {date}",
+      "neverSucceeded": "No successful run recorded yet.",
+      "bannerFailed": "The latest email sync or classification run failed.",
+      "bannerStale": "No successful email sync in more than 24 hours.",
+      "openInboxConfig": "Open inbox sync",
+      "dismiss": "Dismiss for this session"
+    },
+    "digest": {
+      "title": "Daily digest",
+      "subtitle": "{count} email(s) in the selected period.",
+      "ownStudent": "My student",
+      "urgentBadge": "Urgent",
+      "autoAppliedBadge": "{count} AI update(s)",
+      "deadlineBadge": "Deadline: {date}",
+      "showOriginal": "Show original text",
+      "hideOriginal": "Hide text",
+      "openEmail": "Open email",
+      "noOriginalText": "(Original text unavailable)",
+      "emptyTitle": "No emails in this period",
+      "emptyDescription": "Adjust the filters or check back after the next sync.",
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "student": "Student",
+        "allStudents": "All students",
+        "category": "Category",
+        "allCategories": "All categories",
+        "urgentOnly": "Urgent only",
+        "apply": "Filter"
+      }
     }
   },
   "notifications": {

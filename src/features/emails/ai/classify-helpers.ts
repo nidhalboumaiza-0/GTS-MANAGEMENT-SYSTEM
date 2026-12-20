@@ -20,6 +20,8 @@ export interface PendingEmailRow {
   received_at: string;
   is_restricted: boolean;
   ai_attempts: number;
+  attachments?: unknown;
+  imap_uid?: number | null;
 }
 
 export async function emitBudgetNotificationsIfNeeded(admin: SupabaseClient<Database>, paused: boolean) {

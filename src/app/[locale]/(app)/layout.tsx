@@ -8,7 +8,9 @@ import {
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { AiBudgetBanner, getStaffBannerBudgetStatus } from "@/features/ai-usage";
 import { LogoutButton } from "@/features/auth";
+import { SyncStatusBanner } from "@/features/emails/components/sync-status-banner";
 import { getEmailsToCheckCount } from "@/features/emails/queries-to-check";
+import { getSyncHealthStatus } from "@/features/emails/sync-status";
 import { NotificationBell } from "@/features/notifications";
 import { getNotificationsSummary } from "@/features/notifications/queries";
 import { GlobalStudentSearch } from "@/features/students";
@@ -28,6 +30,7 @@ function buildNavItems(
     { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true },
     { key: "universities", href: "/universities", icon: "universities" },
     { key: "catalogUpdates", href: "/catalog/updates", icon: "catalogUpdates", subItem: true, badge: catalogUpdatesCount },
+    { key: "digest", href: "/digest", icon: "digest" },
     { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount },
   ];
   if (role === "admin") {
@@ -68,13 +71,14 @@ export default async function ProtectedAppLayout({
   setRequestLocale(activeLocale);
 
   const session = await requireUser({ locale: activeLocale });
-  const [tAuth, countryLinks, budgetBanner, notificationsSummary, toCheckCount, catalogUpdatesCount] = await Promise.all([
+  const [tAuth, countryLinks, budgetBanner, notificationsSummary, toCheckCount, catalogUpdatesCount, syncStatus] = await Promise.all([
     getTranslations("auth"),
     fetchSidebarCountryLinks(session, activeLocale),
     getStaffBannerBudgetStatus(),
     getNotificationsSummary(activeLocale),
     getEmailsToCheckCount(session.supabase, session.user.id, session.profile.role),
     getCatalogUpdatesCount(session.supabase),
+    getSyncHealthStatus(),
   ]);
 
   const sidebarFooter = (
@@ -97,6 +101,7 @@ export default async function ProtectedAppLayout({
       sidebarFooter={sidebarFooter}
     >
       <AiBudgetBanner status={budgetBanner} isAdmin={session.profile.role === "admin"} />
+      {session.profile.role === "admin" ? <SyncStatusBanner status={syncStatus} isAdmin /> : null}
       {children}
     </AppShell>
   );
