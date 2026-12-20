@@ -1,0 +1,20 @@
+{
+  "id": "02-fr-refusal",
+  "language": "fr",
+  "subject": "Réponse à votre candidature",
+  "sender": "scolarite@univ-lyon.fr",
+  "senderName": "Scolarité Lyon",
+  "body": "Bonjour Nour, après examen de votre dossier pour le Master Informatique, nous regrettons de vous informer que votre candidature n'a pas été retenue cette année.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "refusal",
+  "expectedAutoApply": true
+}

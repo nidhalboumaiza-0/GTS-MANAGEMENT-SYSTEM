@@ -1,0 +1,20 @@
+{
+  "id": "09-fr-marketing",
+  "language": "fr",
+  "subject": "Newsletter : Journée portes ouvertes 2027",
+  "sender": "newsletter@univ-lyon.fr",
+  "senderName": "Université de Lyon",
+  "body": "Découvrez nos nouveaux campus, événements culturels et la soirée d'intégration ! Pour vous désabonner cliquez ici.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "info",
+  "expectedAutoApply": false
+}

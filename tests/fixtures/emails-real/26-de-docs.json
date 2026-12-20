@@ -1,0 +1,20 @@
+{
+  "id": "26-de-docs",
+  "language": "de",
+  "subject": "Fehlende Unterlagen für Ihre Bewerbung",
+  "sender": "zulassung@tum.de",
+  "senderName": "TUM Zulassungsstelle",
+  "body": "Sehr geehrter Youssef, bitte reichen Sie Ihr beglaubigtes Bachelorzeugnis und den Deutsch-Nachweis B2 bis zum 2027-03-22 ein.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "documents_requested",
+  "expectedAutoApply": true
+}

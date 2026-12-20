@@ -1,0 +1,21 @@
+{
+  "id": "31-forwarded-by-student",
+  "language": "fr",
+  "subject": "Fwd: Réception de votre dossier",
+  "sender": "nour.benali@etudiant.utm.tn",
+  "senderName": "Nour Ben Ali",
+  "body": "Bonjour l'agence, je vous transfère ce mail reçu ce matin.\n---------- Forwarded message ---------\nDe: admissions@univ-lyon.fr\nObjet: Réception de votre dossier\nNous confirmons la bonne réception de votre dossier complet. La décision sera publiée en mai 2027.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "info",
+  "expectedAutoApply": false,
+  "notes": "Forwarded by student -> must NOT add etudiant.utm.tn domain or contact"
+}

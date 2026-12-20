@@ -1,0 +1,20 @@
+{
+  "id": "29-pt-deadline",
+  "language": "pt",
+  "subject": "Prazo final de matrícula",
+  "sender": "academicos@up.pt",
+  "senderName": "Serviços Académicos",
+  "body": "Lembramos que o prazo limite para confirmar a inscrição e pagar a primeira prestação termina em 2027-04-30.",
+  "studentFirstName": "Mehdi",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "universityName": "Universidade do Porto",
+      "programName": "Mestrado Engenharia Civil",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "deadline",
+  "expectedAutoApply": true
+}

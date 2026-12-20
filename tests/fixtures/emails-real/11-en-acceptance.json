@@ -1,0 +1,20 @@
+{
+  "id": "11-en-acceptance",
+  "language": "en",
+  "subject": "Offer of Admission — MSc Robotics",
+  "sender": "admissions@tum.de",
+  "senderName": "TUM Admissions",
+  "body": "Dear Youssef, congratulations! We are delighted to offer you admission to the MSc Robotics program at TU Munich for Winter 2027/28.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": true
+}

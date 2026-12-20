@@ -1,0 +1,20 @@
+{
+  "id": "05-fr-interview",
+  "language": "fr",
+  "subject": "Convocation à un entretien pédagogique",
+  "sender": "master-info@univ-lyon.fr",
+  "senderName": "Jury Master",
+  "body": "Bonjour Nour, vous êtes convoquée à un entretien en ligne le 2027-02-28 à 10h30 heure de Paris concernant votre candidature au Master Informatique.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "interview_invitation",
+  "expectedAutoApply": true
+}

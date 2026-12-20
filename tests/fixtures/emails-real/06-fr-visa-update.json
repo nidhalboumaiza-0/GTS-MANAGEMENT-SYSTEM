@@ -1,0 +1,20 @@
+{
+  "id": "06-fr-visa-update",
+  "language": "fr",
+  "subject": "Votre visa étudiant est prêt",
+  "sender": "noreply@tlscontact.com",
+  "senderName": "TLScontact Tunis",
+  "body": "Cher demandeur, votre passeport avec décision de visa long séjour étudiant a été retourné au centre TLScontact de Tunis. Merci de venir le retirer.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": true,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "visa_update",
+  "expectedAutoApply": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "24-es-docs",
+  "language": "es",
+  "subject": "Subsanación de documentación pendiente",
+  "sender": "admisiones@uv.es",
+  "senderName": "Universidad de Valencia",
+  "body": "Estimado Karim, falta adjuntar el certificado de notas apostillado y copia del pasaporte vigente antes del 2027-03-25.",
+  "studentFirstName": "Karim",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "universityName": "Universidad de Valencia",
+      "programName": "Máster Ciencia de Datos",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "documents_requested",
+  "expectedAutoApply": true
+}

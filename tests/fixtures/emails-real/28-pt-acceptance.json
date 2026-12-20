@@ -1,0 +1,20 @@
+{
+  "id": "28-pt-acceptance",
+  "language": "pt",
+  "subject": "Resultado da candidatura — Mestrado",
+  "sender": "candidaturas@up.pt",
+  "senderName": "Universidade do Porto",
+  "body": "Caro Mehdi, informamos que a sua candidatura ao Mestrado em Engenharia Civil na Universidade do Porto foi aceite.",
+  "studentFirstName": "Mehdi",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "universityName": "Universidade do Porto",
+      "programName": "Mestrado Engenharia Civil",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": true
+}

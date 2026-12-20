@@ -1,0 +1,20 @@
+{
+  "id": "14-en-payment-requested",
+  "language": "en",
+  "subject": "Application fee payment required — 75 EUR",
+  "sender": "fees@tum.de",
+  "senderName": "TUM Finance",
+  "body": "Dear Youssef, please pay the uni-assist evaluation fee of 75 EUR by 2027-03-05 to complete processing.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "payment_requested",
+  "expectedAutoApply": true
+}

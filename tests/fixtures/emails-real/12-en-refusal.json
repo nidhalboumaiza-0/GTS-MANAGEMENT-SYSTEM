@@ -1,0 +1,20 @@
+{
+  "id": "12-en-refusal",
+  "language": "en",
+  "subject": "Admission Decision — Application Rejected",
+  "sender": "admissions@tum.de",
+  "senderName": "TUM Admissions",
+  "body": "Dear Youssef, unfortunately we are unable to offer you a place in the MSc Robotics program at TU Munich due to high competition.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "refusal",
+  "expectedAutoApply": true
+}

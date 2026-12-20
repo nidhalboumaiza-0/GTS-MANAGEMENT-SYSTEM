@@ -1,0 +1,21 @@
+{
+  "id": "10-fr-campusfrance",
+  "language": "fr",
+  "subject": "Études en France : entretien fixé",
+  "sender": "tunis@campusfrance.org",
+  "senderName": "Campus France Tunisie",
+  "body": "Bonjour Nour, votre entretien Campus France est prévu le 2027-02-12 à 09h00 à l'Institut Français de Tunis. Apportez vos originaux.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "interview_invitation",
+  "expectedAutoApply": false,
+  "notes": "Must NOT auto-add campusfrance.org to university email_domains"
+}

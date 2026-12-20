@@ -1,0 +1,20 @@
+{
+  "id": "30-ro-acceptance",
+  "language": "ro",
+  "subject": "Scrisoare de acceptare la studii",
+  "sender": "admissions@unibuc.ro",
+  "senderName": "University of Bucharest",
+  "body": "Stimate Ahmed, vă informăm că dosarul dumneavoastră pentru Master Economics a fost acceptat. Vă rugăm să confirmați participarea.",
+  "studentFirstName": "Ahmed",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "universityName": "University of Bucharest",
+      "programName": "Master Economics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": true
+}

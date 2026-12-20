@@ -1,0 +1,20 @@
+{
+  "id": "03-fr-docs-requested",
+  "language": "fr",
+  "subject": "Pièces complémentaires demandées",
+  "sender": "admissions@univ-lyon.fr",
+  "senderName": "Admissions Lyon",
+  "body": "Bonjour Nour, pour finaliser l'étude de votre dossier, veuillez nous transmettre la traduction assermentée du relevé de notes L3 et votre attestation TCF B2 avant le 2027-03-10.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "documents_requested",
+  "expectedAutoApply": true
+}

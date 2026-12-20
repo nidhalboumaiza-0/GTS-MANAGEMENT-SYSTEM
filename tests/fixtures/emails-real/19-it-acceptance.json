@@ -1,0 +1,20 @@
+{
+  "id": "19-it-acceptance",
+  "language": "it",
+  "subject": "Esito ammissione — Laurea Magistrale",
+  "sender": "ammissioni@polito.it",
+  "senderName": "Politecnico di Torino",
+  "body": "Gentile Salma, siamo lieti di comunicarti che la tua candidatura per MSc Computer Engineering al Politecnico di Torino è stata accettata.",
+  "studentFirstName": "Salma",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "universityName": "Politecnico di Torino",
+      "programName": "MSc Computer Engineering",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": true
+}

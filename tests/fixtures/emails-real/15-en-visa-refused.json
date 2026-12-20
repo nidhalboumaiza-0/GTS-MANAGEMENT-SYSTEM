@@ -1,0 +1,20 @@
+{
+  "id": "15-en-visa-refused",
+  "language": "en",
+  "subject": "Visa decision notification",
+  "sender": "noreply@vfsglobal.com",
+  "senderName": "VFS Global",
+  "body": "Dear Youssef, your national student visa application has been refused. You may collect your passport and refusal letter at VFS Tunis.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": true,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "visa_update",
+  "expectedAutoApply": true
+}

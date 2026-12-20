@@ -1,0 +1,20 @@
+{
+  "id": "20-it-docs-requested",
+  "language": "it",
+  "subject": "Integrazione documenti richiesta",
+  "sender": "ammissioni@polito.it",
+  "senderName": "Politecnico di Torino",
+  "body": "Gentile Salma, ti chiediamo di caricare la dichiarazione di valore del diploma di laurea entro il 2027-04-02.",
+  "studentFirstName": "Salma",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "universityName": "Politecnico di Torino",
+      "programName": "MSc Computer Engineering",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "documents_requested",
+  "expectedAutoApply": true
+}

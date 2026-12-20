@@ -1,0 +1,20 @@
+{
+  "id": "07-fr-refund",
+  "language": "fr",
+  "subject": "Confirmation de remboursement des frais",
+  "sender": "finance@univ-lyon.fr",
+  "senderName": "Comptabilité",
+  "body": "Bonjour, suite à votre désistement, un remboursement de 90 EUR a été émis sur le moyen de paiement initial sous 10 jours ouvrés.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "refund",
+  "expectedAutoApply": false
+}

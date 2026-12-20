@@ -44,3 +44,6 @@ __pycache__/
 
 # local helper scripts
 /tmp/
+
+# QA temporary screenshots
+docs/reports/qa-screenshots/

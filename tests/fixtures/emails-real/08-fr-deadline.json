@@ -1,0 +1,20 @@
+{
+  "id": "08-fr-deadline",
+  "language": "fr",
+  "subject": "Rappel date limite d'inscription administrative",
+  "sender": "scolarite@univ-lyon.fr",
+  "senderName": "Scolarité Lyon",
+  "body": "Rappel important : la date limite pour déposer la confirmation définitive est fixée au 2027-05-01.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "deadline",
+  "expectedAutoApply": true
+}

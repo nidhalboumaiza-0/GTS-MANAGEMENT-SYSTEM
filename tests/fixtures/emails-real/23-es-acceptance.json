@@ -1,0 +1,20 @@
+{
+  "id": "23-es-acceptance",
+  "language": "es",
+  "subject": "Resolución de admisión — Máster Ciencia de Datos",
+  "sender": "admisiones@uv.es",
+  "senderName": "Universidad de Valencia",
+  "body": "Estimado Karim, nos complace informarle que ha sido admitido en el Máster en Ciencia de Datos de la Universidad de Valencia.",
+  "studentFirstName": "Karim",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "universityName": "Universidad de Valencia",
+      "programName": "Máster Ciencia de Datos",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": true
+}

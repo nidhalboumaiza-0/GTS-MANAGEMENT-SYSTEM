@@ -1,0 +1,20 @@
+{
+  "id": "16-en-marketing",
+  "language": "en",
+  "subject": "Summer school webinars & alumni stories",
+  "sender": "events@tum.de",
+  "senderName": "TUM Events",
+  "body": "Join our free webinar next Tuesday to hear from international alumni about student life in Munich.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "info",
+  "expectedAutoApply": false
+}

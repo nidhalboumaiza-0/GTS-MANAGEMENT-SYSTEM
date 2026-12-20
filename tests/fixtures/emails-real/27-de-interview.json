@@ -1,0 +1,20 @@
+{
+  "id": "27-de-interview",
+  "language": "de",
+  "subject": "Einladung zum Auswahlgespräch",
+  "sender": "zulassung@tum.de",
+  "senderName": "TUM Zulassungsstelle",
+  "body": "Sehr geehrter Youssef, wir laden Sie herzlich zu einem Online-Auswahlgespräch am 2027-03-12 um 11:00 Uhr ein.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "interview_invitation",
+  "expectedAutoApply": true
+}

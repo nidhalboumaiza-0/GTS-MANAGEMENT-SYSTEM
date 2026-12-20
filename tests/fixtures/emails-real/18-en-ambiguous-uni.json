@@ -1,0 +1,33 @@
+{
+  "id": "18-en-ambiguous-uni",
+  "language": "en",
+  "subject": "Application status updated",
+  "sender": "noreply@platform-edu.eu",
+  "senderName": "Study Portal",
+  "body": "Congratulations, one of your submitted applications has been accepted! Please log in to view which university accepted you.",
+  "studentFirstName": "Amine",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "universityName": "Université de Bordeaux",
+      "programName": "Master IA",
+      "status": "submitted"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "universityName": "Université de Lille",
+      "programName": "Master Cybersécurité",
+      "status": "submitted"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "universityName": "Université de Lyon",
+      "programName": "Master Data",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": false,
+  "notes": "Ambiguous across 3 applications -> must go to Emails to check"
+}

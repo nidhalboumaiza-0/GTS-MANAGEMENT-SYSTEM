@@ -1,0 +1,20 @@
+{
+  "id": "04-fr-payment-requested",
+  "language": "fr",
+  "subject": "Frais d'étude de dossier — 90 EUR",
+  "sender": "finance@univ-lyon.fr",
+  "senderName": "Service Financier",
+  "body": "Bonjour Nour, les frais de traitement de dossier pour le Master Informatique s'élèvent à 90,00 EUR. Merci de régler avant le 2027-03-20.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "payment_requested",
+  "expectedAutoApply": true
+}

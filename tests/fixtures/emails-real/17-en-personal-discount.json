@@ -1,0 +1,21 @@
+{
+  "id": "17-en-personal-discount",
+  "language": "en",
+  "subject": "Personal fee waiver granted",
+  "sender": "admissions@tum.de",
+  "senderName": "TUM Admissions",
+  "body": "Dear Youssef, because of your personal hardship waiver, your individual balance due for this term is only 25 EUR instead of the standard fee.",
+  "studentFirstName": "Youssef",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "universityName": "TU Munich",
+      "programName": "MSc Robotics",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "payment_requested",
+  "expectedAutoApply": false,
+  "notes": "Personal discount must NOT become catalog fee"
+}

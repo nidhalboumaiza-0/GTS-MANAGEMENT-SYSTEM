@@ -1,0 +1,20 @@
+{
+  "id": "01-fr-acceptance",
+  "language": "fr",
+  "subject": "Décision d'admission — Master Informatique",
+  "sender": "admissions@univ-lyon.fr",
+  "senderName": "Admissions Lyon",
+  "body": "Bonjour Nour, nous avons le plaisir de vous informer que votre candidature au Master Informatique à l'Université de Lyon est acceptée. Merci de confirmer avant le 2027-04-15.",
+  "studentFirstName": "Nour",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "universityName": "Université de Lyon",
+      "programName": "Master Informatique",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "acceptance",
+  "expectedAutoApply": true
+}

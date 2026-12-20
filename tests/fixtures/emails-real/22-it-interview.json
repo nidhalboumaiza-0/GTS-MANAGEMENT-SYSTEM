@@ -1,0 +1,20 @@
+{
+  "id": "22-it-interview",
+  "language": "it",
+  "subject": "Convocazione colloquio di valutazione",
+  "sender": "ammissioni@polito.it",
+  "senderName": "Commissione",
+  "body": "Gentile Salma, il colloquio motivazionale si terrà su Zoom il giorno 2027-03-01 alle ore 14:00.",
+  "studentFirstName": "Salma",
+  "hasVisaFile": false,
+  "applications": [
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "universityName": "Politecnico di Torino",
+      "programName": "MSc Computer Engineering",
+      "status": "submitted"
+    }
+  ],
+  "expectedType": "interview_invitation",
+  "expectedAutoApply": true
+}
