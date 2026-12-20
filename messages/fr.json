@@ -2601,6 +2601,21 @@
         "urgentOnly": "Urgents uniquement",
         "apply": "Filtrer"
       }
+    },
+    "skippedAttachments": {
+      "badge": "{count, plural, one {# pièce jointe non lue par l’IA} other {# pièces jointes non lues par l’IA}}",
+      "reasons": {
+        "sensitive_filename": "document financier ou d’identité",
+        "not_decision_document": "non identifié comme document de décision",
+        "too_large": "trop volumineux (max 5 Mo)",
+        "unsupported_mime": "format non pris en charge",
+        "max_count": "limite atteinte (max 3)",
+        "body_sufficient": "corps du message suffisant",
+        "restricted_email": "e-mail restreint",
+        "empty_or_unavailable": "fichier indisponible",
+        "fetch_error": "erreur de lecture",
+        "other": "ignoré"
+      }
     }
   },
   "notifications": {

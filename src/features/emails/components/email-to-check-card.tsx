@@ -15,6 +15,7 @@ import { acceptEmailToCheckAction, dismissEmailToCheckAction } from "../ai/actio
 import type { ProposedEmailChange } from "../ai/schemas";
 import type { EmailListItem } from "../types";
 import { EmailBodyViewer } from "./email-body-viewer";
+import { SkippedAttachmentsBadge } from "./skipped-attachments-badge";
 
 const EDITABLE_STATUSES = ["preparing", "submitted", "accepted", "refused", "withdrawn"] as const;
 
@@ -27,6 +28,7 @@ function ToCheckStatusBadges({ email }: { email: EmailListItem }) {
       {confidencePct !== null ? <Badge tone="warning">{t("toCheck.confidence", { pct: confidencePct })}</Badge> : null}
       {email.lastError === "AI paused" ? <Badge tone="danger">{t("toCheck.aiPausedBadge")}</Badge> : null}
       {email.aiStatus === "failed_final" ? <Badge tone="danger">{t("toCheck.aiFailedFinalBadge")}</Badge> : null}
+      <SkippedAttachmentsBadge meta={email.aiAttachmentMeta} />
       <CardTitle className="truncate text-base">{email.subject || t("noSubject")}</CardTitle>
     </div>
   );

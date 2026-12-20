@@ -1,6 +1,8 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
+import { maskIbansInText } from "./ai/sender-class";
+import type { AiAttachmentAuditMetaClient } from "./types";
 
 export interface DigestFilterParams { from?: string; to?: string; studentId?: string; category?: string; urgentOnly?: boolean; }
 export interface DigestEmailItem {
@@ -8,6 +10,7 @@ export interface DigestEmailItem {
   subject: string; sender: string; receivedAt: string; category: string | null;
   urgency: string | null; deadline: string | null; summary: string | null;
   bodyText: string | null; reviewStatus: string | null; autoAppliedCount: number;
+  aiAttachmentMeta?: AiAttachmentAuditMetaClient | null;
 }
 export interface DigestStudentGroup { studentId: string; studentName: string; isOwnStudent: boolean; hasUrgent: boolean; items: DigestEmailItem[]; }
 export interface DigestStudentOption { id: string; name: string; }
@@ -30,8 +33,11 @@ function mapDigestItem(r: Record<string, unknown>, stu: { id: string; first_name
     id, studentId: stu.id, studentName: `${stu.first_name} ${stu.last_name}`.trim(), isOwnStudent: stu.assigned_to === uid,
     subject: String(r.subject ?? ""), sender: String(r.sender ?? ""), receivedAt: String(r.received_at ?? ""),
     category: optStr(r.category), urgency: optStr(r.urgency), deadline: optStr(r.deadline),
-    summary: optStr(r.summary), bodyText: optStr(r.body_text), reviewStatus: optStr(r.review_status),
+    summary: optStr(r.summary) ? maskIbansInText(optStr(r.summary)) : null,
+    bodyText: optStr(r.body_text) ? maskIbansInText(optStr(r.body_text)) : null,
+    reviewStatus: optStr(r.review_status),
     autoAppliedCount: counts.get(id) ?? 0,
+    aiAttachmentMeta: (r.ai_attachment_meta as AiAttachmentAuditMetaClient | null | undefined) ?? null,
   };
 }
 
@@ -75,7 +81,7 @@ export async function getDailyDigestData(locale: AppLocale, filters: DigestFilte
   const fromIso = filters.from ? `${filters.from}T00:00:00.000Z` : new Date(Date.now() - 86_400_000).toISOString();
   let query = session.supabase
     .from("emails")
-    .select("id, student_id, subject, sender, received_at, category, urgency, deadline, summary, body_text, review_status, students!inner(id, first_name, last_name, assigned_to)")
+    .select("id, student_id, subject, sender, received_at, category, urgency, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to)")
     .eq("is_restricted", false).not("student_id", "is", null).gte("received_at", fromIso)
     .order("received_at", { ascending: false }).limit(200);
   if (!isAdmin) query = query.eq("students.assigned_to", session.user.id);

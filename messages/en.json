@@ -2601,6 +2601,21 @@
         "urgentOnly": "Urgent only",
         "apply": "Filter"
       }
+    },
+    "skippedAttachments": {
+      "badge": "{count, plural, one {# attachment not read by AI} other {# attachments not read by AI}}",
+      "reasons": {
+        "sensitive_filename": "financial or ID document",
+        "not_decision_document": "not a decision document",
+        "too_large": "too large (max 5 MB)",
+        "unsupported_mime": "unsupported type",
+        "max_count": "limit reached (max 3)",
+        "body_sufficient": "email body sufficient",
+        "restricted_email": "restricted email",
+        "empty_or_unavailable": "file unavailable",
+        "fetch_error": "read error",
+        "other": "skipped"
+      }
     }
   },
   "notifications": {

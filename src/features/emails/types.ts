@@ -7,6 +7,13 @@ export interface EmailAttachmentMeta {
   part: string;
 }
 
+export interface AiAttachmentAuditMetaClient {
+  read: Array<{ name: string; mime: string; size: number }>;
+  skipped: Array<{ name: string; reason: string }>;
+  senderClass?: "organisation" | "personal";
+  fallbackTextOnly?: boolean;
+}
+
 export interface EmailAiChangeItem {
   id: string;
   emailId: string;
@@ -68,6 +75,7 @@ export interface EmailListItem {
   dismissReason?: string | null;
   proposedChanges?: ProposedEmailChange[];
   aiChanges?: EmailAiChangeItem[];
+  aiAttachmentMeta?: AiAttachmentAuditMetaClient | null;
   studentApplications?: Array<{ id: string; universityName: string; programName: string | null; status: string }>;
 }
 

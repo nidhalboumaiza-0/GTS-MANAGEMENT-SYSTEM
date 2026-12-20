@@ -71,6 +71,7 @@ function mapToCheckRow(r: Record<string, unknown>, readIds: Set<string>): EmailL
     lastError: asNullableStr(r.last_error),
     dismissReason: asNullableStr(r.dismiss_reason),
     proposedChanges: parseProposedChanges(r.proposed_changes),
+    aiAttachmentMeta: (r.ai_attachment_meta as EmailListItem["aiAttachmentMeta"]) ?? null,
   };
 }
 
@@ -124,7 +125,7 @@ export async function getEmailsToCheckData(locale: AppLocale, page = 1): Promise
   const from = (safePage - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
   const baseSelect =
-    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes";
+    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes, ai_attachment_meta";
 
   const query =
     session.profile.role === "admin"

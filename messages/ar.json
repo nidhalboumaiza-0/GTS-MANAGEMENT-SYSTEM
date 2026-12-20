@@ -2601,6 +2601,21 @@
         "urgentOnly": "العاجل فقط",
         "apply": "تصفية"
       }
+    },
+    "skippedAttachments": {
+      "badge": "{count, plural, one {مرفق واحد لم يقرأه الذكاء الاصطناعي} two {مرفقان لم يقرأهما الذكاء الاصطناعي} few {# مرفقات لم يقرأها الذكاء الاصطناعي} many {# مرفقاً لم يقرأها الذكاء الاصطناعي} other {# مرفق لم يقرأه الذكاء الاصطناعي}}",
+      "reasons": {
+        "sensitive_filename": "مستند مالي أو هوية",
+        "not_decision_document": "ليس مستند قرار",
+        "too_large": "حجم كبير جداً (الحد الأقصى 5 ميغابايت)",
+        "unsupported_mime": "نوع ملف غير مدعوم",
+        "max_count": "تم بلوغ الحد الأقصى (3 ملفات)",
+        "body_sufficient": "نص الرسالة كافٍ",
+        "restricted_email": "بريد مقيد",
+        "empty_or_unavailable": "الملف غير متوفر",
+        "fetch_error": "خطأ في القراءة",
+        "other": "تم التخطي"
+      }
     }
   },
   "notifications": {

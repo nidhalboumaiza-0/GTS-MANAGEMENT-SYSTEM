@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { applyEmailProposedChanges } from "./apply-changes";
 import {
+  needsManualAttachmentReview,
   parseAttachmentsList,
   readAllowedEmailAttachments,
   type AiAttachmentAuditMeta,
@@ -16,6 +17,7 @@ import { loadRelevantCorrectionExamples } from "./corrections";
 import { ImapFlowInboxClient } from "../imap-client";
 import {
   emitBudgetNotificationsIfNeeded,
+  emitManualAttachmentNotification,
   emitOutcomeNotifications,
   loadStudentEmailContext,
   markBudgetPausedEmail,
@@ -24,6 +26,7 @@ import {
 } from "./classify-helpers";
 import { normalizeSafeProposedChanges, shouldAutoApplyClassification } from "./normalize-proposals";
 import { AI_MAX_ATTEMPTS, type EmailClassificationOutput, type ProposedEmailChange } from "./schemas";
+import { classifyEmailSender, extractSenderDomain, type EmailSenderClass } from "./sender-class";
 
 export interface ClassifyPendingResult {
   processed: number;
@@ -142,13 +145,14 @@ async function fetchStreamToBytes(stream: AsyncIterable<Uint8Array>): Promise<Ui
   return out;
 }
 
-async function loadAttachmentsForEmail(row: PendingEmailRow) {
+async function loadAttachmentsForEmail(row: PendingEmailRow, senderClass: EmailSenderClass) {
   const inbox = new ImapFlowInboxClient();
   return readAllowedEmailAttachments({
     attachments: parseAttachmentsList(row.attachments),
     bodyText: row.body_text,
     isRestricted: row.is_restricted,
     imapUid: row.imap_uid ?? null,
+    senderClass,
     fetcher: async (uid, part) => {
       if (!inbox.isConfigured()) return null;
       const dl = await inbox.withReadOnlyMailbox((m) => m.downloadPart(uid, part));
@@ -164,23 +168,34 @@ async function processSinglePendingEmail(
 ): Promise<"continue" | "stop"> {
   const ctx = await loadStudentEmailContext(opts.admin, row.student_id);
   const studentName = ctx.fullName || ctx.firstName;
+  const senderClass = classifyEmailSender({
+    sender: row.sender,
+    studentEmails: ctx.studentEmails,
+    inboxDomain: extractSenderDomain(opts.env?.INBOX_EMAIL ?? process.env.INBOX_EMAIL),
+    knownUniversityDomains: ctx.universityDomains,
+  });
   try {
     const corrections = await loadRelevantCorrectionExamples(opts.admin, {
       universityIds: ctx.applications.map((a) => a.universityId),
     });
-    const attResult = await loadAttachmentsForEmail(row);
+    const attResult = await loadAttachmentsForEmail(row, senderClass);
     const res = await classifyMatchedEmail({
       context: { emailId: row.id, subject: row.subject, bodyText: row.body_text, sender: row.sender, senderName: row.sender_name, receivedAt: row.received_at, isRestricted: row.is_restricted, studentFirstName: ctx.firstName, hasVisaFile: ctx.hasVisaFile, applications: ctx.applications, documentTypeCodes: ctx.documentTypeCodes, correctionExamples: corrections, attachmentFileParts: attResult.fileParts },
       supabase: opts.admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env,
     });
     if (res.fallbackTextOnly) attResult.meta.fallbackTextOnly = true;
     const proposals = normalizeSafeProposedChanges({ classification: res.classification, applications: ctx.applications, defaultApplicationId: row.application_id, hasVisaFile: ctx.hasVisaFile });
-    const autoApply = shouldAutoApplyClassification(res.classification, proposals);
+    const baseAutoApply = shouldAutoApplyClassification(res.classification, proposals);
+    const manualReview = needsManualAttachmentReview({ meta: attResult.meta, senderClass, emailCategory: res.classification.type });
+    const autoApply = baseAutoApply;
     const saved = await persistClassificationResult({ admin: opts.admin, row, studentFullName: studentName, classification: res.classification, modelUsed: res.modelUsed, proposals, autoApply, attachmentMeta: attResult.meta });
     await processCatalogFromEmailClassification({
       admin: opts.admin, emailId: row.id, studentId: row.student_id, sender: row.sender, defaultApplicationId: row.application_id, applications: ctx.applications, classification: res.classification, modelUsed: res.modelUsed, blockedSenderEmails: ctx.studentEmails, env: opts.env,
     });
     await emitOutcomeNotifications({ admin: opts.admin, emailId: row.id, studentId: row.student_id, studentName, subject: row.subject, classification: res.classification, autoApplied: autoApply, createdDocumentTask: saved.createdDocumentTask });
+    if (manualReview) {
+      await emitManualAttachmentNotification({ admin: opts.admin, emailId: row.id, studentId: row.student_id, studentName, skippedCount: attResult.meta.skipped.length });
+    }
     summary.processed += 1;
     if (autoApply) summary.autoApplied += 1;
     else summary.toCheck += 1;

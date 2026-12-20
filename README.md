@@ -264,6 +264,7 @@ To contribute: read `AGENTS.md`, then the module you work on in `docs/SPEC.md`; 
 - Secrets live only in `.env.local` (and in the hosting provider's settings in production); the secret key and the encryption key never reach the browser.
 - Passport numbers are masked in logs and exports; application email passwords are encrypted at rest.
 - The activity log is append-only, even for the admin.
+- **Email attachment AI rule (owner decision, 2026-12-20):** the AI may read financial attachments (invoices, fee requests, payment instructions) when they are sent by a university, consulate, Campus France or other organisation. It must never read bank statements, IDs, passports or anything sent by the student or from a personal mailbox. Full IBANs are masked (last 4 characters only) in notifications and the daily digest.
 - Only fake data is used in development and tests. **Never put real student documents in this repository or in an issue.**
 
 Found a security problem? Tell the maintainer privately rather than opening a public issue.

@@ -14,6 +14,7 @@ import { toggleEmailReadAction } from "../actions";
 import { undoEmailAiChangeAction } from "../ai/actions";
 import type { EmailAiChangeItem, EmailListItem } from "../types";
 import { EmailBodyViewer } from "./email-body-viewer";
+import { SkippedAttachmentsBadge } from "./skipped-attachments-badge";
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -107,6 +108,7 @@ function EmailRowHeader({
             {email.reviewStatus === "auto_applied" ? (
               <Badge tone="info"><Sparkles className="size-3" aria-hidden="true" /><span>{t("aiBadge")}</span></Badge>
             ) : null}
+            <SkippedAttachmentsBadge meta={email.aiAttachmentMeta} />
             <CardTitle className="truncate text-base">{email.subject || t("noSubject")}</CardTitle>
           </div>
           <p className="mt-1 truncate text-xs text-muted-foreground">

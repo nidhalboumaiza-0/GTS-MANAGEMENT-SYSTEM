@@ -8,6 +8,7 @@ import {
 } from "@/lib/notifications/server";
 import type { Database } from "@/lib/supabase/database.types";
 import type { EmailClassificationOutput } from "./schemas";
+import { maskIbansInText } from "./sender-class";
 
 export interface PendingEmailRow {
   id: string;
@@ -63,15 +64,17 @@ export async function emitBudgetNotificationsIfNeeded(admin: SupabaseClient<Data
 export async function loadStudentEmailContext(admin: SupabaseClient<Database>, studentId: string) {
   const [studentRes, appsRes, visaRes, docsRes] = await Promise.all([
     admin.from("students").select("id, first_name, last_name, email, application_email").eq("id", studentId).single(),
-    admin.from("applications").select("id, status, university_id, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", studentId),
+    admin.from("applications").select("id, status, university_id, universities!applications_university_id_fkey(name, email_domains), university_programs(name)").eq("student_id", studentId),
     admin.from("student_files").select("id").eq("student_id", studentId).eq("kind", "visa").limit(1),
     admin.from("document_types").select("code, name_fr").eq("is_active", true).order("sort_order", { ascending: true }),
   ]);
 
   const student = studentRes.data;
   const fullName = student ? `${student.first_name} ${student.last_name}`.trim() : "";
+  const universityDomains = new Set<string>();
   const applications = (appsRes.data ?? []).map((a) => {
-    const uni = a.universities as { name?: string } | null;
+    const uni = a.universities as { name?: string; email_domains?: string[] | null } | null;
+    for (const d of uni?.email_domains ?? []) universityDomains.add(d);
     const prog = a.university_programs as { name?: string } | null;
     return {
       id: a.id,
@@ -86,6 +89,7 @@ export async function loadStudentEmailContext(admin: SupabaseClient<Database>, s
     firstName: student?.first_name ?? "Student",
     fullName,
     studentEmails: [student?.email, student?.application_email].filter((v): v is string => Boolean(v)),
+    universityDomains: [...universityDomains],
     applications,
     hasVisaFile: (visaRes.data ?? []).length > 0,
     documentTypeCodes: (docsRes.data ?? []).map((d) => ({ code: d.code, nameFr: d.name_fr })),
@@ -125,10 +129,35 @@ export async function emitOutcomeNotifications(params: {
       emailId: params.emailId,
       type: notifType,
       title: `${prefix} : ${params.studentName}`,
-      body: params.classification.summary || params.subject,
+      body: maskIbansInText(params.classification.summary || params.subject),
       link,
       isImportant: params.classification.urgency === "high" || !params.autoApplied || params.createdDocumentTask,
       dedupeKey: `email:${params.emailId}:${notifType}`,
+    })),
+  );
+}
+
+export async function emitManualAttachmentNotification(params: {
+  admin: SupabaseClient<Database>;
+  emailId: string;
+  studentId: string;
+  studentName: string;
+  skippedCount: number;
+}) {
+  const { recipientIds } = await getStudentNotificationRecipients(params.admin, params.studentId);
+  if (recipientIds.length === 0) return;
+  await createNotificationsBatch(
+    params.admin,
+    recipientIds.map((userId) => ({
+      userId,
+      studentId: params.studentId,
+      emailId: params.emailId,
+      type: "email_to_check",
+      title: `Pièce jointe à vérifier manuellement : ${params.studentName}`,
+      body: `${params.skippedCount}`,
+      link: "/emails/to-check",
+      isImportant: true,
+      dedupeKey: `email:${params.emailId}:attachment_manual_check`,
     })),
   );
 }

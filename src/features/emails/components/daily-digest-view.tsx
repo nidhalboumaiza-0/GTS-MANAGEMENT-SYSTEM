@@ -12,6 +12,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { DigestEmailItem, DigestFilterParams, DigestStudentGroup, DigestStudentOption } from "../digest-queries";
 import type { SyncHealthStatus } from "../sync-status";
 import { LastRunStatusLine, SyncStatusBanner } from "./sync-status-banner";
+import { SkippedAttachmentsBadge } from "./skipped-attachments-badge";
 
 const DIGEST_CATEGORIES = ["acceptance", "refusal", "documents_requested", "payment_requested", "interview_invitation", "visa_update", "refund", "deadline", "info", "other"] as const;
 
@@ -24,6 +25,7 @@ function DigestItemBadges({ item }: { item: DigestEmailItem }) {
       {item.urgency === "high" ? <Badge tone="danger"><AlertCircle className="size-3" aria-hidden="true" /><span>{t("urgentBadge")}</span></Badge> : null}
       {item.autoAppliedCount > 0 ? <Badge tone="info"><Sparkles className="size-3" aria-hidden="true" /><span>{t("autoAppliedBadge", { count: item.autoAppliedCount })}</span></Badge> : null}
       {item.deadline ? <Badge tone="warning"><Calendar className="size-3" aria-hidden="true" /><span>{t("deadlineBadge", { date: item.deadline })}</span></Badge> : null}
+      <SkippedAttachmentsBadge meta={item.aiAttachmentMeta} />
     </div>
   );
 }

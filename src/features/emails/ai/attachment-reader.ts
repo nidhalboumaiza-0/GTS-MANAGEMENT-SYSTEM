@@ -1,5 +1,6 @@
 import "server-only";
 import type { EmailAttachmentMeta } from "../types";
+import type { EmailSenderClass } from "./sender-class";
 
 export const ALLOWED_AI_ATTACHMENT_MIMES = new Set([
   "application/pdf",
@@ -11,8 +12,11 @@ export const MAX_AI_ATTACHMENTS_PER_EMAIL = 3;
 export const MAX_AI_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 export const SHORT_BODY_THRESHOLD = 400;
 
-const BLOCKED_FILENAME_RE =
-  /\b(facture|invoice|recu|receipt|releve|bank|bancaire|banque|iban|paiement|payment|virement|attestation de virement|transfer|swift|quittance|rib|cin|carte identite|id card|identity|passport|passeport|salary|salaire|fiche de paie)\b/;
+const ALWAYS_BLOCKED_FILENAME_RE =
+  /\b(releve bancaire|bank statement|releve|statement|rib|iban certificate|iban|passport|passeport|cin|carte identite|id card|identity|salary|salaire|fiche de paie|payslip)\b/;
+
+const PERSONAL_BLOCKED_FILENAME_RE =
+  /\b(facture|invoice|recu|receipt|releve bancaire|bank statement|releve|statement|bank|bancaire|banque|iban certificate|iban|paiement|payment|virement|attestation de virement|transfer|swift|quittance|rib|cin|carte identite|id card|identity|passport|passeport|salary|salaire|fiche de paie|payslip)\b/;
 
 const ALLOWED_DECISION_FILENAME_RE =
   /\b(admission|acceptance|accept|decision|lettre|letter|offer|offre|convocation|interview|entretien|visa|refus|refusal|rejection|result|resultat|enrollment|inscription|pre inscription|scholarship|bourse)\b/;
@@ -30,6 +34,7 @@ export interface AiAttachmentFilePart {
 export interface AiAttachmentAuditMeta {
   read: Array<{ name: string; mime: string; size: number }>;
   skipped: Array<{ name: string; reason: string }>;
+  senderClass?: EmailSenderClass;
   fallbackTextOnly?: boolean;
 }
 
@@ -67,20 +72,50 @@ export function shouldReadEmailAttachments(bodyText: string | null | undefined):
   return MENTIONS_ATTACHMENT_RE.test(stripAccents(clean).toLowerCase());
 }
 
-export function isSensitiveAttachmentFilename(name: string): boolean {
-  return BLOCKED_FILENAME_RE.test(normalizeAttachmentFilename(name));
+export function isSensitiveAttachmentFilename(name: string, senderClass: EmailSenderClass = "personal"): boolean {
+  const norm = normalizeAttachmentFilename(name);
+  return senderClass === "organisation"
+    ? ALWAYS_BLOCKED_FILENAME_RE.test(norm)
+    : PERSONAL_BLOCKED_FILENAME_RE.test(norm);
 }
 
 export function isDecisionAttachmentFilename(name: string): boolean {
   return ALLOWED_DECISION_FILENAME_RE.test(normalizeAttachmentFilename(name));
 }
 
+export function needsManualAttachmentReview(params: {
+  meta: AiAttachmentAuditMeta;
+  senderClass: EmailSenderClass;
+  emailCategory: string | null | undefined;
+}): boolean {
+  if (params.meta.skipped.length === 0) return false;
+  const hasPersonalSensitive =
+    params.senderClass === "personal" && params.meta.skipped.some((s) => s.reason === "sensitive_filename");
+  const isPaymentWithSkipped =
+    params.emailCategory === "payment_requested" && params.meta.skipped.some((s) => s.reason !== "body_sufficient");
+  return hasPersonalSensitive || isPaymentWithSkipped;
+}
+
+function getAttachmentSkipReason(
+  att: EmailAttachmentMeta,
+  senderClass: EmailSenderClass,
+  selectedCount: number,
+): string | null {
+  const mime = att.contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (!ALLOWED_AI_ATTACHMENT_MIMES.has(mime)) return "unsupported_mime";
+  if (att.size > MAX_AI_ATTACHMENT_BYTES) return "too_large";
+  if (isSensitiveAttachmentFilename(att.name, senderClass)) return "sensitive_filename";
+  if (senderClass === "personal" && !isDecisionAttachmentFilename(att.name)) return "not_decision_document";
+  return selectedCount >= MAX_AI_ATTACHMENTS_PER_EMAIL ? "max_count" : null;
+}
+
 export function selectCandidateAttachments(params: {
   attachments: EmailAttachmentMeta[];
   bodyText: string | null;
   isRestricted: boolean;
+  senderClass?: EmailSenderClass;
 }): { candidates: EmailAttachmentMeta[]; skipped: Array<{ name: string; reason: string }> } {
-  const skipped: Array<{ name: string; reason: string }> = [];
+  const senderClass = params.senderClass ?? "personal";
   if (params.isRestricted) {
     return { candidates: [], skipped: params.attachments.map((a) => ({ name: a.name, reason: "restricted_email" })) };
   }
@@ -89,29 +124,11 @@ export function selectCandidateAttachments(params: {
   }
 
   const candidates: EmailAttachmentMeta[] = [];
+  const skipped: Array<{ name: string; reason: string }> = [];
   for (const att of params.attachments) {
-    const mime = att.contentType.split(";")[0]?.trim().toLowerCase() ?? "";
-    if (!ALLOWED_AI_ATTACHMENT_MIMES.has(mime)) {
-      skipped.push({ name: att.name, reason: "unsupported_mime" });
-      continue;
-    }
-    if (att.size > MAX_AI_ATTACHMENT_BYTES) {
-      skipped.push({ name: att.name, reason: "too_large" });
-      continue;
-    }
-    if (isSensitiveAttachmentFilename(att.name)) {
-      skipped.push({ name: att.name, reason: "sensitive_filename" });
-      continue;
-    }
-    if (!isDecisionAttachmentFilename(att.name)) {
-      skipped.push({ name: att.name, reason: "not_decision_document" });
-      continue;
-    }
-    if (candidates.length >= MAX_AI_ATTACHMENTS_PER_EMAIL) {
-      skipped.push({ name: att.name, reason: "max_count" });
-      continue;
-    }
-    candidates.push(att);
+    const reason = getAttachmentSkipReason(att, senderClass, candidates.length);
+    if (reason) skipped.push({ name: att.name, reason });
+    else candidates.push(att);
   }
   return { candidates, skipped };
 }
@@ -121,13 +138,15 @@ export async function readAllowedEmailAttachments(params: {
   bodyText: string | null;
   isRestricted: boolean;
   imapUid: number | null;
+  senderClass?: EmailSenderClass;
   fetcher: (imapUid: number, part: string) => Promise<Uint8Array | null>;
 }): Promise<{ fileParts: AiAttachmentFilePart[]; meta: AiAttachmentAuditMeta }> {
-  const { candidates, skipped } = selectCandidateAttachments(params);
+  const senderClass = params.senderClass ?? "personal";
+  const { candidates, skipped } = selectCandidateAttachments({ ...params, senderClass });
   const fileParts: AiAttachmentFilePart[] = [];
   const read: AiAttachmentAuditMeta["read"] = [];
   if (!params.imapUid || candidates.length === 0) {
-    return { fileParts, meta: { read, skipped } };
+    return { fileParts, meta: { read, skipped, senderClass } };
   }
 
   for (const att of candidates) {
@@ -148,7 +167,7 @@ export async function readAllowedEmailAttachments(params: {
       skipped.push({ name: att.name, reason: "fetch_error" });
     }
   }
-  return { fileParts, meta: { read, skipped } };
+  return { fileParts, meta: { read, skipped, senderClass } };
 }
 
 export function parseAttachmentsList(raw: unknown): EmailAttachmentMeta[] {

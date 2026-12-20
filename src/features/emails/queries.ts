@@ -100,6 +100,7 @@ function mapStudentEmailItem(
     dismissReason: asNullableStr(r.dismiss_reason),
     proposedChanges: parseProposedChanges(r.proposed_changes),
     aiChanges: changesByEmail.get(id) ?? [],
+    aiAttachmentMeta: (r.ai_attachment_meta as EmailListItem["aiAttachmentMeta"]) ?? null,
   };
 }
 
@@ -113,7 +114,7 @@ export async function getStudentEmailsData(locale: AppLocale, studentId: string,
   const session = await requireUser({ locale });
   const range = buildPaginationRange(page, PAGE_SIZE);
   const cols =
-    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes, email_reads(id)";
+    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes, ai_attachment_meta, email_reads(id)";
 
   const [listRes, unreadCount, changesRes] = await Promise.all([
     session.supabase.from("emails").select(cols, { count: "exact" }).eq("student_id", studentId).eq("is_restricted", false).order("received_at", { ascending: false }).range(range.from, range.to),
