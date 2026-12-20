@@ -121,9 +121,9 @@ describe("Module 15B: Catalog extraction, auto contacts/domains, and fee suggest
             senderOffice: "Service des admissions internationales",
             contactPersonName: "Claire Martin",
             contactRole: "Responsable admissions",
-            contactEmails: ["admissions@admissions.u-bordeaux.fr"],
+            contactEmails: ["admissions@u-bordeaux.fr"],
             contactPhones: ["+33 5 40 00 11 22"],
-            emailDomain: "admissions.u-bordeaux.fr",
+            emailDomain: "u-bordeaux.fr",
             applicationUrl: null,
             deadlines: [],
             feeAmountMinor: null,
@@ -142,7 +142,7 @@ describe("Module 15B: Catalog extraction, auto contacts/domains, and fee suggest
     const classified = await classifyMatchedEmail({
       context: {
         emailId: "email-contact-1",
-        sender: "admissions@admissions.u-bordeaux.fr",
+        sender: "admissions@u-bordeaux.fr",
         senderName: "Claire Martin",
         receivedAt: "2026-12-19T00:00:00Z",
         subject: "Contact admissions",
@@ -161,7 +161,7 @@ describe("Module 15B: Catalog extraction, auto contacts/domains, and fee suggest
       admin: db as unknown as Parameters<typeof processCatalogFromEmailClassification>[0]["admin"],
       emailId: "email-contact-1",
       studentId: "stu-1",
-      sender: "admissions@admissions.u-bordeaux.fr",
+      sender: "admissions@u-bordeaux.fr",
       defaultApplicationId: "app-1",
       applications: [{ id: "app-1", universityId: db.university.id, universityName: db.university.name }],
       classification: classified.classification,
@@ -170,14 +170,14 @@ describe("Module 15B: Catalog extraction, auto contacts/domains, and fee suggest
 
     expect(db.contacts).toHaveLength(1);
     expect(db.contacts[0]).toMatchObject({
-      email: "admissions@admissions.u-bordeaux.fr",
+      email: "admissions@u-bordeaux.fr",
       office: "Service des admissions internationales",
       person_name: "Claire Martin",
       created_by_ai: true,
       source_email_id: "email-contact-1",
     });
-    expect(db.university.email_domains).toContain("admissions.u-bordeaux.fr");
-    expect(db.aiChanges).toHaveLength(2);
+    expect(db.university.email_domains).toEqual(["u-bordeaux.fr"]);
+    expect(db.aiChanges).toHaveLength(1);
     expect(db.activityLogs[0]).toMatchObject({ details: expect.objectContaining({ by_ai: true }) });
   });
 

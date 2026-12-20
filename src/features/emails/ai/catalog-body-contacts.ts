@@ -70,11 +70,12 @@ async function processBodyContactItem(params: {
   const dom = extractDomain(clean);
   if (!clean || clean === params.senderEmail || isBlockedAddress(clean, params.safety) || !isOrganizationalDomain(dom)) return;
   const phone = params.cat.contactPhones[0]?.trim() || null;
-  if (params.effectiveDomains.includes(dom) && params.confidence >= AI_AUTO_APPLY_THRESHOLD) {
+  const ownedByOther = await isDomainOwnedByOtherUniversity(params.admin, params.univ.id, dom);
+  if (params.effectiveDomains.includes(dom) && params.confidence >= AI_AUTO_APPLY_THRESHOLD && !ownedByOther) {
     await params.onAutoContact(clean, dom, phone);
     return;
   }
-  await suggestContactEntry(params.admin, params.univ.id, params.emailId, { email: clean, ...buildContactMeta(params.cat, phone) }, false);
+  await suggestContactEntry(params.admin, params.univ.id, params.emailId, { email: clean, ...buildContactMeta(params.cat, phone) }, ownedByOther);
   if (!params.effectiveDomains.includes(dom)) await suggestDomainUpdate(params.admin, params.univ, dom, params.emailId);
 }
 

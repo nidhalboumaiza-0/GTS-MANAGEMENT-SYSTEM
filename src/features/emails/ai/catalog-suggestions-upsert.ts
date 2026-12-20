@@ -38,9 +38,8 @@ export async function upsertCatalogSuggestion(
 
   if (match) {
     if (match.status === "refused" || match.status === "accepted") return "skipped_refused";
-    const nextSources = match.source_email_ids.includes(input.emailId)
-      ? match.source_email_ids
-      : [...match.source_email_ids, input.emailId];
+    if (match.source_email_ids.includes(input.emailId)) return "incremented";
+    const nextSources = [...match.source_email_ids, input.emailId];
     await admin
       .from("catalog_suggestions")
       .update({

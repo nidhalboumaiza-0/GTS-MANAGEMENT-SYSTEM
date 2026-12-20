@@ -159,7 +159,10 @@ test.describe("Module 5: staff management & audit trail", () => {
     await adminPage.getByRole("combobox", { name: /Reassign students to/i }).click();
     await adminPage.getByRole("option", { name: "E2E Director" }).click();
     await adminPage.getByRole("button", { name: "Reassign and disable" }).click();
-    await expect(adminPage.getByText("Disabled", { exact: true }).first()).toBeVisible();
+    await expect(adminPage.getByRole("dialog")).toHaveCount(0);
+    await expect(
+      adminPage.locator("tr, article, li, div").filter({ hasText: empName }).getByText("Disabled", { exact: true }).first(),
+    ).toBeVisible();
 
     const { data: reassigned } = await adminService
       .from("students")

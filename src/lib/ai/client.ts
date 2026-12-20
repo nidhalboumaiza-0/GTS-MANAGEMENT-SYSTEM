@@ -16,6 +16,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import {
   getAiModelId,
   getAnthropicApiKey,
+  getAnthropicBaseUrl,
   getGroqApiKey,
   isAiConfigured,
   isSttConfigured,
@@ -90,7 +91,10 @@ function resolveLanguageModel(
   if (!isAiConfigured(env)) throw new AiNotConfiguredError();
   const modelId = getAiModelId(role, env);
   if (!modelId) throw new AiNotConfiguredError(`Missing model env var for role "${role}"`);
-  const anthropic = createAnthropic({ apiKey: getAnthropicApiKey(env) ?? undefined });
+  const anthropic = createAnthropic({
+    apiKey: getAnthropicApiKey(env) ?? undefined,
+    baseURL: getAnthropicBaseUrl(env) ?? undefined,
+  });
   return { model: anthropic(modelId), modelId };
 }
 

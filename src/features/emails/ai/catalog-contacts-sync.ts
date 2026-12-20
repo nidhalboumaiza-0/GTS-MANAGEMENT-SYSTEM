@@ -88,29 +88,8 @@ async function upsertAutoContact(params: {
   });
 }
 
-async function applyAutoSenderDomain(params: {
-  admin: SupabaseClient<Database>;
-  univ: MatchedCatalogUniversity;
-  effectiveDomains: string[];
-  senderDomain: string;
-  emailId: string;
-  studentId: string;
-  confidence: number;
-  model: string;
-}) {
-  const nowIso = new Date().toISOString();
-  if (params.effectiveDomains.includes(params.senderDomain)) {
-    await params.admin.from("universities").update({ last_checked_at: nowIso }).eq("id", params.univ.id);
-    return;
-  }
-  params.effectiveDomains.push(params.senderDomain);
-  await params.admin.from("universities").update({ email_domains: params.effectiveDomains, last_checked_at: nowIso }).eq("id", params.univ.id);
-  await logCatalogAutoAiChange({
-    admin: params.admin, emailId: params.emailId, studentId: params.studentId,
-    entity: "universities", entityId: params.univ.id, field: "email_domains",
-    afterValue: params.senderDomain, changePayload: { email_domains: { before: null, after: params.senderDomain } },
-    univ: params.univ, confidence: params.confidence, model: params.model,
-  });
+async function bumpUniversityCheckedAt(admin: SupabaseClient<Database>, universityId: string) {
+  await admin.from("universities").update({ last_checked_at: new Date().toISOString() }).eq("id", universityId);
 }
 
 function resolveSenderPhone(cat: CatalogExtractionOutput | null, senderEmail: string): string | null {
@@ -136,20 +115,28 @@ async function syncRealSender(params: {
 }): Promise<boolean> {
   if (isBlockedAddress(params.senderEmail, params.safety) || !isOrganizationalDomain(params.senderDomain)) return false;
   const dom = params.senderDomain;
+  const domainKnown = params.effectiveDomains.includes(dom);
   const ownedByOther = await isDomainOwnedByOtherUniversity(params.admin, params.univ.id, dom);
 
-  if (params.confidence >= AI_AUTO_APPLY_THRESHOLD && !ownedByOther) {
+  // Never auto-add a new domain; auto-create/bump a contact only when dom is already in univ.emailDomains.
+  if (domainKnown && params.confidence >= AI_AUTO_APPLY_THRESHOLD && !ownedByOther) {
     await upsertAutoContact({
       ...params, contactEmail: params.senderEmail, contactDomain: dom,
       contactPhone: resolveSenderPhone(params.catalog, params.senderEmail), cat: params.catalog,
     });
-    await applyAutoSenderDomain({ ...params, senderDomain: dom });
+    await bumpUniversityCheckedAt(params.admin, params.univ.id);
     return true;
   }
 
-  if (!params.effectiveDomains.includes(dom)) await suggestDomainUpdate(params.admin, params.univ, dom, params.emailId);
-  const phone = params.catalog?.contactPhones[0]?.trim() || null;
-  await suggestContactEntry(params.admin, params.univ.id, params.emailId, { email: params.senderEmail, ...buildContactMeta(params.catalog, phone) }, ownedByOther);
+  if (!domainKnown) await suggestDomainUpdate(params.admin, params.univ, dom, params.emailId);
+  const phone = resolveSenderPhone(params.catalog, params.senderEmail);
+  await suggestContactEntry(
+    params.admin,
+    params.univ.id,
+    params.emailId,
+    { email: params.senderEmail, ...buildContactMeta(params.catalog, phone) },
+    ownedByOther,
+  );
   return false;
 }
 
@@ -166,7 +153,7 @@ export async function syncAutoContactAndDomain(params: {
   catalog: CatalogExtractionOutput | null;
 }) {
   const senderEmail = params.sender.trim().toLowerCase();
-  const effectiveDomains = [...params.univ.emailDomains];
+  const effectiveDomains = params.univ.emailDomains.map((d) => d.trim().toLowerCase()).filter(Boolean);
   const senderAutoApplied = await syncRealSender({ ...params, senderEmail, effectiveDomains });
   await processBodyContacts({
     ...params, effectiveDomains, senderEmail, senderAutoApplied, cat: params.catalog,

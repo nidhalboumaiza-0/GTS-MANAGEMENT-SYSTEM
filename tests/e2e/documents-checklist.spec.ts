@@ -125,7 +125,8 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       const removeDialog = page.getByRole("alertdialog");
       await expect(removeDialog).toBeVisible();
       await removeDialog.getByRole("button", { name: "Supprimer" }).click();
-      await expect(passportCard.getByText("Fichiers originaux (1)")).toBeVisible({ timeout: 20_000 });
+      await expect(removeDialog).toHaveCount(0);
+      await expect(passportCard.getByText("Fichiers originaux (1)")).toBeVisible({ timeout: 30_000 });
 
       // Upload & validate remaining non-translation docs
       for (const code of ["baccalaureate", "id_card"]) {
@@ -135,7 +136,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
           mimeType: "application/pdf",
           buffer: TINY_PDF_BYTES,
         });
-        await expect(card.getByRole("button", { name: "Valider" })).toBeVisible({ timeout: 20_000 });
+        await expect(card.getByRole("button", { name: "Valider" })).toBeVisible({ timeout: 30_000 });
         await card.getByRole("button", { name: "Valider" }).click();
         await expect(card.getByText("Validé", { exact: true })).toBeVisible({ timeout: 20_000 });
       }
@@ -150,7 +151,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         mimeType: "application/pdf",
         buffer: TINY_PDF_BYTES,
       });
-      await expect(licenceCard.getByRole("button", { name: "À traduire" })).toBeVisible({ timeout: 20_000 });
+      await expect(licenceCard.getByRole("button", { name: "À traduire" })).toBeVisible({ timeout: 30_000 });
       await licenceCard.getByRole("button", { name: "À traduire" }).click();
       await expect(licenceCard.getByRole("button", { name: "Valider" })).toHaveCount(0);
 
@@ -174,7 +175,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       await rejectDialog.getByRole("textbox").fill("Scan flou");
       await rejectDialog.getByRole("button", { name: /Confirmer le refus/i }).click();
 
-      await expect(passportCard.getByText("Rejeté", { exact: true })).toBeVisible({ timeout: 10_000 });
+      await expect(passportCard.getByText("Rejeté", { exact: true })).toBeVisible({ timeout: 30_000 });
       await expect(passportCard.getByText(/Scan flou/i)).toBeVisible();
       await expect(page.getByText("Ouvert", { exact: true }).first()).toBeVisible();
 

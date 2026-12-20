@@ -28,6 +28,13 @@ export function getAnthropicApiKey(
   return readTrimmedEnv("ANTHROPIC_API_KEY", env);
 }
 
+/** Optional Anthropic-compatible endpoint (e.g. a proxy or gateway for testing). */
+export function getAnthropicBaseUrl(
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  return readTrimmedEnv("ANTHROPIC_BASE_URL", env);
+}
+
 export function getGroqApiKey(
   env: Record<string, string | undefined> = process.env,
 ): string | null {

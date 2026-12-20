@@ -44,6 +44,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
     const { data: uni } = await ctx.adminService.from("universities").insert({
       name: `Univ Mod15B ${runTag}`,
       country_id: ctx.franceId,
+      email_domains: [`univ-mod15b-${runTag}.fr`],
       is_active: true,
     }).select("id").single();
     createdUniIds.push(uni!.id);
@@ -187,7 +188,41 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
       .select("id");
     expect(claimed2 ?? []).toHaveLength(0);
 
-    // Undo AI contact and AI domain
+    // Unknown sender domain never auto-adds domain or contact; both stay in catalog_suggestions
+    const { data: emailNewDom } = await ctx.adminService.from("emails").insert({
+      message_id: `<mod15b-cf-${runTag}@example.com>`,
+      student_id: stu!.id,
+      application_id: app!.id,
+      sender: `info@campusfrance-${runTag}.org`,
+      received_at: new Date().toISOString(),
+      subject: "Campus France update",
+      body_text: "Follow up on your dossier.",
+    }).select("id").single();
+    createdEmailIds.push(emailNewDom!.id);
+
+    await processCatalogFromEmailClassification({
+      admin: ctx.adminService,
+      emailId: emailNewDom!.id,
+      studentId: stu!.id,
+      sender: `info@campusfrance-${runTag}.org`,
+      defaultApplicationId: app!.id,
+      applications: [{ id: app!.id, universityId: uni!.id, universityName: `Univ Mod15B ${runTag}` }],
+      classification: { ...contactCls, catalog: { ...contactCls.catalog!, contactEmails: [], contactPhones: [], emailDomain: null, feeAmountMinor: null, feeCurrency: null } },
+      modelUsed: "fake/haiku",
+    });
+
+    const { data: uniDomCheck } = await ctx.adminService.from("universities").select("email_domains").eq("id", uni!.id).single();
+    expect(uniDomCheck!.email_domains).not.toContain(`campusfrance-${runTag}.org`);
+    const { data: domSuggs } = await ctx.adminService
+      .from("catalog_suggestions")
+      .select("id, field, new_value")
+      .eq("entity_type", "university")
+      .eq("entity_id", uni!.id);
+    for (const ds of domSuggs ?? []) createdSuggestionIds.push(ds.id);
+    expect((domSuggs ?? []).some((s) => s.field === "email_domains" && s.new_value === `campusfrance-${runTag}.org`)).toBe(true);
+    expect((domSuggs ?? []).some((s) => s.field === "contact")).toBe(true);
+
+    // Undo AI contact
     const { data: aiChanges } = await ctx.adminService.from("email_ai_changes").select("id, entity").eq("email_id", email1!.id);
     for (const ch of aiChanges ?? []) {
       const { error: undoErr } = await ctx.emp1.client.rpc("undo_email_ai_change", { p_change_id: ch.id });
@@ -197,6 +232,6 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
     const { data: contactsAfterUndo } = await ctx.adminService.from("university_contacts").select("id").eq("university_id", uni!.id);
     expect(contactsAfterUndo ?? []).toHaveLength(0);
     const { data: uniAfterUndo } = await ctx.adminService.from("universities").select("email_domains").eq("id", uni!.id).single();
-    expect(uniAfterUndo!.email_domains).not.toContain(`univ-mod15b-${runTag}.fr`);
+    expect(uniAfterUndo!.email_domains).toEqual([`univ-mod15b-${runTag}.fr`]);
   }, 45_000);
 });

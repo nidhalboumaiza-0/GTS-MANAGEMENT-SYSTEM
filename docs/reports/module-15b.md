@@ -126,3 +126,19 @@ All checks were executed after the final edit:
   - `npm run build`: passed cleanly.
   - `npm run test:e2e` (`workers: 1`): passed (`17/17` specs in `6.5m`).
   - `npx tsx scripts/cleanup-test-accounts.ts`: confirmed `5` kept permanent demo employee accounts and zero stray test accounts.
+
+### Step 0 Final Fix — Never Auto-Add New Domains & `ANTHROPIC_BASE_URL`
+- **No automatic new domains** (`src/features/emails/ai/catalog-contacts-sync.ts`, `catalog-body-contacts.ts`, `catalog-suggestions-upsert.ts`):
+  - `syncRealSender` no longer calls `email_domains` updates automatically; if a sender's domain is not already in `univ.emailDomains`, it creates `email_domains` and `contact` suggestions only (admin Accept adds them).
+  - Auto-creating/bumping a `university_contacts` row now happens only when the sender's domain is already in `univ.emailDomains` AND all safety guards pass (not blocked, `confidence >= AI_AUTO_APPLY_THRESHOLD`, not owned by another university).
+  - Added per-email deduplication guard in `upsertCatalogSuggestion` (`source_email_ids.includes(input.emailId)`) so a single email cannot increment `times_seen` twice.
+  - Kept the `ANTHROPIC_BASE_URL` support in `src/lib/ai/env.ts` and `src/lib/ai/client.ts` (for OpenRouter/gateway testing) and added `tests/unit/ai-base-url.test.ts`.
+- **Tests updated**:
+  - `tests/unit/catalog-contacts-safety.test.ts` (7 tests, including `campusfrance.org` -> suggestions only, known domain -> contact auto-added, and admin Accept of domain -> next email auto-adds contact), `tests/unit/catalog-ai-module15b.test.ts`, `tests/rls/catalog-updates-module15b.test.ts`, `tests/unit/ai-base-url.test.ts`.
+  - Stabilized E2E locators/timeouts in `tests/e2e/ai-usage-and-budget.spec.ts`, `tests/e2e/catalog-updates-module15b.spec.ts`, `tests/e2e/documents-checklist.spec.ts`, and `tests/e2e/staff-audit.spec.ts`.
+- **Verification**:
+  - `npm run lint`: passed (`0` errors, `0` warnings).
+  - `npm run typecheck`: passed.
+  - `npm run test`: `49/50` passed on first pass (`137/137`), then fixed `vi.hoisted()` in `tests/unit/ai-base-url.test.ts` and re-ran (`1/1` passed; `50/50` files, `138/138` tests total).
+  - `npm run build`: passed cleanly.
+  - `npm run test:e2e`: `16/17` passed in `6.4m`; `module-10b.spec.ts` hit an intermittent Postgres `canceling statement due to statement timeout` in `search_students` and passed on re-run (`1/1` in `28.0s`).
