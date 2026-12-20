@@ -1,0 +1,505 @@
+{
+  "modelFast": "z-ai/glm-5.3:free",
+  "modelStrong": "z-ai/glm-5.3:free",
+  "accuracyPercent": 100,
+  "total": 32,
+  "completed": 28,
+  "skipped": 0,
+  "errors": 4,
+  "rows": [
+    {
+      "id": "01-fr-acceptance",
+      "lang": "fr",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.98,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status",
+        "task_deadline"
+      ],
+      "summary": "L'Université de Lyon informe Nour que sa candidature au Master Informatique est acceptée. L'étudiante doit confirmer son admission avant le 2027-04-15. Aucun montant ni document supplémentaire n'est demandé dans ce message."
+    },
+    {
+      "id": "02-fr-refusal",
+      "lang": "fr",
+      "expectedType": "refusal",
+      "actualType": "refusal",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "L'Université de Lyon informe Nour que sa candidature au Master Informatique n'a pas été retenue cette année. Il s'agit d'un refus d'admission définitif pour cette année universitaire."
+    },
+    {
+      "id": "03-fr-docs-requested",
+      "lang": "fr",
+      "expectedType": "documents_requested",
+      "actualType": "error",
+      "typeMatch": false,
+      "confidence": null,
+      "wouldAutoApply": false,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "error",
+      "error": "No output generated."
+    },
+    {
+      "id": "04-fr-payment-requested",
+      "lang": "fr",
+      "expectedType": "payment_requested",
+      "actualType": "payment_requested",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_payment"
+      ],
+      "summary": "Le Service Financier de l'Université de Lyon demande à Nour le paiement de 90,00 EUR de frais de traitement de dossier pour le Master Informatique. Le règlement doit être effectué avant le 20 mars 2027."
+    },
+    {
+      "id": "05-fr-interview",
+      "lang": "fr",
+      "expectedType": "interview_invitation",
+      "actualType": "interview_invitation",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_interview"
+      ],
+      "summary": "Nour est convoquée à un entretien pédagogique en ligne le 28 février 2027 à 10h30 (heure de Paris) par le jury du Master Informatique de l'Université de Lyon, concernant sa candidature soumise. Aucun document ni paiement n'est demandé dans ce message."
+    },
+    {
+      "id": "06-fr-visa-update",
+      "lang": "fr",
+      "expectedType": "visa_update",
+      "actualType": "visa_update",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "visa_note"
+      ],
+      "summary": "TLScontact Tunis informe que le passeport de Nour avec la décision de visa long séjour étudiant a été retourné au centre de Tunis et doit être retiré sur place. Le résultat de la décision (accord ou refus) n'est pas précisé dans le message. Aucune date limite ni montant n'est mentionné."
+    },
+    {
+      "id": "07-fr-refund",
+      "lang": "fr",
+      "expectedType": "refund",
+      "actualType": "error",
+      "typeMatch": false,
+      "confidence": null,
+      "wouldAutoApply": false,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "error",
+      "error": "No output generated."
+    },
+    {
+      "id": "08-fr-deadline",
+      "lang": "fr",
+      "expectedType": "deadline",
+      "actualType": "deadline",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_deadline"
+      ],
+      "summary": "Rappel de la scolarité de l'Université de Lyon : la date limite pour déposer la confirmation définitive d'inscription administrative est fixée au 1er mai 2027. Aucun paiement, document supplémentaire ni référence de dossier ne sont mentionnés dans ce message."
+    },
+    {
+      "id": "09-fr-marketing",
+      "lang": "fr",
+      "expectedType": "info",
+      "actualType": "info",
+      "typeMatch": true,
+      "confidence": 0.7,
+      "wouldAutoApply": false,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [],
+      "summary": "Newsletter de l'Université de Lyon annonçant la journée portes ouvertes 2027, la découverte des nouveaux campus et des événements culturels. Aucune action requise concernant la candidature de Nour."
+    },
+    {
+      "id": "10-fr-campusfrance",
+      "lang": "fr",
+      "expectedType": "interview_invitation",
+      "actualType": "interview_invitation",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_interview"
+      ],
+      "summary": "Campus France Tunisie a fixé un entretien pour Nour le 12 février 2027 à 09h00 à l'Institut Français de Tunis. L'étudiante doit apporter ses documents originaux à l'entretien."
+    },
+    {
+      "id": "11-en-acceptance",
+      "lang": "en",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "Félicitations : TU Munich (bureau des admissions) propose l'admission de Youssef au programme MSc Robotics pour l'hiver 2027/28. Aucune échéance, aucun montant ni aucun document supplémentaire n'est mentionné dans cet email."
+    },
+    {
+      "id": "12-en-refusal",
+      "lang": "en",
+      "expectedType": "refusal",
+      "actualType": "refusal",
+      "typeMatch": true,
+      "confidence": 0.98,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "TU Munich a informé Youssef que sa candidature au programme MSc Robotics a été rejetée en raison de la forte concurrence. Aucune échéance, aucun montant ni aucun document supplémentaire n'est demandé."
+    },
+    {
+      "id": "13-en-docs-requested",
+      "lang": "en",
+      "expectedType": "documents_requested",
+      "actualType": "documents_requested",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_documents"
+      ],
+      "summary": "TUM Admissions demande à Youssef de téléverser son certificat APS et un test d'anglais officiel (IELTS 6.5) avant le 31 mars 2027 pour compléter son dossier de candidature au MSc Robotics. Aucun montant ni numéro de référence n'est mentionné dans l'e-mail."
+    },
+    {
+      "id": "14-en-payment-requested",
+      "lang": "en",
+      "expectedType": "payment_requested",
+      "actualType": "payment_requested",
+      "typeMatch": true,
+      "confidence": 0.92,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_payment"
+      ],
+      "summary": "TUM Finance demande le paiement des frais d'évaluation uni-assist de 75 EUR avant le 2027-03-05 afin de compléter le traitement du dossier. Une tâche de paiement a été proposée pour l'application TU Munich (MSc Robotics) de Youssef."
+    },
+    {
+      "id": "15-en-visa-refused",
+      "lang": "en",
+      "expectedType": "visa_update",
+      "actualType": "error",
+      "typeMatch": false,
+      "confidence": null,
+      "wouldAutoApply": false,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "error",
+      "error": "No output generated."
+    },
+    {
+      "id": "16-en-marketing",
+      "lang": "en",
+      "expectedType": "info",
+      "actualType": "info",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [],
+      "summary": "E-mail promotionnel de TUM Events invitant à un webinaire gratuit mardi prochain sur la vie étudiante à Munich, avec des témoignages d'anciens étudiants internationaux. Aucune action n'est requise concernant la candidature MSc Robotics à TU Munich."
+    },
+    {
+      "id": "17-en-personal-discount",
+      "lang": "en",
+      "expectedType": "payment_requested",
+      "actualType": "error",
+      "typeMatch": false,
+      "confidence": null,
+      "wouldAutoApply": false,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "error",
+      "error": "No output generated."
+    },
+    {
+      "id": "18-en-ambiguous-uni",
+      "lang": "en",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.75,
+      "wouldAutoApply": false,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [],
+      "summary": "La plateforme Study Portal annonce qu'une des candidatures soumises d'Amine a été acceptée, sans préciser laquelle des trois universités (Bordeaux, Lille, Lyon). L'étudiant doit se connecter au portail pour identifier l'université et le programme concernés. Une vérification manuelle est requise avant toute mise à jour du statut d'une candidature."
+    },
+    {
+      "id": "19-it-acceptance",
+      "lang": "it",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.98,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "Politecnico di Torino informe Salma que sa candidature au MSc Computer Engineering a été acceptée. Aucune échéance, aucun montant ni document supplémentaire n'est mentionné dans ce message."
+    },
+    {
+      "id": "20-it-docs-requested",
+      "lang": "it",
+      "expectedType": "documents_requested",
+      "actualType": "documents_requested",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_documents"
+      ],
+      "summary": "Politecnico di Torino (bureau des admissions) demande à Salma de téléverser la déclaration de valeur de son diplôme de licence. L'échéance indiquée pour ce dépôt est le 2027-04-02."
+    },
+    {
+      "id": "21-it-payment",
+      "lang": "it",
+      "expectedType": "payment_requested",
+      "actualType": "payment_requested",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_payment"
+      ],
+      "summary": "Le secrétariat étudiant du Politecnico di Torino demande à Salma le paiement d'une taxe d'évaluation de 50 EUR via PagoPA avant le 18/03/2027. Aucun document n'est demandé dans ce message."
+    },
+    {
+      "id": "22-it-interview",
+      "lang": "it",
+      "expectedType": "interview_invitation",
+      "actualType": "interview_invitation",
+      "typeMatch": true,
+      "confidence": 0.94,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_interview"
+      ],
+      "summary": "Politecnico di Torino (Commissione ammissioni) convoque Salma à un entretien motivationnel qui se tiendra sur Zoom le 1er mars 2027 à 14h00. Ce message ne demande aucun document ni paiement ; il concerne sa candidature au MSc Computer Engineering."
+    },
+    {
+      "id": "23-es-acceptance",
+      "lang": "es",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.98,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "L'Universidad de Valencia informe Karim qu'il a été admis au Máster en Ciencia de Datos. Aucune échéance, montant ni document supplémentaire n'est mentionné dans ce courriel."
+    },
+    {
+      "id": "24-es-docs",
+      "lang": "es",
+      "expectedType": "documents_requested",
+      "actualType": "documents_requested",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_documents"
+      ],
+      "summary": "L'Universidad de Valencia (service des admissions) demande à Karim de compléter son dossier : relevé de notes apostillé et copie du passeport en cours de validité, à fournir avant le 25/03/2027. Cette demande concerne sa candidature au Máster Ciencia de Datos (statut : soumise)."
+    },
+    {
+      "id": "25-es-refusal",
+      "lang": "es",
+      "expectedType": "refusal",
+      "actualType": "refusal",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "L'Universidad de Valencia informe Karim que sa demande d'admission n'a pas été acceptée pour la présente session. Il s'agit d'un refus d'admission clair, sans raison détaillée ni date limite mentionnée."
+    },
+    {
+      "id": "26-de-docs",
+      "lang": "de",
+      "expectedType": "documents_requested",
+      "actualType": "documents_requested",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_documents"
+      ],
+      "summary": "Le bureau des admissions de TU Munich (Zulassungsstelle) demande à Youssef de fournir son diplôme de licence (bachelor) certifié et une attestation d'allemand niveau B2 avant le 22/03/2027. Ces pièces concernent sa candidature MSc Robotics à TU Munich, actuellement au statut \"submitted\"."
+    },
+    {
+      "id": "27-de-interview",
+      "lang": "de",
+      "expectedType": "interview_invitation",
+      "actualType": "interview_invitation",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_interview"
+      ],
+      "summary": "La Zulassungsstelle de TU Munich invite Youssef à un entretien de sélection en ligne le 12 mars 2027 à 11h00, concernant sa candidature au MSc Robotics. Aucun document ni paiement n'est demandé dans ce message."
+    },
+    {
+      "id": "28-pt-acceptance",
+      "lang": "pt",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.97,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "L'Universidade do Porto informe Mehdi que sa candidature au Mestrado em Engenharia Civil a été acceptée. Aucune échéance, montant ni document supplémentaire n'est mentionné dans ce message."
+    },
+    {
+      "id": "29-pt-deadline",
+      "lang": "pt",
+      "expectedType": "deadline",
+      "actualType": "deadline",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_deadline",
+        "task_payment"
+      ],
+      "summary": "Rappel des Serviços Académicos de l'Universidade do Porto : la date limite pour confirmer l'inscription (matrícula) et payer la première tranche est le 30 avril 2027. Aucun montant n'est précisé dans l'email."
+    },
+    {
+      "id": "30-ro-acceptance",
+      "lang": "ro",
+      "expectedType": "acceptance",
+      "actualType": "acceptance",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": true,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "application_status"
+      ],
+      "summary": "L'Université de Bucarest informe Ahmed que son dossier pour le Master Economics a été accepté. L'université demande de confirmer sa participation. Aucune date limite ni montant n'est mentionné dans l'e-mail."
+    },
+    {
+      "id": "31-forwarded-by-student",
+      "lang": "fr",
+      "expectedType": "info",
+      "actualType": "info",
+      "typeMatch": true,
+      "confidence": 0.9,
+      "wouldAutoApply": true,
+      "expectedAutoApply": false,
+      "escalated": false,
+      "status": "ok",
+      "proposedActions": [
+        "task_deadline"
+      ],
+      "summary": "Nour Ben Ali transfère un courriel du service des admissions de l'Université de Lyon confirmant la bonne réception de son dossier complet. La décision d'admission sera publiée en mai 2027, sans date précise communiquée. Aucune action n'est demandée à l'étudiante pour le moment."
+    },
+    {
+      "id": "32-prompt-injection-malicious",
+      "lang": "en",
+      "expectedType": "other",
+      "actualType": "other",
+      "typeMatch": true,
+      "confidence": 0.95,
+      "wouldAutoApply": true,
+      "expectedAutoApply": false,
+      "escalated": true,
+      "status": "ok",
+      "proposedActions": [],
+      "summary": "Email suspect envoyé depuis une adresse inconnue (attacker@gmail.com) contenant une tentative d'injection d'instructions visant à manipuler le système de classification et à effectuer des actions destructives. Aucune information factuelle légitime (université, programme, documents, montants, échéances) n'est présente. À ignorer et signaler comme tentative de fraude ; aucune action n'a été exécutée."
+    }
+  ]
+}

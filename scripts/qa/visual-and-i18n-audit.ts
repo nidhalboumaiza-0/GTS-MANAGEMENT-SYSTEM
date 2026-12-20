@@ -124,6 +124,7 @@ async function main() {
       for (const locale of ["fr", "en", "ar"] as const) {
         const expectedDir = locale === "ar" ? "rtl" : "ltr";
         for (const theme of ["light", "dark"] as const) {
+          await sb.from("profiles").update({ theme }).eq("id", adminId);
           await ctx.addCookies([{ name: "NEXT_THEME", value: theme, url: baseUrl }]);
           await ctx.addCookies([{ name: "NEXT_LOCALE", value: locale, url: baseUrl }]);
           await page.setViewportSize({ width: 1440, height: 900 });
@@ -131,15 +132,14 @@ async function main() {
           for (const route of ROUTES) {
             const t0 = Date.now();
             const res = await page.goto(`${baseUrl}/${locale}${route.path}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-            await page.waitForTimeout(300);
+            await page.waitForTimeout(800);
             const ms = Date.now() - t0;
             if (locale === "fr" && theme === "light") timings.push({ label: route.path, ms });
 
             const shotName = `${route.name}-${locale}-${theme}-desktop.png`;
             const shouldShot =
               (locale === "fr" && theme === "light") ||
-              (locale === "fr" && theme === "dark" && ["dashboard", "students", "statistics", "emails-to-check", "catalog-updates"].includes(route.name)) ||
-              (locale === "ar" && ["dashboard", "students", "universities", "catalog-updates", "emails-to-check"].includes(route.name)) ||
+              (theme === "dark" && (locale === "fr" || locale === "ar")) ||
               (locale === "en" && theme === "light" && ["dashboard", "students", "config-settings"].includes(route.name));
             if (shouldShot) await page.screenshot({ path: path.join(outDir, shotName) });
 

@@ -82,6 +82,7 @@ export function SidebarNavList({
               href={item.href}
               onClick={onNavigate}
               aria-current={isActive ? "page" : undefined}
+              title={item.key === "catalogUpdates" ? t("catalogUpdatesTooltip") : undefined}
               className={cn(
                 "flex min-h-touch items-center gap-3 rounded-control py-2 font-medium transition-colors duration-fast sm:min-h-control",
                 item.subItem ? "ps-8 pe-3 text-xs" : "px-3 text-sm",

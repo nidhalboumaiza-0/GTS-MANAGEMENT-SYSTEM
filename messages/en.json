@@ -233,7 +233,8 @@
       "universities": "Universities",
       "registrations": "Registrations",
       "emailsToCheck": "Emails to check",
-      "catalogUpdates": "Catalog updates"
+      "catalogUpdates": "Catalog updates",
+      "catalogUpdatesTooltip": "Catalog updates"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -1737,7 +1738,8 @@
       "pendingBadge": "{count} update(s) to check",
       "emptyTitle": "No catalog updates waiting",
       "emptyDescription": "The catalog matches the analysed emails.",
-      "emptyValue": "Empty",
+      "emptyValue": "Not set",
+      "deletedEntity": "Deleted item",
       "oldValue": "Current catalog value",
       "newValue": "Detected value",
       "sources": "Source emails",

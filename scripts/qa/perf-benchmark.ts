@@ -65,7 +65,7 @@ async function main() {
       ["search_students (q='20123')", "20123"],
     ] as const) {
       const t0 = Date.now();
-      const { error } = await authed.rpc("search_students", { p_query: q ?? undefined, p_limit: 50, p_offset: 0 });
+      const { error } = await authed.rpc("search_students", { p_q: q ?? undefined, p_page: 1, p_page_size: 50 });
       console.log(`  ${label}: ${Date.now() - t0} ms${error ? ` [ERROR: ${error.message}]` : ""}`);
     }
 

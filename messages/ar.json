@@ -233,7 +233,8 @@
       "universities": "الجامعات",
       "registrations": "التسجيلات",
       "emailsToCheck": "رسائل للمراجعة",
-      "catalogUpdates": "تحديثات الدليل"
+      "catalogUpdates": "تحديثات الدليل",
+      "catalogUpdatesTooltip": "تحديثات الدليل"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -1738,6 +1739,7 @@
       "emptyTitle": "لا توجد تحديثات في الانتظار",
       "emptyDescription": "الدليل متطابق مع الرسائل المحللة.",
       "emptyValue": "غير محدد",
+      "deletedEntity": "عنصر محذوف",
       "oldValue": "القيمة الحالية",
       "newValue": "القيمة المكتشفة",
       "sources": "الرسائل المصدرية",

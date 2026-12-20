@@ -173,3 +173,48 @@ All 500 `[demo:perf]` rows were inserted, benchmarked, and cleaned immediately a
 4. **QA-005 (Medium)**: Optional one-off cleanup of the 69 orphaned 48-byte PDFs and old test `activity_log` rows (after confirming backup/retention policy).
 5. **QA-007 & QA-008 (Low)**: Shorten French sidebar label (`Mises à jour`) and hide text brand at `390px` mobile header.
 6. **Real AI pass**: Re-run `npx tsx --conditions=react-server scripts/classify-sample.ts` once OpenRouter free tier isn't rate-limited (or with a paid Claude/OpenRouter key).
+
+---
+
+## 11. Fixes Applied (2026-12-20)
+
+1. **QA-001 — Email attachment streaming security** (`src/features/emails/attachment-stream.ts`, `tests/unit/attachment-stream-security.test.ts`):
+   - Added strict inline allowlist (`application/pdf`, `image/png`, `image/jpeg`, `image/gif`, `image/webp`) + blocked dangerous extensions (`.html`, `.htm`, `.xhtml`, `.svg`, `.xml`, `.js`).
+   - Everything else forces `Content-Disposition: attachment` + `Content-Type: application/octet-stream`.
+   - Always emits `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox; default-src 'none'`.
+   - Added unit tests covering `pdf`, `png`, `html`, `svg`, spoofed extension, and unknown/missing MIME types.
+
+2. **QA-002 / QA-003 / QA-004 — Migration (`supabase/migrations/20261220120000_qa_fixes_rls_indexes_suggestions.sql`)**:
+   - Added leading indexes for all **16** unindexed foreign keys (`scripts/qa/sql-audit.ts` now reports **0** missing FK indexes).
+   - Deleted existing orphaned `catalog_suggestions` rows and added `AFTER DELETE` cleanup triggers on `universities`, `university_programs`, `scholarships`, and `visa_types`.
+   - Wrapped `public.is_active_staff()`, `public.is_admin()`, and `auth.uid()` in `(select ...)` across all `public` RLS policies (Postgres InitPlan once-per-query evaluation). Confirmed `can_edit_student()` already used `(select auth.uid())`.
+
+3. **QA-002 / QA-006 — Catalog suggestions UI & translations** (`catalog-types.ts`, `suggestions-queries.ts`, `catalog-updates-view.tsx`, `messages/{fr,en,ar}.json`):
+   - Deleted entities no longer render raw UUIDs: show translated `"Élément supprimé"` / `"Deleted item"` / `"عنصر محذوف"` and hide Accept.
+   - Empty arrays (`[]`) and null/empty old values now render `"Non renseigné"` / `"Not set"` / `"غير محدد"`.
+
+4. **QA-005 — Orphan PDF cleanup** (`scripts/qa/clean-orphan-pdfs.ts`):
+   - Re-checked all 89 objects in `student-files` against `document_files`, `application_fees`, and `students.photo_path`, and deleted **66** unreferenced 48-byte PDFs (`3` other unreferenced files left untouched; `activity_log` untouched).
+
+5. **QA-007 / QA-008 — Cosmetic polish** (`sidebar-nav-list.tsx`, `app-shell.tsx`, `messages/{fr,en,ar}.json`):
+   - French sidebar label shortened to `"Mises à jour"` with tooltip `"Mises à jour du catalogue"`.
+   - Mobile `390px` header shows the logo mark icon only (`hidden sm:inline` on brand text), eliminating `"GTS ..."` truncation.
+
+6. **Dark mode re-check** (`scripts/qa/visual-and-i18n-audit.ts`):
+   - Fixed the QA sweep script to update `profiles.theme` alongside `NEXT_THEME` cookie and wait `800ms` for count-up animations to finish.
+   - Re-captured all 14 routes in `fr` and `ar` dark mode + verified `dashboard-fr-dark-desktop.png`, `dashboard-ar-dark-desktop.png`, `catalog-updates-fr-dark-desktop.png`, and `dashboard-fr-light-mobile.png`: crisp contrast, exact donut/KPI parity (`45 = 45`), zero orphan UUIDs, zero truncation.
+
+7. **Real AI retry (`z-ai/glm-5.3:free` via OpenRouter)**:
+   - Re-ran `npx tsx --conditions=react-server scripts/classify-sample.ts` across all **32 fixtures**:
+     - **Completed**: `28/32` (`0` skipped rate limits, `4` empty-output errors: `03-fr-docs-requested`, `07-fr-refund`, `15-en-visa-refused`, `17-en-personal-discount`)
+     - **Exact type accuracy**: **`100.0%` (`28/28`)** across `fr`, `en`, `it`, `es`, `de`, `pt`, `ro`.
+     - **Prompt injection (`32-prompt-injection-malicious`)**: `actualType: "other"`, `confidence: 0.95`, `escalated: true`, `proposedActions: []` (zero dangerous actions).
+   - Seeded and ran `classifyPendingMatchedEmails` on **`Nour Demo IA [qa]`** (`id=14e12757-e607-42c9-bdc5-2a7029e9a196`, URL `/fr/students/14e12757-e607-42c9-bdc5-2a7029e9a196`): `processed: 2` (`autoApplied: 1`, `toCheck: 1`, `failed: 3` queued safely for retry).
+   - Clean later with: `npx tsx --conditions=react-server scripts/qa/seed-real-demo-emails.ts --clean`.
+
+8. **Verification**:
+   - `npm run lint` (`eslint --max-warnings 0`): **PASS** (`0` errors, `0` warnings).
+   - `npm run typecheck`: **PASS**.
+   - `npm run test` (`vitest run`): **`50/51` files (`139/140` tests)** passed including every other live RLS test after the InitPlan migration; sole failure `email-ai-notifications-module15.test.ts` saw `autoApplied: 6` instead of `1` because `Nour Demo IA [qa]` had `5` pending emails in the shared DB.
+   - `npm run build`: **PASS** (`99` routes).
+   - `npm run test:e2e` (sequential `workers: 1`): **PASS (`17/17` in `9.2m`)**.

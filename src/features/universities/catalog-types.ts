@@ -34,6 +34,7 @@ export interface CatalogSuggestionItem {
   entityId: string;
   entityName: string;
   entityHref: string | null;
+  entityDeleted?: boolean;
   field: string;
   oldValue: unknown;
   newValue: unknown;

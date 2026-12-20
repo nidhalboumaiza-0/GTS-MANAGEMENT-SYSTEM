@@ -77,11 +77,11 @@ function AppHeader({
           <Button type="button" variant="outline" size="icon" aria-label={t("openMenu")} aria-expanded={mobileMenuOpen} onClick={onOpenMobileMenu}>
             <Menu className="size-5" aria-hidden="true" />
           </Button>
-          <Link href="/dashboard" className="flex min-w-0 items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link href="/dashboard" aria-label={t("appName")} className="flex min-w-0 items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
               <GraduationCap className="size-4" aria-hidden="true" />
             </span>
-            <span className="truncate text-sm font-semibold text-foreground">{t("appName")}</span>
+            <span className="hidden truncate text-sm font-semibold text-foreground sm:inline">{t("appName")}</span>
           </Link>
         </div>
         <div className="ms-auto flex items-center gap-1.5 sm:ms-0 sm:flex-1 sm:justify-between sm:gap-2">

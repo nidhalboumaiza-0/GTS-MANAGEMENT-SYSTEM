@@ -46,7 +46,7 @@ function formatObjectSuggestionValue(o: Record<string, unknown>, locale: AppLoca
 function formatSuggestionValue(value: unknown, locale: AppLocale, emptyText: string): string {
   if (value === null || value === undefined || value === "") return emptyText;
   if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.map(String).join(", ");
+  if (Array.isArray(value)) return value.length === 0 ? emptyText : value.map(String).join(", ");
   if (typeof value === "object") {
     return formatObjectSuggestionValue(value as Record<string, unknown>, locale) ?? JSON.stringify(value);
   }
@@ -102,7 +102,8 @@ function SuggestionCard({
   onAccept: (id: string) => void; onRefuse: (id: string) => void;
 }) {
   const t = useTranslations("universities.catalogUpdates");
-  const canDecide = isAdmin && (item.status === "pending" || item.status === "conflict");
+  const canDecide = isAdmin && !item.entityDeleted && (item.status === "pending" || item.status === "conflict");
+  const displayName = item.entityDeleted || !item.entityName ? t("deletedEntity") : item.entityName;
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-start sm:justify-between">
@@ -117,11 +118,13 @@ function SuggestionCard({
             <Badge tone="info">{t("timesSeen", { count: item.timesSeen })}</Badge>
           </div>
           <CardTitle className="text-base">
-            {item.entityHref ? (
+            {item.entityHref && !item.entityDeleted ? (
               <Link href={item.entityHref} className="inline-flex items-center gap-1.5 hover:text-primary hover:underline">
-                <span>{item.entityName}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{displayName}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               </Link>
-            ) : item.entityName}
+            ) : (
+              <span className={item.entityDeleted ? "text-muted-foreground" : undefined}>{displayName}</span>
+            )}
           </CardTitle>
         </div>
         {canDecide ? (

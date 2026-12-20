@@ -233,7 +233,8 @@
       "universities": "Universités",
       "registrations": "Inscriptions",
       "emailsToCheck": "E-mails à vérifier",
-      "catalogUpdates": "Mises à jour catalogue"
+      "catalogUpdates": "Mises à jour",
+      "catalogUpdatesTooltip": "Mises à jour du catalogue"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -1738,6 +1739,7 @@
       "emptyTitle": "Aucune suggestion en attente",
       "emptyDescription": "Le catalogue est à jour selon les e-mails analysés.",
       "emptyValue": "Non renseigné",
+      "deletedEntity": "Élément supprimé",
       "oldValue": "Valeur actuelle",
       "newValue": "Valeur détectée",
       "sources": "E-mails sources",
