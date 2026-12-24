@@ -1,10 +1,12 @@
 "use client";
 
-import { AlertCircle, Clock, CopyCheck, Languages, Lock } from "lucide-react";
+import * as React from "react";
+import { AlertCircle, Clock, CopyCheck, Languages, Lock, ScanSearch } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge, DocumentStatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PassportReadDialog } from "@/features/pdf-forms";
 import type {
   ChecklistDocumentItem,
   ChecklistTargetStatus,
@@ -159,6 +161,26 @@ function ReuseExistingDocBanner({
   );
 }
 
+const READABLE_ID_CODES = new Set(["passport", "id_card", "cin", "national_id"]);
+
+function PassportReadButton({ item, canEdit }: { item: ChecklistDocumentItem; canEdit: boolean }) {
+  const tPdf = useTranslations("pdfForms.passportRead");
+  const [readOpen, setReadOpen] = React.useState(false);
+  const file = canEdit && READABLE_ID_CODES.has(item.documentCode)
+    ? item.files.find((f) => ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(f.mimeType))
+    : undefined;
+  if (!file) return null;
+  return (
+    <div className="flex flex-wrap justify-end">
+      <Button type="button" size="sm" variant="outline" onClick={() => setReadOpen(true)}>
+        <ScanSearch className="size-3.5" aria-hidden="true" />
+        <span>{tPdf("openButton")}</span>
+      </Button>
+      <PassportReadDialog open={readOpen} onOpenChange={setReadOpen} studentId={file.studentId} storagePath={file.storagePath} mediaType={file.mimeType as "application/pdf" | "image/jpeg" | "image/png" | "image/webp"} docCode={item.documentCode as "passport" | "id_card" | "cin" | "national_id"} />
+    </div>
+  );
+}
+
 export function DocumentChecklistItemCard(props: DocumentChecklistItemCardProps) {
   const { item } = props;
   const isBusy = props.busyDocId === item.id || props.uploadProgress?.studentDocumentId === item.id;
@@ -167,13 +189,8 @@ export function DocumentChecklistItemCard(props: DocumentChecklistItemCardProps)
     <li data-testid={`checklist-doc-${item.documentCode}`}>
       <Card>
         <CardContent className="space-y-3 pt-4">
-          <ItemHeaderRow
-            item={item}
-            canEdit={props.canEdit}
-            isBusy={isBusy}
-            onChangeStatus={props.onChangeStatus}
-            onRequestReject={props.onRequestReject}
-          />
+          <ItemHeaderRow item={item} canEdit={props.canEdit} isBusy={isBusy} onChangeStatus={props.onChangeStatus} onRequestReject={props.onRequestReject} />
+          <PassportReadButton item={item} canEdit={props.canEdit} />
           {item.status === "rejected" ? <RejectionReasonBanner reason={item.rejectionReason} /> : null}
           {props.canEdit ? (
             <>

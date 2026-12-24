@@ -127,11 +127,16 @@ describe("Module 16 Review Fixes (Part A) live DB & RLS tests", () => {
       student_history: { studentId: studentIds[0] },
       similar_cases: { studentId: studentIds[0], limit: 10 },
       refusal_patterns: {},
+      get_student_identity: { studentId: studentIds[0] },
     };
 
     for (const tool of ASSISTANT_TOOL_REGISTRY) {
       const out = (await tool.execute({ supabase: empClient }, sampleInputs[tool.name])) as Record<string, unknown>;
-      expect(out.error, `tool ${tool.name} failed`).toBeUndefined();
+      if (tool.name === "get_student_identity") {
+        expect(out.error).toBe("identity_ai_disabled");
+      } else {
+        expect(out.error, `tool ${tool.name} failed`).toBeUndefined();
+      }
       if (tool.name === "get_email") {
         expect(JSON.stringify(out)).not.toContain(passNorm);
         expect(JSON.stringify(out)).toContain("[passport]");

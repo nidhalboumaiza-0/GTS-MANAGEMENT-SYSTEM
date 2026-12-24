@@ -37,6 +37,7 @@ export interface AiCommonOptions {
   recordSystemUsage?: boolean;
   documents?: AiDocumentMetadata[];
   isRestricted?: boolean;
+  aiConsentOn?: string | null;
   offTopic?: boolean;
   skipQuotaCheck?: boolean;
   skipBudgetCheck?: boolean;
@@ -155,11 +156,7 @@ async function trackUsage(params: {
 }
 
 export async function generateAiText(opts: GenerateAiTextOptions) {
-  assertSafeForAi({
-    documents: opts.documents,
-    isRestricted: opts.isRestricted,
-    data: { system: opts.system, prompt: opts.prompt, messages: opts.messages },
-  });
+  assertSafeForAi({ documents: opts.documents, isRestricted: opts.isRestricted, feature: opts.feature, aiConsentOn: opts.aiConsentOn, env: opts.env, data: { system: opts.system, prompt: opts.prompt, messages: opts.messages } });
   const { model, modelId } = resolveLanguageModel(opts.role ?? "fast", opts.modelOverride, opts.env);
   await runQuotas(opts);
 
@@ -192,11 +189,7 @@ export async function generateAiText(opts: GenerateAiTextOptions) {
 export async function generateAiStructured<TSchema extends z.ZodType>(
   opts: GenerateAiStructuredOptions<TSchema>,
 ) {
-  assertSafeForAi({
-    documents: opts.documents,
-    isRestricted: opts.isRestricted,
-    data: { system: opts.system, prompt: opts.prompt, messages: opts.messages },
-  });
+  assertSafeForAi({ documents: opts.documents, isRestricted: opts.isRestricted, feature: opts.feature, aiConsentOn: opts.aiConsentOn, env: opts.env, data: { system: opts.system, prompt: opts.prompt, messages: opts.messages } });
   const { model, modelId } = resolveLanguageModel(opts.role ?? "fast", opts.modelOverride, opts.env);
   await runQuotas(opts);
 

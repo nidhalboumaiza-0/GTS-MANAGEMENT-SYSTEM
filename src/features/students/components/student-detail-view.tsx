@@ -12,6 +12,7 @@ import { ActivityHistoryPanel, type ActivityHistoryResult } from "@/features/act
 import { StudentNotesCard, type StudentNotesRecord } from "@/features/assistant";
 import { StudentApplicationsTab, type StudentApplicationsBundle } from "@/features/applications";
 import { ApplicationEmailCard, type StudentCredentialSummary } from "@/features/credentials";
+import { StudentIdentityCard, type StudentIdentityRecord } from "@/features/pdf-forms";
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
@@ -49,6 +50,7 @@ interface StudentDetailTabsProps {
   emailsBundle: StudentEmailsBundle;
   tasksBundle: { tasks: StudentTaskItem[]; aiChanges: EmailAiChangeItem[]; visaAiNote: string | null };
   notesRecord: StudentNotesRecord;
+  identityData: { identity: StudentIdentityRecord | null; identityAiEnabled: boolean };
   initialNewAppUniversityId: string | null;
   initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history";
   activityData: ActivityHistoryResult | null;
@@ -86,6 +88,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <StudentInfoGrid detail={p.detail} />
+        <StudentIdentityCard studentId={p.detail.id} identity={p.identityData.identity} identityAiEnabled={p.identityData.identityAiEnabled} canEdit={p.detail.canEdit} />
         <StudentNotesCard notes={p.notesRecord} canEdit={p.detail.canEdit} />
         <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
         <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />

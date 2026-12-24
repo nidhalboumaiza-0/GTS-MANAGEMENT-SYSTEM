@@ -42,6 +42,7 @@ describe("Module 13B: Claude AI foundation, caching & multimodal support", () =>
     expect(getAiStatus(emptyEnv)).toEqual({
       configured: false,
       sttConfigured: false,
+      identityDocumentsAllowed: false,
       models: {
         fast: "claude-haiku-5-5",
         strong: "claude-sonnet-5-5",

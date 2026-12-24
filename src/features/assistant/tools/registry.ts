@@ -14,6 +14,7 @@ import {
   searchEmailsInput,
   searchEmailsTool,
 } from "./email-catalog-tools";
+import { getStudentIdentityInput, getStudentIdentityTool } from "./identity-tool";
 import {
   agencyStatsInput,
   agencyStatsTool,
@@ -70,4 +71,5 @@ export const ASSISTANT_TOOL_REGISTRY: ReadonlyArray<RegisteredAssistantTool> = [
   defineTool({ name: "student_history", description: "Student application history (with refusal reasons), non-sensitive documents, and language certificates.", inputSchema: studentHistoryInput, execute: studentHistoryTool }),
   defineTool({ name: "similar_cases", description: "Anonymized outcomes of other students matching the same country, level, and study field (no names). Includes n and too_small (n < 5).", inputSchema: similarCasesInput, execute: similarCasesTool }),
   defineTool({ name: "refusal_patterns", description: "Most common refusal reason categories overall and per university/country, including unstated count. Includes n and too_small (n < 5).", inputSchema: refusalPatternsInput, execute: refusalPatternsTool }),
+  defineTool({ name: "get_student_identity", description: "Read-only student identity fields (caller RLS; requires AI_ALLOW_IDENTITY_DOCUMENTS=true, official Anthropic host, and student consent).", inputSchema: getStudentIdentityInput, execute: getStudentIdentityTool }),
 ];

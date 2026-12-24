@@ -11,8 +11,11 @@ const ROLE_ENV_KEYS: Record<AiModelRole, string> = {
 export interface AiStatusSummary {
   configured: boolean;
   sttConfigured: boolean;
+  identityDocumentsAllowed: boolean;
   models: Record<AiModelRole, string | null>;
 }
+
+const OFFICIAL_ANTHROPIC_HOST = "api.anthropic.com";
 
 function readTrimmedEnv(
   key: string,
@@ -64,12 +67,39 @@ export function getAiModelId(
   return readTrimmedEnv(ROLE_ENV_KEYS[role], env);
 }
 
+export function isIdentityAiSwitchEnabled(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return readTrimmedEnv("AI_ALLOW_IDENTITY_DOCUMENTS", env)?.toLowerCase() === "true";
+}
+
+/** True only when ANTHROPIC_BASE_URL is unset or points strictly to https://api.anthropic.com. */
+export function isOfficialAnthropicBaseUrl(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const raw = getAnthropicBaseUrl(env);
+  if (!raw) return true;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" && parsed.hostname.toLowerCase() === OFFICIAL_ANTHROPIC_HOST;
+  } catch {
+    return false;
+  }
+}
+
+export function isIdentityAiEnabled(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return isIdentityAiSwitchEnabled(env) && isOfficialAnthropicBaseUrl(env);
+}
+
 export function getAiStatus(
   env: Record<string, string | undefined> = process.env,
 ): AiStatusSummary {
   return {
     configured: isAiConfigured(env),
     sttConfigured: isSttConfigured(env),
+    identityDocumentsAllowed: isIdentityAiEnabled(env),
     models: {
       fast: getAiModelId("fast", env),
       strong: getAiModelId("strong", env),

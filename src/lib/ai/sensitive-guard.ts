@@ -1,9 +1,10 @@
 import "server-only";
+import { isIdentityAiSwitchEnabled, isOfficialAnthropicBaseUrl } from "./env";
 import { AiSensitiveDataError } from "./errors";
 
 /**
  * Document type codes marked as financial/sensitive under Rule 22.
- * Never transmitted to any AI model.
+ * Never transmitted to any AI model under any feature.
  */
 export const SENSITIVE_DOCUMENT_CODES = new Set([
   "income_declaration",
@@ -13,6 +14,24 @@ export const SENSITIVE_DOCUMENT_CODES = new Set([
   "financial_guarantee",
   "financial_proof",
   "tax_notice",
+]);
+
+/**
+ * Identity document codes (Rule 22, owner decision 2026-12-24):
+ * blocked everywhere EXCEPT explicit identity-reading features when the switch is on,
+ * the Anthropic host is official, and written student consent is recorded.
+ */
+export const IDENTITY_DOCUMENT_CODES = new Set([
+  "passport",
+  "id_card",
+  "cin",
+  "national_id",
+  "id_photo",
+]);
+
+export const IDENTITY_AI_FEATURES = new Set([
+  "passport_id_read",
+  "student_identity_read",
 ]);
 
 const FORBIDDEN_CREDENTIAL_KEYS = new Set([
@@ -54,15 +73,48 @@ export interface AiGuardPayload {
   documents?: AiDocumentMetadata[];
   isRestricted?: boolean;
   is_restricted?: boolean;
+  feature?: string;
+  aiConsentOn?: string | null;
+  env?: Record<string, string | undefined>;
   data?: unknown;
+}
+
+function getDocCode(doc: AiDocumentMetadata): string {
+  return (doc.code ?? doc.documentTypeCode ?? "").trim().toLowerCase();
 }
 
 function isSensitiveDocument(doc: AiDocumentMetadata): boolean {
   if (doc.isSensitive === true || doc.is_sensitive === true) return true;
-  const code = (doc.code ?? doc.documentTypeCode ?? "").trim().toLowerCase();
+  const code = getDocCode(doc);
   if (code && SENSITIVE_DOCUMENT_CODES.has(code)) return true;
   const pathVal = doc.storagePath ?? doc.storage_path ?? "";
   return pathVal.includes("/fees/") || pathVal.includes("/photo/");
+}
+
+function isIdentityDocument(doc: AiDocumentMetadata): boolean {
+  const code = getDocCode(doc);
+  return Boolean(code && IDENTITY_DOCUMENT_CODES.has(code));
+}
+
+export function assertIdentityAiAllowed(params: {
+  feature: string;
+  aiConsentOn?: string | null;
+  requireConsent?: boolean;
+  env?: Record<string, string | undefined>;
+}): void {
+  if (!IDENTITY_AI_FEATURES.has(params.feature)) {
+    throw new AiSensitiveDataError(`identity documents not allowed for feature "${params.feature}"`);
+  }
+  const env = params.env ?? process.env;
+  if (!isIdentityAiSwitchEnabled(env)) {
+    throw new AiSensitiveDataError("AI_ALLOW_IDENTITY_DOCUMENTS is disabled");
+  }
+  if (!isOfficialAnthropicBaseUrl(env)) {
+    throw new AiSensitiveDataError("identity documents cannot be sent to a non-official ANTHROPIC_BASE_URL");
+  }
+  if (params.requireConsent !== false && !params.aiConsentOn?.trim()) {
+    throw new AiSensitiveDataError("student written AI consent date (ai_consent_on) is required");
+  }
 }
 
 function collectActiveEnvSecrets(): string[] {
@@ -129,6 +181,13 @@ export function assertSafeForAi(payload: AiGuardPayload): void {
   }
   if (payload.documents?.some(isSensitiveDocument)) {
     throw new AiSensitiveDataError("financial or is_sensitive document cannot be sent to AI");
+  }
+  if (payload.documents?.some(isIdentityDocument)) {
+    assertIdentityAiAllowed({
+      feature: payload.feature ?? "",
+      aiConsentOn: payload.aiConsentOn,
+      env: payload.env,
+    });
   }
   const secrets = collectActiveEnvSecrets();
   scanObjectForSecrets(payload.data, secrets);

@@ -9,6 +9,7 @@ import { getStudentCredentialSummary } from "@/features/credentials/queries";
 import { getStudentEmailsData } from "@/features/emails/queries";
 import { getStudentTasksAndAiChanges } from "@/features/emails/queries-to-check";
 import { getStudentChecklistsBundle } from "@/features/documents/queries";
+import { getStudentIdentityData } from "@/features/pdf-forms/queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
 import { getStudentFilesBundle } from "@/features/visa-scholarships/queries";
@@ -69,7 +70,7 @@ export default async function StudentDetailPage({
   const parsed = parsePageParams(await searchParams, detail.isAdmin);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
   const emailsPage = parsed.initialTab === "emails" ? parsed.activityFilters.page : 1;
-  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, notesRecord, activityData] = await Promise.all([
+  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, notesRecord, identityData, activityData] = await Promise.all([
     getStudentChecklistsBundle(activeLocale, detail.id),
     getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
@@ -77,6 +78,7 @@ export default async function StudentDetailPage({
     getStudentEmailsData(activeLocale, detail.id, emailsPage),
     getStudentTasksAndAiChanges(activeLocale, detail.id),
     getStudentNotesData(activeLocale, detail.id),
+    getStudentIdentityData(activeLocale, detail.id),
     detail.isAdmin ? getActivityHistory(activeLocale, activityFilters) : Promise.resolve(null),
   ]);
 
@@ -93,6 +95,7 @@ export default async function StudentDetailPage({
       emailsBundle={emailsBundle}
       tasksBundle={tasksBundle}
       notesRecord={notesRecord}
+      identityData={identityData}
       initialNewAppUniversityId={parsed.initialNewAppUniversityId}
       initialTab={parsed.initialTab}
       activityData={activityData}

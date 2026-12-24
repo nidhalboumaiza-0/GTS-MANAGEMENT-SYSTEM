@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { fillStudentPdfForm } from "@/features/pdf-forms/fill-service";
+import { pdfFieldMappingBoxSchema } from "@/features/pdf-forms/schemas";
+import type { PdfFormFieldBox } from "@/features/pdf-forms/types";
+import { requireUser } from "@/lib/auth";
+
+const fillRequestSchema = z.object({
+  studentId: z.string().uuid(),
+  templateId: z.string().uuid(),
+  applicationId: z.string().uuid().nullable().optional(),
+  overrides: z.record(z.string(), z.string().max(500)).optional(),
+  mappingOverride: z.array(pdfFieldMappingBoxSchema).max(250).optional(),
+  mode: z.enum(["preview", "download", "save"]).default("preview"),
+});
+
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  try {
+    const body = fillRequestSchema.safeParse(await request.json());
+    if (!body.success) return NextResponse.json({ errorKey: "invalidInput" }, { status: 400 });
+    const d = body.data;
+    const session = await requireUser({ locale: "fr", mode: "action" });
+
+    const res = await fillStudentPdfForm({
+      supabase: session.supabase,
+      actorUserId: session.user.id,
+      studentId: d.studentId,
+      templateId: d.templateId,
+      applicationId: d.applicationId,
+      overrides: d.overrides,
+      mappingOverride: d.mappingOverride as PdfFormFieldBox[] | undefined,
+      saveToStudentFile: d.mode === "save",
+    });
+
+    if (d.mode === "download") {
+      const safeName = res.templateName.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 80) || "form";
+      return new NextResponse(Buffer.from(res.pdfBytes), {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="${safeName}.pdf"`,
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    return NextResponse.json({
+      templateId: res.templateId,
+      templateName: res.templateName,
+      filledCount: res.filledCount,
+      missingFields: res.missingFields,
+      studentToComplete: res.studentToComplete,
+      warnings: res.warnings,
+      savedFormId: res.savedFormId ?? null,
+      pdfBase64: Buffer.from(res.pdfBytes).toString("base64"),
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Fill failed";
+    const status = msg.includes("Forbidden") ? 403 : 500;
+    return NextResponse.json({ errorKey: "fillFailed", message: msg }, { status });
+  }
+}

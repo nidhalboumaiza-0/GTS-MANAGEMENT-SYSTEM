@@ -483,6 +483,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pdf_form_templates": {
+                  Row: {
+                    "ai_mapped_at": string | null,"ai_model": string | null,"country_id": string | null,"created_at": string,"created_by": string | null,"file_hash": string,"file_size": number,"form_type": string,"id": string,"is_active": boolean,"mapping": NonNullable<Json>,"name": string,"page_count": number,"storage_path": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash": string,"file_size": number,"form_type": string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"name": string,"page_count": number,"storage_path": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash"?: string,"file_size"?: number,"form_type"?: string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"name"?: string,"page_count"?: number,"storage_path"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pdf_form_templates_country_id_fkey"
+      columns: ["country_id"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pdf_form_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"full_name": string,"id": string,"is_active": boolean,"must_change_password": boolean,"role": Database["public"]['Enums']["staff_role"],"theme": string,"updated_at": string
@@ -703,6 +729,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"student_identity": {
+                  Row: {
+                    "ai_consent_on": string | null,"birth_country": string | null,"birth_date": string | null,"birth_place": string | null,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"father_name": string | null,"marital_status": string | null,"mother_name": string | null,"national_id_number": string | null,"nationality": string | null,"passport_issue_date": string | null,"passport_issuing_authority": string | null,"sex": string | null,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_consent_on"?: string | null,"birth_country"?: string | null,"birth_date"?: string | null,"birth_place"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"father_name"?: string | null,"marital_status"?: string | null,"mother_name"?: string | null,"national_id_number"?: string | null,"nationality"?: string | null,"passport_issue_date"?: string | null,"passport_issuing_authority"?: string | null,"sex"?: string | null,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "ai_consent_on"?: string | null,"birth_country"?: string | null,"birth_date"?: string | null,"birth_place"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"father_name"?: string | null,"marital_status"?: string | null,"mother_name"?: string | null,"national_id_number"?: string | null,"nationality"?: string | null,"passport_issue_date"?: string | null,"passport_issuing_authority"?: string | null,"sex"?: string | null,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_identity_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_identity_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: true
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"student_notes": {
                   Row: {
                     "build_attempts": number,"items": NonNullable<Json>,"last_built_at": string | null,"last_email_activity_at": string | null,"last_email_received_at": string | null,"last_error": string | null,"last_failed_activity_at": string | null,"student_id": string,"updated_at": string
@@ -746,6 +798,44 @@ isOneToOne: false
       columns: ["student_id"]
 isOneToOne: false
       referencedRelation: "students"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_saved_forms": {
+                  Row: {
+                    "application_id": string | null,"created_at": string,"created_by": string | null,"form_name": string,"id": string,"storage_path": string,"student_id": string,"template_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"form_name": string,"id"?: string,"storage_path": string,"student_id": string,"template_id"?: string | null
+                  }
+                  Update: {
+                    "application_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"form_name"?: string,"id"?: string,"storage_path"?: string,"student_id"?: string,"template_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_saved_forms_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_saved_forms_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_saved_forms_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "student_saved_forms_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "pdf_form_templates"
       referencedColumns: ["id"]
     }
                   ]
@@ -1355,6 +1445,9 @@ isOneToOne: false
 { Args: { "object_name": string }; Returns: boolean
                            },
 "is_valid_student_file_path":
+{ Args: { "object_name": string }; Returns: boolean
+                           },
+"is_valid_student_form_path":
 { Args: { "object_name": string }; Returns: boolean
                            },
 "is_valid_student_photo_path":
