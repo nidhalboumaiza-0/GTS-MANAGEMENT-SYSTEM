@@ -39,6 +39,7 @@ function buildNavItems(
       { key: "staff", href: "/staff", icon: "staff" },
       { key: "config", href: "/config", icon: "config" },
       { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true },
+      { key: "replyTemplates", href: "/config/reply-templates", icon: "replyTemplates", subItem: true },
       { key: "aiUsage", href: "/config/ai-usage", icon: "aiUsage", subItem: true },
     );
   }

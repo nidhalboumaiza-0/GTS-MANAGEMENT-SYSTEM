@@ -235,7 +235,8 @@
       "emailsToCheck": "Emails to check",
       "catalogUpdates": "Catalog updates",
       "catalogUpdatesTooltip": "Catalog updates",
-      "digest": "Daily digest"
+      "digest": "Daily digest",
+      "replyTemplates": "Reply templates"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -2643,5 +2644,85 @@
     "bellLabel": "Notifications ({count} unread)",
     "markAllRead": "Mark all read",
     "empty": "No notifications yet."
+  },
+  "assistant": {
+    "notes": {
+      "title": "Dossier notes",
+      "lastBuilt": "Last AI build: {time}",
+      "addButton": "Add note",
+      "rebuildButton": "Rebuild",
+      "rebuildConfirmTitle": "Rebuild AI notes?",
+      "rebuildConfirmDesc": "AI-generated notes will be recreated from emails. Your manually edited notes will be kept.",
+      "empty": "No notes yet. Processed email summaries will populate this section.",
+      "humanBadge": "Human",
+      "aiBadge": "AI",
+      "sourceEmailLink": "Source email #{index}",
+      "kindLabel": "Type",
+      "textLabel": "Note",
+      "textPlaceholder": "E.g. Send certified transcript before Friday",
+      "dueDateLabel": "Due date",
+      "saveButton": "Save",
+      "cancelButton": "Cancel",
+      "editButton": "Edit",
+      "deleteButton": "Delete",
+      "savedToast": "Note saved.",
+      "deletedToast": "Note deleted.",
+      "rebuiltToast": "AI notes rebuilt.",
+      "kinds": {
+        "pending_action": "Pending action",
+        "deadline": "Deadline",
+        "risk": "Risk",
+        "fact": "Fact"
+      },
+      "errors": {
+        "invalidInput": "Invalid input.",
+        "forbidden": "Action not allowed.",
+        "aiPaused": "AI paused: monthly budget reached.",
+        "aiNotConfigured": "AI not configured.",
+        "actionFailed": "Action failed."
+      }
+    },
+    "templates": {
+      "title": "Reply templates",
+      "description": "Manage reusable email reply templates by language and category.",
+      "newButton": "New template",
+      "createTitle": "Create template",
+      "editTitle": "Edit template",
+      "nameLabel": "Template name",
+      "namePlaceholder": "E.g. Follow-up France application",
+      "languageLabel": "Language",
+      "categoryLabel": "Category",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "E.g. Regarding your application",
+      "bodyLabel": "Body",
+      "bodyPlaceholder": "Write the template message here…",
+      "allLanguages": "All languages",
+      "allCategories": "All categories",
+      "saveButton": "Save",
+      "cancelButton": "Cancel",
+      "previewButton": "Preview",
+      "editButton": "Edit",
+      "deactivateButton": "Deactivate",
+      "activateButton": "Activate",
+      "activeBadge": "Active",
+      "inactiveBadge": "Inactive",
+      "savedToast": "Template saved.",
+      "emptyTitle": "No templates",
+      "emptyDesc": "Create your first reply template to speed up communication.",
+      "categories": {
+        "general": "General",
+        "acceptance": "Acceptance",
+        "refusal": "Refusal",
+        "documents_requested": "Documents requested",
+        "payment_requested": "Payment requested",
+        "interview_invitation": "Interview",
+        "visa_update": "Visa",
+        "follow_up": "Follow-up"
+      },
+      "errors": {
+        "invalidInput": "Invalid input.",
+        "actionFailed": "Action failed."
+      }
+    }
   }
 }

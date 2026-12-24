@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { ActivityHistoryPanel, type ActivityHistoryResult } from "@/features/activity";
+import { StudentNotesCard, type StudentNotesRecord } from "@/features/assistant";
 import { StudentApplicationsTab, type StudentApplicationsBundle } from "@/features/applications";
 import { ApplicationEmailCard, type StudentCredentialSummary } from "@/features/credentials";
 import {
@@ -47,6 +48,7 @@ interface StudentDetailTabsProps {
   credentialSummary: StudentCredentialSummary;
   emailsBundle: StudentEmailsBundle;
   tasksBundle: { tasks: StudentTaskItem[]; aiChanges: EmailAiChangeItem[]; visaAiNote: string | null };
+  notesRecord: StudentNotesRecord;
   initialNewAppUniversityId: string | null;
   initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history";
   activityData: ActivityHistoryResult | null;
@@ -84,13 +86,8 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       </TabsList>
       <TabsContent value="overview" className="space-y-4">
         <StudentInfoGrid detail={p.detail} />
-        <StudentTasksCard
-          studentId={p.detail.id}
-          tasks={p.tasksBundle.tasks}
-          aiChanges={p.tasksBundle.aiChanges}
-          visaAiNote={p.tasksBundle.visaAiNote}
-          canEdit={p.detail.canEdit}
-        />
+        <StudentNotesCard notes={p.notesRecord} canEdit={p.detail.canEdit} />
+        <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
         <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />
         <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
       </TabsContent>

@@ -5,6 +5,7 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  FileText,
   Inbox,
   LayoutDashboard,
   Mail,
@@ -20,9 +21,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
+  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
   href: string;
-  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
+  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
   active?: boolean;
   subItem?: boolean;
   badge?: number;
@@ -37,6 +38,7 @@ const iconMap = {
   emails: Mail,
   emailsToCheck: MailWarning,
   inboxSync: Inbox,
+  replyTemplates: FileText,
   staff: UserCog,
   dashboard: LayoutDashboard,
   statistics: BarChart3,
@@ -55,7 +57,7 @@ function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.href === "/config") {
     return (
       pathname === "/config" ||
-      (pathname.startsWith("/config/") && !pathname.startsWith("/config/ai-usage") && !pathname.startsWith("/config/inbox"))
+      (pathname.startsWith("/config/") && !pathname.startsWith("/config/ai-usage") && !pathname.startsWith("/config/inbox") && !pathname.startsWith("/config/reply-templates"))
     );
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);

@@ -5,6 +5,8 @@ import { AiBudgetPausedError, AiNotConfiguredError } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { applyEmailProposedChanges } from "./apply-changes";
+// eslint-disable-next-line gts/cross-feature-imports -- server-only notes builder cannot be re-exported from client barrel
+import { rebuildNotesForStudents } from "@/features/assistant/notes-builder";
 import {
   needsManualAttachmentReview,
   parseAttachmentsList,
@@ -228,10 +230,16 @@ export async function classifyPendingMatchedEmails(opts: {
   const limit = Math.min(50, Math.max(1, opts.limit ?? 20));
   const summary: ClassifyPendingResult = { processed: 0, autoApplied: 0, toCheck: 0, failed: 0, pausedByBudget: false, notConfigured: false };
   const pendingRows = await fetchPendingEmailRows(admin, limit, opts.emailIds);
+  const touchedStudentIds: string[] = [];
   for (const row of pendingRows) {
     if (shouldSkipPendingRow(row)) continue;
+    const before = summary.processed;
     const decision = await processSinglePendingEmail(row, { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env }, summary);
+    if (summary.processed > before) touchedStudentIds.push(row.student_id);
     if (decision === "stop") break;
+  }
+  if (touchedStudentIds.length > 0 && !summary.pausedByBudget && !summary.notConfigured) {
+    await rebuildNotesForStudents({ admin, studentIds: touchedStudentIds, fastModelOverride: opts.fastModelOverride, env: opts.env });
   }
   if (!summary.pausedByBudget) await emitBudgetNotificationsIfNeeded(admin, false);
   return summary;

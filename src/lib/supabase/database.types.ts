@@ -203,6 +203,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"chat_messages": {
+                  Row: {
+                    "content": string,"created_at": string,"id": string,"role": string,"thread_id": string,"tool_calls": Json | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: string,"created_at"?: string,"id"?: string,"role": string,"thread_id": string,"tool_calls"?: Json | null
+                  }
+                  Update: {
+                    "content"?: string,"created_at"?: string,"id"?: string,"role"?: string,"thread_id"?: string,"tool_calls"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chat_messages_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "chat_threads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chat_threads": {
+                  Row: {
+                    "created_at": string,"id": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chat_threads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"countries": {
                   Row: {
                     "code": string,"created_at": string,"id": string,"is_active": boolean,"name_ar": string,"name_en": string,"name_fr": string,"sort_order": number,"updated_at": string
@@ -457,6 +497,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"reply_templates": {
+                  Row: {
+                    "body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"language": string,"name": string,"subject": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"language": string,"name": string,"subject"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"language"?: string,"name"?: string,"subject"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reply_templates_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"requirements": {
                   Row: {
                     "country_id": string,"created_at": string,"document_type_id": string,"id": string,"level_id": string,"needs_translation": boolean,"updated_at": string
@@ -640,6 +700,26 @@ isOneToOne: false
       columns: ["visa_type_id"]
 isOneToOne: false
       referencedRelation: "visa_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"student_notes": {
+                  Row: {
+                    "build_attempts": number,"items": NonNullable<Json>,"last_built_at": string | null,"last_email_received_at": string | null,"last_error": string | null,"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "build_attempts"?: number,"items"?: NonNullable<Json>,"last_built_at"?: string | null,"last_email_received_at"?: string | null,"last_error"?: string | null,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "build_attempts"?: number,"items"?: NonNullable<Json>,"last_built_at"?: string | null,"last_email_received_at"?: string | null,"last_error"?: string | null,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "student_notes_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: true
+      referencedRelation: "students"
       referencedColumns: ["id"]
     }
                   ]
