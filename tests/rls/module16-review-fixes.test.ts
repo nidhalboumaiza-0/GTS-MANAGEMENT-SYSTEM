@@ -124,6 +124,10 @@ describe("Module 16 Review Fixes (Part A) live DB & RLS tests", () => {
       get_reply_templates: { language: "fr" },
       get_university: { universityId: uniId! },
       search_catalog: { countryCode: "de", levelCode: "master", limit: 5 },
+      agency_stats: { groupBy: "country" },
+      student_history: { studentId: studentIds[0] },
+      similar_cases: { studentId: studentIds[0], limit: 10 },
+      refusal_patterns: {},
     };
 
     for (const tool of ASSISTANT_TOOL_REGISTRY) {

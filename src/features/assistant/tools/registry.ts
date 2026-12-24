@@ -15,6 +15,16 @@ import {
   searchEmailsTool,
 } from "./email-catalog-tools";
 import {
+  agencyStatsInput,
+  agencyStatsTool,
+  refusalPatternsInput,
+  refusalPatternsTool,
+  similarCasesInput,
+  similarCasesTool,
+  studentHistoryInput,
+  studentHistoryTool,
+} from "./stats-tools";
+import {
   findStudentInput,
   findStudentTool,
   getStudentFileTool,
@@ -56,4 +66,8 @@ export const ASSISTANT_TOOL_REGISTRY: ReadonlyArray<RegisteredAssistantTool> = [
   defineTool({ name: "get_reply_templates", description: "List active email reply templates filtered by language and category.", inputSchema: getReplyTemplatesInput, execute: getReplyTemplatesTool }),
   defineTool({ name: "get_university", description: "Get university details, contacts, and agency application counts.", inputSchema: getUniversityInput, execute: getUniversityTool }),
   defineTool({ name: "search_catalog", description: "Search active universities by country code or name.", inputSchema: searchCatalogInput, execute: searchCatalogTool }),
+  defineTool({ name: "agency_stats", description: "SQL-aggregated application counts, acceptance rate, and average decision days grouped by university, country, field, level, month, or employee. Includes n and too_small (n < 5).", inputSchema: agencyStatsInput, execute: agencyStatsTool }),
+  defineTool({ name: "student_history", description: "Student application history (with refusal reasons), non-sensitive documents, and language certificates.", inputSchema: studentHistoryInput, execute: studentHistoryTool }),
+  defineTool({ name: "similar_cases", description: "Anonymized outcomes of other students matching the same country, level, and study field (no names). Includes n and too_small (n < 5).", inputSchema: similarCasesInput, execute: similarCasesTool }),
+  defineTool({ name: "refusal_patterns", description: "Most common refusal reason categories overall and per university/country, including unstated count. Includes n and too_small (n < 5).", inputSchema: refusalPatternsInput, execute: refusalPatternsTool }),
 ];

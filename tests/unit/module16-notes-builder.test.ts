@@ -170,10 +170,11 @@ describe("Module 16: assistant memory notes builder & tool registry", () => {
     expect(toolRes).toEqual({ error: "list_emails failed: boom" });
   });
 
-  it("registers all 10 read-only assistant tools with zod input schemas", () => {
+  it("registers all 14 read-only assistant tools with zod input schemas", () => {
     expect(ASSISTANT_TOOL_REGISTRY.map((t) => t.name)).toEqual([
       "find_student", "get_student_file", "get_student_notes", "list_applications",
       "list_emails", "get_email", "search_emails", "get_reply_templates", "get_university", "search_catalog",
+      "agency_stats", "student_history", "similar_cases", "refusal_patterns",
     ]);
   });
 });

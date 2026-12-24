@@ -3,18 +3,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LanguageModel } from "ai";
 import { AiBudgetPausedError, AiNotConfiguredError } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Database, Json } from "@/lib/supabase/database.types";
-import { applyEmailProposedChanges } from "./apply-changes";
+import type { Database } from "@/lib/supabase/database.types";
 // eslint-disable-next-line gts/cross-feature-imports -- server-only notes builder cannot be re-exported from client barrel
 import { rebuildNotesForStudents } from "@/features/assistant/notes-builder";
 import {
   needsManualAttachmentReview,
   parseAttachmentsList,
   readAllowedEmailAttachments,
-  type AiAttachmentAuditMeta,
 } from "./attachment-reader";
 import { processCatalogFromEmailClassification } from "./catalog-updates";
 import { classifyMatchedEmail } from "./classifier";
+import { persistClassificationResult } from "./classify-persist";
 import { loadRelevantCorrectionExamples } from "./corrections";
 import { ImapFlowInboxClient } from "../imap-client";
 import {
@@ -27,7 +26,7 @@ import {
   type PendingEmailRow,
 } from "./classify-helpers";
 import { normalizeSafeProposedChanges, shouldAutoApplyClassification } from "./normalize-proposals";
-import { AI_MAX_ATTEMPTS, type EmailClassificationOutput, type ProposedEmailChange } from "./schemas";
+import { AI_MAX_ATTEMPTS } from "./schemas";
 import { classifyEmailSender, extractSenderDomain, type EmailSenderClass } from "./sender-class";
 
 export interface ClassifyPendingResult {
@@ -44,52 +43,6 @@ interface ClassifyLoopOpts {
   fastModelOverride?: LanguageModel;
   strongModelOverride?: LanguageModel;
   env?: Record<string, string | undefined>;
-}
-
-function buildClassificationUpdate(params: {
-  row: PendingEmailRow;
-  classification: EmailClassificationOutput;
-  modelUsed: string;
-  proposals: ProposedEmailChange[];
-  autoApply: boolean;
-  attachmentMeta?: AiAttachmentAuditMeta;
-}) {
-  const { row, classification, proposals, autoApply } = params;
-  return {
-    summary: classification.summary, category: classification.type,
-    deadline: classification.extracted.deadline ?? null, action_required: proposals[0]?.title ?? proposals[0]?.note ?? null,
-    urgency: classification.urgency, importance: classification.importance ?? 3, importance_reason: classification.importanceReason ?? null,
-    language: classification.language, extracted: classification.extracted as unknown as NonNullable<Json>,
-    proposed_changes: proposals as unknown as NonNullable<Json>, confidence: classification.confidence,
-    model_used: params.modelUsed, review_status: autoApply ? "auto_applied" : "to_check",
-    ai_status: "done", ai_error: null, last_error: null, ai_attempts: row.ai_attempts + 1,
-    ai_processed_at: new Date().toISOString(),
-    ...(params.attachmentMeta ? { ai_attachment_meta: params.attachmentMeta as unknown as NonNullable<Json> } : {}),
-  };
-}
-
-async function persistClassificationResult(params: {
-  admin: SupabaseClient<Database>;
-  row: PendingEmailRow;
-  studentFullName: string;
-  classification: EmailClassificationOutput;
-  modelUsed: string;
-  proposals: ProposedEmailChange[];
-  autoApply: boolean;
-  attachmentMeta?: AiAttachmentAuditMeta;
-}): Promise<{ createdDocumentTask: boolean }> {
-  const { admin, row, classification, proposals, autoApply } = params;
-  const applied =
-    autoApply && proposals.length > 0
-      ? await applyEmailProposedChanges({
-          admin, emailId: row.id, studentId: row.student_id, studentName: params.studentFullName,
-          confidence: classification.confidence, model: params.modelUsed, actorMode: "ai", actorUserId: null, changes: proposals,
-        })
-      : { createdDocumentTask: false };
-
-  const { error } = await admin.from("emails").update(buildClassificationUpdate(params)).eq("id", row.id);
-  if (error) throw new Error(`Failed saving classification: ${error.message}`);
-  return { createdDocumentTask: applied.createdDocumentTask };
 }
 
 async function handleClassifyFailure(params: {

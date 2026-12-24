@@ -20,6 +20,17 @@ export const EMAIL_AI_CATEGORIES = [
 
 export type EmailAiCategory = (typeof EMAIL_AI_CATEGORIES)[number];
 
+export const REFUSAL_REASON_CATEGORIES = [
+  "grades",
+  "missing_documents",
+  "language_level",
+  "deadline_missed",
+  "quota",
+  "other",
+] as const;
+
+export type RefusalReasonCategory = (typeof REFUSAL_REASON_CATEGORIES)[number];
+
 export const PROPOSED_CHANGE_KINDS = [
   "application_status",
   "task_documents",
@@ -91,6 +102,8 @@ export const emailClassificationSchema = z.object({
   urgency: z.enum(["high", "normal", "low"]).default("normal"),
   importance: z.number().int().min(1).max(5).default(3).optional(),
   importanceReason: z.string().max(240).nullable().default(null).optional(),
+  refusalReasonCategory: z.enum(REFUSAL_REASON_CATEGORIES).nullable().default(null).optional(),
+  refusalReason: z.string().max(300).nullable().default(null).optional(),
   language: z.string().max(12).nullable().default(null),
   extracted: emailExtractedSchema.default({
     universityName: null,

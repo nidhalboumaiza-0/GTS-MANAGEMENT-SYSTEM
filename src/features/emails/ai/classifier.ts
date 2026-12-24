@@ -59,6 +59,8 @@ const EMAIL_CLASSIFIER_SYSTEM_PROMPT = [
   "- summary: 1 to 3 concise sentences in French for agency staff (never invent deadlines or amounts).",
   "- importance: integer 1..5 (1=marketing/noise, 2=low info, 3=normal, 4=important deadline/payment/documents/decision, 5=urgent visa appointment/refusal/deadline within 3 days).",
   "- importanceReason: one short line in French explaining the importance score.",
+  "- refusalReasonCategory: ONLY when type='refusal', one of grades, missing_documents, language_level, deadline_missed, quota, other — strictly null if the email does not explicitly state a reason (NEVER invent a reason) and null for non-refusal emails.",
+  "- refusalReason: ONLY when type='refusal' and the email explicitly states a reason, a short factual phrase in French; otherwise strictly null.",
   "- extracted: universityName, programName, amountMinor (integer minor units: x100 for EUR/CHF/RON, x1000 for TND), currency (3-letter ISO), deadline (YYYY-MM-DD or null), documentsList, referenceNumber.",
   "- catalog (optional object, unknown stays null/[]): senderOffice, contactPersonName, contactRole, contactEmails, contactPhones, emailDomain, applicationUrl, deadlines, feeAmountMinor, feeCurrency, feeProgramName, feeIsStudentSpecific, requiredDocuments, languageLevel, programs, visaRules.",
   "- CATALOG FEE RULE: Never invent values. Amounts specific to one student (personal discount, student-specific scholarship award, personal balance due, individual installment) are NOT catalog fees: set feeIsStudentSpecific=true and feeAmountMinor=null.",
