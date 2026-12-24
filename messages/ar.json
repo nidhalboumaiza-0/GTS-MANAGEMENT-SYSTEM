@@ -2781,6 +2781,84 @@
       "warningsCount": "{count} تنبيه",
       "openPreview": "فتح معاينة PDF",
       "notEnoughData": "لا توجد بيانات كافية"
+    },
+    "notes": {
+      "title": "ملاحظات الملف",
+      "lastBuilt": "آخر تحديث بالذكاء الاصطناعي: {time}",
+      "addButton": "إضافة ملاحظة",
+      "rebuildButton": "إعادة البناء",
+      "rebuildConfirmTitle": "إعادة بناء ملاحظات الذكاء الاصطناعي؟",
+      "rebuildConfirmDesc": "سيتم إعادة إنشاء الملاحظات المولدة بالذكاء الاصطناعي من الرسائل مع الاحتفاظ بالملاحظات المعدلة يدوياً.",
+      "empty": "لا توجد ملاحظات بعد. ستملأ ملخصات الرسائل هذا القسم تلقائياً.",
+      "humanBadge": "يدوي",
+      "aiBadge": "ذكاء اصطناعي",
+      "sourceEmailLink": "البريد المصدر #{index}",
+      "kindLabel": "النوع",
+      "textLabel": "الملاحظة",
+      "textPlaceholder": "مثال: إرسال كشف الدرجات قبل يوم الجمعة",
+      "dueDateLabel": "تاريخ الاستحقاق",
+      "saveButton": "حفظ",
+      "cancelButton": "إلغاء",
+      "editButton": "تعديل",
+      "deleteButton": "حذف",
+      "savedToast": "تم حفظ الملاحظة.",
+      "deletedToast": "تم حذف الملاحظة.",
+      "rebuiltToast": "تمت إعادة بناء ملاحظات الذكاء الاصطناعي.",
+      "kinds": {
+        "pending_action": "إجراء منتظر",
+        "deadline": "موعد نهائي",
+        "risk": "تنبيه",
+        "fact": "معلومة"
+      },
+      "errors": {
+        "invalidInput": "إدخال غير صالح.",
+        "forbidden": "إجراء غير مسموح.",
+        "aiPaused": "الذكاء الاصطناعي متوقف: تم بلوغ الميزانية الشهرية.",
+        "aiNotConfigured": "الذكاء الاصطناعي غير مهيأ.",
+        "actionFailed": "فشل الإجراء."
+      }
+    },
+    "templates": {
+      "title": "قوالب الرد",
+      "description": "إدارة قوالب الرد القابلة لإعادة الاستخدام حسب اللغة والفئة.",
+      "newButton": "قالب جديد",
+      "createTitle": "إنشاء قالب",
+      "editTitle": "تعديل القالب",
+      "nameLabel": "اسم القالب",
+      "namePlaceholder": "مثال: متابعة ملف فرنسا",
+      "languageLabel": "اللغة",
+      "categoryLabel": "الفئة",
+      "subjectLabel": "الموضوع",
+      "subjectPlaceholder": "مثال: بخصوص ملف الترشح",
+      "bodyLabel": "المحتوى",
+      "bodyPlaceholder": "اكتب نص القالب هنا…",
+      "allLanguages": "كل اللغات",
+      "allCategories": "كل الفئات",
+      "saveButton": "حفظ",
+      "cancelButton": "إلغاء",
+      "previewButton": "معاينة",
+      "editButton": "تعديل",
+      "deactivateButton": "تعطيل",
+      "activateButton": "تفعيل",
+      "activeBadge": "نشط",
+      "inactiveBadge": "غير نشط",
+      "savedToast": "تم حفظ القالب.",
+      "emptyTitle": "لا توجد قوالب",
+      "emptyDesc": "أنشئ أول قالب رد لتسريع المراسلات.",
+      "categories": {
+        "general": "عام",
+        "acceptance": "قبول",
+        "refusal": "رفض",
+        "documents_requested": "مستندات مطلوبة",
+        "payment_requested": "دفع مطلوب",
+        "interview_invitation": "مقابلة",
+        "visa_update": "تأشيرة",
+        "follow_up": "متابعة"
+      },
+      "errors": {
+        "invalidInput": "إدخال غير صالح.",
+        "actionFailed": "فشل الإجراء."
+      }
     }
   },
   "pdfForms": {
@@ -3055,7 +3133,8 @@
         "passwordProtected": "ملف PDF محمي بكلمة مرور.",
         "xfaOnly": "استمارات XFA غير مدعومة.",
         "damagedPdf": "ملف PDF تالف.",
-        "uploadFailed": "فشل الرفع."
+        "uploadFailed": "فشل الرفع.",
+        "saveFailed": "فشل الحفظ."
       }
     }
   }

@@ -2781,6 +2781,84 @@
       "warningsCount": "{count} alerte(s)",
       "openPreview": "Ouvrir l’aperçu PDF",
       "notEnoughData": "Pas assez de données"
+    },
+    "notes": {
+      "title": "Notes du dossier",
+      "lastBuilt": "Dernière mise à jour IA : {time}",
+      "addButton": "Ajouter une note",
+      "rebuildButton": "Reconstruire",
+      "rebuildConfirmTitle": "Reconstruire les notes IA ?",
+      "rebuildConfirmDesc": "Les notes générées par l’IA seront recréées à partir des e-mails. Vos notes modifiées manuellement seront conservées.",
+      "empty": "Aucune note pour le moment. Les résumés d’e-mails alimenteront automatiquement cette zone.",
+      "humanBadge": "Humain",
+      "aiBadge": "IA",
+      "sourceEmailLink": "E-mail source #{index}",
+      "kindLabel": "Type",
+      "textLabel": "Note",
+      "textPlaceholder": "Ex. Envoyer le relevé de notes certifié avant vendredi",
+      "dueDateLabel": "Échéance",
+      "saveButton": "Enregistrer",
+      "cancelButton": "Annuler",
+      "editButton": "Modifier",
+      "deleteButton": "Supprimer",
+      "savedToast": "Note enregistrée.",
+      "deletedToast": "Note supprimée.",
+      "rebuiltToast": "Notes IA reconstruites.",
+      "kinds": {
+        "pending_action": "Action en attente",
+        "deadline": "Échéance",
+        "risk": "Risque",
+        "fact": "Fait"
+      },
+      "errors": {
+        "invalidInput": "Saisie invalide.",
+        "forbidden": "Action non autorisée.",
+        "aiPaused": "IA en pause : budget mensuel atteint.",
+        "aiNotConfigured": "IA non configurée.",
+        "actionFailed": "L’action a échoué."
+      }
+    },
+    "templates": {
+      "title": "Modèles de réponse",
+      "description": "Gérez les modèles de réponse réutilisables par langue et catégorie.",
+      "newButton": "Nouveau modèle",
+      "createTitle": "Créer un modèle",
+      "editTitle": "Modifier le modèle",
+      "nameLabel": "Nom du modèle",
+      "namePlaceholder": "Ex. Relance dossier France",
+      "languageLabel": "Langue",
+      "categoryLabel": "Catégorie",
+      "subjectLabel": "Objet",
+      "subjectPlaceholder": "Ex. Suite à votre candidature",
+      "bodyLabel": "Contenu",
+      "bodyPlaceholder": "Rédigez le texte du modèle ici…",
+      "allLanguages": "Toutes les langues",
+      "allCategories": "Toutes les catégories",
+      "saveButton": "Enregistrer",
+      "cancelButton": "Annuler",
+      "previewButton": "Aperçu",
+      "editButton": "Modifier",
+      "deactivateButton": "Désactiver",
+      "activateButton": "Activer",
+      "activeBadge": "Actif",
+      "inactiveBadge": "Inactif",
+      "savedToast": "Modèle enregistré.",
+      "emptyTitle": "Aucun modèle",
+      "emptyDesc": "Créez votre premier modèle de réponse pour accélérer les échanges.",
+      "categories": {
+        "general": "Général",
+        "acceptance": "Acceptation",
+        "refusal": "Refus",
+        "documents_requested": "Documents demandés",
+        "payment_requested": "Paiement demandé",
+        "interview_invitation": "Entretien",
+        "visa_update": "Visa",
+        "follow_up": "Relance"
+      },
+      "errors": {
+        "invalidInput": "Saisie invalide.",
+        "actionFailed": "L’action a échoué."
+      }
     }
   },
   "pdfForms": {
@@ -3055,7 +3133,8 @@
         "passwordProtected": "PDF protégé par mot de passe.",
         "xfaOnly": "Formulaire XFA non pris en charge.",
         "damagedPdf": "PDF endommagé.",
-        "uploadFailed": "Échec de l’importation."
+        "uploadFailed": "Échec de l’importation.",
+        "saveFailed": "Échec de l’enregistrement."
       }
     }
   }
