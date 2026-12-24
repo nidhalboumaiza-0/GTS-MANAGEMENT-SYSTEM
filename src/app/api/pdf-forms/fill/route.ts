@@ -50,6 +50,8 @@ export async function POST(request: Request) {
       templateId: res.templateId,
       templateName: res.templateName,
       filledCount: res.filledCount,
+      totalQuestions: res.totalQuestions,
+      answeredCount: res.answeredCount,
       missingFields: res.missingFields,
       studentToComplete: res.studentToComplete,
       warnings: res.warnings,

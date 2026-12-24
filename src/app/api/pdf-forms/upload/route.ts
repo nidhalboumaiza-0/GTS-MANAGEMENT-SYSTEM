@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { mapEmptyPdfFormWithAi } from "@/features/pdf-forms/form-mapper";
 import { inspectUploadedPdf, type InspectedPdfResult } from "@/features/pdf-forms/pdf-inspect";
+import type { MappingStatus } from "@/features/pdf-forms/types";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -9,54 +10,71 @@ const PDF_TEMPLATES_BUCKET = "pdf-templates";
 
 export const dynamic = "force-dynamic";
 
-async function storeAndMapTemplate(params: {
-  session: StaffSession;
-  bytes: Uint8Array;
-  inspected: InspectedPdfResult;
-  safeName: string;
-  countryId: string | null;
-}) {
+async function runInitialMapping(params: { session: StaffSession; bytes: Uint8Array; inspected: InspectedPdfResult }) {
   const { session, bytes, inspected } = params;
-  const storagePath = `pdf-templates/${crypto.randomUUID()}.pdf`;
-  const { error: upErr } = await session.supabase.storage
-    .from(PDF_TEMPLATES_BUCKET)
-    .upload(storagePath, bytes, { contentType: "application/pdf", upsert: false });
-  if (upErr) return { error: NextResponse.json({ errorKey: "uploadFailed" }, { status: 500 }) };
-
-  let mapping = inspected.fields;
-  let aiModel: string | null = null;
-  let aiMappedAt: string | null = null;
-  let aiWarning: string | null = null;
+  if (inspected.looksPrefilled) {
+    return {
+      mapping: inspected.fields, aiModel: null, aiMappedAt: null,
+      mappingStatus: "to_check" as MappingStatus,
+      mappingError: `Prefilled PDF detected (${inspected.prefillReasons.join(", ")}). Not sent to AI.`,
+    };
+  }
   try {
     const mapped = await mapEmptyPdfFormWithAi({
-      formType: inspected.formType, inspectedFields: inspected.fields, pageTexts: inspected.pageTexts,
+      formType: inspected.formType, inspectedFields: inspected.fields, candidates: inspected.candidates,
+      scannedPages: inspected.scannedPages, pageTexts: inspected.pageTexts, pdfBytes: bytes,
       supabase: session.supabase, userId: session.user.id,
     });
-    mapping = mapped.mapping;
-    aiModel = mapped.modelId;
-    aiMappedAt = new Date().toISOString();
+    return { mapping: mapped.mapping, aiModel: mapped.modelId, aiMappedAt: new Date().toISOString(), mappingStatus: mapped.mappingStatus, mappingError: null };
   } catch (err) {
-    aiWarning = err instanceof Error ? err.message : "AI mapping skipped";
+    return { mapping: inspected.fields, aiModel: null, aiMappedAt: null, mappingStatus: "failed" as MappingStatus, mappingError: (err instanceof Error ? err.message : "AI mapping skipped").slice(0, 300) };
   }
+}
 
-  const { data: created, error: insErr } = await session.supabase
-    .from("pdf_form_templates")
-    .insert({
-      name: params.safeName, country_id: params.countryId, storage_path: storagePath,
-      file_hash: inspected.fileHash, form_type: inspected.formType, page_count: inspected.pageCount,
-      file_size: bytes.byteLength,
-      mapping: mapping as unknown as Database["public"]["Tables"]["pdf_form_templates"]["Insert"]["mapping"],
-      ai_mapped_at: aiMappedAt, ai_model: aiModel, created_by: session.user.id,
-    })
-    .select("id, name, form_type, page_count, mapping, file_hash")
-    .single();
-  if (insErr || !created) return { error: NextResponse.json({ errorKey: "saveFailed" }, { status: 500 }) };
+async function storeAndMapTemplate(params: { session: StaffSession; bytes: Uint8Array; inspected: InspectedPdfResult; safeName: string; countryId: string | null }) {
+  const { session, bytes, inspected } = params;
+  const storagePath = `pdf-templates/${crypto.randomUUID()}.pdf`;
+  const { error: upErr } = await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).upload(storagePath, bytes, { contentType: "application/pdf", upsert: false });
+  if (upErr) return NextResponse.json({ errorKey: "uploadFailed" }, { status: 500 });
+
+  const mapped = await runInitialMapping({ session, bytes, inspected });
+  const { data: created, error: insErr } = await session.supabase.from("pdf_form_templates").insert({
+    name: params.safeName, country_id: params.countryId, storage_path: storagePath,
+    file_hash: inspected.fileHash, form_type: inspected.formType, page_count: inspected.pageCount,
+    file_size: bytes.byteLength,
+    mapping: mapped.mapping as unknown as Database["public"]["Tables"]["pdf_form_templates"]["Insert"]["mapping"],
+    mapping_status: mapped.mappingStatus, mapping_error: mapped.mappingError,
+    ai_mapped_at: mapped.aiMappedAt, ai_model: mapped.aiModel, created_by: session.user.id,
+  }).select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash").single();
+  if (insErr || !created) return NextResponse.json({ errorKey: "saveFailed" }, { status: 500 });
 
   await session.supabase.rpc("log_activity", {
     p_action: "pdf_form_uploaded", p_entity: "pdf_form_templates", p_entity_id: created.id,
-    p_details: { form_type: inspected.formType, page_count: inspected.pageCount, ai_mapped: Boolean(aiMappedAt) },
+    p_details: { form_type: inspected.formType, page_count: inspected.pageCount, mapping_status: mapped.mappingStatus, prefilled: inspected.looksPrefilled },
   });
-  return { response: NextResponse.json({ template: created, reused: false, aiWarning }) };
+  return NextResponse.json({ template: created, reused: false, looksPrefilled: inspected.looksPrefilled, scannedPages: inspected.scannedPages });
+}
+
+async function handleExistingHash(session: StaffSession, inspected: InspectedPdfResult) {
+  const { data: existing } = await session.supabase
+    .from("pdf_form_templates")
+    .select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash, is_active")
+    .eq("file_hash", inspected.fileHash).maybeSingle();
+  if (!existing) return null;
+  if (!existing.is_active) {
+    await session.supabase.from("pdf_form_templates").update({ is_active: true }).eq("id", existing.id).select("id").maybeSingle();
+  }
+  const hasMapping = Array.isArray(existing.mapping) && existing.mapping.length > 0;
+  return NextResponse.json({
+    template: existing,
+    reused: hasMapping && existing.mapping_status !== "failed",
+    looksPrefilled: inspected.looksPrefilled,
+    scannedPages: inspected.scannedPages,
+  });
+}
+
+function resolveTemplateName(raw: FormDataEntryValue | null, fileName: string): string {
+  return (String(raw ?? "").trim() || fileName.replace(/\.pdf$/i, "") || "Formulaire PDF").slice(0, 200);
 }
 
 export async function POST(request: Request) {
@@ -70,14 +88,12 @@ export async function POST(request: Request) {
     const inspected = await inspectUploadedPdf(bytes);
     if (!inspected.ok) return NextResponse.json({ errorKey: inspected.errorKey, message: inspected.message }, { status: 400 });
 
-    const { data: existing } = await session.supabase.from("pdf_form_templates").select("id, name, form_type, page_count, mapping, file_hash").eq("file_hash", inspected.fileHash).maybeSingle();
-    if (existing) return NextResponse.json({ template: existing, reused: true });
+    const existingRes = await handleExistingHash(session, inspected);
+    if (existingRes) return existingRes;
 
-    const nameRaw = String(formData.get("name") ?? "").trim();
+    const safeName = resolveTemplateName(formData.get("name"), file.name);
     const countryId = String(formData.get("countryId") ?? "").trim() || null;
-    const safeName = (nameRaw || file.name.replace(/\.pdf$/i, "") || "Formulaire PDF").slice(0, 200);
-    const out = await storeAndMapTemplate({ session, bytes, inspected, safeName, countryId });
-    return out.error ?? out.response;
+    return await storeAndMapTemplate({ session, bytes, inspected, safeName, countryId });
   } catch {
     return NextResponse.json({ errorKey: "uploadFailed" }, { status: 500 });
   }

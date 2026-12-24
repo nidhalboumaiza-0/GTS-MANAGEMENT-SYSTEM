@@ -10,7 +10,9 @@ import { useToast } from "@/components/ui/toast";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { confirmPassportIdentityAction, readPassportDocumentAction } from "../actions";
-import type { PassportReadResult } from "../identity-reader";
+import type { IdentityDiffItem, PassportReadResult } from "../identity-reader";
+
+type ChoiceSource = "saved" | "ai" | "mrz";
 
 function ScanPreviewPane(p: { previewUrl: string | null; mediaType: string; loading: boolean; errorKey: string | null; onStart: () => void }) {
   const t = useTranslations("pdfForms.passportRead");
@@ -34,69 +36,81 @@ function ScanPreviewPane(p: { previewUrl: string | null; mediaType: string; load
   );
 }
 
-function ExtractedDiffsPane(p: { readResult: PassportReadResult | null; saving: boolean; onConfirm: () => void }) {
+function DiffChoiceRow(p: { diff: IdentityDiffItem; choice: ChoiceSource; onPick: (src: ChoiceSource) => void }) {
   const t = useTranslations("pdfForms.passportRead");
-  if (!p.readResult) return <div />;
+  const tId = useTranslations("pdfForms.identity");
+  const hasDiff = p.diff.changed || p.diff.mrzDisagrees;
   return (
-    <div className="space-y-3">
-      {p.readResult.mrz.detected && !p.readResult.mrz.valid ? (
-        <div role="alert" className="flex items-start gap-2 rounded-control border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <div><p className="font-semibold">{t("mrzWarningTitle")}</p><ul className="mt-1 list-disc ps-4">{p.readResult.mrz.warnings.map((w) => <li key={w}>{w}</li>)}</ul></div>
-        </div>
-      ) : null}
-      <div className="space-y-2">
-        {p.readResult.diffs.map((d) => (
-          <div key={d.field} className={`rounded-control border p-2.5 text-sm ${d.changed ? "border-warning-border bg-warning-bg" : "border-border bg-surface-subtle"}`}>
-            <div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-muted-foreground">{d.field}</span><Badge tone={d.changed ? "warning" : "neutral"}>{t(d.changed ? "diffBadge" : "sameBadge")}</Badge></div>
-            <p dir="auto" className="mt-0.5 font-medium text-foreground">{d.proposedValue}</p>
-            {d.changed && d.currentValue ? <p dir="auto" className="text-xs text-muted-foreground line-through">{d.currentValue}</p> : null}
-          </div>
-        ))}
-        <Button type="button" disabled={p.saving} onClick={p.onConfirm} className="w-full"><Check className="size-4" aria-hidden="true" /><span>{p.saving ? t("saving") : t("confirmSave")}</span></Button>
+    <div className={`space-y-1.5 rounded-control border p-2.5 text-sm ${p.diff.mrzDisagrees ? "border-danger-border bg-danger-bg" : hasDiff ? "border-warning-border bg-warning-bg" : "border-border bg-surface-subtle"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-foreground">{tId.has(p.diff.field) ? tId(p.diff.field) : p.diff.field}</span>
+        <div className="flex flex-wrap gap-1">{p.diff.mrzDisagrees ? <Badge tone="danger">{t("mrzDisagreeBadge")}</Badge> : null}<Badge tone={hasDiff ? "warning" : "neutral"}>{t(hasDiff ? "diffBadge" : "sameBadge")}</Badge></div>
+      </div>
+      <div className="grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+        <label className="flex cursor-pointer items-center gap-1.5 rounded-control border border-border bg-surface px-2 py-1.5"><input type="radio" name={`pick-${p.diff.field}`} checked={p.choice === "saved"} onChange={() => p.onPick("saved")} /><span className="text-muted-foreground">{t("savedValue")}:</span><span dir="auto" className="truncate font-medium text-foreground">{p.diff.currentValue || "—"}</span></label>
+        {p.diff.proposedValue ? <label className="flex cursor-pointer items-center gap-1.5 rounded-control border border-border bg-surface px-2 py-1.5"><input type="radio" name={`pick-${p.diff.field}`} checked={p.choice === "ai"} onChange={() => p.onPick("ai")} /><span className="text-muted-foreground">{t("readValue")}:</span><span dir="auto" className="truncate font-medium text-foreground">{p.diff.proposedValue}</span></label> : null}
+        {p.diff.mrzDisagrees && p.diff.mrzValue ? <label className="flex cursor-pointer items-center gap-1.5 rounded-control border border-danger-border bg-surface px-2 py-1.5 sm:col-span-2"><input type="radio" name={`pick-${p.diff.field}`} checked={p.choice === "mrz"} onChange={() => p.onPick("mrz")} /><span className="text-muted-foreground">{t("mrzValue")}:</span><span dir="ltr" className="truncate font-medium text-foreground">{p.diff.mrzValue}</span></label> : null}
       </div>
     </div>
   );
 }
 
-function buildConfirmPayload(studentId: string, readResult: PassportReadResult, locale: AppLocale) {
-  const ex = readResult.extracted;
-  return {
-    studentId, firstName: ex.firstName ?? undefined, lastName: ex.lastName ?? undefined,
-    passportNumber: ex.passportNumber ?? undefined, passportExpiry: ex.passportExpiryDate ?? undefined,
-    birthDate: ex.birthDate, birthPlace: ex.birthPlace, birthCountry: ex.birthCountry, nationality: ex.nationality,
-    sex: ex.sex, nationalIdNumber: ex.nationalIdNumber, passportIssueDate: ex.passportIssueDate,
-    passportIssuingAuthority: ex.passportIssuingAuthority, fatherName: ex.fatherName, motherName: ex.motherName, locale,
-  };
+function ExtractedResultsPane(p: { readResult: PassportReadResult | null; choices: Record<string, ChoiceSource>; saving: boolean; canSave: boolean; onPick: (f: string, s: ChoiceSource) => void; onConfirm: () => void }) {
+  const t = useTranslations("pdfForms.passportRead");
+  if (!p.readResult) return <div />;
+  const showMrzWarn = p.readResult.mrz.detected && (!p.readResult.mrz.valid || p.readResult.mrzMismatches.length > 0);
+  return (
+    <div className="space-y-3">
+      {showMrzWarn ? (
+        <div role="alert" className="flex items-start gap-2 rounded-control border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div><p className="font-semibold">{t("mrzWarningTitle")}</p><ul className="mt-1 list-disc ps-4">{p.readResult.mrz.warnings.map((w) => <li key={w}>{w}</li>)}</ul></div>
+        </div>
+      ) : null}
+      <div className="space-y-2">{p.readResult.diffs.map((d) => <DiffChoiceRow key={d.field} diff={d} choice={p.choices[d.field] ?? "saved"} onPick={(src) => p.onPick(d.field, src)} />)}</div>
+      <Button type="button" disabled={p.saving || !p.canSave} onClick={p.onConfirm} className="w-full"><Check className="size-4" aria-hidden="true" /><span>{p.saving ? t("saving") : t("confirmSave")}</span></Button>
+    </div>
+  );
 }
 
-export function PassportReadDialog(p: {
-  open: boolean; onOpenChange: (open: boolean) => void; studentId: string; storagePath: string;
-  mediaType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp"; docCode: "passport" | "id_card" | "cin" | "national_id";
-}) {
+function initChoices(result: PassportReadResult): Record<string, ChoiceSource> {
+  const map: Record<string, ChoiceSource> = {};
+  for (const d of result.diffs) map[d.field] = d.mrzDisagrees || (d.changed && d.currentValue) ? "saved" : "ai";
+  return map;
+}
+
+function buildConfirmPayload(studentId: string, result: PassportReadResult, choices: Record<string, ChoiceSource>, locale: AppLocale) {
+  const payload: Record<string, string> = { studentId, locale };
+  for (const d of result.diffs) {
+    const pick = choices[d.field] ?? "saved";
+    if (pick === "saved") continue;
+    const val = pick === "mrz" ? d.mrzValue : d.proposedValue;
+    if (val?.trim()) payload[d.field] = val.trim();
+  }
+  return payload;
+}
+
+export function PassportReadDialog(p: { open: boolean; onOpenChange: (open: boolean) => void; documentFileId: string; studentId?: string }) {
   const t = useTranslations("pdfForms.passportRead");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
-  const [loading, setLoading] = React.useState(false);
-  const [saving, setSaving] = React.useState(false);
-  const [errorKey, setErrorKey] = React.useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
-  const [readResult, setReadResult] = React.useState<PassportReadResult | null>(null);
+  const [state, setState] = React.useState<{ loading: boolean; saving: boolean; errorKey: string | null; previewUrl: string | null; mediaType: string; readResult: PassportReadResult | null; choices: Record<string, ChoiceSource> }>({
+    loading: false, saving: false, errorKey: null, previewUrl: null, mediaType: "application/pdf", readResult: null, choices: {},
+  });
 
   async function runRead() {
-    setLoading(true); setErrorKey(null);
-    const res = await readPassportDocumentAction({ studentId: p.studentId, storagePath: p.storagePath, mediaType: p.mediaType, docCode: p.docCode, locale });
-    setLoading(false);
-    if (res.errorKey) return setErrorKey(res.errorKey);
-    setPreviewUrl(res.previewUrl ?? null); setReadResult(res.result ?? null);
+    setState((s) => ({ ...s, loading: true, errorKey: null }));
+    const res = await readPassportDocumentAction({ documentFileId: p.documentFileId, locale });
+    if (res.errorKey) return setState((s) => ({ ...s, loading: false, errorKey: res.errorKey ?? "readFailed" }));
+    setState((s) => ({ ...s, loading: false, previewUrl: res.previewUrl ?? null, mediaType: res.mimeType ?? "application/pdf", readResult: res.result ?? null, choices: res.result ? initChoices(res.result) : {} }));
   }
 
   async function confirmSave() {
-    if (!readResult) return;
-    setSaving(true);
-    const res = await confirmPassportIdentityAction(buildConfirmPayload(p.studentId, readResult, locale));
-    setSaving(false);
+    if (!state.readResult || !p.studentId) return;
+    setState((s) => ({ ...s, saving: true }));
+    const res = await confirmPassportIdentityAction(buildConfirmPayload(p.studentId, state.readResult, state.choices, locale));
+    setState((s) => ({ ...s, saving: false }));
     if (res.errorKey) return toast({ title: t(`errors.${res.errorKey}`), tone: "danger" });
     toast({ title: t("savedToast"), tone: "success" }); p.onOpenChange(false); router.refresh();
   }
@@ -111,8 +125,8 @@ export function PassportReadDialog(p: {
             <DialogPrimitive.Close asChild><Button type="button" size="sm" variant="ghost">{t("close")}</Button></DialogPrimitive.Close>
           </div>
           <div className="grid flex-1 grid-cols-1 gap-4 overflow-y-auto p-5 md:grid-cols-2">
-            <ScanPreviewPane previewUrl={previewUrl} mediaType={p.mediaType} loading={loading} errorKey={errorKey} onStart={runRead} />
-            <ExtractedDiffsPane readResult={readResult} saving={saving} onConfirm={confirmSave} />
+            <ScanPreviewPane previewUrl={state.previewUrl} mediaType={state.mediaType} loading={state.loading} errorKey={state.errorKey} onStart={runRead} />
+            <ExtractedResultsPane readResult={state.readResult} choices={state.choices} saving={state.saving} canSave={Boolean(p.studentId)} onPick={(f, src) => setState((s) => ({ ...s, choices: { ...s.choices, [f]: src } }))} onConfirm={confirmSave} />
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

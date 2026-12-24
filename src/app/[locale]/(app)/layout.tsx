@@ -7,6 +7,7 @@ import {
 } from "@/components/layout/app-shell";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { AiBudgetBanner, getStaffBannerBudgetStatus } from "@/features/ai-usage";
+import { AssistantSideDrawer } from "@/features/assistant";
 import { LogoutButton } from "@/features/auth";
 import { SyncStatusBanner } from "@/features/emails/components/sync-status-banner";
 import { getEmailsToCheckCount } from "@/features/emails/queries-to-check";
@@ -32,6 +33,7 @@ function buildNavItems(
     { key: "catalogUpdates", href: "/catalog/updates", icon: "catalogUpdates", subItem: true, badge: catalogUpdatesCount },
     { key: "digest", href: "/digest", icon: "digest" },
     { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount },
+    { key: "assistant", href: "/assistant", icon: "assistant" },
   ];
   if (role === "admin") {
     navItems.push(
@@ -98,7 +100,7 @@ export default async function ProtectedAppLayout({
       navItems={buildNavItems(session.profile.role, toCheckCount, catalogUpdatesCount)}
       countryLinks={countryLinks}
       searchSlot={<GlobalStudentSearch isAdmin={session.profile.role === "admin"} />}
-      notificationsSlot={<NotificationBell initialSummary={notificationsSummary} />}
+      notificationsSlot={<div className="flex items-center gap-1.5"><AssistantSideDrawer /><NotificationBell initialSummary={notificationsSummary} /></div>}
       sidebarFooter={sidebarFooter}
     >
       <AiBudgetBanner status={budgetBanner} isAdmin={session.profile.role === "admin"} />

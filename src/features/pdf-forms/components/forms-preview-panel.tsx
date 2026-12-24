@@ -1,0 +1,96 @@
+"use client";
+
+import * as React from "react";
+import { AlertTriangle } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
+import { FormField, Input } from "@/components/ui/input";
+import type { PdfFillMissingItem, PdfFillWarning } from "../types";
+
+export interface FormsPreviewState {
+  pdfBase64: string;
+  filledCount: number;
+  totalQuestions: number;
+  answeredCount: number;
+  missingFields: PdfFillMissingItem[];
+  studentToComplete: string[];
+  warnings: PdfFillWarning[];
+}
+
+function groupByPage(items: PdfFillMissingItem[]): Array<[number, PdfFillMissingItem[]]> {
+  const map = new Map<number, PdfFillMissingItem[]>();
+  for (const m of items) {
+    const list = map.get(m.page) ?? [];
+    list.push(m);
+    map.set(m.page, list);
+  }
+  return Array.from(map.entries()).sort(([a], [b]) => a - b);
+}
+
+function WarningsList({ warnings }: { warnings: PdfFillWarning[] }) {
+  const t = useTranslations("pdfForms.workspace");
+  if (warnings.length === 0) return null;
+  return (
+    <div role="alert" className="space-y-1.5 rounded-control border border-danger-border bg-danger-bg p-3 text-xs text-danger-fg">
+      <p className="flex items-center gap-1.5 font-semibold"><AlertTriangle className="size-4 shrink-0" aria-hidden="true" /><span>{t("warningsTitle")}</span></p>
+      <ul className="list-disc space-y-0.5 ps-5">
+        {warnings.map((w, i) => <li key={`${w.fieldName}-${i}`}><span className="font-medium">{w.label || w.fieldName}</span> — {t(`warningReasons.${w.reason}`)}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+function MissingQuestionsSection(p: {
+  missingFields: PdfFillMissingItem[]; canEdit: boolean; overrides: Record<string, string>;
+  saveKeys: Record<string, boolean>; onOverride: (k: string, v: string) => void; onToggleSaveKey: (k: string, v: boolean) => void;
+}) {
+  const t = useTranslations("pdfForms.workspace");
+  const pages = groupByPage(p.missingFields);
+  if (pages.length === 0) return null;
+  const hasAnySaveable = p.missingFields.some((m) => m.hasDbField);
+  return (
+    <div className="space-y-3 rounded-control border border-warning-border bg-warning-bg p-3">
+      <p className="text-sm font-semibold text-warning-fg">{t("missingTitle")}</p>
+      {pages.map(([pageIdx, items]) => (
+        <div key={pageIdx} className="space-y-2">
+          <p className="text-xs font-semibold text-warning-fg">{t("pageHeading", { page: pageIdx + 1 })}</p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {items.map((m) => (
+              <div key={`${m.boxId}-${m.dataKey}`} className="space-y-1 rounded-control border border-warning-border bg-surface p-2">
+                <FormField id={`ov-${m.boxId}`} label={m.questionNumber ? `${m.questionNumber} · ${m.label}` : m.label}>
+                  <Input id={`ov-${m.boxId}`} type="text" dir={m.inputType === "date" ? "ltr" : undefined} value={p.overrides[m.dataKey] ?? ""} onChange={(e) => p.onOverride(m.dataKey, e.target.value)} placeholder={t(m.inputType === "date" ? "dateInputPlaceholder" : "answerInputPlaceholder")} />
+                </FormField>
+                {p.canEdit && m.hasDbField && m.saveableKey ? (
+                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={Boolean(p.saveKeys[m.saveableKey])} onChange={(e) => p.onToggleSaveKey(m.saveableKey!, e.target.checked)} /><span>{t("saveFieldToStudent")}</span></label>
+                ) : <p className="text-xs text-muted-foreground">{t("thisFormOnlyHint")}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {p.canEdit && !hasAnySaveable ? <p className="text-xs text-warning-fg">{t("thisFormOnlyNote")}</p> : null}
+    </div>
+  );
+}
+
+export function FormsPreviewPanel(p: {
+  preview: FormsPreviewState; canEdit: boolean; overrides: Record<string, string>;
+  saveKeys: Record<string, boolean>; onOverride: (k: string, v: string) => void; onToggleSaveKey: (k: string, v: boolean) => void;
+}) {
+  const t = useTranslations("pdfForms.workspace");
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Badge tone="info">{t("answeredCounterBadge", { answered: p.preview.answeredCount, total: p.preview.totalQuestions })}</Badge>
+        <Badge tone="success">{t("filledCountBadge", { count: p.preview.filledCount })}</Badge>
+        {p.preview.missingFields.length > 0 ? <Badge tone="warning">{t("missingCountBadge", { count: p.preview.missingFields.length })}</Badge> : null}
+        {p.preview.warnings.length > 0 ? <Badge tone="danger">{t("warningsCountBadge", { count: p.preview.warnings.length })}</Badge> : null}
+        {p.preview.studentToComplete.length > 0 ? <Badge tone="info">{t("studentCompleteBadge", { count: p.preview.studentToComplete.length })}</Badge> : null}
+      </div>
+      <WarningsList warnings={p.preview.warnings} />
+      <MissingQuestionsSection missingFields={p.preview.missingFields} canEdit={p.canEdit} overrides={p.overrides} saveKeys={p.saveKeys} onOverride={p.onOverride} onToggleSaveKey={p.onToggleSaveKey} />
+      {p.preview.studentToComplete.length > 0 ? <div className="rounded-control border border-info-border bg-info-bg p-3 text-xs text-info-fg"><p className="font-semibold">{t("studentToCompleteTitle")}</p><p>{p.preview.studentToComplete.join(" · ")}</p></div> : null}
+      <iframe title={t("previewFrameTitle")} src={`data:application/pdf;base64,${p.preview.pdfBase64}`} className="h-96 w-full rounded-control border border-border bg-surface-subtle" />
+    </div>
+  );
+}

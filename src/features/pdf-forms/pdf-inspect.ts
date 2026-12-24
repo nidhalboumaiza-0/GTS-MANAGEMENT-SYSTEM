@@ -1,19 +1,13 @@
 import "server-only";
 import crypto from "node:crypto";
 import {
-  PDFCheckBox,
-  PDFDocument,
-  PDFDropdown,
-  PDFName,
-  PDFOptionList,
-  PDFRadioGroup,
-  PDFTextField,
-  type PDFField,
-  type PDFPage,
+  PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFTextField,
+  type PDFField, type PDFPage,
 } from "@cantoo/pdf-lib";
 import { isStudentToCompleteField } from "./data-keys";
+import { extractPdfCandidates } from "./pdf-candidates";
 import { MAX_PDF_TEMPLATE_BYTES, MAX_PDF_TEMPLATE_PAGES } from "./schemas";
-import type { PdfFieldInputType, PdfFormFieldBox } from "./types";
+import type { PdfCandidateZone, PdfFieldInputType, PdfFormFieldBox } from "./types";
 
 export type PdfInspectErrorKey = "fileTooLarge" | "tooManyPages" | "passwordProtected" | "xfaOnly" | "damagedPdf" | "notPdf";
 
@@ -24,6 +18,10 @@ export interface InspectedPdfResult {
   formType: "fillable" | "flat";
   fields: PdfFormFieldBox[];
   pageTexts: string[];
+  candidates: PdfCandidateZone[];
+  scannedPages: number[];
+  looksPrefilled: boolean;
+  prefillReasons: string[];
 }
 
 export interface InspectedPdfFailure {
@@ -48,17 +46,14 @@ function getFieldOptions(field: PDFField): string[] | undefined {
   return undefined;
 }
 
-function findWidgetPageAndRect(pages: PDFPage[], field: PDFField): { page: number; x: number; y: number; width: number; height: number } {
+function findWidgetPageAndRect(pages: PDFPage[], field: PDFField) {
   try {
     const widget = field.acroField.getWidgets()[0];
     if (!widget) return { page: 0, x: 0.05, y: 0.05, width: 0.25, height: 0.03 };
     const rect = widget.getRectangle();
     const pageRef = widget.P();
-    let pageIdx = 0;
-    if (pageRef) {
-      const found = pages.findIndex((p) => p.ref.toString() === pageRef.toString());
-      if (found >= 0) pageIdx = found;
-    }
+    const found = pageRef ? pages.findIndex((p) => p.ref.toString() === pageRef.toString()) : 0;
+    const pageIdx = found >= 0 ? found : 0;
     const { width: pw, height: ph } = pages[pageIdx].getSize();
     return {
       page: pageIdx,
@@ -72,26 +67,35 @@ function findWidgetPageAndRect(pages: PDFPage[], field: PDFField): { page: numbe
   }
 }
 
+function detectFillablePrefill(doc: PDFDocument): string[] {
+  const reasons: string[] = [];
+  for (const field of doc.getForm().getFields()) {
+    if (field instanceof PDFTextField && (field.getText() ?? "").trim().length > 0) {
+      reasons.push("fillable_text_present");
+      break;
+    }
+    if (field instanceof PDFCheckBox && field.isChecked()) {
+      reasons.push("fillable_checkbox_checked");
+      break;
+    }
+  }
+  return reasons;
+}
+
 function extractFillableBoxes(doc: PDFDocument): PdfFormFieldBox[] {
-  const form = doc.getForm();
   const pages = doc.getPages();
   const out: PdfFormFieldBox[] = [];
-  for (const field of form.getFields()) {
+  for (const field of doc.getForm().getFields()) {
     const fieldType = getFieldInputType(field);
     if (!fieldType) continue;
     const fieldName = field.getName();
     const rect = findWidgetPageAndRect(pages, field);
     const maxLen = field instanceof PDFTextField ? (field.getMaxLength() ?? null) : null;
+    const multiline = field instanceof PDFTextField ? field.isMultiline() : false;
     const label = fieldName.replace(/[_\-.]+/g, " ").trim() || fieldName;
     out.push({
-      id: `f-${out.length + 1}`,
-      fieldName,
-      label,
-      fieldType,
-      ...rect,
-      dataKey: null,
-      maxLength: maxLen,
-      options: getFieldOptions(field),
+      id: `f-${out.length + 1}`, fieldName, label, fieldType, ...rect,
+      dataKey: null, maxLength: maxLen, multiline, options: getFieldOptions(field),
       studentToComplete: isStudentToCompleteField(fieldName, label, null),
     });
   }
@@ -100,34 +104,9 @@ function extractFillableBoxes(doc: PDFDocument): PdfFormFieldBox[] {
 
 function hasXfaPayload(doc: PDFDocument): boolean {
   try {
-    const form = doc.getForm();
-    return form.acroForm.dict.has(PDFName.of("XFA"));
+    return doc.getForm().acroForm.dict.has(PDFName.of("XFA"));
   } catch {
     return false;
-  }
-}
-
-async function extractUntrustedPageTexts(bytes: Uint8Array, pageCount: number): Promise<string[]> {
-  try {
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const task = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, disableFontFace: true });
-    const pdf = await task.promise;
-    const texts: string[] = [];
-    for (let p = 1; p <= Math.min(pageCount, MAX_PDF_TEMPLATE_PAGES); p += 1) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      const joined = content.items
-        .map((it) => ("str" in it ? it.str : ""))
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 2500);
-      texts.push(joined);
-    }
-    await task.destroy();
-    return texts;
-  } catch {
-    return [];
   }
 }
 
@@ -136,8 +115,7 @@ export async function inspectUploadedPdf(bytes: Uint8Array): Promise<InspectedPd
   if (bytes.byteLength > MAX_PDF_TEMPLATE_BYTES) {
     return { ok: false, errorKey: "fileTooLarge", message: "PDF exceeds 10 MB limit" };
   }
-  const header = Buffer.from(bytes.subarray(0, 8)).toString("latin1");
-  if (!header.includes("%PDF-")) {
+  if (!Buffer.from(bytes.subarray(0, 8)).toString("latin1").includes("%PDF-")) {
     return { ok: false, errorKey: "notPdf", message: "File is not a valid PDF" };
   }
   const fileHash = crypto.createHash("sha256").update(bytes).digest("hex");
@@ -147,9 +125,7 @@ export async function inspectUploadedPdf(bytes: Uint8Array): Promise<InspectedPd
     doc = await PDFDocument.load(bytes, { ignoreEncryption: false });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    if (/encrypt|password/i.test(msg)) {
-      return { ok: false, errorKey: "passwordProtected", message: "Password-protected PDFs cannot be filled" };
-    }
+    if (/encrypt|password/i.test(msg)) return { ok: false, errorKey: "passwordProtected", message: "Password-protected PDFs cannot be filled" };
     return { ok: false, errorKey: "damagedPdf", message: `Damaged PDF: ${msg.slice(0, 120)}` };
   }
 
@@ -162,13 +138,14 @@ export async function inspectUploadedPdf(bytes: Uint8Array): Promise<InspectedPd
   if (fields.length === 0 && hasXfaPayload(doc)) {
     return { ok: false, errorKey: "xfaOnly", message: "XFA-only PDFs are not supported" };
   }
-  const pageTexts = fields.length === 0 ? await extractUntrustedPageTexts(bytes, pageCount) : [];
-  return {
-    ok: true,
-    fileHash,
-    pageCount,
-    formType: fields.length > 0 ? "fillable" : "flat",
-    fields,
-    pageTexts,
-  };
+  if (fields.length > 0) {
+    const prefillReasons = detectFillablePrefill(doc);
+    return { ok: true, fileHash, pageCount, formType: "fillable", fields, pageTexts: [], candidates: [], scannedPages: [], looksPrefilled: prefillReasons.length > 0, prefillReasons };
+  }
+  try {
+    const cand = await extractPdfCandidates(bytes, pageCount);
+    return { ok: true, fileHash, pageCount, formType: "flat", fields: [], ...cand };
+  } catch {
+    return { ok: true, fileHash, pageCount, formType: "flat", fields: [], pageTexts: [], candidates: [], scannedPages: [], looksPrefilled: false, prefillReasons: [] };
+  }
 }
