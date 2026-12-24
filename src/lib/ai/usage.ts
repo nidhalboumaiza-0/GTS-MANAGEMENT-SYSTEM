@@ -117,7 +117,7 @@ export async function getTodayAiUsageCount(supabase: SupabaseClient<Database>, u
     .from("ai_usage")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
-    .neq("feature", "chat_turn")
+    .not("feature", "in", "(chat_turn,chat_scope_guard,chat_compact,chat_off_topic)")
     .gte("created_at", getTunisDayStartIso(now));
   return error ? 0 : (count ?? 0);
 }

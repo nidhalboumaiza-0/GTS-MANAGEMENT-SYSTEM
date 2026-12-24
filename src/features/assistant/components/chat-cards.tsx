@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Check, Copy, ExternalLink, FileText, Mail } from "lucide-react";
+import { AlertTriangle, Check, Copy, ExternalLink, FileText, Mail, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import type { ChatEmailDraftCard, ChatPdfFormCard, ChatStatsCard, ChatStructuredCard } from "../chat/types";
+import type { ChatEmailDraftCard, ChatPdfFormCard, ChatStatsCard, ChatStructuredCard, ChatStudentChoiceCard } from "../chat/types";
 
 function EmailDraftCardView({ card }: { card: ChatEmailDraftCard }) {
   const t = useTranslations("assistant.cards");
@@ -32,6 +32,7 @@ function EmailDraftCardView({ card }: { card: ChatEmailDraftCard }) {
         <p><span className="font-medium text-foreground">{t("subject")}:</span> <span dir="auto">{card.subject}</span></p>
       </div>
       <pre dir="auto" className="whitespace-pre-wrap rounded-control bg-surface-subtle p-2.5 font-sans text-xs text-foreground">{card.body}</pre>
+      {card.isNoReply ? <p className="flex items-center gap-1.5 text-xs font-medium text-danger-fg"><AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" /><span>{t("noReplyWarning")}</span></p> : null}
       <p className="flex items-center gap-1.5 text-xs text-warning-fg"><AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" /><span>{t("noSendWarning")}</span></p>
     </div>
   );
@@ -73,6 +74,22 @@ function StatsMiniCardView({ card }: { card: ChatStatsCard }) {
   );
 }
 
+function StudentChoicesCardView({ card }: { card: ChatStudentChoiceCard }) {
+  const t = useTranslations("assistant.cards");
+  return (
+    <div className="space-y-2 rounded-card border border-border bg-surface p-3 text-xs">
+      <p className="flex items-center gap-1.5 font-semibold text-foreground"><Users className="size-3.5 text-primary" aria-hidden="true" /><span>{t("chooseStudentTitle")}</span></p>
+      <div className="flex flex-wrap gap-1.5">
+        {card.choices.map((c) => (
+          <Button key={c.id} asChild size="sm" variant="outline" className="h-7 text-xs">
+            <Link href={c.href}><span dir="auto">{c.label}</span><ExternalLink className="size-3" aria-hidden="true" /></Link>
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ChatCardsList({ cards }: { cards: ChatStructuredCard[] | null }) {
   if (!cards || cards.length === 0) return null;
   return (
@@ -80,6 +97,7 @@ export function ChatCardsList({ cards }: { cards: ChatStructuredCard[] | null })
       {cards.map((card, i) => {
         if (card.kind === "email_draft") return <EmailDraftCardView key={`draft-${i}`} card={card} />;
         if (card.kind === "pdf_form") return <PdfFormCardView key={`pdf-${i}`} card={card} />;
+        if (card.kind === "student_choices") return <StudentChoicesCardView key={`stu-${i}`} card={card} />;
         return <StatsMiniCardView key={`stats-${i}`} card={card} />;
       })}
     </div>

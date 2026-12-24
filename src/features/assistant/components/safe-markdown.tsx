@@ -17,8 +17,8 @@ function isSafeHref(raw: string | undefined): string | null {
 }
 
 /**
- * B9: Safe Markdown renderer — NEVER allows raw HTML, NEVER renders remote images,
- * and allows only https/http/mailto/relative links.
+ * B9 & B11: Safe Markdown renderer — no raw HTML, no remote images, safe URL allowlist,
+ * and external links display their full URL so staff can verify the destination before clicking.
  */
 export function SafeMarkdown({ content, className }: { content: string; className?: string }) {
   return (
@@ -31,15 +31,15 @@ export function SafeMarkdown({ content, className }: { content: string; classNam
             const safe = isSafeHref(href);
             if (!safe) return <span>{children}</span>;
             const external = /^https?:/i.test(safe);
+            const labelText = typeof children === "string" ? children.trim() : "";
+            const showFullUrl = external && labelText && labelText !== safe;
             return (
-              <a
-                href={safe}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer" : undefined}
-                className="font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
-              >
-                {children}
-              </a>
+              <span className="inline">
+                <a href={safe} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className="font-medium text-primary underline underline-offset-2 hover:text-primary-hover break-all">
+                  {children}
+                </a>
+                {showFullUrl ? <span dir="ltr" className="ms-1 text-xs text-muted-foreground break-all">({safe})</span> : null}
+              </span>
             );
           },
           ul: ({ children }) => <ul className="list-disc space-y-1 ps-5">{children}</ul>,

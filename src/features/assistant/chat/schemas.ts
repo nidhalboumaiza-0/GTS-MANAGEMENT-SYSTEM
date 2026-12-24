@@ -18,6 +18,7 @@ export const chatRequestSchema = z.object({
   locale: z.enum(["fr", "en", "ar"]).default("fr"),
   studentId: z.string().uuid().nullable().optional(),
   retry: z.boolean().optional(),
+  idempotencyKey: z.string().min(8).max(100).optional(),
 });
 
 export const createThreadSchema = z.object({
@@ -47,6 +48,11 @@ export const scopeGuardResultSchema = z.object({
   decision: z.enum(["agency", "greeting", "off_topic"]),
 });
 
-export const emailDraftRequestSchema = z.object({
-  draftRequested: z.boolean(),
+export const compactionProposalSchema = z.object({
+  summary: z.string().max(4000),
+  proposedPins: z.array(z.object({
+    label: z.string().max(80),
+    value: z.string().max(240),
+    kind: z.enum(["student", "task", "decision", "date", "amount", "ref", "note"]).default("note"),
+  })).max(12).default([]),
 });

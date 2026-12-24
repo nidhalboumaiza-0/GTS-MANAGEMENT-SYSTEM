@@ -2766,7 +2766,10 @@
       "aiNotConfigured": "الذكاء الاصطناعي غير مُهيّأ.",
       "invalidInput": "رسالة غير صالحة.",
       "forbidden": "الوصول مرفوض إلى هذه المحادثة.",
-      "genericError": "حدث خطأ. يرجى المحاولة مرة أخرى."
+      "genericError": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+      "rateLimited": "الذكاء الاصطناعي مشغول مؤقتًا. أعد المحاولة بعد دقيقة.",
+      "duplicateRequest": "الرسالة قيد الإرسال بالفعل.",
+      "sensitivePinBlocked": "تم حظر بيانات حساسة (يُمنع تثبيت جواز السفر أو رقم الهوية أو كلمة المرور أو IBAN)."
     },
     "suggestions": {
       "heading": "اسأل عن ملفات الطلبة، الجامعات، البريد الإلكتروني أو الإحصائيات.",
@@ -2784,14 +2787,16 @@
       "save": "حفظ",
       "empty": "لا توجد محادثات بعد.",
       "confirmDeleteTitle": "حذف المحادثة؟",
-      "confirmDeleteDesc": "سيتم حذف « {title} » وجميع رسائلها."
+      "confirmDeleteDesc": "سيتم حذف « {title} » وجميع رسائلها.",
+      "listButton": "المحادثات"
     },
     "message": {
       "you": "أنت",
       "assistantLabel": "المساعد الذكي",
       "interrupted": "متوقف",
       "copy": "نسخ الإجابة",
-      "sourcesCount": "{count} مصدر"
+      "sourcesCount": "{count} مصدر",
+      "pin": "تثبيت هذه الرسالة"
     },
     "composer": {
       "placeholder": "اطرح سؤالاً (Enter للإرسال، Shift+Enter لسطر جديد)…",
@@ -2807,7 +2812,10 @@
       "doneToast": "تم تلخيص {count} رسالة في الذاكرة.",
       "summaryTitle": "ملخص الرسائل السابقة",
       "showOriginals": "عرض الرسائل الأصلية",
-      "hideOriginals": "إخفاء"
+      "hideOriginals": "إخفاء",
+      "loadOlder": "تحميل الرسائل الأقدم",
+      "foldedStats": "{count} رسالة مدمجة · ~{tokens} رمز مُوفَّر",
+      "failedToast": "تعذّر ضغط المحادثة. تم الاحتفاظ بالملخص السابق."
     },
     "cards": {
       "emailDraftTitle": "مسودة بريد (غير مُرسَلة)",
@@ -2820,7 +2828,9 @@
       "missingCount": "{count} ناقص",
       "warningsCount": "{count} تنبيه",
       "openPreview": "فتح معاينة PDF",
-      "notEnoughData": "لا توجد بيانات كافية"
+      "notEnoughData": "لا توجد بيانات كافية",
+      "noReplyWarning": "عنوان no-reply: لا ترد مباشرةً على هذا العنوان.",
+      "chooseStudentTitle": "تطابقت عدة ملفات — اختر الطالب:"
     },
     "notes": {
       "title": "ملاحظات الملف",
@@ -2899,6 +2909,46 @@
         "invalidInput": "إدخال غير صالح.",
         "actionFailed": "فشل الإجراء."
       }
+    },
+    "pinned": {
+      "title": "حقائق مثبّتة ({count})",
+      "addButton": "تثبيت",
+      "kindLabel": "النوع",
+      "labelPlaceholder": "مثال: موعد التأشيرة",
+      "valuePlaceholder": "مثال: 15 ماي على 09:30",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "edit": "تعديل",
+      "remove": "حذف",
+      "kinds": {
+        "student": "طالب",
+        "task": "مهمة",
+        "decision": "قرار",
+        "date": "تاريخ",
+        "amount": "مبلغ",
+        "ref": "مرجع",
+        "note": "ملاحظة"
+      }
+    },
+    "toolLabels": {
+      "find_student": "البحث عن الطالب",
+      "get_student_file": "قراءة ملف الطالب",
+      "get_student_notes": "قراءة ملاحظات الملف",
+      "list_applications": "قراءة الترشيحات",
+      "list_emails": "قراءة الرسائل",
+      "get_email": "فتح الرسالة",
+      "search_emails": "البحث في الرسائل",
+      "get_reply_templates": "جلب قوالب الرد",
+      "get_university": "قراءة بيانات الجامعة",
+      "search_catalog": "البحث في الدليل",
+      "agency_stats": "حساب الإحصائيات",
+      "student_history": "قراءة سجل الطالب",
+      "similar_cases": "تحليل الحالات المشابهة",
+      "refusal_patterns": "تحليل أسباب الرفض",
+      "get_student_identity": "قراءة بيانات الهوية",
+      "list_pdf_forms": "عرض نماذج PDF",
+      "propose_email_draft": "إعداد مسودة بريد",
+      "fill_student_pdf_form": "ملء نموذج PDF"
     }
   },
   "pdfForms": {

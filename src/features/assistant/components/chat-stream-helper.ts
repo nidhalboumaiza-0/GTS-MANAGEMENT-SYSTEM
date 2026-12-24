@@ -1,21 +1,33 @@
-import type { ChatSourceLink, ChatStructuredCard } from "../chat/types";
+import type { ChatCompactionResult, ChatSourceLink, ChatStructuredCard } from "../chat/types";
+
+export interface StreamMetaEvent {
+  contextTokens?: number;
+  title?: string | null;
+  compaction?: ChatCompactionResult | null;
+}
 
 export interface StreamEventHandlers {
   onTextDelta: (delta: string) => void;
   onToolStatus: (toolName: string, status: "running" | "done" | "error") => void;
   onSources: (sources: ChatSourceLink[]) => void;
   onCards: (cards: ChatStructuredCard[]) => void;
+  onError: (errorKey: string) => void;
+  onMeta: (meta: StreamMetaEvent) => void;
+}
+
+function handleToolStatus(data: unknown, handlers: StreamEventHandlers) {
+  const d = data as { toolName?: string; status?: "running" | "done" | "error" };
+  if (d.toolName && d.status) handlers.onToolStatus(d.toolName, d.status);
 }
 
 function handleDataEvent(obj: Record<string, unknown>, handlers: StreamEventHandlers) {
-  if (obj.type === "data-tool-status" && obj.data && typeof obj.data === "object") {
-    const d = obj.data as { toolName?: string; status?: "running" | "done" | "error" };
-    if (d.toolName && d.status) handlers.onToolStatus(d.toolName, d.status);
-  } else if (obj.type === "data-sources" && Array.isArray(obj.data)) {
-    handlers.onSources(obj.data as ChatSourceLink[]);
-  } else if (obj.type === "data-cards" && Array.isArray(obj.data)) {
-    handlers.onCards(obj.data as ChatStructuredCard[]);
-  }
+  const data = obj.data;
+  if (obj.type === "data-sources" && Array.isArray(data)) return handlers.onSources(data as ChatSourceLink[]);
+  if (obj.type === "data-cards" && Array.isArray(data)) return handlers.onCards(data as ChatStructuredCard[]);
+  if (!data || typeof data !== "object") return;
+  if (obj.type === "data-tool-status") return handleToolStatus(data, handlers);
+  if (obj.type === "data-error") return handlers.onError((data as { errorKey?: string }).errorKey ?? "genericError");
+  if (obj.type === "data-meta") handlers.onMeta(data as StreamMetaEvent);
 }
 
 function dispatchSsePayload(rawJson: string, handlers: StreamEventHandlers) {

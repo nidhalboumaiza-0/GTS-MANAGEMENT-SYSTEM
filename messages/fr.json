@@ -2766,7 +2766,10 @@
       "aiNotConfigured": "IA non configurée.",
       "invalidInput": "Message invalide.",
       "forbidden": "Accès refusé à cette conversation.",
-      "genericError": "Une erreur est survenue. Veuillez réessayer."
+      "genericError": "Une erreur est survenue. Veuillez réessayer.",
+      "rateLimited": "L’IA est momentanément saturée. Réessayez dans une minute.",
+      "duplicateRequest": "Requête déjà en cours d’envoi.",
+      "sensitivePinBlocked": "Donnée sensible bloquée (passeport, CIN, mot de passe ou IBAN interdit dans les faits épinglés)."
     },
     "suggestions": {
       "heading": "Posez une question sur vos dossiers, universités, e-mails ou statistiques.",
@@ -2784,14 +2787,16 @@
       "save": "OK",
       "empty": "Aucune conversation.",
       "confirmDeleteTitle": "Supprimer la conversation ?",
-      "confirmDeleteDesc": "« {title} » et tous ses messages seront supprimés."
+      "confirmDeleteDesc": "« {title} » et tous ses messages seront supprimés.",
+      "listButton": "Conversations"
     },
     "message": {
       "you": "Vous",
       "assistantLabel": "Assistant IA",
       "interrupted": "Interrompu",
       "copy": "Copier la réponse",
-      "sourcesCount": "{count} source(s)"
+      "sourcesCount": "{count} source(s)",
+      "pin": "Épingler ce message"
     },
     "composer": {
       "placeholder": "Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…",
@@ -2807,7 +2812,10 @@
       "doneToast": "{count} message(s) condensé(s) dans la mémoire.",
       "summaryTitle": "Résumé des échanges précédents",
       "showOriginals": "Afficher les messages d’origine",
-      "hideOriginals": "Masquer"
+      "hideOriginals": "Masquer",
+      "loadOlder": "Charger les messages précédents",
+      "foldedStats": "{count} message(s) condensé(s) · ~{tokens} jetons économisés",
+      "failedToast": "Impossible de compacter la conversation. L’ancien résumé est conservé."
     },
     "cards": {
       "emailDraftTitle": "Brouillon d’e-mail (non envoyé)",
@@ -2820,7 +2828,9 @@
       "missingCount": "{count} manquant(s)",
       "warningsCount": "{count} alerte(s)",
       "openPreview": "Ouvrir l’aperçu PDF",
-      "notEnoughData": "Pas assez de données"
+      "notEnoughData": "Pas assez de données",
+      "noReplyWarning": "Adresse no-reply détectée : ne répondez pas directement à cette adresse.",
+      "chooseStudentTitle": "Plusieurs étudiants correspondent — choisissez un dossier :"
     },
     "notes": {
       "title": "Notes du dossier",
@@ -2899,6 +2909,46 @@
         "invalidInput": "Saisie invalide.",
         "actionFailed": "L’action a échoué."
       }
+    },
+    "pinned": {
+      "title": "Faits épinglés ({count})",
+      "addButton": "Épingler",
+      "kindLabel": "Type",
+      "labelPlaceholder": "Ex. Date RDV",
+      "valuePlaceholder": "Ex. 15 mai à 09h30",
+      "save": "OK",
+      "cancel": "Annuler",
+      "edit": "Modifier",
+      "remove": "Retirer",
+      "kinds": {
+        "student": "Étudiant",
+        "task": "Tâche",
+        "decision": "Décision",
+        "date": "Date",
+        "amount": "Montant",
+        "ref": "Référence",
+        "note": "Note"
+      }
+    },
+    "toolLabels": {
+      "find_student": "Recherche de l’étudiant",
+      "get_student_file": "Lecture du dossier étudiant",
+      "get_student_notes": "Lecture des notes du dossier",
+      "list_applications": "Lecture des candidatures",
+      "list_emails": "Lecture des e-mails",
+      "get_email": "Ouverture de l’e-mail",
+      "search_emails": "Recherche dans les e-mails",
+      "get_reply_templates": "Recherche des modèles de réponse",
+      "get_university": "Lecture de la fiche université",
+      "search_catalog": "Recherche dans le catalogue",
+      "agency_stats": "Calcul des statistiques",
+      "student_history": "Lecture de l’historique étudiant",
+      "similar_cases": "Analyse des cas similaires",
+      "refusal_patterns": "Analyse des motifs de refus",
+      "get_student_identity": "Lecture de l’identité",
+      "list_pdf_forms": "Liste des formulaires PDF",
+      "propose_email_draft": "Préparation du brouillon d’e-mail",
+      "fill_student_pdf_form": "Pré-remplissage du formulaire PDF"
     }
   },
   "pdfForms": {

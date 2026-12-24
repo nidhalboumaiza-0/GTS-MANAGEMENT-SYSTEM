@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Copy, ExternalLink } from "lucide-react";
+import { Check, ChevronDown, Copy, ExternalLink, Pin } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,7 @@ function SourcesToggle({ sources }: { sources: ChatMessageItem["sources"] }) {
   );
 }
 
-export function ChatMessageItemView({ message }: { message: ChatMessageItem }) {
+export function ChatMessageItemView({ message, onPin }: { message: ChatMessageItem; onPin?: (text: string) => void }) {
   const t = useTranslations("assistant.message");
   const format = useFormatter();
   const [copied, setCopied] = React.useState(false);
@@ -51,17 +51,17 @@ export function ChatMessageItemView({ message }: { message: ChatMessageItem }) {
 
   return (
     <div className={cn("flex w-full", isUser ? "justify-end" : "justify-start")}>
-      <article
-        className={cn(
-          "max-w-full rounded-card border px-3.5 py-2.5 sm:max-w-2xl",
-          isUser ? "border-primary-border bg-primary-subtle text-foreground" : "border-border bg-surface text-foreground",
-        )}
-      >
+      <article className={cn("max-w-full rounded-card border px-3.5 py-2.5 sm:max-w-2xl", isUser ? "border-primary-border bg-primary-subtle text-foreground" : "border-border bg-surface text-foreground")}>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="font-medium">{t(isUser ? "you" : "assistantLabel")}</span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {message.isInterrupted ? <Badge tone="warning">{t("interrupted")}</Badge> : null}
             <time dateTime={message.createdAt} className="tabular-nums">{format.dateTime(new Date(message.createdAt), { hour: "2-digit", minute: "2-digit" })}</time>
+            {onPin && message.content.trim() ? (
+              <Button type="button" size="sm" variant="ghost" aria-label={t("pin")} onClick={() => onPin(message.content.slice(0, 200))} className="h-5 px-1">
+                <Pin className="size-3" aria-hidden="true" />
+              </Button>
+            ) : null}
             {!isUser ? (
               <Button type="button" size="sm" variant="ghost" aria-label={t("copy")} onClick={handleCopy} className="h-5 px-1">
                 {copied ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}

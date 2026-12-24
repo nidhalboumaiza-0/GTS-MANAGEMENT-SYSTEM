@@ -1,7 +1,7 @@
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AssistantChatPanel } from "@/features/assistant";
-import { listThreadMessagesPaginated, listUserChatThreads } from "@/features/assistant/chat/chat-queries";
+import { listLatestThreadMessages, listUserChatThreads } from "@/features/assistant/chat/chat-queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { getAiChatSettings, getAiMonthlyBudgetStatus, isAiConfigured, isOfficialAnthropicBaseUrl } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
@@ -26,14 +26,17 @@ export default async function AssistantPage({ params }: { params: Promise<{ loca
     getAiMonthlyBudgetStatus(session.supabase),
   ]);
   const initialThreadId = threads[0]?.id ?? null;
-  const initialMessages = initialThreadId ? await listThreadMessagesPaginated(session.supabase, initialThreadId, 100) : [];
+  const latestPage = initialThreadId
+    ? await listLatestThreadMessages(session.supabase, initialThreadId, 60)
+    : { messages: [], hasMore: false };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <h1 className="text-xl font-semibold text-foreground">{t("pageTitle")}</h1>
       <AssistantChatPanel
         initialThreads={threads}
-        initialMessages={initialMessages}
+        initialMessages={latestPage.messages}
+        initialHasMore={latestPage.hasMore}
         initialThreadId={initialThreadId}
         memoryLimitTokens={settings.memoryLimitTokens}
         aiConfigured={isAiConfigured()}

@@ -83,12 +83,15 @@ describe("Module 17: AI chat budget, scope guard, prompt cache order & 3x compac
       all.push(makeMsg(i, i % 2 === 1 ? "user" : "assistant", `Message de suivi numéro ${i} sur le dossier d'étude.`));
     }
 
-    const summaryLine = "SUMMARY: deadline unique campus-france est le 15/02/2027 ref CF-9981. Autres échanges de suivi condensés.";
+    const summaryPayload = JSON.stringify({
+      summary: "deadline unique campus-france est le 15/02/2027 ref CF-9981. Autres échanges de suivi condensés.",
+      proposedPins: [],
+    });
     const model = createFakeLanguageModel({
       responses: [
-        { type: "text", text: summaryLine },
-        { type: "text", text: summaryLine },
-        { type: "text", text: summaryLine },
+        { type: "text", text: summaryPayload },
+        { type: "text", text: summaryPayload },
+        { type: "text", text: summaryPayload },
       ],
     });
 

@@ -42,12 +42,7 @@ export function mapMessageRow(row: {
   };
 }
 
-export async function listUserChatThreads(
-  supabase: SupabaseClient<Database>,
-  userId: string,
-  search?: string,
-  limit = 40,
-): Promise<ChatThreadSummary[]> {
+export async function listUserChatThreads(supabase: SupabaseClient<Database>, userId: string, search?: string, limit = 40): Promise<ChatThreadSummary[]> {
   let q = supabase
     .from("chat_threads")
     .select("id, title, student_id, summary, summary_until_message_id, pinned, context_tokens, last_compacted_at, is_compacting, updated_at, created_at, students(first_name, last_name)")
@@ -60,11 +55,7 @@ export async function listUserChatThreads(
   return (data ?? []).map(mapThreadRow);
 }
 
-export async function getOwnedChatThread(
-  supabase: SupabaseClient<Database>,
-  userId: string,
-  threadId: string,
-): Promise<ChatThreadSummary | null> {
+export async function getOwnedChatThread(supabase: SupabaseClient<Database>, userId: string, threadId: string): Promise<ChatThreadSummary | null> {
   const { data } = await supabase
     .from("chat_threads")
     .select("id, title, student_id, summary, summary_until_message_id, pinned, context_tokens, last_compacted_at, is_compacting, updated_at, created_at, students(first_name, last_name)")
@@ -74,16 +65,56 @@ export async function getOwnedChatThread(
   return data ? mapThreadRow(data) : null;
 }
 
-export async function listThreadMessagesPaginated(
+const MSG_COLS = "id, thread_id, role, content, tool_calls, sources, card_data, is_interrupted, created_at";
+
+/**
+ * A2: Always loads the NEWEST messages first (descending + secondary sort on id), then reverses
+ * into chronological order for display. Supports cursor pagination for "load older messages".
+ */
+export async function listLatestThreadMessages(
   supabase: SupabaseClient<Database>,
   threadId: string,
-  limit = 100,
-): Promise<ChatMessageItem[]> {
-  const { data } = await supabase
+  limit = 60,
+  before?: { createdAt: string; id: string } | null,
+): Promise<{ messages: ChatMessageItem[]; hasMore: boolean }> {
+  const safeLimit = Math.min(200, Math.max(1, limit));
+  let q = supabase
     .from("chat_messages")
-    .select("id, thread_id, role, content, tool_calls, sources, card_data, is_interrupted, created_at")
+    .select(MSG_COLS)
     .eq("thread_id", threadId)
-    .order("created_at", { ascending: true })
-    .limit(Math.min(200, Math.max(1, limit)));
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(safeLimit + 1);
+  if (before) {
+    q = q.or(`created_at.lt.${before.createdAt},and(created_at.eq.${before.createdAt},id.lt.${before.id})`);
+  }
+  const { data } = await q;
+  const rows = data ?? [];
+  const hasMore = rows.length > safeLimit;
+  const slice = rows.slice(0, safeLimit).reverse();
+  return { messages: slice.map(mapMessageRow), hasMore };
+}
+
+export async function listThreadMessagesPaginated(supabase: SupabaseClient<Database>, threadId: string, limit = 60): Promise<ChatMessageItem[]> {
+  return (await listLatestThreadMessages(supabase, threadId, limit)).messages;
+}
+
+/**
+ * A1 & A2: Loads EVERY message strictly after `summaryUntilMessageId` in chronological order.
+ * Never drops a message not yet covered by the summary.
+ */
+export async function listMessagesAfterSummary(
+  supabase: SupabaseClient<Database>,
+  threadId: string,
+  summaryUntilMessageId: string | null,
+): Promise<ChatMessageItem[]> {
+  let q = supabase.from("chat_messages").select(MSG_COLS).eq("thread_id", threadId).order("created_at", { ascending: true }).order("id", { ascending: true });
+  if (summaryUntilMessageId) {
+    const { data: anchor } = await supabase.from("chat_messages").select("id, created_at").eq("id", summaryUntilMessageId).maybeSingle();
+    if (anchor) {
+      q = q.or(`created_at.gt.${anchor.created_at},and(created_at.eq.${anchor.created_at},id.gt.${anchor.id})`);
+    }
+  }
+  const { data } = await q;
   return (data ?? []).map(mapMessageRow);
 }

@@ -10,9 +10,11 @@ export type ScopeDecision = "agency" | "greeting" | "off_topic";
 
 const GREETING_RE = /^(bonjour|bonsoir|salut|hello|hi|hey|good morning|good afternoon|salam|slm|aslema|marhaba|مرحبا|السلام عليكم|أهلا|صباح الخير|مساء الخير|merci|thanks|thank you|baraka llahou fik|يعيشك|شكرا)[!.,?\s]*$/i;
 
-const OBVIOUS_OFF_TOPIC_RE = /(recette|gateau|couscous|football|match|meteo|weather|blague|joke|poeme|poem|chanson|song|crypto|bitcoin|bourse action|horoscope|code python|javascript|react app|sql query|write a story|ecris une histoire|translate this poem|طقس|مباراة|وصفة|نكتة|شعر|أغنية|كرة القدم|برمجة)/i;
+// B9: Strong off-topic markers ALWAYS trigger refusal or model verification, even if "étudiant", "France", or "Tunis" appears.
+const OFF_TOPIC_RE = /(recette|gateau|gâteau|couscous|cuisine|football|buts?\b|match|ligue|score|meteo|météo|temps fait|weather|forecast|blague|joke|poeme|poème|poem|chanson|song|crypto|bitcoin|bourse action|horoscope|code python|javascript|react app|sql query|write a story|ecris une histoire|écris une histoire|film|serie|série|politique|election|élection|طقس|حالة الطقس|مباراة|أهداف|كرة القدم|وصفة|كسكسي|نكتة|شعر|قصيدة|أغنية|برمجة|فيلم)/i;
 
-const AGENCY_KEYWORD_RE = /(etudiant|étudiant|student|dossier|file|universit|facult|ecole|école|campus|visa|bourse|scholarship|candidat|application|refus|accept|entretien|interview|email|mail|message|frais|fee|paiement|payment|passeport|passport|document|pdf|formulaire|form|cerfa|delai|délai|deadline|stat|taux|combien|how many|tunis|france|italie|italy|allemagne|germany|espagne|spain|suisse|roumanie|brouillon|draft|reply|repond|répond|طالب|ملف|جامعة|تأشيرة|فيزا|منحة|ترشح|رفض|قبول|مقابلة|بريد|إيميل|رسوم|وثائق|استمارة|إحصائيات|نسبة|موعد|مكتب|تونس|فرنسا|إيطاليا|ألمانيا|chnowa|kifech|9adech|winou|l'étudiant|dousie)/i;
+// Strong multi-word or domain-specific agency phrases (NOT generic country/city names alone like "France" or "Tunis" or "étudiant").
+const STRONG_AGENCY_RE = /(dossier\s+(?:de\s+|visa|bourse|étudiant|etudiant|complet)|candidature|application\s+status|campus\s*france|visa\s+(?:refus|accept|long|d|étudiant|etudiant|file|status|update)|taux\s+d['’]acceptation|motifs?\s+de\s+refus|refusal\s+reasons?|acceptance\s+rate|pi[èe]ces?\s+manquantes?|documents?\s+manquants?|documents?\s+refus|missing\s+documents?|frais\s+de\s+(?:candidature|scolarit[ée]|visa)|application\s+fees?|brouillon\s+d['’]?e?-?mail|draft\s+(?:a\s+|an\s+)?(?:follow-?up\s+)?email|cerfa|formulaire\s+pdf|fill\s+.*form|bourses?\s+(?:disponible|ouvert|mesrs)|scholarships?\s+available|similar\s+(?:anonymized\s+)?cases|statistiques?\s+(?:de\s+|par\s+|d['’])|ملفات\s+الطلبة|وثائق\s+ناقص|وثائق\s+مرفوض|إحصائيات\s+القبول|أسباب\s+الرفض|مسودة\s+بريد|تأشيرة\s+الطالب|منح\s+دراسية|استمارة\s+pdf|chnowa\s+l['’]?hal\s+mta3\s+dossier|9adech\s+fama\s+men\s+etudiant\s+accepte|winou\s+el\s+mail\s+mta3\s+campus|brouillon\s+email\s+lel\s+universite)/i;
 
 const DRAFT_INTENT_RE = /(brouillon|draft|ecris un (?:mail|email)|écris un (?:mail|email)|rédige(?:r)? (?:un |une )?(?:mail|email|réponse)|write an email|reply email|اكتب (?:بريد|إيميل|رسالة|رد))/i;
 
@@ -33,17 +35,32 @@ export function getFixedRefusalReply(locale: AppLocale): string {
 }
 
 const GUARD_SYSTEM_PROMPT = [
-  "Classify whether the user's message is about study-abroad agency work.",
+  "Classify whether the user's message is strictly about study-abroad agency work.",
   "Allowed (agency): students, files, documents, applications, universities, visas, scholarships, fees, agency emails, PDF forms, agency statistics, follow-ups referring to previous message.",
   "Greeting: simple hello/thanks with no task.",
-  "Off_topic: anything unrelated (cooking, sports, weather, jokes, coding, general trivia, politics, personal life).",
+  "Off_topic: cooking, recipes, sports, football scores, weather, jokes, coding, general trivia, politics, personal life — even if the message casually mentions 'student', 'France', or 'Tunis'.",
   "Messages may be in French, English, Arabic, or Tunisian dialect. Return JSON { decision }.",
 ].join("\n");
 
 /**
- * B8: Fast deterministic scope check first; short follow-ups inspect previous user message;
- * ambiguous inputs run a tiny AI_FAST_MODEL check; fails open to "agency" on guard error.
+ * B9 & B12: Deterministic check catches pure greetings and unambiguous off-topic/strong agency phrases.
+ * Mixed or single-keyword cases ALWAYS go to the tiny AI_FAST_MODEL check (skipped from general 50/day limit).
  */
+function isShortFollowUp(cleaned: string, previousUserText?: string | null): boolean {
+  return cleaned.length <= 28 && Boolean(previousUserText && STRONG_AGENCY_RE.test(previousUserText));
+}
+
+function classifyDeterministicScope(cleaned: string, previousUserText?: string | null, skipModelCheck?: boolean): ScopeDecision | null {
+  if (!cleaned || GREETING_RE.test(cleaned)) return "greeting";
+  const hasOffTopic = OFF_TOPIC_RE.test(cleaned);
+  const hasStrongAgency = STRONG_AGENCY_RE.test(cleaned);
+  if (hasOffTopic && !hasStrongAgency) return "off_topic";
+  if (hasStrongAgency && !hasOffTopic) return "agency";
+  if (!hasOffTopic && isShortFollowUp(cleaned, previousUserText)) return "agency";
+  if (skipModelCheck) return hasOffTopic ? "off_topic" : "agency";
+  return null;
+}
+
 export async function runChatScopeGuard(params: {
   text: string;
   previousUserText?: string | null;
@@ -54,17 +71,8 @@ export async function runChatScopeGuard(params: {
   skipModelCheck?: boolean;
 }): Promise<{ decision: ScopeDecision; usedModel: boolean; modelId?: string }> {
   const cleaned = params.text.trim();
-  if (!cleaned) return { decision: "greeting", usedModel: false };
-  if (GREETING_RE.test(cleaned)) return { decision: "greeting", usedModel: false };
-  if (OBVIOUS_OFF_TOPIC_RE.test(cleaned) && !AGENCY_KEYWORD_RE.test(cleaned)) {
-    return { decision: "off_topic", usedModel: false };
-  }
-  if (AGENCY_KEYWORD_RE.test(cleaned)) return { decision: "agency", usedModel: false };
-  // Short follow-ups (e.g. "et lui ?", "pourquoi ?", "oui", "details") inherit previous agency context.
-  if (cleaned.length <= 28 && params.previousUserText && AGENCY_KEYWORD_RE.test(params.previousUserText)) {
-    return { decision: "agency", usedModel: false };
-  }
-  if (params.skipModelCheck) return { decision: "agency", usedModel: false };
+  const quick = classifyDeterministicScope(cleaned, params.previousUserText, params.skipModelCheck);
+  if (quick) return { decision: quick, usedModel: false };
 
   try {
     const contextText = params.previousUserText
@@ -80,10 +88,10 @@ export async function runChatScopeGuard(params: {
       userId: params.userId,
       modelOverride: params.modelOverride,
       env: params.env,
+      skipQuotaCheck: true,
     });
     return { decision: res.object.decision, usedModel: true, modelId: res.modelId };
   } catch {
-    // B8: Fail open to normal agency system rules if guard errors.
     return { decision: "agency", usedModel: false };
   }
 }

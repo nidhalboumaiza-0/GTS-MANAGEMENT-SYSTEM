@@ -25,6 +25,7 @@ export interface ChatEmailDraftCard {
   subject: string;
   body: string;
   sourceEmailId?: string | null;
+  isNoReply?: boolean;
 }
 
 export interface ChatPdfFormCard {
@@ -45,7 +46,13 @@ export interface ChatStatsCard {
   rows: Array<{ label: string; value: string; sampleSize?: number; tooSmall?: boolean }>;
 }
 
-export type ChatStructuredCard = ChatEmailDraftCard | ChatPdfFormCard | ChatStatsCard;
+export interface ChatStudentChoiceCard {
+  kind: "student_choices";
+  title: string;
+  choices: Array<{ id: string; label: string; href: string }>;
+}
+
+export type ChatStructuredCard = ChatEmailDraftCard | ChatPdfFormCard | ChatStatsCard | ChatStudentChoiceCard;
 
 export interface ChatThreadSummary {
   id: string;
@@ -81,5 +88,8 @@ export interface ChatCompactionResult {
   tokensAfter: number;
   tokensSaved: number;
   summary: string;
-  skipped?: "busy" | "nothing_to_compact";
+  summaryUntilMessageId?: string | null;
+  pinned?: PinnedFact[];
+  skipped?: "busy" | "nothing_to_compact" | "failed";
+  error?: string;
 }

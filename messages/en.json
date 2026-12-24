@@ -2766,7 +2766,10 @@
       "aiNotConfigured": "AI not configured.",
       "invalidInput": "Invalid message.",
       "forbidden": "Access denied to this conversation.",
-      "genericError": "Something went wrong. Please try again."
+      "genericError": "Something went wrong. Please try again.",
+      "rateLimited": "AI is temporarily busy. Please try again in a minute.",
+      "duplicateRequest": "This message is already being sent.",
+      "sensitivePinBlocked": "Sensitive data blocked (passports, ID numbers, passwords, and IBANs cannot be pinned)."
     },
     "suggestions": {
       "heading": "Ask about your student files, universities, emails, or statistics.",
@@ -2784,14 +2787,16 @@
       "save": "OK",
       "empty": "No conversations yet.",
       "confirmDeleteTitle": "Delete conversation?",
-      "confirmDeleteDesc": "\"{title}\" and all its messages will be deleted."
+      "confirmDeleteDesc": "\"{title}\" and all its messages will be deleted.",
+      "listButton": "Conversations"
     },
     "message": {
       "you": "You",
       "assistantLabel": "AI Assistant",
       "interrupted": "Interrupted",
       "copy": "Copy answer",
-      "sourcesCount": "{count} source(s)"
+      "sourcesCount": "{count} source(s)",
+      "pin": "Pin this message"
     },
     "composer": {
       "placeholder": "Ask a question (Enter to send, Shift+Enter for new line)…",
@@ -2807,7 +2812,10 @@
       "doneToast": "{count} message(s) folded into memory.",
       "summaryTitle": "Summary of earlier messages",
       "showOriginals": "Show original messages",
-      "hideOriginals": "Hide"
+      "hideOriginals": "Hide",
+      "loadOlder": "Load older messages",
+      "foldedStats": "{count} message(s) folded · ~{tokens} tokens saved",
+      "failedToast": "Could not compact this conversation. Previous summary kept."
     },
     "cards": {
       "emailDraftTitle": "Email draft (not sent)",
@@ -2820,7 +2828,9 @@
       "missingCount": "{count} missing",
       "warningsCount": "{count} warning(s)",
       "openPreview": "Open PDF preview",
-      "notEnoughData": "Not enough data"
+      "notEnoughData": "Not enough data",
+      "noReplyWarning": "No-reply address detected: do not reply directly to this address.",
+      "chooseStudentTitle": "Multiple students matched — choose a file:"
     },
     "notes": {
       "title": "Dossier notes",
@@ -2899,6 +2909,46 @@
         "invalidInput": "Invalid input.",
         "actionFailed": "Action failed."
       }
+    },
+    "pinned": {
+      "title": "Pinned facts ({count})",
+      "addButton": "Pin",
+      "kindLabel": "Kind",
+      "labelPlaceholder": "Ex. Visa date",
+      "valuePlaceholder": "Ex. May 15 at 09:30",
+      "save": "OK",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "remove": "Remove",
+      "kinds": {
+        "student": "Student",
+        "task": "Task",
+        "decision": "Decision",
+        "date": "Date",
+        "amount": "Amount",
+        "ref": "Reference",
+        "note": "Note"
+      }
+    },
+    "toolLabels": {
+      "find_student": "Searching for student",
+      "get_student_file": "Reading student file",
+      "get_student_notes": "Reading student notes",
+      "list_applications": "Reading applications",
+      "list_emails": "Reading emails",
+      "get_email": "Opening email",
+      "search_emails": "Searching emails",
+      "get_reply_templates": "Loading reply templates",
+      "get_university": "Reading university details",
+      "search_catalog": "Searching catalog",
+      "agency_stats": "Computing statistics",
+      "student_history": "Reading student history",
+      "similar_cases": "Comparing similar cases",
+      "refusal_patterns": "Analyzing refusal reasons",
+      "get_student_identity": "Reading identity fields",
+      "list_pdf_forms": "Listing PDF forms",
+      "propose_email_draft": "Preparing email draft",
+      "fill_student_pdf_form": "Pre-filling PDF form"
     }
   },
   "pdfForms": {
