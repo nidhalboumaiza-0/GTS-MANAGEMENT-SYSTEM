@@ -92,7 +92,7 @@ function findReferenceApp(apps: MatchApplicationRecord[], refTokens: Set<string>
   if (refTokens.size === 0) return null;
   return apps.find((a) => {
     const refNorm = normalizePassportForMatch(a.referenceText);
-    return refNorm.length >= 5 && refTokens.has(refNorm);
+    return refNorm.length >= 6 && /\d/.test(refNorm) && refTokens.has(refNorm);
   }) ?? null;
 }
 
@@ -107,26 +107,41 @@ function collectMatchSignals(
   extracted: StudentIdentifierExtraction,
   targetPassportHashes: Set<string>,
   refTokens: Set<string>,
+  knownRefAppId: string | null | undefined,
 ) {
   const reasons: MatchReasonCode[] = [];
   let score = 0;
   const stuHash = hashPassportForMatch(student.passportNumber);
-  if (stuHash && targetPassportHashes.has(stuHash)) {
-    reasons.push("same_passport");
-    score = 0.98;
-  }
+  if (stuHash && targetPassportHashes.has(stuHash)) { reasons.push("same_passport"); score = 0.98; }
   const refApp = findReferenceApp(apps, refTokens);
-  if (refApp) {
-    reasons.push("same_reference");
-    score = Math.max(score, 0.95);
-  }
+  if (refApp || knownRefAppId !== undefined) { reasons.push("same_reference"); score = Math.max(score, 0.95); }
   const nameMatch = doesNameMatchStudent(extracted, student);
   const uniApp = nameMatch ? findMatchingUniversityApp(apps, extracted) : null;
-  if (nameMatch) {
-    reasons.push(uniApp ? "same_name_and_university" : "same_name");
-    score = Math.max(score, uniApp ? 0.78 : 0.45);
+  if (nameMatch) { reasons.push(uniApp ? "same_name_and_university" : "same_name"); score = Math.max(score, uniApp ? 0.78 : 0.45); }
+  return { reasons, score, matchedApp: refApp ?? (knownRefAppId ? apps.find((a) => a.id === knownRefAppId) : null) ?? uniApp };
+}
+
+function buildLookupMaps(params: {
+  extracted: StudentIdentifierExtraction;
+  applications: MatchApplicationRecord[];
+  preExtractedPassportHashes?: string[];
+  preExtractedRefTokens?: string[];
+  knownReferenceMatches?: Array<{ studentId: string; applicationId: string | null }>;
+}) {
+  const targetPassportHashes = new Set<string>(params.preExtractedPassportHashes ?? []);
+  const extractedHash = hashPassportForMatch(params.extracted.passportNumber);
+  if (extractedHash) targetPassportHashes.add(extractedHash);
+  const refTokens = collectReferenceTokens(params.extracted);
+  for (const r of params.preExtractedRefTokens ?? []) refTokens.add(normalizePassportForMatch(r));
+  const appsByStudent = new Map<string, MatchApplicationRecord[]>();
+  for (const app of params.applications) {
+    const list = appsByStudent.get(app.studentId) ?? [];
+    list.push(app);
+    appsByStudent.set(app.studentId, list);
   }
-  return { reasons, score, matchedApp: refApp ?? uniApp };
+  const refByStudent = new Map<string, string | null>();
+  for (const rm of params.knownReferenceMatches ?? []) refByStudent.set(rm.studentId, rm.applicationId);
+  return { targetPassportHashes, refTokens, appsByStudent, refByStudent };
 }
 
 function scoreSingleStudent(
@@ -135,8 +150,9 @@ function scoreSingleStudent(
   extracted: StudentIdentifierExtraction,
   targetPassportHashes: Set<string>,
   refTokens: Set<string>,
+  knownRefAppId: string | null | undefined,
 ): EmailAiMatchCandidate | null {
-  const { reasons, score, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHashes, refTokens);
+  const { reasons, score, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHashes, refTokens, knownRefAppId);
   if (reasons.length === 0) return null;
   return {
     studentId: student.id,
@@ -155,35 +171,16 @@ export function scoreStudentCandidates(params: {
   applications: MatchApplicationRecord[];
   preExtractedPassportHashes?: string[];
   preExtractedRefTokens?: string[];
+  knownReferenceMatches?: Array<{ studentId: string; applicationId: string | null }>;
 }): EmailAiMatchCandidate[] {
-  const targetPassportHashes = new Set<string>(params.preExtractedPassportHashes ?? []);
-  const extractedHash = hashPassportForMatch(params.extracted.passportNumber);
-  if (extractedHash) targetPassportHashes.add(extractedHash);
-  const refTokens = collectReferenceTokens(params.extracted);
-  for (const r of params.preExtractedRefTokens ?? []) refTokens.add(normalizePassportForMatch(r));
-
-  const appsByStudent = new Map<string, MatchApplicationRecord[]>();
-  for (const app of params.applications) {
-    const list = appsByStudent.get(app.studentId) ?? [];
-    list.push(app);
-    appsByStudent.set(app.studentId, list);
-  }
-
+  const { targetPassportHashes, refTokens, appsByStudent, refByStudent } = buildLookupMaps(params);
   const scored: EmailAiMatchCandidate[] = [];
   for (const student of params.students) {
-    const cand = scoreSingleStudent(
-      student,
-      appsByStudent.get(student.id) ?? [],
-      params.extracted,
-      targetPassportHashes,
-      refTokens,
-    );
+    const knownRefAppId = refByStudent.has(student.id) ? refByStudent.get(student.id) : undefined;
+    const cand = scoreSingleStudent(student, appsByStudent.get(student.id) ?? [], params.extracted, targetPassportHashes, refTokens, knownRefAppId);
     if (cand) scored.push(cand);
   }
-
-  return scored
-    .sort((a, b) => b.score - a.score || a.studentName.localeCompare(b.studentName))
-    .slice(0, 3);
+  return scored.sort((a, b) => b.score - a.score || a.studentName.localeCompare(b.studentName)).slice(0, 3);
 }
 
 export function pickAutoLinkCandidate(candidates: EmailAiMatchCandidate[]): EmailAiMatchCandidate | null {

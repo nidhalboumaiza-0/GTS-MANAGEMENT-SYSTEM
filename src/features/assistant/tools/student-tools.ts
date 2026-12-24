@@ -13,12 +13,13 @@ export const findStudentInput = z.object({
 });
 
 export async function findStudentTool(ctx: AssistantToolContext, input: z.infer<typeof findStudentInput>) {
-  const { data } = await ctx.supabase.rpc("search_students", {
+  const { data, error } = await ctx.supabase.rpc("search_students", {
     p_tab: "all",
     p_q: input.query,
     p_page: 1,
     p_page_size: 10,
   });
+  if (error) return { error: `search_students failed: ${error.message}` };
   const items = (((data as { items?: Array<Record<string, unknown>> } | null)?.items) ?? []);
   return {
     ambiguous: items.length > 1,
@@ -61,16 +62,17 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
       .order("due_date", { ascending: true, nullsFirst: false })
       .limit(20),
   ]);
+  const firstErr = stuRes.error ?? docsRes.error ?? appsRes.error ?? tasksRes.error;
+  if (firstErr) return { error: `get_student_file failed: ${firstErr.message}` };
   if (!stuRes.data) return { found: false };
 
   // Never include sensitive documents (Rule 22), passport_number, photo_path, fee receipts, or credentials
-  const safeDocs = (docsRes.data ?? []).filter((d) => {
-    const dt = d.document_types as { is_sensitive?: boolean } | null;
-    return !dt?.is_sensitive;
-  }).map((d) => {
-    const dt = d.document_types as { code?: string; name_fr?: string } | null;
-    return { code: dt?.code ?? "", label: dt?.name_fr ?? "", status: d.status, yearLabel: d.year_label };
-  });
+  const safeDocs = (docsRes.data ?? [])
+    .filter((d) => !(d.document_types as { is_sensitive?: boolean } | null)?.is_sensitive)
+    .map((d) => {
+      const dt = d.document_types as { code?: string; name_fr?: string } | null;
+      return { code: dt?.code ?? "", label: dt?.name_fr ?? "", status: d.status, yearLabel: d.year_label };
+    });
 
   return {
     found: true,
@@ -82,11 +84,12 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
 }
 
 export async function getStudentNotesTool(ctx: AssistantToolContext, input: z.infer<typeof studentIdInput>) {
-  const { data } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("student_notes")
     .select("items, last_built_at")
     .eq("student_id", input.studentId)
     .maybeSingle();
+  if (error) return { error: `get_student_notes failed: ${error.message}` };
   return {
     lastBuiltAt: data?.last_built_at ?? null,
     items: parseStudentNoteItems(data?.items).slice(0, 30).map((it) => ({
@@ -101,11 +104,12 @@ export async function getStudentNotesTool(ctx: AssistantToolContext, input: z.in
 }
 
 export async function listApplicationsTool(ctx: AssistantToolContext, input: z.infer<typeof studentIdInput>) {
-  const { data } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("applications")
-    .select("id, status, applied_on, application_platforms(name), universities!applications_university_id_fkey(id, name), university_programs(id, name)")
+    .select("id, status, applied_on, platform:universities!applications_platform_id_fkey(id, name), universities!applications_university_id_fkey(id, name), university_programs(id, name)")
     .eq("student_id", input.studentId)
     .order("applied_on", { ascending: false })
     .limit(30);
+  if (error) return { error: `list_applications failed: ${error.message}` };
   return { items: data ?? [] };
 }

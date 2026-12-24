@@ -1,5 +1,8 @@
 import "server-only";
 import { z } from "zod";
+// eslint-disable-next-line gts/cross-feature-imports -- pure passport masker shared with email matcher
+import { maskPassportsInText } from "@/features/emails/ai/match-redact";
+import { callUntypedRpc } from "@/lib/supabase/rpc";
 import type { AssistantToolContext } from "./student-tools";
 
 const MAX_EMAIL_BODY_TOOL_CHARS = 3500;
@@ -10,27 +13,35 @@ export const listEmailsInput = z.object({
 });
 
 export async function listEmailsTool(ctx: AssistantToolContext, input: z.infer<typeof listEmailsInput>) {
-  const { data } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("emails")
     .select("id, sender, subject, summary, category, importance, deadline, received_at")
     .eq("student_id", input.studentId)
     .eq("is_restricted", false)
     .order("received_at", { ascending: false })
     .limit(input.limit);
-  return { items: data ?? [] };
+  if (error) return { error: `list_emails failed: ${error.message}` };
+  return {
+    items: (data ?? []).map((e) => ({
+      ...e,
+      subject: maskPassportsInText(e.subject),
+      summary: e.summary ? maskPassportsInText(e.summary) : null,
+    })),
+  };
 }
 
 export const getEmailInput = z.object({ emailId: z.string().uuid() });
 
 export async function getEmailTool(ctx: AssistantToolContext, input: z.infer<typeof getEmailInput>) {
-  const { data } = await ctx.supabase
+  const { data, error } = await ctx.supabase
     .from("emails")
     .select("id, student_id, sender, sender_name, subject, summary, category, importance, deadline, received_at, body_text, is_restricted")
     .eq("id", input.emailId)
     .eq("is_restricted", false)
     .maybeSingle();
+  if (error) return { error: `get_email failed: ${error.message}` };
   if (!data) return { found: false };
-  const body = data.body_text ? data.body_text.slice(0, MAX_EMAIL_BODY_TOOL_CHARS) : null;
+  const rawBody = data.body_text ? data.body_text.slice(0, MAX_EMAIL_BODY_TOOL_CHARS) : null;
   return {
     found: true,
     email: {
@@ -38,13 +49,13 @@ export async function getEmailTool(ctx: AssistantToolContext, input: z.infer<typ
       studentId: data.student_id,
       sender: data.sender,
       senderName: data.sender_name,
-      subject: data.subject,
-      summary: data.summary,
+      subject: maskPassportsInText(data.subject),
+      summary: data.summary ? maskPassportsInText(data.summary) : null,
       category: data.category,
       importance: data.importance,
       deadline: data.deadline,
       receivedAt: data.received_at,
-      bodyText: body,
+      bodyText: rawBody ? maskPassportsInText(rawBody) : null,
       truncated: Boolean(data.body_text && data.body_text.length > MAX_EMAIL_BODY_TOOL_CHARS),
     },
   };
@@ -57,12 +68,19 @@ export const searchEmailsInput = z.object({
 });
 
 export async function searchEmailsTool(ctx: AssistantToolContext, input: z.infer<typeof searchEmailsInput>) {
-  const { data } = await ctx.supabase.rpc("search_emails_fts", {
+  const { data, error } = await ctx.supabase.rpc("search_emails_fts", {
     p_query: input.query,
     p_student_id: input.studentId ?? undefined,
     p_limit: input.limit,
   });
-  return { items: data ?? [] };
+  if (error) return { error: `search_emails failed: ${error.message}` };
+  return {
+    items: (data ?? []).map((e) => ({
+      ...e,
+      subject: maskPassportsInText(e.subject),
+      summary: e.summary ? maskPassportsInText(e.summary) : null,
+    })),
+  };
 }
 
 export const getReplyTemplatesInput = z.object({
@@ -79,23 +97,23 @@ export async function getReplyTemplatesTool(ctx: AssistantToolContext, input: z.
     .limit(20);
   if (input.language) query = query.eq("language", input.language);
   if (input.category) query = query.eq("category", input.category);
-  const { data } = await query;
+  const { data, error } = await query;
+  if (error) return { error: `get_reply_templates failed: ${error.message}` };
   return { items: data ?? [] };
 }
 
 export const getUniversityInput = z.object({ universityId: z.string().uuid() });
 
 export async function getUniversityTool(ctx: AssistantToolContext, input: z.infer<typeof getUniversityInput>) {
-  const [uniRes, appsRes, contactsRes] = await Promise.all([
+  const [uniRes, statsRes, contactsRes] = await Promise.all([
     ctx.supabase
       .from("universities")
-      .select("id, name, city, website, application_url, language_requirement, default_fee_amount, fee_currency, notes, countries(code, name_fr)")
+      .select("id, name, city, website_url, application_url, how_to_apply, required_documents, language_requirement, teaching_languages, offers_doctorate, default_fee_amount, fee_currency, notes, countries(code, name_fr)")
       .eq("id", input.universityId)
       .maybeSingle(),
-    ctx.supabase
-      .from("applications")
-      .select("status")
-      .eq("university_id", input.universityId),
+    callUntypedRpc<Record<string, number>>(ctx.supabase, "get_university_agency_stats", {
+      p_university_id: input.universityId,
+    }),
     ctx.supabase
       .from("university_contacts")
       .select("id, office, person_name, role, email, phone, email_domain, times_seen, last_seen_at")
@@ -104,27 +122,39 @@ export async function getUniversityTool(ctx: AssistantToolContext, input: z.infe
       .order("times_seen", { ascending: false })
       .limit(20),
   ]);
+  const firstErr = uniRes.error ?? statsRes.error ?? contactsRes.error;
+  if (firstErr) return { error: `get_university failed: ${firstErr.message}` };
   if (!uniRes.data) return { found: false };
-  const counts: Record<string, number> = { total: (appsRes.data ?? []).length };
-  for (const a of appsRes.data ?? []) counts[a.status] = (counts[a.status] ?? 0) + 1;
-  return { found: true, university: uniRes.data, contacts: contactsRes.data ?? [], agencyStats: counts };
+  return {
+    found: true,
+    university: uniRes.data,
+    contacts: contactsRes.data ?? [],
+    agencyStats: statsRes.data ?? { total: 0 },
+  };
 }
 
 export const searchCatalogInput = z.object({
   countryCode: z.string().max(4).optional(),
+  fieldCode: z.string().max(64).optional(),
+  levelCode: z.string().max(32).optional(),
+  offersDoctorate: z.boolean().optional(),
+  teachingLanguage: z.string().max(40).optional(),
+  programQuery: z.string().max(120).optional(),
   query: z.string().max(120).optional(),
   limit: z.number().int().min(1).max(20).default(12),
 });
 
 export async function searchCatalogTool(ctx: AssistantToolContext, input: z.infer<typeof searchCatalogInput>) {
-  let query = ctx.supabase
-    .from("universities")
-    .select("id, name, city, application_url, language_requirement, default_fee_amount, fee_currency, countries!inner(code, name_fr)")
-    .eq("is_active", true)
-    .order("name")
-    .limit(input.limit);
-  if (input.countryCode) query = query.eq("countries.code", input.countryCode.toLowerCase());
-  if (input.query) query = query.ilike("name", `%${input.query.trim()}%`);
-  const { data } = await query;
+  const { data, error } = await callUntypedRpc<Array<Record<string, unknown>>>(ctx.supabase, "search_catalog_for_assistant", {
+    p_country_code: input.countryCode ?? null,
+    p_field_code: input.fieldCode ?? null,
+    p_level_code: input.levelCode ?? null,
+    p_offers_doctorate: input.offersDoctorate ?? null,
+    p_teaching_language: input.teachingLanguage ?? null,
+    p_program_query: input.programQuery ?? null,
+    p_query: input.query ?? null,
+    p_limit: input.limit,
+  });
+  if (error) return { error: `search_catalog failed: ${error.message}` };
   return { items: data ?? [] };
 }

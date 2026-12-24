@@ -25,6 +25,13 @@ export function hashPassportForMatch(raw: string | null | undefined): string | n
   return crypto.createHash("sha256").update(norm).digest("hex");
 }
 
+export function maskPassportsInText(text: string | null | undefined): string {
+  if (!text) return "";
+  return text
+    .replace(LABELED_PASSPORT_RE, (_m, label: string) => `${label}: [passport]`)
+    .replace(RAW_PASSPORT_RE, "[passport]");
+}
+
 export function redactIdentifiersForAi(text: string | null | undefined): RedactedMatchInput {
   const passportSet = new Set<string>();
   const refSet = new Set<string>();
@@ -32,23 +39,35 @@ export function redactIdentifiersForAi(text: string | null | undefined): Redacte
 
   redacted = redacted.replace(LABELED_PASSPORT_RE, (_m, label: string, val: string) => {
     const norm = normalizePassportForMatch(val);
-    if (norm.length >= 5) passportSet.add(norm);
-    return `${label}: [passport]`;
+    if (norm.length >= 5 && /\d/.test(norm)) {
+      passportSet.add(norm);
+      return `${label}: [passport]`;
+    }
+    return _m;
   });
   redacted = redacted.replace(RAW_PASSPORT_RE, (val) => {
     const norm = normalizePassportForMatch(val);
-    if (norm.length >= 6) passportSet.add(norm);
-    return "[passport]";
+    if (norm.length >= 6) {
+      passportSet.add(norm);
+      return "[passport]";
+    }
+    return val;
   });
   redacted = redacted.replace(LABELED_REF_RE, (_m, label: string, val: string) => {
     const norm = normalizePassportForMatch(val);
-    if (norm.length >= 5 && /\d/.test(norm)) refSet.add(norm);
-    return `${label}: [ref]`;
+    if (norm.length >= 6 && /\d/.test(norm)) {
+      refSet.add(norm);
+      return `${label}: [ref]`;
+    }
+    return _m;
   });
   redacted = redacted.replace(CODE_REF_RE, (val) => {
     const norm = normalizePassportForMatch(val);
-    if (norm.length >= 5 && /\d/.test(norm)) refSet.add(norm);
-    return "[ref]";
+    if (norm.length >= 6 && /\d/.test(norm)) {
+      refSet.add(norm);
+      return "[ref]";
+    }
+    return val;
   });
 
   const passportTokens = [...passportSet];

@@ -64,13 +64,14 @@ async function autoLinkEmailToStudent(params: {
   modelUsed: string;
 }) {
   const { admin, row, candidate, topCandidates, modelUsed } = params;
-  await admin.from("emails").update({
+  const { error: updErr } = await admin.from("emails").update({
     student_id: candidate.studentId, application_id: candidate.applicationId, matched_by: "ai",
     ai_match_status: "matched", ai_match_attempts: row.ai_match_attempts + 1,
     ai_match_candidates: topCandidates as unknown as NonNullable<Json>, ai_match_error: null,
   }).eq("id", row.id);
+  if (updErr) throw new Error(`autoLink email update failed: ${updErr.message}`);
 
-  await Promise.all([
+  const [chRes, actRes] = await Promise.all([
     admin.from("email_ai_changes").insert({
       email_id: row.id, student_id: candidate.studentId, entity: "emails", entity_id: row.id,
       field: "student_id", before_value: null, after_value: candidate.studentId,
@@ -82,6 +83,8 @@ async function autoLinkEmailToStudent(params: {
       details: { by_ai: true, matched_by: "ai", student_name: candidate.studentName, reasons: candidate.reasons },
     }),
   ]);
+  if (chRes.error) throw new Error(`autoLink email_ai_changes insert failed: ${chRes.error.message}`);
+  if (actRes.error) throw new Error(`autoLink activity_log insert failed: ${actRes.error.message}`);
 }
 
 async function saveMatchCandidates(
@@ -90,12 +93,13 @@ async function saveMatchCandidates(
   candidates: EmailAiMatchCandidate[],
   summary: MatchUnmatchedResult,
 ) {
-  await admin.from("emails").update({
+  const { error } = await admin.from("emails").update({
     ai_match_status: candidates.length > 0 ? "candidates" : "none",
     ai_match_attempts: row.ai_match_attempts + 1,
     ai_match_candidates: candidates as unknown as NonNullable<Json>,
     ai_match_error: null,
   }).eq("id", row.id);
+  if (error) throw new Error(`saveMatchCandidates update failed: ${error.message}`);
   if (candidates.length > 0) summary.withCandidates += 1;
   else summary.noMatch += 1;
 }
@@ -139,10 +143,11 @@ async function processUnmatchedRow(params: {
       supabase: admin, userId: null, recordSystemUsage: true, isRestricted: false,
       modelOverride: params.fastModelOverride, env: params.env,
     });
-    const pool = await queryCandidatePool(admin, aiRes.object, passportTokens);
+    const pool = await queryCandidatePool(admin, aiRes.object, passportTokens, refTokens);
     const candidates = scoreStudentCandidates({
       extracted: aiRes.object, students: pool.students, applications: pool.applications,
       preExtractedPassportHashes: passportHashes, preExtractedRefTokens: refTokens,
+      knownReferenceMatches: pool.referenceMatches,
     });
     const winner = pickAutoLinkCandidate(candidates);
     summary.processed += 1;
@@ -180,7 +185,8 @@ export async function matchPendingUnmatchedEmails(opts: {
     .in("ai_match_status", ["pending", "failed"])
     .lt("ai_match_attempts", AI_MAX_ATTEMPTS);
   if (opts.emailIds && opts.emailIds.length > 0) query = query.in("id", opts.emailIds);
-  const { data } = await query.order("received_at", { ascending: true }).limit(limit);
+  const { data, error } = await query.order("received_at", { ascending: true }).limit(limit);
+  if (error) throw new Error(`Failed loading unmatched emails: ${error.message}`);
   const rows = (data ?? []) as UnmatchedEmailRow[];
 
   for (const row of rows) {

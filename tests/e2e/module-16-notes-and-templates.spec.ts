@@ -89,6 +89,22 @@ test.describe("Module 16: student notes card & reply templates", () => {
       await expect(page.getByText(`Action IA ${runId}`)).toBeVisible();
       await expect(page.getByText("E-mail source #1")).toBeVisible();
 
+      // Edit the AI note -> becomes human-edited -> survives Rebuild
+      const noteRow = page.locator("div", { hasText: `Action IA ${runId}` }).filter({ has: page.getByRole("button", { name: "Modifier" }) }).last();
+      await noteRow.getByRole("button", { name: "Modifier" }).click();
+      await page.locator("#note-text").fill(`Action éditée ${runId}`);
+      await page.getByRole("button", { name: "Enregistrer" }).click();
+      await expect(page.getByText(`Action éditée ${runId}`)).toBeVisible();
+
+      await page.getByRole("button", { name: "Reconstruire" }).click();
+      const confirmDialog = page.getByRole("alertdialog");
+      await expect(confirmDialog).toBeVisible();
+      await confirmDialog.getByRole("button", { name: "Reconstruire" }).click();
+      await expect(confirmDialog).toBeHidden();
+      await page.reload();
+      await expect(page.getByText(`Action éditée ${runId}`)).toBeVisible();
+      await expect(page.getByText("Humain")).toBeVisible();
+
       await page.getByRole("button", { name: "Ajouter une note" }).click();
       await page.locator("#note-text").fill(`Note humaine ${runId}`);
       await page.getByRole("button", { name: "Enregistrer" }).click();

@@ -112,7 +112,7 @@ describe("Module 16 RLS: student_notes, private chat_threads, reply_templates & 
 
     // Read-only tools exclude restricted emails and passport numbers
     const listRes = await listEmailsTool({ supabase: empClient }, { studentId: studentId!, limit: 15 });
-    expect(listRes.items.some((e) => e.id === restrictedEmailId)).toBe(false);
+    expect((listRes.items ?? []).some((e) => e.id === restrictedEmailId)).toBe(false);
     const getRes = await getEmailTool({ supabase: empClient }, { emailId: restrictedEmailId! });
     expect(getRes.found).toBe(false);
     const fileRes = await getStudentFileTool({ supabase: empClient }, { studentId: studentId! });

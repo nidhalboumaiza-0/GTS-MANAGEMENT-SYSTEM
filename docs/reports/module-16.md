@@ -112,3 +112,32 @@ Additional justified indexes added in `20261220210000_step1_perf_indexes_and_fts
 1. Open any student page (`/fr/students/<id>`) to view **Notes du dossier**, click **Ajouter une note**, save, then click **Reconstruire** (your manual note stays intact with the **Humain** badge).
 2. As admin, open `/fr/config/reply-templates`, create a template, filter by language/category, click **Aperçu**, and toggle active/inactive.
 3. Run `npx vitest run tests/unit/module16-notes-builder.test.ts tests/rls/module16-assistant-memory.test.ts`.
+
+## 10. Review Fixes (Part A)
+Applied in commit `"fix: module 16 review"` with migration `supabase/migrations/20261224190000_module16_review_fixes.sql` (pushed to `qefnicuuhtnakbuiujuq`).
+
+### Changes
+- **A1 (Match job name search & error propagation)**: Added `service_role`-only `public.match_students_by_name(p_name text, p_limit int)` (revoked from `public, anon, authenticated`, `search_path = ''`, using normalized search text + trigram index) without weakening `search_students`. `match-*.ts` now throws on Supabase errors so retries run.
+- **A2 (Masking does not hide names)**: Updated `LABELED_REF_RE`, `LABELED_PASSPORT_RE`, and `CODE_REF_RE` in `src/features/emails/ai/match-redact.ts` to require a digit before masking (`>= 6` chars for refs, `>= 5` for labeled passports). Exported `maskPassportsInText()`.
+- **A3 (Reference matching)**: Added `service_role`-only `public.match_students_by_reference` matching normalized tokens against linked non-restricted emails' `extracted->>'referenceNumber'` (`idx_emails_extracted_ref_norm`); auto-links only when unique to one student.
+- **A4 (Normalized passport lookup)**: Added `public.normalize_passport_token(text)` + `idx_students_passport_norm` expression index + `public.match_students_by_passport` so spaces, dashes, and lowercase still match.
+- **A5 (Atomic notes builder & RLS)**: Added `student_notes.last_email_activity_at`, strengthened `guard_student_notes_human_flag()` (`before insert or update` blocks client `edited_by_human = false` writes), added `service_role`-only `save_student_notes_ai_merge(...)` (row lock `FOR UPDATE`, preserves current human items, resets `build_attempts`), and `security invoker` `mutate_student_note_item(...)` for atomic UI add/edit/delete. Late-linked/reclassified older emails trigger rebuilds via `ai_processed_at` / `updated_at`; all upsert errors are checked.
+- **A6 (Assistant tools hardening)**: `search_catalog` uses `search_catalog_for_assistant` RPC (field, level, doctorate, teaching language, program filters + `how_to_apply`, `required_documents`, SQL agency counts); `get_university` uses `get_university_agency_stats`; fixed `applications.platform` join (`applications_platform_id_fkey`) and `universities.website_url`; every tool returns `{ error }` on DB failure; `list_emails`, `get_email`, and `search_emails` mask passports via `maskPassportsInText`.
+- **A7 (Tests)**: Added `tests/rls/module16-review-fixes.test.ts` (live service-role A1/A3/A4 + A5 RLS + A6 all 10 tools as employee), expanded `tests/unit/module16-notes-builder.test.ts` (1-call dedup, late-linked email, retry cap + reset, failure increment, budget pause, tool `{ error }`), expanded `tests/unit/module15e-matching-importance.test.ts` (A2 masking), and updated `tests/e2e/module-16-notes-and-templates.spec.ts` to edit an AI note and confirm it survives **Reconstruire** (fixing the `AlertDialog` selector to `role="alertdialog"`).
+
+### Verification Results (Part A)
+- `npm run lint` (`eslint --max-warnings 0`): **passed** (0 errors, 0 warnings).
+- `npm run typecheck` (`next typegen && tsc --noEmit`): **passed** (0 errors).
+- `npm run test` (`vitest run`): **60/60 files passed (163/163 tests)**, including `module16-review-fixes.test.ts` (2/2) and `module16-notes-builder.test.ts` (4/4).
+- `npm run build` (`next build`): **passed** (105/105 routes).
+- `npx playwright test tests/e2e/module-16-notes-and-templates.spec.ts`: **passed** (1/1, 23.5s) after updating `role="dialog"` -> `role="alertdialog"`.
+- **5x consecutive stability runs** (`module-10b.spec.ts` + `students-search-filters.spec.ts`, `workers: 1`): **5/5 passed**
+  - Run 1: 2 passed (66.0s)
+  - Run 2: 2 passed (60.2s)
+  - Run 3: 2 passed (60.3s)
+  - Run 4: 2 passed (81.0s)
+  - Run 5: 2 passed (170.9s) — note: server logged one transient `Failed loading admin dashboard: canceling statement due to statement timeout` under repeated remote DB load, though the test still passed.
+
+### Notes / Manual Steps
+- **NOT DONE**: Regenerating `src/lib/supabase/database.types.ts` via `npm run db:types` — Supabase Management API currently returns HTTP `403` (`"Your account does not have the necessary privileges to access this endpoint"`). `database.types.ts` was left untouched (never hand-edited), and new RPCs are invoked via `src/lib/supabase/rpc.ts` (`callUntypedRpc`). Re-run `npm run db:types` once CLI token privileges are refreshed.
+

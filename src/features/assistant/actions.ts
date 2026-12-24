@@ -1,11 +1,10 @@
 "use server";
 
-import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Json } from "@/lib/supabase/database.types";
-import { buildStudentNotes, parseStudentNoteItems } from "./notes-builder";
+import { callUntypedRpc } from "@/lib/supabase/rpc";
+import { buildStudentNotes } from "./notes-builder";
 import {
   deleteStudentNoteItemSchema,
   rebuildStudentNotesSchema,
@@ -34,29 +33,14 @@ export async function saveStudentNoteItemAction(input: {
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
   if (!(await canEditStudent(session.supabase, parsed.data.studentId))) return { errorKey: "forbidden" };
 
-  const { data: existingRow } = await session.supabase
-    .from("student_notes")
-    .select("items")
-    .eq("student_id", parsed.data.studentId)
-    .maybeSingle();
-
-  const items = parseStudentNoteItems(existingRow?.items);
-  const now = new Date().toISOString();
-  const nextItems = parsed.data.itemId
-    ? items.map((it) =>
-        it.id === parsed.data.itemId
-          ? { ...it, kind: parsed.data.kind, text: parsed.data.text, due_date: parsed.data.dueDate ?? null, edited_by_human: true, edited_by: session.user.id, updated_at: now }
-          : it,
-      )
-    : [
-        { id: crypto.randomUUID(), kind: parsed.data.kind, text: parsed.data.text, due_date: parsed.data.dueDate ?? null, source_email_ids: [], edited_by_human: true, edited_by: session.user.id, updated_at: now },
-        ...items,
-      ];
-
-  const { error } = await session.supabase.from("student_notes").upsert(
-    { student_id: parsed.data.studentId, items: nextItems as unknown as NonNullable<Json> },
-    { onConflict: "student_id" },
-  );
+  const { error } = await callUntypedRpc(session.supabase, "mutate_student_note_item", {
+    p_student_id: parsed.data.studentId,
+    p_op: "upsert",
+    p_item_id: parsed.data.itemId ?? null,
+    p_kind: parsed.data.kind,
+    p_text: parsed.data.text,
+    p_due_date: parsed.data.dueDate ?? null,
+  });
   if (error) return { errorKey: "actionFailed" };
 
   revalidatePath(`/${parsed.data.locale}/students/${parsed.data.studentId}`);
@@ -74,17 +58,11 @@ export async function deleteStudentNoteItemAction(input: {
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
   if (!(await canEditStudent(session.supabase, parsed.data.studentId))) return { errorKey: "forbidden" };
 
-  const { data: existingRow } = await session.supabase
-    .from("student_notes")
-    .select("items")
-    .eq("student_id", parsed.data.studentId)
-    .maybeSingle();
-
-  const items = parseStudentNoteItems(existingRow?.items).filter((it) => it.id !== parsed.data.itemId);
-  const { error } = await session.supabase
-    .from("student_notes")
-    .update({ items: items as unknown as NonNullable<Json> })
-    .eq("student_id", parsed.data.studentId);
+  const { error } = await callUntypedRpc(session.supabase, "mutate_student_note_item", {
+    p_student_id: parsed.data.studentId,
+    p_op: "delete",
+    p_item_id: parsed.data.itemId,
+  });
   if (error) return { errorKey: "actionFailed" };
 
   revalidatePath(`/${parsed.data.locale}/students/${parsed.data.studentId}`);

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { emitOutcomeNotifications } from "@/features/emails/ai/classify-helpers";
+import { maskPassportsInText } from "@/features/emails/ai/match-redact";
 import {
   hashPassportForMatch,
   pickAutoLinkCandidate,
@@ -11,6 +12,18 @@ import {
 } from "@/features/emails/ai/match-scoring";
 
 describe("Module 15E: AI unmatched student matching & importance", () => {
+  it("does not mask human names or words without digits after dossier/appointment/confirmation (A2)", () => {
+    expect(redactIdentifiersForAi("Dossier Mohamed Trabelsi").redactedText).toBe("Dossier Mohamed Trabelsi");
+    expect(redactIdentifiersForAi("Appointment: Ahmed Gharbi").redactedText).toBe("Appointment: Ahmed Gharbi");
+    expect(redactIdentifiersForAi("Votre dossier complet").redactedText).toBe("Votre dossier complet");
+    const masked = redactIdentifiersForAi("Dossier DOS-2027-441");
+    expect(masked.redactedText).not.toContain("DOS-2027-441");
+    expect(masked.redactedText).toContain("[ref]");
+    expect(masked.refTokens).toContain("DOS2027441");
+    expect(maskPassportsInText("Passeport AB123456 expiré")).not.toContain("AB123456");
+    expect(maskPassportsInText("Passeport AB123456 expiré")).toContain("[passport]");
+  });
+
   it("redacts passport and reference numbers before calling the AI and keeps exact hash matching", () => {
     const red = redactIdentifiersForAi(
       "RDV Almaviva ALM-99881 pour Amira Ben Salah, passeport: AB123456, dossier: DOS-2027-441.",

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LanguageModel } from "ai";
 import { AiBudgetPausedError, AiNotConfiguredError, generateAiStructured } from "@/lib/ai";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { callUntypedRpc } from "@/lib/supabase/rpc";
 import { aiNotesBuilderOutputSchema } from "./schemas";
 import type { StudentNoteItem } from "./types";
 
@@ -51,13 +52,18 @@ export function parseStudentNoteItems(raw: unknown): StudentNoteItem[] {
 
 async function loadNotesContext(admin: SupabaseClient<Database>, studentId: string) {
   const [notesRes, emailsRes, tasksRes, appsRes] = await Promise.all([
-    admin.from("student_notes").select("items, last_built_at, last_email_received_at, build_attempts").eq("student_id", studentId).maybeSingle(),
-    admin.from("emails").select("id, category, importance, summary, deadline, received_at, extracted").eq("student_id", studentId).eq("is_restricted", false).eq("ai_status", "done").order("received_at", { ascending: false }).limit(25),
+    admin.from("student_notes").select("items, last_built_at, last_email_received_at, build_attempts, last_email_activity_at" as "items").eq("student_id", studentId).maybeSingle(),
+    admin.from("emails").select("id, category, importance, summary, deadline, received_at, ai_processed_at, updated_at, extracted").eq("student_id", studentId).eq("is_restricted", false).eq("ai_status", "done").order("received_at", { ascending: false }).limit(25),
     admin.from("student_tasks").select("title, task_type, due_date, done_at").eq("student_id", studentId).is("done_at", null).limit(20),
     admin.from("applications").select("status, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", studentId).limit(15),
   ]);
+  if (notesRes.error) throw new Error(`student_notes load failed: ${notesRes.error.message}`);
+  if (emailsRes.error) throw new Error(`emails load for notes failed: ${emailsRes.error.message}`);
+  if (tasksRes.error) throw new Error(`tasks load for notes failed: ${tasksRes.error.message}`);
+  if (appsRes.error) throw new Error(`applications load for notes failed: ${appsRes.error.message}`);
+
   return {
-    existing: notesRes.data,
+    existing: notesRes.data as unknown as { items: Json; last_built_at: string | null; last_email_received_at: string | null; build_attempts: number; last_email_activity_at: string | null } | null,
     emails: emailsRes.data ?? [],
     openTasks: tasksRes.data ?? [],
     apps: appsRes.data ?? [],
@@ -87,18 +93,34 @@ function buildNotesPrompt(
   ].join("\n\n");
 }
 
+function computeNewestActivityAt(emails: Array<{ received_at: string; ai_processed_at: string | null; updated_at: string }>): string | null {
+  let latest: string | null = null;
+  for (const e of emails) {
+    for (const ts of [e.received_at, e.ai_processed_at, e.updated_at]) {
+      if (ts && (!latest || ts > latest)) latest = ts;
+    }
+  }
+  return latest;
+}
+
+function getNotesActivityState(ctx: Awaited<ReturnType<typeof loadNotesContext>>) {
+  const newestEmailAt = ctx.emails[0]?.received_at ?? null;
+  const newestActivityAt = computeNewestActivityAt(ctx.emails);
+  const lastAct = ctx.existing?.last_email_activity_at ?? ctx.existing?.last_built_at ?? null;
+  const hasNewData = Boolean(newestActivityAt && (!lastAct || newestActivityAt > lastAct));
+  // Reset retry counter whenever new email data arrives so past failures never block a student forever
+  const prevAttempts = hasNewData ? 0 : (ctx.existing?.build_attempts ?? 0);
+  return { newestEmailAt, newestActivityAt, hasNewData, prevAttempts };
+}
+
 function shouldSkipNotesBuild(
   ctx: Awaited<ReturnType<typeof loadNotesContext>>,
   forceRebuild: boolean,
-): { skip: boolean; newestEmailAt: string | null } {
-  const newestEmailAt = ctx.emails[0]?.received_at ?? null;
-  if (forceRebuild) return { skip: false, newestEmailAt };
-  if ((ctx.existing?.build_attempts ?? 0) >= MAX_NOTES_ATTEMPTS) return { skip: true, newestEmailAt };
-  if (!newestEmailAt) return { skip: true, newestEmailAt };
-  if (ctx.existing?.last_email_received_at && newestEmailAt <= ctx.existing.last_email_received_at) {
-    return { skip: true, newestEmailAt };
-  }
-  return { skip: false, newestEmailAt };
+): { skip: boolean; newestEmailAt: string | null; newestActivityAt: string | null; prevAttempts: number } {
+  const state = getNotesActivityState(ctx);
+  if (forceRebuild) return { skip: false, newestEmailAt: state.newestEmailAt, newestActivityAt: state.newestActivityAt, prevAttempts: 0 };
+  const skip = !state.newestEmailAt || !state.hasNewData || state.prevAttempts >= MAX_NOTES_ATTEMPTS;
+  return { skip, newestEmailAt: state.newestEmailAt, newestActivityAt: state.newestActivityAt, prevAttempts: state.prevAttempts };
 }
 
 async function handleNotesError(
@@ -111,10 +133,11 @@ async function handleNotesError(
   if (err instanceof AiBudgetPausedError) return { studentId, status: "paused_budget", itemCount: 0 };
   if (err instanceof AiNotConfiguredError) return { studentId, status: "not_configured", itemCount: 0 };
   const msg = err instanceof Error ? err.message.slice(0, 300) : "Notes build failed";
-  await admin.from("student_notes").upsert(
+  const { error: upsertErr } = await admin.from("student_notes").upsert(
     { student_id: studentId, items: existingItems as unknown as NonNullable<Json>, build_attempts: prevAttempts + 1, last_error: msg },
     { onConflict: "student_id" },
   );
+  if (upsertErr) return { studentId, status: "failed", itemCount: 0, error: `${msg} (save failed: ${upsertErr.message})` };
   return { studentId, status: "failed", itemCount: 0, error: msg };
 }
 
@@ -126,8 +149,13 @@ export async function buildStudentNotes(params: {
   env?: Record<string, string | undefined>;
   skipBudgetCheck?: boolean;
 }): Promise<NotesBuildResult> {
-  const ctx = await loadNotesContext(params.admin, params.studentId);
-  const { skip, newestEmailAt } = shouldSkipNotesBuild(ctx, Boolean(params.forceRebuild));
+  let ctx: Awaited<ReturnType<typeof loadNotesContext>>;
+  try {
+    ctx = await loadNotesContext(params.admin, params.studentId);
+  } catch (err) {
+    return { studentId: params.studentId, status: "failed", itemCount: 0, error: err instanceof Error ? err.message : "Load failed" };
+  }
+  const { skip, newestEmailAt, newestActivityAt, prevAttempts } = shouldSkipNotesBuild(ctx, Boolean(params.forceRebuild));
   if (skip) return { studentId: params.studentId, status: "skipped", itemCount: 0 };
 
   const existingItems = parseStudentNoteItems(ctx.existing?.items);
@@ -141,14 +169,20 @@ export async function buildStudentNotes(params: {
       supabase: params.admin, userId: null, recordSystemUsage: true, isRestricted: false,
       skipBudgetCheck: params.skipBudgetCheck, modelOverride: params.fastModelOverride, env: params.env,
     });
-    const merged = mergeNotesPreservingHuman(existingItems, res.object.items, allowedEmailIds);
-    await params.admin.from("student_notes").upsert({
-      student_id: params.studentId, items: merged as unknown as NonNullable<Json>,
-      last_built_at: new Date().toISOString(), last_email_received_at: newestEmailAt, build_attempts: 0, last_error: null,
-    }, { onConflict: "student_id" });
-    return { studentId: params.studentId, status: "updated", itemCount: merged.length };
+    const now = new Date().toISOString();
+    const aiItems: StudentNoteItem[] = res.object.items.map((item) => ({
+      id: crypto.randomUUID(), kind: item.kind, text: item.text, due_date: item.due_date,
+      source_email_ids: item.source_email_ids.filter((id) => allowedEmailIds.has(id)),
+      edited_by_human: false, edited_by: null, updated_at: now,
+    }));
+    const { data: mergedCount, error: rpcErr } = await callUntypedRpc<number>(params.admin, "save_student_notes_ai_merge", {
+      p_student_id: params.studentId, p_ai_items: aiItems,
+      p_last_email_received_at: newestEmailAt, p_last_email_activity_at: newestActivityAt,
+    });
+    if (rpcErr) throw new Error(`save_student_notes_ai_merge failed: ${rpcErr.message}`);
+    return { studentId: params.studentId, status: "updated", itemCount: mergedCount ?? aiItems.length };
   } catch (err) {
-    return handleNotesError(err, params.admin, params.studentId, existingItems, ctx.existing?.build_attempts ?? 0);
+    return handleNotesError(err, params.admin, params.studentId, existingItems, prevAttempts);
   }
 }
 
