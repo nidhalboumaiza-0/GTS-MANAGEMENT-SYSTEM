@@ -11,11 +11,10 @@ import {
   Undo2,
   type LucideIcon,
 } from "lucide-react";
-
-export type MailTone = "success" | "danger" | "warning" | "info" | "neutral";
+import type { Tone } from "@/components/ui/tone";
 
 export interface CategoryStyle {
-  tone: MailTone;
+  tone: Tone;
   icon: LucideIcon;
   /** `before`: something to do until that day. `on`: something happens that day. */
   dateKind: "before" | "on";
@@ -40,19 +39,3 @@ const CATEGORY_STYLES: Record<string, CategoryStyle> = {
 export function getCategoryStyle(category?: string | null): CategoryStyle {
   return (category && CATEGORY_STYLES[category]) || FALLBACK;
 }
-
-export const TONE_FILL: Record<MailTone, string> = {
-  success: "border-success-border bg-success-bg text-success-fg",
-  danger: "border-danger-border bg-danger-bg text-danger-fg",
-  warning: "border-warning-border bg-warning-bg text-warning-fg",
-  info: "border-info-border bg-info-bg text-info-fg",
-  neutral: "border-border bg-surface-subtle text-muted-foreground",
-};
-
-export const TONE_TEXT: Record<MailTone, string> = {
-  success: "text-success-fg",
-  danger: "text-danger-fg",
-  warning: "text-warning-fg",
-  info: "text-info-fg",
-  neutral: "text-muted-foreground",
-};

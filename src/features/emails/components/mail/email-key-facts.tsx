@@ -6,7 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { EmailExtractedFacts, EmailListItem } from "../../types";
 import { AiMarker } from "./ai-marker";
 import { useMailDates } from "./mail-dates";
-import { PaneSection } from "./pane-section";
+import { PaneSection } from "@/components/ui/pane-section";
 
 function useAmountLabel() {
   const format = useFormatter();

@@ -3,9 +3,10 @@
 import * as React from "react";
 import { Paperclip } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { TONE_FILL, TONE_TEXT } from "@/components/ui/tone";
 import { cn } from "@/lib/utils";
 import type { EmailListItem } from "../../types";
-import { getCategoryStyle, TONE_FILL, TONE_TEXT } from "./category-style";
+import { getCategoryStyle } from "./category-style";
 import { useMailDates } from "./mail-dates";
 
 function AttachmentCount({ count }: { count: number }) {

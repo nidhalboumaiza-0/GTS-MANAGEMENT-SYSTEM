@@ -2,9 +2,9 @@
 
 import { CalendarClock, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
+import { StatusBand } from "@/components/ui/status-band";
 import type { EmailListItem } from "../../types";
-import { getCategoryStyle, TONE_FILL } from "./category-style";
+import { getCategoryStyle } from "./category-style";
 import { daysUntil, useMailDates } from "./mail-dates";
 
 function KeyDate({ isoDay, kind, nowIso }: { isoDay: string; kind: "before" | "on"; nowIso: string }) {
@@ -24,16 +24,11 @@ function KeyDate({ isoDay, kind, nowIso }: { isoDay: string; kind: "before" | "o
 export function EmailStatusBand({ email, nowIso }: { email: EmailListItem; nowIso: string }) {
   const t = useTranslations("emails");
   const style = getCategoryStyle(email.category);
-  const Icon = email.category ? style.icon : Sparkles;
   const label = email.category ? t(`aiCategories.${email.category}`) : t(email.aiStatus === "failed" ? "toCheck.aiFailedFinal" : "pane.notSorted");
 
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b px-4 py-3 sm:px-6", TONE_FILL[style.tone])}>
-      <p className="flex items-center gap-2 text-sm font-semibold">
-        <Icon className="size-5 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
-      </p>
+    <StatusBand tone={style.tone} icon={email.category ? style.icon : Sparkles} label={label}>
       {email.deadline ? <KeyDate isoDay={email.deadline} kind={style.dateKind} nowIso={nowIso} /> : null}
-    </div>
+    </StatusBand>
   );
 }

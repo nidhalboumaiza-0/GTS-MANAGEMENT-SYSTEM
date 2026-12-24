@@ -105,16 +105,16 @@ test.describe("Module 8C: applications and fees", () => {
       await expect(page.getByText("Statut mis à jour", { exact: true })).toBeVisible();
 
       // Edit documents sent after creation (1 click to save)
-      await page.getByRole("button", { name: /document\(s\) envoyé\(s\)/i }).click();
+      await page.getByRole("button", { name: /^\d+ documents? \(modifier\)/i }).click();
       const editDocsDialog = page.getByRole("dialog");
       await expect(editDocsDialog).toBeVisible();
       await editDocsDialog.locator('input[type="checkbox"]').first().click();
       await editDocsDialog.getByRole("button", { name: "Enregistrer", exact: true }).click();
       await expect(page.getByText("Documents envoyés mis à jour", { exact: true })).toBeVisible();
-      await expect(page.getByText("1 document(s) envoyé(s)")).toBeVisible();
+      await expect(page.getByRole("button", { name: /^1 document \(modifier\)/i })).toBeVisible();
 
       // Mark fee paid by the agency with a receipt
-      await page.getByRole("button", { name: /Marquer payé par l'agence/i }).click();
+      await page.getByRole("button", { name: /Marquer payé par l'agence|Enregistrer des frais payés/i }).click();
       const feeDialog = page.getByRole("dialog");
       await feeDialog.getByLabel(/Montant payé/i).fill("75.00");
       await feeDialog.locator("#fee-receipt-input").setInputFiles({

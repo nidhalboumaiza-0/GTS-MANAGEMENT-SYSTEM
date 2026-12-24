@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { EmailListItem } from "../../types";
 import { LinkedText } from "../email-body-viewer";
-import { PaneSection } from "./pane-section";
+import { PaneSection } from "@/components/ui/pane-section";
 
 const FOLD_FROM = 900;
 const FOLD_AT = 600;

@@ -31,6 +31,7 @@ interface ActivityFiltersBarProps {
   studentOptions: ActivityStudentOption[];
   staffOptions?: ActivityStudentOption[];
   showEmployeeFilter?: boolean;
+  showStudentFilter?: boolean;
   exportHref?: string;
   totalCount: number;
   hasActiveFilters: boolean;
@@ -109,11 +110,12 @@ function ActionAndStudentFilters({
   studentOptions,
   staffOptions = [],
   showEmployeeFilter = false,
+  showStudentFilter = true,
   getActionLabel,
   onUpdateFilter,
 }: Pick<
   ActivityFiltersBarProps,
-  "filters" | "actionOptions" | "studentOptions" | "staffOptions" | "showEmployeeFilter" | "getActionLabel" | "onUpdateFilter"
+  "filters" | "actionOptions" | "studentOptions" | "staffOptions" | "showEmployeeFilter" | "showStudentFilter" | "getActionLabel" | "onUpdateFilter"
 >) {
   const t = useTranslations("activity");
   const studentFilterId = React.useId();
@@ -133,17 +135,19 @@ function ActionAndStudentFilters({
         getActionLabel={getActionLabel}
         onChange={(action) => onUpdateFilter({ action })}
       />
-      <FormField id={studentFilterId} label={t("filters.student")}>
-        <Combobox
-          id={studentFilterId}
-          options={studentOptions.map((s) => ({ value: s.id, label: s.label }))}
-          value={filters.studentId}
-          onValueChange={(studentId) => onUpdateFilter({ studentId })}
-          placeholder={t("filters.allStudents")}
-          searchPlaceholder={t("filters.searchStudent")}
-          emptyText={t("filters.noStudents")}
-        />
-      </FormField>
+      {showStudentFilter ? (
+        <FormField id={studentFilterId} label={t("filters.student")}>
+          <Combobox
+            id={studentFilterId}
+            options={studentOptions.map((s) => ({ value: s.id, label: s.label }))}
+            value={filters.studentId}
+            onValueChange={(studentId) => onUpdateFilter({ studentId })}
+            placeholder={t("filters.allStudents")}
+            searchPlaceholder={t("filters.searchStudent")}
+            emptyText={t("filters.noStudents")}
+          />
+        </FormField>
+      ) : null}
     </>
   );
 }
@@ -170,7 +174,8 @@ function DateRangeFilters({
 
 export function ActivityFiltersBar(props: ActivityFiltersBarProps) {
   const t = useTranslations("activity");
-  const colsClass = props.showEmployeeFilter
+  const hasFiveFilters = props.showEmployeeFilter && props.showStudentFilter !== false;
+  const colsClass = hasFiveFilters
     ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
     : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4";
 

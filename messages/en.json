@@ -1106,7 +1106,6 @@
     },
     "detail": {
       "emptyValue": "—",
-      "archivedState": "Archived",
       "readOnlyNotice": "Read-only view: this file is assigned to another employee.",
       "archivedReadOnlyNotice": "This file is archived and cannot be edited by employees.",
       "tabs": {
@@ -1294,9 +1293,10 @@
       "progressLabel": "Validated required documents",
       "emptyTitle": "No required documents",
       "emptyDescription": "No documents are currently configured for this dossier.",
-      "missingSummary": "{count} missing document(s)",
+      "missingSummary": "{count, plural, one {# missing document} other {# missing documents}}",
       "sinceDate": "Since {date}",
-      "rejectionReasonLabel": "Rejection reason"
+      "rejectionReasonLabel": "Rejection reason",
+      "toComplete": "To complete"
     },
     "badges": {
       "optional": "Optional",
@@ -1305,7 +1305,6 @@
       "reused": "Reused"
     },
     "files": {
-      "none": "No files uploaded yet.",
       "fileLabel": "File {index}",
       "unitKb": "KB",
       "unitMb": "MB",
@@ -1329,14 +1328,15 @@
       "openInNewTab": "Open in new tab",
       "reuse": "Reuse existing document",
       "addYear": "Add year",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "addFile": "Add a file"
     },
     "upload": {
       "pickerAria": "Upload files for {name}",
       "cameraAria": "Take a photo for {name}",
       "translationPickerAria": "Upload translation files for {name}",
       "translationCameraAria": "Take a photo of translation for {name}",
-      "dropHint": "or drop PDF, JPG, or PNG (max 10 MB)",
+      "dropHint": "You can drop a file on the row of its document (PDF, JPG or PNG, 10 MB max).",
       "progressLabel": "Uploading {name} ({current}/{total})"
     },
     "hints": {
@@ -1390,6 +1390,32 @@
       "fileTooLarge": "File exceeds the 10 MB limit even after compression.",
       "storageError": "Storage service error. Please try again.",
       "actionFailed": "Unable to complete the action. Please try again."
+    },
+    "groups": {
+      "missing": {
+        "title": "Missing",
+        "hint": "Ask the student for them, then upload them here."
+      },
+      "rejected": {
+        "title": "Rejected",
+        "hint": "Ask the student again: the file received is not suitable."
+      },
+      "to_translate": {
+        "title": "To translate",
+        "hint": "Have them translated, then upload the translation."
+      },
+      "received": {
+        "title": "To check",
+        "hint": "File received: open it, then validate or reject it."
+      },
+      "translated": {
+        "title": "Translations to check",
+        "hint": "Translation received: open it, then validate or reject it."
+      },
+      "validated": {
+        "title": "Validated",
+        "hint": "Nothing to do."
+      }
     }
   },
   "universities": {
@@ -1801,8 +1827,9 @@
   "applications": {
     "list": {
       "heading": "Applications",
-      "countBadge": "{count} application(s)",
-      "docsSentCount": "{count} document(s) sent"
+      "docsSentCount": "{count, plural, one {# document} other {# documents}}",
+      "editDocs": "(edit)",
+      "summaryLabel": "Applications by status"
     },
     "empty": {
       "title": "No applications yet",
@@ -1814,7 +1841,8 @@
       "createUniversityInline": "Create university",
       "createProgramInline": "Create program",
       "website": "Website",
-      "portal": "Portal"
+      "portal": "Portal",
+      "changeStatus": "Change status"
     },
     "fields": {
       "country": "Country",
@@ -1829,7 +1857,9 @@
       "currency": "Currency",
       "documentsSent": "Documents sent ({count})",
       "note": "Note",
-      "statusFor": "Application status for {university}"
+      "statusFor": "Application status for {university}",
+      "feeShort": "Application fee",
+      "documentsShort": "Documents sent"
     },
     "form": {
       "title": "New application",
@@ -1885,7 +1915,6 @@
       "free": "Free",
       "unpaid": "Unpaid",
       "markPaidButton": "Mark as paid by the agency",
-      "paidAmountOn": "Paid {amount} on {date}",
       "receipt": "Receipt",
       "attachReceiptShort": "Attach receipt",
       "markPaidTitle": "Mark fee as paid by the agency",
@@ -1895,7 +1924,9 @@
       "receiptOptional": "Payment receipt (optional, PDF/JPG/PNG)",
       "chooseReceipt": "Choose receipt",
       "uploadReceipt": "Upload receipt",
-      "confirmPaid": "Confirm payment"
+      "confirmPaid": "Confirm payment",
+      "paidOnDate": "Paid on {date}",
+      "addPaidButton": "Record a paid fee"
     },
     "payments": {
       "dialogTitle": "Record a payment from the student",
@@ -2013,7 +2044,11 @@
       "showOtherCountries": "Also show scholarships from other countries",
       "emptyTitle": "No scholarship file yet",
       "emptyDescription": "Add a matching scholarship or a Tunisian MESRS scholarship.",
-      "noDocsDescription": "Check the official scholarship page for full application rules."
+      "noDocsDescription": "Check the official scholarship page for full application rules.",
+      "facts": {
+        "deadline": "Deadline",
+        "amount": "Amount"
+      }
     },
     "scholarships": {
       "tabCount": "Scholarships ({count})",
@@ -2078,6 +2113,12 @@
       "notFound": "Item not found.",
       "alreadyExists": "This file already exists for this student.",
       "actionFailed": "Action failed."
+    },
+    "providers": {
+      "government": "Government",
+      "foundation": "Foundation",
+      "university": "University",
+      "eu": "European Union"
     }
   },
   "dashboard": {
@@ -2155,7 +2196,6 @@
     "card": {
       "title": "Application email",
       "empty": "No application email password saved yet.",
-      "emptyWithEmail": "{email} — no password saved yet.",
       "updatedByAt": "Updated by {name} · {date}",
       "updatedAt": "Updated {date}"
     },
@@ -2864,14 +2904,12 @@
   "pdfForms": {
     "identity": {
       "title": "Identity",
-      "consentBadge": "AI consent",
-      "noConsentBadge": "No AI consent",
       "fillFormButton": "Fill a form",
       "editButton": "Edit",
       "saveButton": "Save",
       "cancelButton": "Cancel",
       "savedToast": "Identity data saved.",
-      "aiDisabledNotice": "AI passport reading is disabled (AI_ALLOW_IDENTITY_DOCUMENTS=false or third-party host). Manual entry and PDF filling remain available.",
+      "aiDisabledNotice": "Automatic passport reading by the AI is off. You can fill in this information by hand.",
       "unspecified": "Not specified",
       "firstName": "First name",
       "lastName": "Last name",
@@ -2911,7 +2949,9 @@
         "invalidInput": "Invalid data.",
         "forbidden": "Access denied.",
         "saveFailed": "Save failed."
-      }
+      },
+      "consentBadge": "AI consent",
+      "noConsentBadge": "No AI consent"
     },
     "passportRead": {
       "openButton": "Read passport / ID",

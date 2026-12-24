@@ -1106,7 +1106,6 @@
     },
     "detail": {
       "emptyValue": "—",
-      "archivedState": "مؤرشف",
       "readOnlyNotice": "عرض للقراءة فقط: هذا الملف مسند إلى موظف آخر.",
       "archivedReadOnlyNotice": "هذا الملف مؤرشف ولا يمكن للموظف تعديله.",
       "tabs": {
@@ -1294,9 +1293,10 @@
       "progressLabel": "الوثائق المطلوبة المصادق عليها",
       "emptyTitle": "لا توجد وثائق مطلوبة",
       "emptyDescription": "لم يتم تحديد وثائق لهذا الملف حالياً.",
-      "missingSummary": "{count} وثيقة ناقصة",
+      "missingSummary": "{count, plural, one {وثيقة واحدة ناقصة} two {وثيقتان ناقصتان} few {# وثائق ناقصة} many {# وثيقة ناقصة} other {# وثيقة ناقصة}}",
       "sinceDate": "منذ {date}",
-      "rejectionReasonLabel": "سبب الرفض"
+      "rejectionReasonLabel": "سبب الرفض",
+      "toComplete": "بحاجة إلى استكمال"
     },
     "badges": {
       "optional": "اختياري",
@@ -1305,7 +1305,6 @@
       "reused": "معاد استخدامها"
     },
     "files": {
-      "none": "لم يتم رفع أي ملف بعد.",
       "fileLabel": "ملف {index}",
       "unitKb": "ك.ب",
       "unitMb": "م.ب",
@@ -1329,14 +1328,15 @@
       "openInNewTab": "فتح في تبويب جديد",
       "reuse": "إعادة استخدام وثيقة موجودة",
       "addYear": "إضافة سنة",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "addFile": "إضافة ملف"
     },
     "upload": {
       "pickerAria": "رفع ملفات لـ {name}",
       "cameraAria": "التقاط صورة لـ {name}",
       "translationPickerAria": "رفع ملفات الترجمة لـ {name}",
       "translationCameraAria": "التقاط صورة للترجمة لـ {name}",
-      "dropHint": "أو اسحب PDF أو JPG أو PNG هنا (بحد أقصى 10 م.ب)",
+      "dropHint": "يمكنك سحب ملف إلى سطر وثيقته (PDF أو JPG أو PNG، بحد أقصى 10 ميغابايت).",
       "progressLabel": "جاري رفع {name} ({current}/{total})"
     },
     "hints": {
@@ -1390,6 +1390,32 @@
       "fileTooLarge": "حجم الملف يتجاوز حد 10 م.ب حتى بعد الضغط.",
       "storageError": "خطأ في خدمة التخزين. يرجى المحاولة مرة أخرى.",
       "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى."
+    },
+    "groups": {
+      "missing": {
+        "title": "ناقصة",
+        "hint": "اطلبها من الطالب ثم ارفعها هنا."
+      },
+      "rejected": {
+        "title": "مرفوضة",
+        "hint": "اطلبها من الطالب مرة أخرى: الملف المستلم غير مناسب."
+      },
+      "to_translate": {
+        "title": "للترجمة",
+        "hint": "تُترجم أولاً ثم تُرفع الترجمة."
+      },
+      "received": {
+        "title": "للمراجعة",
+        "hint": "تم استلام الملف: افتحه ثم صادق عليه أو ارفضه."
+      },
+      "translated": {
+        "title": "ترجمات للمراجعة",
+        "hint": "تم استلام الترجمة: افتحها ثم صادق عليها أو ارفضها."
+      },
+      "validated": {
+        "title": "معتمدة",
+        "hint": "لا يوجد ما يجب فعله."
+      }
     }
   },
   "universities": {
@@ -1801,8 +1827,9 @@
   "applications": {
     "list": {
       "heading": "الترشحات",
-      "countBadge": "{count} ترشح(ات)",
-      "docsSentCount": "{count} وثيقة مُرسَلة"
+      "docsSentCount": "{count, plural, zero {لا وثائق} one {وثيقة واحدة} two {وثيقتان} few {# وثائق} many {# وثيقة} other {# وثيقة}}",
+      "editDocs": "(تعديل)",
+      "summaryLabel": "الترشحات حسب الحالة"
     },
     "empty": {
       "title": "لا توجد ترشحات بعد",
@@ -1814,7 +1841,8 @@
       "createUniversityInline": "إنشاء جامعة",
       "createProgramInline": "إنشاء برنامج",
       "website": "الموقع",
-      "portal": "بوابة الترشح"
+      "portal": "بوابة الترشح",
+      "changeStatus": "تغيير الحالة"
     },
     "fields": {
       "country": "البلد",
@@ -1829,7 +1857,9 @@
       "currency": "العملة",
       "documentsSent": "الوثائق المرسلة ({count})",
       "note": "ملاحظة",
-      "statusFor": "حالة الترشح لـ {university}"
+      "statusFor": "حالة الترشح لـ {university}",
+      "feeShort": "رسوم الملف",
+      "documentsShort": "الوثائق المرسلة"
     },
     "form": {
       "title": "ترشح جديد",
@@ -1885,7 +1915,6 @@
       "free": "مجاني",
       "unpaid": "غير مدفوع",
       "markPaidButton": "تحديد كمدفوع من الوكالة",
-      "paidAmountOn": "مدفوع {amount} بتاريخ {date}",
       "receipt": "الوصل",
       "attachReceiptShort": "إرفاق وصل",
       "markPaidTitle": "تسجيل دفع الرسوم من الوكالة",
@@ -1895,7 +1924,9 @@
       "receiptOptional": "وصل الدفع (اختياري، PDF/JPG/PNG)",
       "chooseReceipt": "اختيار وصل",
       "uploadReceipt": "رفع الوصل",
-      "confirmPaid": "تأكيد الدفع"
+      "confirmPaid": "تأكيد الدفع",
+      "paidOnDate": "دُفع في {date}",
+      "addPaidButton": "تسجيل رسوم مدفوعة"
     },
     "payments": {
       "dialogTitle": "تسجيل دفعة من الطالب",
@@ -2013,7 +2044,11 @@
       "showOtherCountries": "عرض منح البلدان الأخرى أيضًا",
       "emptyTitle": "لا يوجد ملف منحة بعد",
       "emptyDescription": "أضف منحة مناسبة لمشروع الطالب أو منحة MESRS التونسية.",
-      "noDocsDescription": "راجع الموقع الرسمي للمنحة للاطلاع على الشروط الكاملة."
+      "noDocsDescription": "راجع الموقع الرسمي للمنحة للاطلاع على الشروط الكاملة.",
+      "facts": {
+        "deadline": "آخر أجل",
+        "amount": "المبلغ"
+      }
     },
     "scholarships": {
       "tabCount": "المنح ({count})",
@@ -2078,6 +2113,12 @@
       "notFound": "العنصر غير موجود.",
       "alreadyExists": "هذا الملف موجود بالفعل لهذا الطالب.",
       "actionFailed": "تعذر تنفيذ العملية."
+    },
+    "providers": {
+      "government": "جهة حكومية",
+      "foundation": "مؤسسة",
+      "university": "جامعة",
+      "eu": "الاتحاد الأوروبي"
     }
   },
   "dashboard": {
@@ -2155,7 +2196,6 @@
     "card": {
       "title": "بريد التقديم",
       "empty": "لم يتم حفظ كلمة مرور لبريد التقديم بعد.",
-      "emptyWithEmail": "{email} — لم يتم حفظ كلمة مرور بعد.",
       "updatedByAt": "تم التحديث بواسطة {name} · {date}",
       "updatedAt": "تم التحديث في {date}"
     },
@@ -2864,14 +2904,12 @@
   "pdfForms": {
     "identity": {
       "title": "الهوية",
-      "consentBadge": "موافقة الذكاء الاصطناعي",
-      "noConsentBadge": "بدون موافقة ذكاء اصطناعي",
       "fillFormButton": "ملء استمارة",
       "editButton": "تعديل",
       "saveButton": "حفظ",
       "cancelButton": "إلغاء",
       "savedToast": "تم حفظ بيانات الهوية.",
-      "aiDisabledNotice": "قراءة جواز السفر بالذكاء الاصطناعي معطلة (AI_ALLOW_IDENTITY_DOCUMENTS=false أو مضيف خارجي). يبقى الإدخال اليدوي وملء PDF متاحين.",
+      "aiDisabledNotice": "القراءة الآلية لجواز السفر بالذكاء الاصطناعي معطلة. يمكنك ملء هذه المعلومات يدوياً.",
       "unspecified": "غير محدد",
       "firstName": "الاسم الأول",
       "lastName": "اللقب",
@@ -2911,7 +2949,9 @@
         "invalidInput": "بيانات غير صالحة.",
         "forbidden": "الوصول مرفوض.",
         "saveFailed": "فشل الحفظ."
-      }
+      },
+      "consentBadge": "موافقة الذكاء الاصطناعي",
+      "noConsentBadge": "بدون موافقة ذكاء اصطناعي"
     },
     "passportRead": {
       "openButton": "قراءة الجواز / بطاقة التعريف",

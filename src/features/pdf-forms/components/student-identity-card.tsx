@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { FileText, IdCard, Pencil, Save, ShieldAlert, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
+import { CheckCircle2, FileText, IdCard, Pencil, Save, X } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { DetailItem, DetailList } from "@/components/ui/detail-list";
 import { FormField, Input } from "@/components/ui/input";
+import { PaneSection } from "@/components/ui/pane-section";
 import { useToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -39,7 +40,7 @@ function buildSavePayload(studentId: string, form: Record<string, string>, local
 function IdentityFormFields({ form, set }: { form: Record<string, string>; set: (k: string, v: string) => void }) {
   const t = useTranslations("pdfForms.identity");
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-3">
       <FormField id="id-birth-date" label={t("birthDate")}><Input id="id-birth-date" type="date" dir="ltr" value={form.birthDate} onChange={(e) => set("birthDate", e.target.value)} placeholder="2003-04-12" /></FormField>
       <FormField id="id-birth-place" label={t("birthPlace")}><Input id="id-birth-place" value={form.birthPlace} onChange={(e) => set("birthPlace", e.target.value)} placeholder={t("birthPlacePh")} /></FormField>
       <FormField id="id-birth-country" label={t("birthCountry")}><Input id="id-birth-country" value={form.birthCountry} onChange={(e) => set("birthCountry", e.target.value)} placeholder={t("birthCountryPh")} /></FormField>
@@ -58,16 +59,24 @@ function IdentityFormFields({ form, set }: { form: Record<string, string>; set: 
 
 function IdentitySummaryGrid({ identity }: { identity: StudentIdentityRecord | null }) {
   const t = useTranslations("pdfForms.identity");
+  const format = useFormatter();
+  const day = (iso: string | null | undefined) => (iso ? format.dateTime(new Date(`${iso}T12:00:00Z`), { dateStyle: "medium" }) : null);
+  const consentDay = day(identity?.aiConsentOn);
   const rows: Array<[string, string | null | undefined]> = [
-    [t("birthDate"), identity?.birthDate], [t("birthPlace"), identity?.birthPlace], [t("nationality"), identity?.nationality],
-    [t("sex"), identity?.sex ? t(`sexOptions.${identity.sex}`) : null], [t("nationalIdNumber"), identity?.nationalIdNumber], [t("aiConsentOn"), identity?.aiConsentOn],
+    [t("birthDate"), day(identity?.birthDate)], [t("birthPlace"), identity?.birthPlace], [t("nationality"), identity?.nationality],
+    [t("sex"), identity?.sex ? t(`sexOptions.${identity.sex}`) : null], [t("nationalIdNumber"), identity?.nationalIdNumber],
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-      {rows.map(([label, val]) => (
-        <div key={label} className="min-w-0"><dt className="text-xs text-muted-foreground">{label}</dt><dd dir="auto" className="truncate font-medium text-foreground">{val || "—"}</dd></div>
-      ))}
-    </dl>
+    <DetailList className="grid-cols-2">
+      {rows.map(([label, val]) => <DetailItem key={label} label={label}><bdi>{val || "—"}</bdi></DetailItem>)}
+      <DetailItem label={t("aiConsentOn")} className="col-span-2">
+        {consentDay ? (
+          <span className="inline-flex flex-wrap items-center gap-x-1.5 text-success-fg"><CheckCircle2 className="size-4 shrink-0" aria-hidden="true" /><span>{t("consentBadge")}</span><span>({consentDay})</span></span>
+        ) : (
+          <span className="font-normal text-muted-foreground">{t("noConsentBadge")}</span>
+        )}
+      </DetailItem>
+    </DetailList>
   );
 }
 
@@ -92,26 +101,27 @@ export function StudentIdentityCard(p: { studentId: string; identity: StudentIde
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle className="flex items-center gap-2 text-base"><IdCard className="size-4 text-primary" aria-hidden="true" /><span>{t("title")}</span></CardTitle>
-          <Badge tone={p.identity?.aiConsentOn ? "success" : "neutral"}>{t(p.identity?.aiConsentOn ? "consentBadge" : "noConsentBadge")}</Badge>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild size="sm" variant="default"><Link href={`/students/${p.studentId}/forms`}><FileText className="size-3.5" aria-hidden="true" /><span>{t("fillFormButton")}</span></Link></Button>
-          {p.canEdit && !editing ? <Button type="button" size="sm" variant="outline" onClick={() => { setForm(initFormState(p.identity)); setEditing(true); }}><Pencil className="size-3.5" aria-hidden="true" /><span>{t("editButton")}</span></Button> : null}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {!p.identityAiEnabled ? <div className="flex items-start gap-2 rounded-control border border-warning-border bg-warning-bg p-2.5 text-xs text-warning-fg"><ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{t("aiDisabledNotice")}</span></div> : null}
+    <Card className="@container overflow-hidden">
+      <PaneSection
+        as="h3"
+        icon={IdCard}
+        title={t("title")}
+        className="space-y-4 border-t-0 sm:px-5"
+        aside={p.canEdit && !editing ? <Button type="button" size="sm" variant="ghost" className="-my-1.5 -me-3" onClick={() => { setForm(initFormState(p.identity)); setEditing(true); }}><Pencil className="size-3.5" aria-hidden="true" /><span>{t("editButton")}</span></Button> : null}
+      >
         {editing ? (
           <form onSubmit={handleSubmit} className="space-y-3">
             <IdentityFormFields form={form} set={(k, v) => setForm((prev) => ({ ...prev, [k]: v }))} />
             <div className="flex flex-wrap gap-2"><Button type="submit" size="sm" disabled={busy}><Save className="size-3.5" aria-hidden="true" /><span>{t("saveButton")}</span></Button><Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}><X className="size-3.5" aria-hidden="true" /><span>{t("cancelButton")}</span></Button></div>
           </form>
-        ) : <IdentitySummaryGrid identity={p.identity} />}
-      </CardContent>
+        ) : (
+          <>
+            <IdentitySummaryGrid identity={p.identity} />
+            {!p.identityAiEnabled ? <p className="text-xs text-muted-foreground">{t("aiDisabledNotice")}</p> : null}
+            <Button asChild size="sm" variant="outline" className="w-full"><Link href={`/students/${p.studentId}/forms`}><FileText className="size-3.5" aria-hidden="true" /><span>{t("fillFormButton")}</span></Link></Button>
+          </>
+        )}
+      </PaneSection>
     </Card>
   );
 }

@@ -3,235 +3,124 @@
 import * as React from "react";
 import { Download, Eye, FileImage, FileText, RefreshCw, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DOCUMENT_INPUT_ACCEPT } from "../schemas";
 import type { DocumentFileItem, DocumentFileKind } from "../types";
+
+interface FileListActions {
+  canEdit: boolean;
+  busyFileId: string | null;
+  onPreview: (file: DocumentFileItem) => void;
+  onDownload: (file: DocumentFileItem) => void;
+  onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
+  onRequestRemove: (file: DocumentFileItem) => void;
+}
+
+const FORMAT_TAGS: Record<string, string> = { "application/pdf": "PDF", "image/png": "PNG" };
 
 function formatFileSize(bytes: number, fmt: (n: number) => string, kb: string, mb: string) {
   if (bytes >= 1024 * 1024) return `${fmt(Number((bytes / (1024 * 1024)).toFixed(1)))} ${mb}`;
   return `${fmt(Math.max(1, Math.round(bytes / 1024)))} ${kb}`;
 }
 
-function FileRowMetadata({ file, index }: { file: DocumentFileItem; index: number }) {
+function FileIdentity({ file, index }: { file: DocumentFileItem; index: number }) {
   const t = useTranslations("documents");
   const format = useFormatter();
-  const isPdf = file.mimeType === "application/pdf";
-  const formatTag = isPdf ? "PDF" : file.mimeType === "image/png" ? "PNG" : "JPG";
-
+  const Icon = file.mimeType === "application/pdf" ? FileText : FileImage;
   const displayName = file.originalName ?? t("files.fileLabel", { index: index + 1 });
+  const size = formatFileSize(file.size, format.number, t("files.unitKb"), t("files.unitMb"));
+  const uploadedAt = format.dateTime(new Date(file.createdAt), { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Tunis" });
 
   return (
-    <div className="flex min-w-0 items-start gap-2.5">
-      {isPdf ? (
-        <FileText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-      ) : (
-        <FileImage className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-      )}
-      <div className="min-w-0 space-y-0.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-medium text-foreground">
-          <span className="max-w-full truncate" title={displayName}>
-            {displayName}
-          </span>
-          <Badge tone="neutral">{formatTag}</Badge>
-          <span className="shrink-0 tabular-nums text-muted-foreground">
-            {formatFileSize(file.size, format.number, t("files.unitKb"), t("files.unitMb"))}
-          </span>
-        </div>
-        <p className="truncate text-xs text-muted-foreground">
-          {file.uploadedByName ? `${file.uploadedByName} · ` : ""}
-          <time dateTime={file.createdAt}>
-            {format.dateTime(new Date(file.createdAt), {
-              dateStyle: "short",
-              timeStyle: "short",
-              timeZone: "Africa/Tunis",
-            })}
-          </time>
+    <div className="flex min-w-0 items-start gap-2 text-xs">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="truncate font-medium text-foreground" title={displayName}><bdi>{displayName}</bdi></p>
+        <p className="flex flex-wrap gap-x-2 text-muted-foreground">
+          <span>{FORMAT_TAGS[file.mimeType] ?? "JPG"}</span>
+          <span className="tabular-nums">{size}</span>
+          {file.uploadedByName ? <span>{file.uploadedByName}</span> : null}
+          <time dateTime={file.createdAt} className="tabular-nums">{uploadedAt}</time>
         </p>
       </div>
     </div>
   );
 }
 
-function FileEditButtons({
-  file,
-  isBusy,
-  onReplace,
-  onRequestRemove,
-}: {
-  file: DocumentFileItem;
-  isBusy: boolean;
-  onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
-  onRequestRemove: (file: DocumentFileItem) => void;
-}) {
-  const t = useTranslations("documents");
+function FileEditButtons({ file, isBusy, onReplace, onRequestRemove }: { file: DocumentFileItem; isBusy: boolean } & Pick<FileListActions, "onReplace" | "onRequestRemove">) {
+  const t = useTranslations("documents.actions");
   const replaceInputRef = React.useRef<HTMLInputElement>(null);
   return (
     <>
       <input
         ref={replaceInputRef}
         type="file"
+        tabIndex={-1}
+        aria-label={t("replace")}
         accept={DOCUMENT_INPUT_ACCEPT}
         className="sr-only"
         onChange={(e) => { onReplace(file, e.target.files); e.target.value = ""; }}
       />
-      <Button type="button" variant="ghost" size="sm" disabled={isBusy} onClick={() => replaceInputRef.current?.click()}>
+      <Button type="button" variant="ghost" size="sm" disabled={isBusy} aria-label={t("replace")} title={t("replace")} onClick={() => replaceInputRef.current?.click()}>
         <RefreshCw className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.replace")}</span>
       </Button>
       <Button
         type="button"
         variant="ghost"
         size="sm"
         disabled={isBusy}
+        aria-label={t("remove")}
+        title={t("remove")}
         className="text-danger-fg hover:bg-danger-bg hover:text-danger-fg"
         onClick={() => onRequestRemove(file)}
       >
         <Trash2 className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.remove")}</span>
       </Button>
     </>
   );
 }
 
-function FileRowActions({
-  file,
-  canEdit,
-  isBusy,
-  onPreview,
-  onDownload,
-  onReplace,
-  onRequestRemove,
-}: {
-  file: DocumentFileItem;
-  canEdit: boolean;
-  isBusy: boolean;
-  onPreview: (file: DocumentFileItem) => void;
-  onDownload: (file: DocumentFileItem) => void;
-  onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
-  onRequestRemove: (file: DocumentFileItem) => void;
-}) {
-  const t = useTranslations("documents");
+function FileRow({ file, index, ...actions }: { file: DocumentFileItem; index: number } & FileListActions) {
+  const t = useTranslations("documents.actions");
+  const isBusy = actions.busyFileId === file.id;
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <Button type="button" variant="outline" size="sm" disabled={isBusy} onClick={() => onPreview(file)}>
-        <Eye className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.preview")}</span>
-      </Button>
-      <Button type="button" variant="outline" size="sm" disabled={isBusy} onClick={() => onDownload(file)}>
-        <Download className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.download")}</span>
-      </Button>
-      {canEdit ? (
-        <FileEditButtons
-          file={file}
-          isBusy={isBusy}
-          onReplace={onReplace}
-          onRequestRemove={onRequestRemove}
-        />
-      ) : null}
-    </div>
+    <li className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <FileIdentity file={file} index={index} />
+      <div className="-ms-3 flex shrink-0 flex-wrap items-center sm:ms-0">
+        <Button type="button" variant="ghost" size="sm" disabled={isBusy} onClick={() => actions.onPreview(file)}>
+          <Eye className="size-3.5" aria-hidden="true" />
+          <span>{t("preview")}</span>
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={isBusy} onClick={() => actions.onDownload(file)}>
+          <Download className="size-3.5" aria-hidden="true" />
+          <span>{t("download")}</span>
+        </Button>
+        {actions.canEdit ? <FileEditButtons file={file} isBusy={isBusy} onReplace={actions.onReplace} onRequestRemove={actions.onRequestRemove} /> : null}
+      </div>
+    </li>
   );
 }
 
-function FileKindSection({
-  kind,
-  files,
-  canEdit,
-  busyFileId,
-  onPreview,
-  onDownload,
-  onReplace,
-  onRequestRemove,
-}: {
-  kind: DocumentFileKind;
-  files: DocumentFileItem[];
-  canEdit: boolean;
-  busyFileId: string | null;
-  onPreview: (file: DocumentFileItem) => void;
-  onDownload: (file: DocumentFileItem) => void;
-  onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
-  onRequestRemove: (file: DocumentFileItem) => void;
-}) {
-  const t = useTranslations("documents");
+const FILE_KINDS: DocumentFileKind[] = ["original", "translation"];
+
+/** Files of one document. Originals and translations are only named apart when it helps. */
+export function DocumentFileList({ files, ...actions }: { files: DocumentFileItem[] } & FileListActions) {
+  const t = useTranslations("documents.files.kinds");
   if (files.length === 0) return null;
+  const showKinds = files.length > 1 || files[0]?.kind === "translation";
 
   return (
-    <div className="space-y-1.5">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {t(`files.kinds.${kind}`)} ({files.length})
-      </h4>
-      <ul className="space-y-1.5">
-        {files.map((file, idx) => (
-          <li
-            key={file.id}
-            className="flex flex-col gap-2 rounded-control border border-border bg-muted/30 p-2.5 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <FileRowMetadata file={file} index={idx} />
-            <FileRowActions
-              file={file}
-              canEdit={canEdit}
-              isBusy={busyFileId === file.id}
-              onPreview={onPreview}
-              onDownload={onDownload}
-              onReplace={onReplace}
-              onRequestRemove={onRequestRemove}
-            />
-          </li>
+    <div className="space-y-2">
+      {FILE_KINDS.map((kind) => ({ kind, list: files.filter((f) => f.kind === kind) }))
+        .filter((group) => group.list.length > 0)
+        .map(({ kind, list }) => (
+          <div key={kind} className="space-y-1">
+            {showKinds ? <p className="text-xs font-medium text-muted-foreground">{`${t(kind)} (${list.length})`}</p> : null}
+            <ul className="space-y-1">
+              {list.map((file, idx) => <FileRow key={file.id} file={file} index={idx} {...actions} />)}
+            </ul>
+          </div>
         ))}
-      </ul>
-    </div>
-  );
-}
-
-export function DocumentFileList({
-  files,
-  needsTranslation,
-  canEdit,
-  busyFileId,
-  onPreview,
-  onDownload,
-  onReplace,
-  onRequestRemove,
-}: {
-  files: DocumentFileItem[];
-  needsTranslation: boolean;
-  canEdit: boolean;
-  busyFileId: string | null;
-  onPreview: (file: DocumentFileItem) => void;
-  onDownload: (file: DocumentFileItem) => void;
-  onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
-  onRequestRemove: (file: DocumentFileItem) => void;
-}) {
-  const t = useTranslations("documents");
-  if (files.length === 0) {
-    return <p className="text-xs text-muted-foreground">{t("files.none")}</p>;
-  }
-
-  const originalFiles = files.filter((f) => f.kind === "original");
-  const translationFiles = files.filter((f) => f.kind === "translation");
-  const kinds: Array<{ kind: DocumentFileKind; list: DocumentFileItem[] }> = [
-    { kind: "original", list: originalFiles },
-    ...(needsTranslation || translationFiles.length > 0
-      ? [{ kind: "translation" as const, list: translationFiles }]
-      : []),
-  ];
-
-  return (
-    <div className="space-y-3">
-      {kinds.map((section) => (
-        <FileKindSection
-          key={section.kind}
-          kind={section.kind}
-          files={section.list}
-          canEdit={canEdit}
-          busyFileId={busyFileId}
-          onPreview={onPreview}
-          onDownload={onDownload}
-          onReplace={onReplace}
-          onRequestRemove={onRequestRemove}
-        />
-      ))}
     </div>
   );
 }

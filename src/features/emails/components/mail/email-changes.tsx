@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { undoEmailAiChangeAction } from "../../ai/actions";
 import type { EmailAiChangeItem } from "../../types";
 import { AiMarker } from "./ai-marker";
-import { PaneSection } from "./pane-section";
+import { PaneSection } from "@/components/ui/pane-section";
 import { useChangeSentence } from "./use-change-sentence";
 
 function ChangeAuthor({ change }: { change: EmailAiChangeItem }) {

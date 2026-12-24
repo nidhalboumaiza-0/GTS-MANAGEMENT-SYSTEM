@@ -1,68 +1,51 @@
 "use client";
 
 import * as React from "react";
-import { Briefcase, GraduationCap, Plus, Sparkles } from "lucide-react";
+import { Briefcase, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
+import { TabHeading } from "@/components/ui/tab-heading";
 import { useToast } from "@/components/ui/toast";
-import { Link, useRouter } from "@/i18n/navigation";
+import { TONE_TEXT } from "@/components/ui/tone";
+import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { deleteApplicationAction } from "../actions";
-import type { ApplicationFeeItem, ApplicationListItem, StudentApplicationsBundle, SuggestedUniversityItem } from "../types";
-import { ApplicationCardRow } from "./application-card-row";
+import { APPLICATION_STATUSES } from "../schemas";
+import type { ApplicationFeeItem, ApplicationListItem, StudentApplicationsBundle } from "../types";
+import { ApplicationPanel, type ApplicationPanelHandlers } from "./application-panel";
+import { APPLICATION_STATUS_CONFIG } from "./application-status-badge";
 import { EditApplicationDocsDialog } from "./edit-application-docs-dialog";
 import { MarkFeePaidDialog, RecordPaymentDialog } from "./fee-and-payment-dialogs";
 import { NewApplicationDialog } from "./new-application-dialog";
 import { StudentFinanceSummary } from "./student-finance-summary";
+import { SuggestedUniversities } from "./suggested-universities";
 
-function SuggestedUniversitiesSection({
-  suggestions, canEdit, onApply,
-}: {
-  suggestions: SuggestedUniversityItem[]; canEdit: boolean; onApply: (universityId: string) => void;
-}) {
-  const t = useTranslations("applications.suggested");
-  if (suggestions.length === 0) return null;
-
+/** How many applications stand at each status, in one glance. */
+function ApplicationStatusCounts({ applications }: { applications: ApplicationListItem[] }) {
+  const t = useTranslations("applications.list");
+  const tStatus = useTranslations("statuses.application");
+  const counts = APPLICATION_STATUSES.map((status) => ({ status, count: applications.filter((a) => a.status === status).length })).filter((c) => c.count > 0);
+  if (counts.length === 0) return null;
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center gap-2"><Sparkles className="size-4 text-primary" aria-hidden="true" /><CardTitle>{t("title")}</CardTitle></CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {suggestions.map((u) => (
-            <div key={u.id} className="flex items-center justify-between gap-3 rounded-control border border-border bg-muted/20 p-3">
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <CountryLabel code={u.countryCode} name={u.countryName} size="sm" />
-                  {u.agencyApplicationCount > 0 ? <Badge tone="info">{t("usedByAgency", { count: u.agencyApplicationCount })}</Badge> : null}
-                </div>
-                <Link href={`/universities/${u.id}`} className="block truncate text-sm font-semibold text-foreground hover:text-primary hover:underline">{u.name}</Link>
-                {u.city ? <p className="text-xs text-muted-foreground">{u.city}</p> : null}
-              </div>
-              {canEdit ? (
-                <Button type="button" size="sm" variant={u.alreadyApplied ? "outline" : "default"} onClick={() => onApply(u.id)}>
-                  <GraduationCap className="size-3.5" aria-hidden="true" /><span>{t("applyButton")}</span>
-                </Button>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+    <ul aria-label={t("summaryLabel")} className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      {counts.map(({ status, count }) => {
+        const { tone, icon: Icon } = APPLICATION_STATUS_CONFIG[status];
+        return (
+          <li key={status} className={cn("inline-flex items-center gap-1.5", TONE_TEXT[tone])}>
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span>{tStatus(status)}</span>
+            <span className="font-semibold tabular-nums">{count}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-function ApplicationsListSection({
-  applications, canEdit, onOpenNew, onMarkPaid, onAttachReceipt, onEditDocs, onRequestDelete,
-}: {
-  applications: ApplicationListItem[]; canEdit: boolean; onOpenNew: () => void;
-  onMarkPaid: (app: ApplicationListItem) => void; onAttachReceipt: (app: ApplicationListItem, fee: ApplicationFeeItem) => void;
-  onEditDocs: (app: ApplicationListItem) => void; onRequestDelete: (app: ApplicationListItem) => void;
-}) {
+function ApplicationsList({ applications, onOpenNew, ...handlers }: { applications: ApplicationListItem[]; onOpenNew: () => void } & ApplicationPanelHandlers) {
   const t = useTranslations("applications");
   if (applications.length === 0) {
     return (
@@ -70,15 +53,14 @@ function ApplicationsListSection({
         icon={<Briefcase className="size-6" aria-hidden="true" />}
         title={t("empty.title")}
         description={t("empty.description")}
-        action={canEdit ? <Button type="button" onClick={onOpenNew}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : undefined}
+        action={handlers.canEdit ? <Button type="button" onClick={onOpenNew}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : undefined}
       />
     );
   }
   return (
-    <div className="space-y-3">
-      {applications.map((app) => (
-        <ApplicationCardRow key={app.id} app={app} canEdit={canEdit} onMarkPaid={onMarkPaid} onAttachReceipt={onAttachReceipt} onEditDocs={onEditDocs} onRequestDelete={onRequestDelete} />
-      ))}
+    <div className="space-y-5">
+      <ApplicationStatusCounts applications={applications} />
+      {applications.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)}
     </div>
   );
 }
@@ -114,17 +96,20 @@ export function StudentApplicationsTab(p: {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold text-foreground">{t("list.heading")}</h2>
-          <Badge tone="neutral">{t("list.countBadge", { count: p.bundle.applications.length })}</Badge>
+    <div className="space-y-6">
+      <TabHeading
+        title={t("list.heading")}
+        actions={p.canEdit ? <Button type="button" size="sm" onClick={() => openNew()}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : null}
+      />
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <ApplicationsList applications={p.bundle.applications} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
         </div>
-        {p.canEdit ? <Button type="button" onClick={() => openNew()}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : null}
+        <div className="min-w-0 space-y-6">
+          <StudentFinanceSummary financeByCurrency={p.bundle.financeByCurrency} payments={p.bundle.payments} canEdit={p.canEdit} onOpenRecordPayment={() => setPaymentOpen(true)} />
+          <SuggestedUniversities suggestions={p.bundle.suggestedUniversities} canEdit={p.canEdit} onApply={openNew} />
+        </div>
       </div>
-      <StudentFinanceSummary financeByCurrency={p.bundle.financeByCurrency} payments={p.bundle.payments} canEdit={p.canEdit} onOpenRecordPayment={() => setPaymentOpen(true)} />
-      <ApplicationsListSection applications={p.bundle.applications} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
-      <SuggestedUniversitiesSection suggestions={p.bundle.suggestedUniversities} canEdit={p.canEdit} onApply={openNew} />
       <NewApplicationDialog open={newAppOpen} onOpenChange={setNewAppOpen} studentId={p.studentId} studentCountryId={p.studentCountryId} studentLevelId={p.studentLevelId} studentDesiredFieldId={p.studentDesiredFieldId} bundle={p.bundle} preselectedUniversityId={preselectedUnivId} />
       <EditApplicationDocsDialog open={Boolean(editDocsTarget)} onOpenChange={(o) => { if (!o) setEditDocsTarget(null); }} app={editDocsTarget} documentOptions={p.bundle.documentOptions} />
       <MarkFeePaidDialog open={Boolean(feeTarget)} onOpenChange={(o) => { if (!o) setFeeTarget(null); }} application={feeTarget?.app ?? null} attachFee={feeTarget?.attachFee ?? null} todayTunis={p.bundle.todayTunis} />

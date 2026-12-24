@@ -3,15 +3,22 @@
 import {
   Archive,
   ArchiveRestore,
+  BookUser,
+  GraduationCap,
   Pencil,
+  StickyNote,
   Trash2,
+  UserCheck,
   UserPlus,
+  UserRound,
 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { FileStatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
+import { DetailItem, DetailList } from "@/components/ui/detail-list";
+import { PaneSection } from "@/components/ui/pane-section";
 import { Link } from "@/i18n/navigation";
 import { buildStudentsHref } from "../search-filters";
 import type { StudentDetail } from "../types";
@@ -23,81 +30,65 @@ function DetailField({
   value,
   dir,
   href,
+  wide,
 }: {
   label: string;
   value: string | null | undefined;
   dir?: "ltr" | "rtl";
   href?: string;
+  /** Takes the whole width, for values that are often long. */
+  wide?: boolean;
 }) {
   const t = useTranslations("students");
-  const hasValue = Boolean(value && value.trim().length > 0);
+  const text = value?.trim();
   return (
-    <div className="space-y-0.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd dir={dir} className="break-words text-sm text-foreground">
-        {hasValue ? (
-          href ? (
-            <Link href={href} className="text-primary hover:underline">
-              {value}
-            </Link>
-          ) : (
-            value
-          )
-        ) : (
-          <span className="text-muted-foreground">{t("detail.emptyValue")}</span>
-        )}
-      </dd>
-    </div>
+    <DetailItem label={label} className={wide ? "col-span-2" : undefined}>
+      {!text ? <span className="font-normal text-muted-foreground">{t("detail.emptyValue")}</span> : null}
+      {text && href ? <Link href={href} className="text-primary hover:underline">{text}</Link> : null}
+      {text && !href ? <bdi dir={dir}>{text}</bdi> : null}
+    </DetailItem>
   );
 }
 
-export function StudentInfoGrid({ detail }: { detail: StudentDetail }) {
+function getRegistrationHref(registeredOn: string): string {
+  const [year, month] = registeredOn.split("-").map((part) => Number.parseInt(part, 10));
+  return year && month ? `/students/registrations?year=${year}&month=${month}` : "/students/registrations";
+}
+
+/** Everything known about the person and the file, in one panel. */
+export function StudentInfoPanel({ detail }: { detail: StudentDetail }) {
   const t = useTranslations("students");
   const format = useFormatter();
-  const isArchived = detail.status === "archived";
-
-  const regParts = detail.registeredOn.split("-");
-  const regHref = regParts.length >= 2
-    ? `/students/registrations?year=${Number.parseInt(regParts[0] ?? "", 10)}&month=${Number.parseInt(regParts[1] ?? "", 10)}`
-    : "/students/registrations";
+  const formatDay = (day: string) => format.dateTime(new Date(`${day}T12:00:00Z`), { dateStyle: "medium" });
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <Card>
-        <CardHeader><CardTitle>{t("detail.sections.identityAndContact")}</CardTitle></CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <DetailField label={t("fields.firstName")} value={detail.firstName} />
-            <DetailField label={t("fields.lastName")} value={detail.lastName} />
-            <DetailField label={t("fields.nameAr")} value={detail.nameAr} dir="rtl" />
-            <DetailField label={t("fields.phone")} value={detail.phone} dir="ltr" />
-            <DetailField label={t("fields.email")} value={detail.email} dir="ltr" />
-            <DetailField label={t("fields.applicationEmail")} value={detail.applicationEmail} dir="ltr" />
-            <DetailField label={t("fields.address")} value={detail.address} />
-          </dl>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader><CardTitle>{t("detail.sections.dossierAndPassport")}</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <DetailField label={t("fields.passportNumber")} value={detail.passportNumber} dir="ltr" />
-            <DetailField label={t("fields.passportExpiry")} value={detail.passportExpiry ? format.dateTime(new Date(`${detail.passportExpiry}T12:00:00Z`), { dateStyle: "medium" }) : null} />
-            <DetailField label={t("fields.registeredOn")} value={format.dateTime(new Date(`${detail.registeredOn}T12:00:00Z`), { dateStyle: "medium" })} href={regHref} />
-            <DetailField label={t("fields.assignedTo")} value={detail.assignedToName} href={buildStudentsHref({ assignedTo: detail.assignedToId })} />
-            <DetailField label={t("fields.desiredStudyField")} value={detail.desiredStudyFieldName} href={detail.desiredStudyFieldId ? buildStudentsHref({ fieldId: detail.desiredStudyFieldId }) : undefined} />
-            <DetailField label={t("fields.createdBy")} value={detail.createdByName} />
-            <DetailField label={t("fields.status")} value={isArchived ? t("detail.archivedState") : undefined} />
-          </dl>
-          {detail.note ? (
-            <div className="rounded-control border border-border bg-muted/40 p-3 text-sm">
-              <p className="mb-1 text-xs font-medium text-muted-foreground">{t("fields.note")}</p>
-              <p className="whitespace-pre-wrap text-foreground">{detail.note}</p>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-    </div>
+    <Card className="overflow-hidden">
+      <PaneSection as="h3" icon={UserRound} title={t("detail.sections.identityAndContact")} className="border-t-0 sm:px-5">
+        <DetailList className="grid-cols-2">
+          <DetailField label={t("fields.firstName")} value={detail.firstName} />
+          <DetailField label={t("fields.lastName")} value={detail.lastName} />
+          <DetailField label={t("fields.nameAr")} value={detail.nameAr} dir="rtl" />
+          <DetailField label={t("fields.phone")} value={detail.phone} dir="ltr" />
+          <DetailField label={t("fields.email")} value={detail.email} dir="ltr" wide />
+          <DetailField label={t("fields.applicationEmail")} value={detail.applicationEmail} dir="ltr" wide />
+          <DetailField label={t("fields.address")} value={detail.address} wide />
+        </DetailList>
+      </PaneSection>
+      <PaneSection as="h3" icon={BookUser} title={t("detail.sections.dossierAndPassport")} className="sm:px-5">
+        <DetailList className="grid-cols-2">
+          <DetailField label={t("fields.passportNumber")} value={detail.passportNumber} dir="ltr" />
+          <DetailField label={t("fields.passportExpiry")} value={detail.passportExpiry ? formatDay(detail.passportExpiry) : null} />
+          <DetailField label={t("fields.registeredOn")} value={formatDay(detail.registeredOn)} href={getRegistrationHref(detail.registeredOn)} />
+          <DetailField label={t("fields.createdBy")} value={detail.createdByName} />
+          <DetailField label={t("fields.desiredStudyField")} value={detail.desiredStudyFieldName} href={detail.desiredStudyFieldId ? buildStudentsHref({ fieldId: detail.desiredStudyFieldId }) : undefined} wide />
+        </DetailList>
+      </PaneSection>
+      {detail.note ? (
+        <PaneSection as="h3" icon={StickyNote} title={t("fields.note")} className="sm:px-5">
+          <p dir="auto" className="whitespace-pre-wrap text-sm text-foreground">{detail.note}</p>
+        </PaneSection>
+      ) : null}
+    </Card>
   );
 }
 
@@ -109,7 +100,7 @@ function StudentHeaderActions({
   const t = useTranslations("students");
   const isArchived = detail.status === "archived";
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
       {detail.canEdit ? (
         <Button asChild variant="outline" size="sm">
           <Link href={`/students/${detail.id}/edit`}>
@@ -125,7 +116,7 @@ function StudentHeaderActions({
             {isArchived ? <ArchiveRestore className="size-3.5" aria-hidden="true" /> : <Archive className="size-3.5" aria-hidden="true" />}
             <span>{t(isArchived ? "actions.unarchive" : "actions.archive")}</span>
           </Button>
-          <Button type="button" variant="destructive" size="sm" onClick={onOpenDelete}><Trash2 className="size-3.5" aria-hidden="true" /><span>{t("actions.delete")}</span></Button>
+          <Button type="button" variant="ghost" size="sm" className="text-danger-fg hover:bg-danger-bg hover:text-danger-fg" onClick={onOpenDelete}><Trash2 className="size-3.5" aria-hidden="true" /><span>{t("actions.delete")}</span></Button>
         </>
       ) : null}
     </div>
@@ -137,43 +128,39 @@ export function StudentHeaderCard({
 }: {
   detail: StudentDetail; onOpenReassign: () => void; onOpenArchive: () => void; onOpenDelete: () => void;
 }) {
+  const t = useTranslations("students");
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <StudentPhotoControl
-              studentId={detail.id}
-              studentName={detail.fullName}
-              initialPhotoUrl={detail.photoUrl}
-              canEdit={detail.canEdit}
-              hasIdPhotoImage={detail.hasIdPhotoImage}
-            />
+    <Card className="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex min-w-0 items-center gap-4">
+        <StudentPhotoControl
+          studentId={detail.id}
+          studentName={detail.fullName}
+          initialPhotoUrl={detail.photoUrl}
+          canEdit={detail.canEdit}
+          hasIdPhotoImage={detail.hasIdPhotoImage}
+          actionsInMenu
+        />
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.fullName}</h1>
+            {detail.nameAr ? <bdi dir="rtl" className="text-lg text-muted-foreground">{detail.nameAr}</bdi> : null}
+            <FileStatusBadge status={detail.status} />
+            <PassportExpiryBadge state={detail.passportExpiryState} />
           </div>
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.fullName}</h1>
-              <FileStatusBadge status={detail.status} />
-              <PassportExpiryBadge state={detail.passportExpiryState} />
-            </div>
-            {detail.nameAr ? <p className="text-sm text-muted-foreground" dir="rtl">{detail.nameAr}</p> : null}
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <Link href={buildStudentsHref({ countryCode: detail.countryCode })} className="inline-flex items-center hover:text-primary hover:underline">
-                <CountryLabel code={detail.countryCode} name={detail.countryName} size="sm" />
-              </Link>
-              <span aria-hidden="true">·</span>
-              <Link href={buildStudentsHref({ levelCode: detail.levelCode })} className="hover:text-primary hover:underline">
-                {detail.levelName}
-              </Link>
-              <span aria-hidden="true">·</span>
-              <Link href={buildStudentsHref({ assignedTo: detail.assignedToId })} className="hover:text-primary hover:underline">
-                {detail.assignedToName}
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <Link href={buildStudentsHref({ countryCode: detail.countryCode })} className="inline-flex items-center hover:text-primary hover:underline">
+              <CountryLabel code={detail.countryCode} name={detail.countryName} size="sm" />
+            </Link>
+            <Link href={buildStudentsHref({ levelCode: detail.levelCode })} className="inline-flex items-center gap-1.5 hover:text-primary hover:underline">
+              <GraduationCap className="size-4 shrink-0" aria-hidden="true" /><span>{detail.levelName}</span>
+            </Link>
+            <Link href={buildStudentsHref({ assignedTo: detail.assignedToId })} aria-label={`${t("fields.assignedTo")}: ${detail.assignedToName}`} title={t("fields.assignedTo")} className="inline-flex items-center gap-1.5 hover:text-primary hover:underline">
+              <UserCheck className="size-4 shrink-0" aria-hidden="true" /><span>{detail.assignedToName}</span>
+            </Link>
           </div>
         </div>
-        <StudentHeaderActions detail={detail} onOpenReassign={onOpenReassign} onOpenArchive={onOpenArchive} onOpenDelete={onOpenDelete} />
-      </CardContent>
+      </div>
+      <StudentHeaderActions detail={detail} onOpenReassign={onOpenReassign} onOpenArchive={onOpenArchive} onOpenDelete={onOpenDelete} />
     </Card>
   );
 }

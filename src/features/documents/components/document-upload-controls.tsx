@@ -1,25 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Camera, Languages, UploadCloud } from "lucide-react";
+import { AlertCircle, Camera, Languages, Plus, UploadCloud } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { cn } from "@/lib/utils";
 import { DOCUMENT_INPUT_ACCEPT } from "../schemas";
-import type { DocumentChecklistStatus, DocumentFileKind } from "../types";
+import type { ChecklistDocumentItem, DocumentChecklistStatus, DocumentFileKind } from "../types";
 import type { UploadProgressState } from "./use-document-upload";
 
-interface DocumentUploadControlsProps {
-  studentDocumentId: string;
-  documentName: string;
-  status: DocumentChecklistStatus;
-  needsTranslation: boolean;
-  disabled: boolean;
-  progress: UploadProgressState | null;
-  errorMessage?: string;
-  onUpload: (files: FileList | File[] | null, kind: DocumentFileKind) => void;
-}
+type UploadHandler = (files: FileList | File[] | null, kind: DocumentFileKind) => void;
 
 interface UploadInputSpec {
   id: string;
@@ -30,15 +20,12 @@ interface UploadInputSpec {
   ariaLabel: string;
 }
 
-function HiddenUploadInputs({
-  specs,
-  disabled,
-  onUpload,
-}: {
-  specs: UploadInputSpec[];
-  disabled: boolean;
-  onUpload: (files: FileList | null, kind: DocumentFileKind) => void;
-}) {
+/** What a file dropped or picked first means, given where the document stands. */
+export function getPrimaryFileKind(status: DocumentChecklistStatus): DocumentFileKind {
+  return status === "to_translate" ? "translation" : "original";
+}
+
+function HiddenUploadInputs({ specs, disabled, onUpload }: { specs: UploadInputSpec[]; disabled: boolean; onUpload: UploadHandler }) {
   return (
     <>
       {specs.map((spec) => (
@@ -46,6 +33,7 @@ function HiddenUploadInputs({
           key={spec.id}
           ref={spec.ref}
           type="file"
+          tabIndex={-1}
           multiple={spec.multiple}
           accept={DOCUMENT_INPUT_ACCEPT}
           capture={spec.capture}
@@ -62,145 +50,70 @@ function HiddenUploadInputs({
   );
 }
 
-function DropzoneButtons({
-  primaryIsTranslation,
-  highlightPrimary,
-  needsTranslation,
-  disabled,
-  onTriggerPrimary,
-  onTriggerCamera,
-  onTriggerAlternate,
-}: {
-  primaryIsTranslation: boolean;
-  highlightPrimary: boolean;
-  needsTranslation: boolean;
-  disabled: boolean;
-  onTriggerPrimary: () => void;
-  onTriggerCamera: () => void;
-  onTriggerAlternate: () => void;
-}) {
-  const t = useTranslations("documents");
-  const primaryLabel = primaryIsTranslation
-    ? t("actions.uploadTranslation")
-    : t("actions.upload");
-  const altLabel = primaryIsTranslation
-    ? t("actions.uploadOriginal")
-    : t("actions.uploadTranslation");
-
+function PrimaryUploadButton({ item, disabled, onClick }: { item: ChecklistDocumentItem; disabled: boolean; onClick: () => void }) {
+  const t = useTranslations("documents.actions");
+  const needsFile = item.status === "missing" || item.status === "rejected" || item.status === "to_translate";
+  const label = item.status === "to_translate" ? t("uploadTranslation") : t(needsFile ? "upload" : "addFile");
+  const Icon = needsFile ? UploadCloud : Plus;
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant={highlightPrimary ? "default" : "outline"}
-        disabled={disabled}
-        onClick={onTriggerPrimary}
-      >
-        <UploadCloud className="size-3.5" aria-hidden="true" />
-        <span>{primaryLabel}</span>
-      </Button>
-      <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={onTriggerCamera}>
-        <Camera className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.takePhoto")}</span>
-      </Button>
-      {needsTranslation ? (
-        <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={onTriggerAlternate}>
-          <Languages className="size-3.5" aria-hidden="true" />
-          <span>{altLabel}</span>
-        </Button>
-      ) : null}
-      <span className="text-xs text-muted-foreground">{t("upload.dropHint")}</span>
-    </>
+    <Button type="button" size="sm" variant={needsFile ? "outline" : "ghost"} disabled={disabled} onClick={onClick}>
+      <Icon className="size-3.5" aria-hidden="true" />
+      <span>{label}</span>
+    </Button>
   );
 }
 
-function UploadDropArea({
-  primaryIsTranslation,
-  highlightPrimary,
-  needsTranslation,
-  disabled,
-  onTriggerPrimary,
-  onTriggerCamera,
-  onTriggerAlternate,
-  onDropFiles,
-}: {
-  primaryIsTranslation: boolean;
-  highlightPrimary: boolean;
-  needsTranslation: boolean;
-  disabled: boolean;
-  onTriggerPrimary: () => void;
-  onTriggerCamera: () => void;
-  onTriggerAlternate: () => void;
-  onDropFiles: (files: FileList | null) => void;
-}) {
-  const [dragging, setDragging] = React.useState(false);
-  return (
-    <div
-      data-slot="document-dropzone"
-      onDragOver={(e) => { e.preventDefault(); if (!disabled) setDragging(true); }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => { e.preventDefault(); setDragging(false); if (!disabled) onDropFiles(e.dataTransfer.files); }}
-      className={cn(
-        "flex flex-wrap items-center gap-2 rounded-control border border-dashed p-2.5 transition-colors duration-fast",
-        dragging ? "border-primary bg-primary-subtle" : "border-border-strong bg-surface",
-      )}
-    >
-      <DropzoneButtons
-        primaryIsTranslation={primaryIsTranslation}
-        highlightPrimary={highlightPrimary}
-        needsTranslation={needsTranslation}
-        disabled={disabled}
-        onTriggerPrimary={onTriggerPrimary}
-        onTriggerCamera={onTriggerCamera}
-        onTriggerAlternate={onTriggerAlternate}
-      />
-    </div>
-  );
-}
-
-export function DocumentUploadControls(props: DocumentUploadControlsProps) {
+/** Buttons that add a file to one document. The camera only appears on phones and tablets. */
+export function DocumentUploadButtons({ item, disabled, onUpload }: { item: ChecklistDocumentItem; disabled: boolean; onUpload: UploadHandler }) {
   const t = useTranslations("documents");
   const origPicker = React.useRef<HTMLInputElement>(null);
   const origCam = React.useRef<HTMLInputElement>(null);
   const transPicker = React.useRef<HTMLInputElement>(null);
   const transCam = React.useRef<HTMLInputElement>(null);
-
-  const primaryIsTranslation = props.status === "to_translate";
-  const primaryKind: DocumentFileKind = primaryIsTranslation ? "translation" : "original";
-  const activeProgress =
-    props.progress?.studentDocumentId === props.studentDocumentId ? props.progress : null;
+  const name = item.documentName;
+  const isTranslationFirst = getPrimaryFileKind(item.status) === "translation";
 
   const specs: UploadInputSpec[] = [
-    { id: "op", ref: origPicker, multiple: true, kind: "original", ariaLabel: t("upload.pickerAria", { name: props.documentName }) },
-    { id: "oc", ref: origCam, multiple: false, capture: "environment", kind: "original", ariaLabel: t("upload.cameraAria", { name: props.documentName }) },
-    { id: "tp", ref: transPicker, multiple: true, kind: "translation", ariaLabel: t("upload.translationPickerAria", { name: props.documentName }) },
-    { id: "tc", ref: transCam, multiple: false, capture: "environment", kind: "translation", ariaLabel: t("upload.translationCameraAria", { name: props.documentName }) },
+    { id: "op", ref: origPicker, multiple: true, kind: "original", ariaLabel: t("upload.pickerAria", { name }) },
+    { id: "oc", ref: origCam, multiple: false, capture: "environment", kind: "original", ariaLabel: t("upload.cameraAria", { name }) },
+    { id: "tp", ref: transPicker, multiple: true, kind: "translation", ariaLabel: t("upload.translationPickerAria", { name }) },
+    { id: "tc", ref: transCam, multiple: false, capture: "environment", kind: "translation", ariaLabel: t("upload.translationCameraAria", { name }) },
   ];
 
   return (
+    <>
+      <HiddenUploadInputs specs={specs} disabled={disabled} onUpload={onUpload} />
+      <PrimaryUploadButton item={item} disabled={disabled} onClick={() => (isTranslationFirst ? transPicker : origPicker).current?.click()} />
+      <Button type="button" size="sm" variant="ghost" className="hidden pointer-coarse:inline-flex" disabled={disabled} onClick={() => (isTranslationFirst ? transCam : origCam).current?.click()}>
+        <Camera className="size-3.5" aria-hidden="true" />
+        <span>{t("actions.takePhoto")}</span>
+      </Button>
+      {item.needsTranslation && !isTranslationFirst ? (
+        <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => transPicker.current?.click()}>
+          <Languages className="size-3.5" aria-hidden="true" />
+          <span>{t("actions.uploadTranslation")}</span>
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+export function UploadFeedback({ progress, errorMessage }: { progress: UploadProgressState | null; errorMessage?: string }) {
+  const t = useTranslations("documents.upload");
+  if (!progress && !errorMessage) return null;
+  return (
     <div className="space-y-2">
-      <HiddenUploadInputs specs={specs} disabled={props.disabled} onUpload={props.onUpload} />
-      <UploadDropArea
-        primaryIsTranslation={primaryIsTranslation}
-        highlightPrimary={props.status === "missing" || props.status === "rejected" || primaryIsTranslation}
-        needsTranslation={props.needsTranslation}
-        disabled={props.disabled}
-        onTriggerPrimary={() => (primaryIsTranslation ? transPicker : origPicker).current?.click()}
-        onTriggerCamera={() => (primaryIsTranslation ? transCam : origCam).current?.click()}
-        onTriggerAlternate={() => (primaryIsTranslation ? origPicker : transPicker).current?.click()}
-        onDropFiles={(files) => props.onUpload(files, primaryKind)}
-      />
-      {activeProgress ? (
+      {progress ? (
         <ProgressBar
-          value={activeProgress.percent}
+          value={progress.percent}
           max={100}
-          label={t("upload.progressLabel", { name: activeProgress.fileName, current: activeProgress.currentIndex, total: activeProgress.totalFiles })}
+          label={t("progressLabel", { name: progress.fileName, current: progress.currentIndex, total: progress.totalFiles })}
         />
       ) : null}
-      {props.errorMessage ? (
+      {errorMessage ? (
         <p role="alert" className="inline-flex items-center gap-1.5 text-xs font-medium text-danger-fg">
           <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{props.errorMessage}</span>
+          <span>{errorMessage}</span>
         </p>
       ) : null}
     </div>

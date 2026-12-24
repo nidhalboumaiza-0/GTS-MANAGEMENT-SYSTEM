@@ -4,7 +4,7 @@ import { ExternalLink, File, FileImage, FileText, Paperclip } from "lucide-react
 import { useFormatter, useTranslations } from "next-intl";
 import type { EmailAttachmentMeta, EmailListItem } from "../../types";
 import { normalizeSkipReason } from "../skipped-attachments-badge";
-import { PaneSection } from "./pane-section";
+import { PaneSection } from "@/components/ui/pane-section";
 
 function AttachmentIcon({ contentType }: { contentType: string }) {
   const Icon = contentType.startsWith("image/") ? FileImage : /pdf|word|text/.test(contentType) ? FileText : File;

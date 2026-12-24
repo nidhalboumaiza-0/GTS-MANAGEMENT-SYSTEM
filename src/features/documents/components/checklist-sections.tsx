@@ -1,132 +1,94 @@
 "use client";
 
-import { AlertCircle, Plus } from "lucide-react";
+import * as React from "react";
+import { Archive, FileCheck2, ListTodo, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { DocumentStatusBadge, FileStatusBadge } from "@/components/ui/badge";
+import { DOCUMENT_STATUS_CONFIG } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type {
-  ChecklistDocumentItem,
-  ChecklistGroup,
-  DocumentFileItem,
-  DocumentFileKind,
-  OnePerYearTypeOption,
-  StudentFileStatus,
-} from "../types";
+import { StatusBand } from "@/components/ui/status-band";
+import { TONE_FILL } from "@/components/ui/tone";
+import { cn } from "@/lib/utils";
+import type { ChecklistDocumentItem, ChecklistGroup, OnePerYearTypeOption } from "../types";
 import { AddYearDialog } from "./add-year-dialog";
-import { DocumentChecklistItemCard } from "./document-checklist-item-card";
 import { FilePreviewDialog, RejectDocumentDialog } from "./document-dialogs";
+import { DocumentRow, type DocumentRowProps } from "./document-row";
 import type { useChecklistActions } from "./use-checklist-actions";
-import type { UploadProgressState } from "./use-document-upload";
 
-export function MissingDocsCallout({ missingItems }: { missingItems: ChecklistDocumentItem[] }) {
-  const t = useTranslations("documents");
-  if (missingItems.length === 0) return null;
-
+/** Full-width band: is this file complete, and if not, what is missing. */
+export function ChecklistBand({ isArchived, isComplete, missingCount }: { isArchived: boolean; isComplete: boolean; missingCount: number }) {
+  const t = useTranslations("documents.checklist");
+  const tFile = useTranslations("statuses.file");
+  if (isArchived) return <StatusBand tone="neutral" icon={Archive} label={tFile("archived")} />;
+  if (isComplete) return <StatusBand tone="success" icon={FileCheck2} label={tFile("completed")} />;
   return (
-    <div
-      role="status"
-      className="flex flex-wrap items-center gap-2 rounded-control border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg"
-    >
-      <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
-      <span className="font-semibold">
-        {t("checklist.missingSummary", { count: missingItems.length })}:
-      </span>
-      <span>{missingItems.map((i) => i.yearLabel ? `${i.documentName} (${i.yearLabel})` : i.documentName).join(", ")}</span>
-    </div>
+    <StatusBand tone="warning" icon={ListTodo} label={t("toComplete")}>
+      {missingCount > 0 ? <p className="font-semibold tabular-nums">{t("missingSummary", { count: missingCount })}</p> : null}
+    </StatusBand>
   );
 }
 
 export function ChecklistHeader({
+  eyebrow,
   title,
   description,
-  fileStatus,
-  validatedCount,
-  requiredCount,
+  actions,
   canAddYear,
   onOpenAddYear,
+  children,
 }: {
+  eyebrow?: React.ReactNode;
   title?: string;
   description?: string;
-  fileStatus?: StudentFileStatus;
-  validatedCount: number;
-  requiredCount: number;
-  canAddYear?: boolean;
-  onOpenAddYear?: () => void;
+  actions?: React.ReactNode;
+  canAddYear: boolean;
+  onOpenAddYear: () => void;
+  children: React.ReactNode;
 }) {
   const t = useTranslations("documents");
   return (
-    <CardHeader>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>{title ?? t("checklist.title")}</CardTitle>
-            {fileStatus ? <FileStatusBadge status={fileStatus} /> : null}
-          </div>
-          {description ? <CardDescription>{description}</CardDescription> : null}
+    <div className="space-y-4 px-4 py-5 sm:px-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          {eyebrow ? <div className="text-sm text-muted-foreground">{eyebrow}</div> : null}
+          <h3 className="text-lg font-semibold leading-snug text-foreground">{title ?? t("checklist.title")}</h3>
+          {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        <div className="flex items-center gap-3">
-          {canAddYear && onOpenAddYear ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {canAddYear ? (
             <Button type="button" size="sm" variant="outline" onClick={onOpenAddYear}>
               <Plus className="size-3.5" aria-hidden="true" />
               <span>{t("actions.addYear")}</span>
             </Button>
           ) : null}
-          <span className="text-sm font-semibold tabular-nums text-foreground">
-            {validatedCount}/{requiredCount}
-          </span>
+          {actions}
         </div>
       </div>
-    </CardHeader>
+      {children}
+    </div>
   );
 }
 
-export function ChecklistGroupRow({
-  group,
-  canEdit,
-  uploadProgress,
-  uploadErrors,
-  actions,
-  onUpload,
-  onReplace,
-}: {
-  group: ChecklistGroup;
-  canEdit: boolean;
-  uploadProgress: UploadProgressState | null;
-  uploadErrors: Record<string, string>;
-  actions: ReturnType<typeof useChecklistActions>;
-  onUpload: (docId: string, files: FileList | File[] | null, kind: DocumentFileKind) => void;
-  onReplace: (file: DocumentFileItem, files: FileList | null) => void;
-}) {
+/** One step of the work: every document waiting for the same thing, and what that thing is. */
+export function ChecklistGroupSection({ group, rowProps }: { group: ChecklistGroup; rowProps: (item: ChecklistDocumentItem) => DocumentRowProps }) {
+  const t = useTranslations("documents.groups");
+  const id = React.useId();
+  const { tone, icon: Icon } = DOCUMENT_STATUS_CONFIG[group.status];
   return (
-    <section className="space-y-2.5">
-      <div className="flex items-center gap-2 border-b border-border pb-2">
-        <DocumentStatusBadge status={group.status} />
-        <span className="text-xs font-medium tabular-nums text-muted-foreground">
-          ({group.items.length})
+    <section aria-labelledby={id} className="border-t border-border">
+      <div className="flex items-center gap-3 border-b border-border bg-surface-subtle px-4 py-3 sm:px-6">
+        <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-control border", TONE_FILL[tone])}>
+          <Icon className="size-4" aria-hidden="true" />
         </span>
+        <div className="min-w-0">
+          <h4 id={id} className="text-sm font-semibold text-foreground">
+            {t(`${group.status}.title`)} <span className="font-normal tabular-nums text-muted-foreground">({group.items.length})</span>
+          </h4>
+          <p className="text-xs text-muted-foreground">{t(`${group.status}.hint`)}</p>
+        </div>
       </div>
-      <ul className="space-y-3">
-        {group.items.map((item) => (
-          <DocumentChecklistItemCard
-            key={item.id}
-            item={item}
-            canEdit={canEdit}
-            busyDocId={actions.busyDocId}
-            busyFileId={actions.busyFileId}
-            uploadProgress={uploadProgress}
-            uploadError={uploadErrors[item.id]}
-            onUpload={onUpload}
-            onChangeStatus={(docId, target) => void actions.handleStatusChange(docId, target)}
-            onRequestReject={actions.setRejectTarget}
-            onReuse={(targetId, sourceId) => void actions.handleReuse(targetId, sourceId)}
-            onPreview={(file) => void actions.handleSignedAccess(file, "preview")}
-            onDownload={(file) => void actions.handleSignedAccess(file, "download")}
-            onReplace={onReplace}
-            onRequestRemove={actions.setRemoveTarget}
-          />
-        ))}
+      <ul className="divide-y divide-border">
+        {group.items.map((item) => <DocumentRow key={item.id} {...rowProps(item)} />)}
       </ul>
     </section>
   );

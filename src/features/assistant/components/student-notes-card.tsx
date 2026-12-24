@@ -1,16 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Calendar, CheckSquare, FileText, Pencil, Plus, RefreshCw, Sparkles, Trash2, User } from "lucide-react";
+import { AlertTriangle, Calendar, CheckSquare, FileText, NotebookPen, Pencil, Plus, RefreshCw, Sparkles, Trash2, User } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormField, Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { TONE_TEXT, type Tone } from "@/components/ui/tone";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { deleteStudentNoteItemAction, rebuildStudentNotesAction, saveStudentNoteItemAction } from "../actions";
 import { STUDENT_NOTE_KINDS, type StudentNoteItem, type StudentNoteKind, type StudentNotesRecord } from "../types";
 
@@ -21,8 +22,8 @@ const KIND_ICONS: Record<StudentNoteKind, typeof CheckSquare> = {
   fact: FileText,
 };
 
-const KIND_TONES: Record<StudentNoteKind, "info" | "warning" | "danger" | "neutral"> = {
-  pending_action: "info",
+const KIND_TONES: Record<StudentNoteKind, Tone> = {
+  pending_action: "warning",
   deadline: "warning",
   risk: "danger",
   fact: "neutral",
@@ -42,22 +43,20 @@ function NoteItemRow({
   onDelete: (itemId: string) => void;
 }) {
   const t = useTranslations("assistant.notes");
+  const format = useFormatter();
   const Icon = KIND_ICONS[item.kind] ?? FileText;
+  const Author = item.edited_by_human ? User : Sparkles;
   return (
-    <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border bg-surface-subtle p-3">
+    <li className="flex items-start justify-between gap-4 px-4 py-3 sm:px-6">
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge tone={KIND_TONES[item.kind]}><Icon className="size-3" aria-hidden="true" /><span>{t(`kinds.${item.kind}`)}</span></Badge>
-          {item.edited_by_human ? (
-            <Badge tone="neutral"><User className="size-3" aria-hidden="true" /><span>{t("humanBadge")}</span></Badge>
-          ) : (
-            <Badge tone="info"><Sparkles className="size-3" aria-hidden="true" /><span>{t("aiBadge")}</span></Badge>
-          )}
-          {item.due_date ? <Badge tone="warning" dir="ltr">{item.due_date}</Badge> : null}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span className={cn("inline-flex items-center gap-1 font-medium", TONE_TEXT[KIND_TONES[item.kind]])}><Icon className="size-3.5" aria-hidden="true" /><span>{t(`kinds.${item.kind}`)}</span></span>
+          {item.due_date ? <time dateTime={item.due_date} className="tabular-nums">{format.dateTime(new Date(`${item.due_date}T12:00:00Z`), { dateStyle: "medium" })}</time> : null}
+          <span className="inline-flex items-center gap-1"><Author className="size-3" aria-hidden="true" /><span>{t(item.edited_by_human ? "humanBadge" : "aiBadge")}</span></span>
         </div>
-        <p dir="auto" className="text-sm text-foreground">{item.text}</p>
+        <p dir="auto" className="max-w-prose text-sm text-foreground">{item.text}</p>
         {item.source_email_ids.length > 0 ? (
-          <div className="flex flex-wrap gap-2 text-xs">
+          <div className="flex flex-wrap gap-3 text-xs">
             {item.source_email_ids.map((eid, idx) => (
               <Link key={eid} href={`/students/${studentId}?tab=emails&email=${eid}`} className="text-primary hover:underline">
                 {t("sourceEmailLink", { index: idx + 1 })}
@@ -67,12 +66,12 @@ function NoteItemRow({
         ) : null}
       </div>
       {canEdit ? (
-        <div className="flex items-center gap-1">
-          <Button type="button" size="sm" variant="ghost" aria-label={t("editButton")} onClick={() => onEdit(item)}><Pencil className="size-3.5" aria-hidden="true" /></Button>
-          <Button type="button" size="sm" variant="ghost" aria-label={t("deleteButton")} onClick={() => onDelete(item.id)}><Trash2 className="size-3.5 text-danger" aria-hidden="true" /></Button>
+        <div className="flex shrink-0 items-center">
+          <Button type="button" size="sm" variant="ghost" aria-label={t("editButton")} title={t("editButton")} onClick={() => onEdit(item)}><Pencil className="size-3.5" aria-hidden="true" /></Button>
+          <Button type="button" size="sm" variant="ghost" aria-label={t("deleteButton")} title={t("deleteButton")} className="text-danger-fg hover:bg-danger-bg hover:text-danger-fg" onClick={() => onDelete(item.id)}><Trash2 className="size-3.5" aria-hidden="true" /></Button>
         </div>
       ) : null}
-    </div>
+    </li>
   );
 }
 
@@ -105,7 +104,7 @@ function NoteEditorForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-1 gap-2.5 rounded-control border border-border bg-surface p-3 sm:grid-cols-12 sm:items-end">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-2.5 border-t border-border bg-surface-subtle px-4 py-4 sm:grid-cols-12 sm:px-6 sm:items-end">
       <div className="sm:col-span-3"><FormField id="note-kind" label={t("kindLabel")}><select id="note-kind" value={kind} onChange={(e) => setKind(e.target.value as StudentNoteKind)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground">{STUDENT_NOTE_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></FormField></div>
       <div className="sm:col-span-5"><FormField id="note-text" label={t("textLabel")}><Input id="note-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("textPlaceholder")} required /></FormField></div>
       <div className="sm:col-span-2"><FormField id="note-due" label={t("dueDateLabel")}><Input id="note-due" type="date" dir="ltr" value={dueDate} onChange={(e) => setDueDate(e.target.value)} placeholder="2027-01-15" /></FormField></div>
@@ -118,18 +117,18 @@ function NotesCardHeader(p: { lastBuiltAt: string | null; canEdit: boolean; rebu
   const t = useTranslations("assistant.notes");
   const format = useFormatter();
   return (
-    <CardHeader className="flex flex-wrap items-center justify-between gap-2 pb-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-6">
       <div className="space-y-0.5">
-        <CardTitle className="flex items-center gap-2 text-base"><Sparkles className="size-4 text-primary" aria-hidden="true" /><span>{t("title")}</span></CardTitle>
+        <CardTitle className="flex items-center gap-2 text-base"><NotebookPen className="size-4 text-muted-foreground" aria-hidden="true" /><span>{t("title")}</span></CardTitle>
         {p.lastBuiltAt ? <p className="text-xs text-muted-foreground">{t("lastBuilt", { time: format.dateTime(new Date(p.lastBuiltAt), { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Tunis" }) })}</p> : null}
       </div>
       {p.canEdit ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="outline" onClick={p.onAdd}><Plus className="size-3.5" aria-hidden="true" /><span>{t("addButton")}</span></Button>
-          <Button type="button" size="sm" variant="outline" disabled={p.rebuilding} onClick={p.onRebuild}><RefreshCw className="size-3.5" aria-hidden="true" /><span>{t("rebuildButton")}</span></Button>
+          <Button type="button" size="sm" variant="ghost" disabled={p.rebuilding} onClick={p.onRebuild}><RefreshCw className="size-3.5" aria-hidden="true" /><span>{t("rebuildButton")}</span></Button>
         </div>
       ) : null}
-    </CardHeader>
+    </div>
   );
 }
 
@@ -159,14 +158,14 @@ export function StudentNotesCard({ notes, canEdit }: { notes: StudentNotesRecord
   }
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <NotesCardHeader lastBuiltAt={notes.lastBuiltAt} canEdit={canEdit} rebuilding={rebuilding} onAdd={() => { setEditing(null); setShowForm(true); }} onRebuild={() => setConfirmRebuild(true)} />
-      <CardContent className="space-y-2.5">
-        {showForm ? <NoteEditorForm studentId={notes.studentId} editing={editing} onDone={() => { setShowForm(false); setEditing(null); }} /> : null}
-        {notes.items.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : (
-          <div className="space-y-2">{notes.items.map((item) => <NoteItemRow key={item.id} studentId={notes.studentId} item={item} canEdit={canEdit} onEdit={(it) => { setEditing(it); setShowForm(true); }} onDelete={handleDelete} />)}</div>
-        )}
-      </CardContent>
+      {showForm ? <NoteEditorForm key={editing?.id ?? "new"} studentId={notes.studentId} editing={editing} onDone={() => { setShowForm(false); setEditing(null); }} /> : null}
+      {notes.items.length === 0 ? <p className="px-4 pb-4 text-sm text-muted-foreground sm:px-6">{t("empty")}</p> : (
+        <ul className="divide-y divide-border border-t border-border">
+          {notes.items.map((item) => <NoteItemRow key={item.id} studentId={notes.studentId} item={item} canEdit={canEdit} onEdit={(it) => { setEditing(it); setShowForm(true); }} onDelete={handleDelete} />)}
+        </ul>
+      )}
       <ConfirmDialog open={confirmRebuild} onOpenChange={setConfirmRebuild} title={t("rebuildConfirmTitle")} description={t("rebuildConfirmDesc")} confirmLabel={t("rebuildButton")} cancelLabel={t("cancelButton")} onConfirm={handleRebuild} />
     </Card>
   );

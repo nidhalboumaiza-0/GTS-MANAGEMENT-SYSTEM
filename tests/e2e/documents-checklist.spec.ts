@@ -126,7 +126,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       await expect(removeDialog).toBeVisible();
       await removeDialog.getByRole("button", { name: "Supprimer" }).click();
       await expect(removeDialog).toHaveCount(0);
-      await expect(passportCard.getByText("Fichiers originaux (1)")).toBeVisible({ timeout: 30_000 });
+      await expect(passportCard.getByRole("button", { name: "Aperçu" })).toHaveCount(1, { timeout: 30_000 });
 
       // Upload & validate remaining non-translation docs
       for (const code of ["baccalaureate", "id_card"]) {

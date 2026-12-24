@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
 import type { ScholarshipCatalogItem } from "../types";
 import { OutdatedInfoReportDialog } from "./outdated-info-report-dialog";
+import { useProviderLabel } from "./use-provider-label";
 
 function ScholarshipMetaGrid({ item }: { item: ScholarshipCatalogItem }) {
   const t = useTranslations("visaScholarships");
@@ -36,6 +37,7 @@ function ScholarshipMetaGrid({ item }: { item: ScholarshipCatalogItem }) {
 
 function ScholarshipCardHeader({ item, pendingSuggestions, onReport }: { item: ScholarshipCatalogItem; pendingSuggestions: number; onReport: () => void }) {
   const t = useTranslations("visaScholarships");
+  const providerLabel = useProviderLabel();
   const format = useFormatter();
 
   return (
@@ -44,7 +46,7 @@ function ScholarshipCardHeader({ item, pendingSuggestions, onReport }: { item: S
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className="text-base">{item.name}</CardTitle>
           {item.isMesrs ? <Badge tone="info">MESRS</Badge> : null}
-          {item.provider ? <Badge tone="neutral">{item.provider}</Badge> : null}
+          {item.provider ? <Badge tone="neutral">{providerLabel(item.provider)}</Badge> : null}
           {item.countryCode && item.countryName ? <CountryLabel code={item.countryCode} name={item.countryName} size="sm" /> : null}
           {pendingSuggestions > 0 ? (
             <Link href="/catalog/updates">

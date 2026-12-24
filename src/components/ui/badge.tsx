@@ -65,7 +65,7 @@ export type DocumentStatus =
 
 export type FileStatus = "open" | "completed" | "archived";
 
-const documentStatusConfig: Record<
+export const DOCUMENT_STATUS_CONFIG: Record<
   DocumentStatus,
   { tone: NonNullable<BadgeProps["tone"]>; icon: LucideIcon }
 > = {
@@ -94,7 +94,7 @@ export function DocumentStatusBadge({
   className?: string;
 }) {
   const t = useTranslations("statuses.document");
-  const { tone, icon: Icon } = documentStatusConfig[status];
+  const { tone, icon: Icon } = DOCUMENT_STATUS_CONFIG[status];
 
   return (
     <Badge tone={tone} className={className}>

@@ -16,11 +16,11 @@ export const APPLICATION_STATUS_CONFIG: Record<
   ApplicationStatus,
   { tone: NonNullable<BadgeProps["tone"]>; icon: LucideIcon }
 > = {
-  preparing: { tone: "neutral", icon: Clock },
+  preparing: { tone: "warning", icon: Clock },
   submitted: { tone: "info", icon: Send },
   accepted: { tone: "success", icon: CheckCircle2 },
   refused: { tone: "danger", icon: XCircle },
-  withdrawn: { tone: "warning", icon: Ban },
+  withdrawn: { tone: "neutral", icon: Ban },
 };
 
 export function ApplicationStatusBadge({

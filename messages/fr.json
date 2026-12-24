@@ -1106,7 +1106,6 @@
     },
     "detail": {
       "emptyValue": "—",
-      "archivedState": "Archivé",
       "readOnlyNotice": "Lecture seule : ce dossier est assigné à un autre employé.",
       "archivedReadOnlyNotice": "Ce dossier est archivé et ne peut pas être modifié par un employé.",
       "tabs": {
@@ -1294,9 +1293,10 @@
       "progressLabel": "Documents requis validés",
       "emptyTitle": "Aucun document requis",
       "emptyDescription": "Aucun document n'est actuellement configuré pour ce dossier.",
-      "missingSummary": "{count} document(s) manquant(s)",
+      "missingSummary": "{count, plural, one {# document manquant} other {# documents manquants}}",
       "sinceDate": "Depuis le {date}",
-      "rejectionReasonLabel": "Motif de refus"
+      "rejectionReasonLabel": "Motif de refus",
+      "toComplete": "À compléter"
     },
     "badges": {
       "optional": "Optionnel",
@@ -1305,7 +1305,6 @@
       "reused": "Réutilisé"
     },
     "files": {
-      "none": "Aucun fichier téléversé pour le moment.",
       "fileLabel": "Fichier {index}",
       "unitKb": "Ko",
       "unitMb": "Mo",
@@ -1329,14 +1328,15 @@
       "openInNewTab": "Ouvrir dans un nouvel onglet",
       "reuse": "Réutiliser un document existant",
       "addYear": "Ajouter une année",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "addFile": "Ajouter un fichier"
     },
     "upload": {
       "pickerAria": "Téléverser des fichiers pour {name}",
       "cameraAria": "Prendre une photo pour {name}",
       "translationPickerAria": "Téléverser des traductions pour {name}",
       "translationCameraAria": "Prendre une photo de la traduction pour {name}",
-      "dropHint": "ou déposez PDF, JPG ou PNG (10 Mo max)",
+      "dropHint": "Vous pouvez glisser un fichier sur la ligne de son document (PDF, JPG ou PNG, 10 Mo max).",
       "progressLabel": "Envoi de {name} ({current}/{total})"
     },
     "hints": {
@@ -1390,6 +1390,32 @@
       "fileTooLarge": "Le fichier dépasse la limite de 10 Mo même après compression.",
       "storageError": "Erreur du service de stockage. Veuillez réessayer.",
       "actionFailed": "Impossible de terminer l'action. Veuillez réessayer."
+    },
+    "groups": {
+      "missing": {
+        "title": "Manquants",
+        "hint": "À demander à l'étudiant, puis à téléverser ici."
+      },
+      "rejected": {
+        "title": "Rejetés",
+        "hint": "À redemander à l'étudiant : le fichier reçu ne convient pas."
+      },
+      "to_translate": {
+        "title": "À traduire",
+        "hint": "À faire traduire, puis téléversez la traduction."
+      },
+      "received": {
+        "title": "À vérifier",
+        "hint": "Fichier reçu : ouvrez-le, puis validez ou refusez."
+      },
+      "translated": {
+        "title": "Traductions à vérifier",
+        "hint": "Traduction reçue : ouvrez-la, puis validez ou refusez."
+      },
+      "validated": {
+        "title": "Validés",
+        "hint": "Rien à faire."
+      }
     }
   },
   "universities": {
@@ -1801,8 +1827,9 @@
   "applications": {
     "list": {
       "heading": "Candidatures",
-      "countBadge": "{count} candidature(s)",
-      "docsSentCount": "{count} document(s) envoyé(s)"
+      "docsSentCount": "{count, plural, one {# document} other {# documents}}",
+      "editDocs": "(modifier)",
+      "summaryLabel": "Candidatures par statut"
     },
     "empty": {
       "title": "Aucune candidature pour le moment",
@@ -1814,7 +1841,8 @@
       "createUniversityInline": "Créer une université",
       "createProgramInline": "Créer un programme",
       "website": "Site web",
-      "portal": "Portail"
+      "portal": "Portail",
+      "changeStatus": "Changer le statut"
     },
     "fields": {
       "country": "Pays",
@@ -1829,7 +1857,9 @@
       "currency": "Devise",
       "documentsSent": "Documents envoyés ({count})",
       "note": "Note",
-      "statusFor": "Statut de la candidature pour {university}"
+      "statusFor": "Statut de la candidature pour {university}",
+      "feeShort": "Frais de dossier",
+      "documentsShort": "Documents envoyés"
     },
     "form": {
       "title": "Nouvelle candidature",
@@ -1885,7 +1915,6 @@
       "free": "Gratuit",
       "unpaid": "Non payé",
       "markPaidButton": "Marquer payé par l'agence",
-      "paidAmountOn": "Payé {amount} le {date}",
       "receipt": "Reçu",
       "attachReceiptShort": "Joindre reçu",
       "markPaidTitle": "Marquer les frais payés par l'agence",
@@ -1895,7 +1924,9 @@
       "receiptOptional": "Reçu de paiement (optionnel, PDF/JPG/PNG)",
       "chooseReceipt": "Choisir un reçu",
       "uploadReceipt": "Téléverser le reçu",
-      "confirmPaid": "Confirmer le paiement"
+      "confirmPaid": "Confirmer le paiement",
+      "paidOnDate": "Payé le {date}",
+      "addPaidButton": "Enregistrer des frais payés"
     },
     "payments": {
       "dialogTitle": "Enregistrer un paiement de l'étudiant",
@@ -2013,7 +2044,11 @@
       "showOtherCountries": "Afficher aussi les bourses d'autres pays",
       "emptyTitle": "Aucun dossier bourse pour l'instant",
       "emptyDescription": "Ajoutez une bourse adaptée au projet de l'étudiant ou une bourse MESRS.",
-      "noDocsDescription": "Consultez le site officiel de la bourse pour les modalités détaillées."
+      "noDocsDescription": "Consultez le site officiel de la bourse pour les modalités détaillées.",
+      "facts": {
+        "deadline": "Date limite",
+        "amount": "Montant"
+      }
     },
     "scholarships": {
       "tabCount": "Bourses ({count})",
@@ -2078,6 +2113,12 @@
       "notFound": "Élément introuvable.",
       "alreadyExists": "Ce dossier existe déjà pour cet étudiant.",
       "actionFailed": "L'opération a échoué."
+    },
+    "providers": {
+      "government": "Gouvernement",
+      "foundation": "Fondation",
+      "university": "Université",
+      "eu": "Union européenne"
     }
   },
   "dashboard": {
@@ -2155,7 +2196,6 @@
     "card": {
       "title": "E-mail de candidature",
       "empty": "Aucun mot de passe enregistré pour l'e-mail de candidature.",
-      "emptyWithEmail": "{email} — aucun mot de passe enregistré.",
       "updatedByAt": "Mis à jour par {name} · {date}",
       "updatedAt": "Mis à jour le {date}"
     },
@@ -2864,14 +2904,12 @@
   "pdfForms": {
     "identity": {
       "title": "Identité",
-      "consentBadge": "Consentement IA",
-      "noConsentBadge": "Sans consentement IA",
       "fillFormButton": "Remplir un formulaire",
       "editButton": "Modifier",
       "saveButton": "Enregistrer",
       "cancelButton": "Annuler",
       "savedToast": "Données d’identité enregistrées.",
-      "aiDisabledNotice": "La lecture IA des passeports est désactivée (AI_ALLOW_IDENTITY_DOCUMENTS=false ou hôte tiers). La saisie manuelle et le remplissage PDF restent disponibles.",
+      "aiDisabledNotice": "La lecture automatique du passeport par l'IA est désactivée. Vous pouvez remplir ces informations à la main.",
       "unspecified": "Non renseigné",
       "firstName": "Prénom",
       "lastName": "Nom",
@@ -2911,7 +2949,9 @@
         "invalidInput": "Données invalides.",
         "forbidden": "Accès refusé.",
         "saveFailed": "Échec de l’enregistrement."
-      }
+      },
+      "consentBadge": "Consentement IA",
+      "noConsentBadge": "Sans consentement IA"
     },
     "passportRead": {
       "openButton": "Lire passeport / CIN",

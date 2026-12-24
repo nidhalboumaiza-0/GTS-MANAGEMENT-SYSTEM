@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, Eye, EyeOff, KeyRound, Mail, Pencil } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, KeyRound, Pencil } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { PaneSection } from "@/components/ui/pane-section";
 import { useToast } from "@/components/ui/toast";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -52,15 +53,15 @@ function CredentialRows(p: {
   const t = useTranslations("credentials");
   const isRevealed = p.revealedPassword !== null;
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <div className="flex items-center justify-between gap-2 rounded-control border border-border bg-muted/20 p-3">
+    <div className="divide-y divide-border">
+      <div className="flex items-center justify-between gap-2 py-2">
         <div className="min-w-0 space-y-0.5">
           <p className="text-xs font-medium text-muted-foreground">{t("fields.email")}</p>
           <p dir="ltr" className="truncate text-sm font-medium text-foreground">{p.email}</p>
         </div>
         <CopyButton copied={p.copiedField === "email"} ariaLabel={t("actions.copyEmail")} onClick={p.onCopyEmail} />
       </div>
-      <div className="flex items-center justify-between gap-2 rounded-control border border-border bg-muted/20 p-3">
+      <div className="flex items-center justify-between gap-2 py-2">
         <div className="min-w-0 space-y-0.5">
           <p className="text-xs font-medium text-muted-foreground">{t("fields.password")}</p>
           <p dir="ltr" data-testid="application-email-password-value" className="truncate font-mono text-sm font-medium text-foreground">
@@ -81,12 +82,14 @@ function CredentialRows(p: {
 function EmptyCredentialRow({ displayEmail, copiedEmail, onCopyEmail }: { displayEmail: string | null; copiedEmail: boolean; onCopyEmail: () => void }) {
   const t = useTranslations("credentials");
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-dashed border-border bg-muted/10 p-3">
-      <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
-        <Mail className="size-4 shrink-0" aria-hidden="true" />
-        <span>{displayEmail ? t("card.emptyWithEmail", { email: displayEmail }) : t("card.empty")}</span>
-      </div>
-      {displayEmail ? <CopyButton copied={copiedEmail} ariaLabel={t("actions.copyEmail")} onClick={onCopyEmail} /> : null}
+    <div className="space-y-2">
+      {displayEmail ? (
+        <div className="flex items-center justify-between gap-2">
+          <p dir="ltr" className="min-w-0 truncate text-sm font-medium text-foreground">{displayEmail}</p>
+          <CopyButton copied={copiedEmail} ariaLabel={t("actions.copyEmail")} onClick={onCopyEmail} />
+        </div>
+      ) : null}
+      <p className="text-sm text-muted-foreground">{t("card.empty")}</p>
     </div>
   );
 }
@@ -155,21 +158,25 @@ export function ApplicationEmailCard({ studentId, studentApplicationEmail, summa
 
   return (
     <>
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2"><KeyRound className="size-4 text-primary" aria-hidden="true" /><CardTitle>{t("card.title")}</CardTitle></div>
-          <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-            <Pencil className="size-3.5" aria-hidden="true" /><span>{t(summary.hasCredentials ? "actions.change" : "actions.set")}</span>
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <Card className="overflow-hidden">
+        <PaneSection
+          as="h3"
+          icon={KeyRound}
+          title={t("card.title")}
+          className="border-t-0 sm:px-5"
+          aside={
+            <Button type="button" variant="ghost" size="sm" className="-my-1.5 -me-3" onClick={() => setEditOpen(true)}>
+              <Pencil className="size-3.5" aria-hidden="true" /><span>{t(summary.hasCredentials ? "actions.change" : "actions.set")}</span>
+            </Button>
+          }
+        >
           {summary.hasCredentials && displayEmail ? (
             <CredentialRows email={displayEmail} revealedPassword={state.revealedPassword} revealing={state.revealing} copiedField={state.copiedField} onCopyEmail={() => state.copyText(displayEmail, "email")} onToggleReveal={onToggleReveal} onCopyPassword={onCopyPassword} />
           ) : (
             <EmptyCredentialRow displayEmail={displayEmail} copiedEmail={state.copiedField === "email"} onCopyEmail={() => { if (displayEmail) void state.copyText(displayEmail, "email"); }} />
           )}
           {summary.hasCredentials && summary.updatedAt ? <CredentialUpdatedFooter updatedAt={summary.updatedAt} updatedByName={summary.updatedByName} /> : null}
-        </CardContent>
+        </PaneSection>
       </Card>
       <EditCredentialsDialog open={editOpen} onOpenChange={setEditOpen} studentId={studentId} initialEmail={displayEmail ?? ""} hasExisting={summary.hasCredentials} onSaved={() => state.setRevealedPassword(null)} />
     </>

@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Calendar, CheckCircle2, Circle, Mail, Plus, RotateCcw } from "lucide-react";
+import { Calendar, CheckCircle2, Circle, ListTodo, Mail, Plus, RotateCcw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PaneSection } from "@/components/ui/pane-section";
 import { useToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -35,22 +35,22 @@ function StudentTaskRow({
   const { aiText, day } = useMailDates();
   const isDone = Boolean(task.doneAt);
   return (
-    <li className={cn("flex flex-wrap items-center justify-between gap-2 rounded-control border border-border px-3 py-2", isDone && "opacity-65")}>
+    <li className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 sm:px-6", isDone && "opacity-65")}>
       <button
         type="button"
         disabled={!canEdit || disabled}
         onClick={() => onToggle(task)}
-        className="flex min-w-0 flex-1 items-center gap-2 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-touch min-w-0 flex-1 basis-60 items-center gap-2.5 rounded-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0"
       >
-        {isDone ? <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" /> : <Circle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+        {isDone ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden="true" /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
         <span className={cn("text-sm font-medium text-foreground", isDone && "line-through")}>{task.createdByAi ? aiText(task.title) : task.title}</span>
       </button>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-3">
         {task.createdByAi ? <AiMarker label={t("aiBadge")} /> : null}
-        {task.dueDate ? <Badge tone="warning"><Calendar className="size-3" aria-hidden="true" /><span>{day(task.dueDate, "medium")}</span></Badge> : null}
+        {task.dueDate ? <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium tabular-nums", isDone ? "text-muted-foreground" : "text-warning-fg")}><Calendar className="size-3.5" aria-hidden="true" /><span>{day(task.dueDate, "medium")}</span></span> : null}
         {task.sourceEmailId ? (
-          <Link href={studentEmailHref(studentId, task.sourceEmailId)} aria-label={t("tasks.sourceEmail")} className="inline-flex size-7 items-center justify-center rounded-control border border-border text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Mail className="size-3.5" aria-hidden="true" />
+          <Link href={studentEmailHref(studentId, task.sourceEmailId)} aria-label={t("tasks.sourceEmail")} className="inline-flex size-touch items-center justify-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground sm:size-8">
+            <Mail className="size-4" aria-hidden="true" />
           </Link>
         ) : null}
       </div>
@@ -79,7 +79,7 @@ function QuickAddTaskForm({ studentId, onCreated }: { studentId: string; onCreat
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 border-t border-border px-4 py-4 sm:flex-row sm:px-6">
       <Input aria-label={t("tasks.addLabel")} placeholder={t("tasks.addPlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} className="flex-1" />
       <Input type="date" dir="ltr" aria-label={t("tasks.dueDateLabel")} placeholder={t("tasks.dueDatePlaceholder")} value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="sm:w-44" />
       <Button type="submit" size="sm" disabled={adding || !title.trim()}><Plus className="size-4" aria-hidden="true" /><span>{t("tasks.addButton")}</span></Button>
@@ -92,22 +92,23 @@ function ActiveAiChangesList({ changes, canEdit, busyId, onUndo }: { changes: Em
   const describe = useChangeSentence();
   if (changes.length === 0) return null;
   return (
-    <div className="space-y-2 border-t border-border pt-3">
-      <p className="text-xs font-medium text-muted-foreground">{t("aiUndo.sectionTitle")}</p>
-      {changes.slice(0, 5).map((c) => (
-        <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface-subtle px-2.5 py-1.5 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span dir="auto" className="text-foreground">{describe(c)}</span>
-            {c.appliedBy === "ai" ? <AiMarker label={t("aiBadge")} /> : null}
-          </div>
-          {canEdit ? (
-            <Button type="button" size="sm" variant="outline" disabled={busyId === c.id} onClick={() => onUndo(c.id)}>
-              <RotateCcw className="size-3.5" aria-hidden="true" /><span>{t("aiUndo.button")}</span>
-            </Button>
-          ) : null}
-        </div>
-      ))}
-    </div>
+    <PaneSection as="h4" icon={RotateCcw} title={t("aiUndo.sectionTitle")} className="space-y-1">
+      <ul className="divide-y divide-border">
+        {changes.slice(0, 5).map((c) => (
+          <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5">
+            <p className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-2 text-sm">
+              <span dir="auto" className="text-foreground">{describe(c)}</span>
+              {c.appliedBy === "ai" ? <AiMarker label={t("aiBadge")} /> : null}
+            </p>
+            {canEdit ? (
+              <Button type="button" size="sm" variant="ghost" className="-me-3" disabled={busyId === c.id} onClick={() => onUndo(c.id)}>
+                <span>{t("aiUndo.button")}</span>
+              </Button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </PaneSection>
   );
 }
 
@@ -116,7 +117,7 @@ function VisaAiNoteBanner({ note }: { note: string | null }) {
   const { aiText } = useMailDates();
   if (!note) return null;
   return (
-    <div className="flex items-start gap-2 rounded-control border border-primary-border bg-primary-subtle px-3 py-2 text-xs text-foreground">
+    <div className="flex items-start gap-2 border-t border-border bg-surface-subtle px-4 py-3 text-sm text-foreground sm:px-6">
       <AiMarker label={t("aiBadge")} className="shrink-0" />
       <span dir="auto">{aiText(note)}</span>
     </div>
@@ -153,25 +154,23 @@ export function StudentTasksCard({
   }
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t("tasks.title")}</CardTitle>
-          <Badge tone="neutral">{tasks.filter((x) => !x.doneAt).length}</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <VisaAiNoteBanner note={visaAiNote} />
-        {tasks.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{t("tasks.empty")}</p>
-        ) : (
-          <ul className="space-y-2">
-            {tasks.map((task) => <StudentTaskRow key={task.id} studentId={studentId} task={task} canEdit={canEdit} disabled={busyId === task.id} onToggle={(x) => runBusyAction(x.id, () => toggleStudentTaskAction({ taskId: x.id, done: !x.doneAt, locale }))} />)}
-          </ul>
-        )}
-        {canEdit ? <QuickAddTaskForm studentId={studentId} onCreated={() => router.refresh()} /> : null}
-        <ActiveAiChangesList changes={activeAiChanges} canEdit={canEdit} busyId={busyId} onUndo={(cid) => runBusyAction(cid, () => undoEmailAiChangeAction({ changeId: cid, locale }), t("aiUndo.success"))} />
-      </CardContent>
+    <Card className="overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-4 sm:px-6">
+        <ListTodo className="size-4 text-muted-foreground" aria-hidden="true" />
+        <CardTitle>
+          {t("tasks.title")} <span className="font-normal tabular-nums text-muted-foreground">({tasks.filter((x) => !x.doneAt).length})</span>
+        </CardTitle>
+      </div>
+      <VisaAiNoteBanner note={visaAiNote} />
+      {tasks.length === 0 ? (
+        <p className="px-4 pb-4 text-sm text-muted-foreground sm:px-6">{t("tasks.empty")}</p>
+      ) : (
+        <ul className="divide-y divide-border border-t border-border">
+          {tasks.map((task) => <StudentTaskRow key={task.id} studentId={studentId} task={task} canEdit={canEdit} disabled={busyId === task.id} onToggle={(x) => runBusyAction(x.id, () => toggleStudentTaskAction({ taskId: x.id, done: !x.doneAt, locale }))} />)}
+        </ul>
+      )}
+      {canEdit ? <QuickAddTaskForm studentId={studentId} onCreated={() => router.refresh()} /> : null}
+      <ActiveAiChangesList changes={activeAiChanges} canEdit={canEdit} busyId={busyId} onUndo={(cid) => runBusyAction(cid, () => undoEmailAiChangeAction({ changeId: cid, locale }), t("aiUndo.success"))} />
     </Card>
   );
 }

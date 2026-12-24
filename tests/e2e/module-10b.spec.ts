@@ -119,7 +119,8 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       // 1. Upload & crop a student photo, confirm avatar <img> in header, list, and palette
       await page.goto(`/fr/students/${student!.id}`);
       const fileChooserPromise = page.waitForEvent("filechooser");
-      await page.getByRole("button", { name: /Choisir une photo/i }).click();
+      await page.getByRole("button", { name: /Ajouter une photo de profil/i }).click();
+      await page.getByRole("menuitem", { name: /Choisir une photo/i }).click();
       const fileChooser = await fileChooserPromise;
       await fileChooser.setFiles({ name: "face.png", mimeType: "image/png", buffer: makeSolidPng() });
 

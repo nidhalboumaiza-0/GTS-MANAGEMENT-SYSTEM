@@ -3,44 +3,41 @@
 import * as React from "react";
 import { AlertCircle, CheckCircle2, Plus, Trash2, Wallet } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { StatusBand } from "@/components/ui/status-band";
 import { useToast } from "@/components/ui/toast";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
 import { formatCurrencyAmount } from "../currency";
 import { deleteStudentPaymentAction } from "../fee-actions";
 import type { CurrencyBalanceSummary, StudentPaymentItem } from "../types";
 
-function CurrencyBalanceCard({ row, locale }: { row: CurrencyBalanceSummary; locale: AppLocale }) {
+function BalanceLine({ label, amount, className }: { label: string; amount: string; className?: string }) {
+  return (
+    <div className={cn("flex items-center justify-between gap-2", className)}>
+      <dt>{label}</dt>
+      <dd dir="ltr">{amount}</dd>
+    </div>
+  );
+}
+
+/** One currency: what the agency paid, what came back, and what is still owed. */
+function CurrencyBalance({ row, locale }: { row: CurrencyBalanceSummary; locale: AppLocale }) {
   const t = useTranslations("applications.finance");
   const owed = row.balanceOwed > 0;
+  const amount = (value: number) => formatCurrencyAmount(value, row.currency, locale);
   return (
-    <div className="space-y-2 rounded-control border border-border bg-muted/20 p-3.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-sm font-semibold text-foreground">{row.currency}</span>
-        <Badge tone={owed ? "warning" : "success"}>
-          {owed ? <AlertCircle className="size-3.5" aria-hidden="true" /> : <CheckCircle2 className="size-3.5" aria-hidden="true" />}
-          <span>{owed ? t("balanceOwedBadge") : t("settledBadge")}</span>
-        </Badge>
-      </div>
-      <dl className="space-y-1 text-sm tabular-nums">
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-muted-foreground">{t("paidByAgency")}</dt>
-          <dd className="font-medium text-foreground" dir="ltr">{formatCurrencyAmount(row.totalPaid, row.currency, locale)}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <dt className="text-muted-foreground">{t("receivedFromStudent")}</dt>
-          <dd className="font-medium text-foreground" dir="ltr">{formatCurrencyAmount(row.totalReceived, row.currency, locale)}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-2 border-t border-border pt-1.5">
-          <dt className="font-medium text-foreground">{t("balanceOwed")}</dt>
-          <dd className={owed ? "font-semibold text-warning-fg" : "font-semibold text-success-fg"} dir="ltr">
-            {formatCurrencyAmount(row.balanceOwed, row.currency, locale)}
-          </dd>
-        </div>
+    <div>
+      <StatusBand tone={owed ? "warning" : "success"} icon={owed ? AlertCircle : CheckCircle2} label={t(owed ? "balanceOwedBadge" : "settledBadge")} className="border-t sm:px-5">
+        <span className="font-mono text-xs font-semibold">{row.currency}</span>
+      </StatusBand>
+      <dl className="space-y-2 px-4 py-4 text-sm tabular-nums text-muted-foreground sm:px-5">
+        <BalanceLine label={t("paidByAgency")} amount={amount(row.totalPaid)} />
+        <BalanceLine label={t("receivedFromStudent")} amount={amount(row.totalReceived)} />
+        <BalanceLine label={t("balanceOwed")} amount={amount(row.balanceOwed)} className="border-t border-border pt-2 text-base font-semibold text-foreground" />
       </dl>
     </div>
   );
@@ -57,8 +54,8 @@ function PaymentsHistoryList({
   if (payments.length === 0) return null;
 
   return (
-    <div className="space-y-2 border-t border-border pt-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("paymentsHistory")}</h4>
+    <div className="space-y-1 border-t border-border px-5 py-4">
+      <h4 className="text-xs font-medium text-muted-foreground">{t("paymentsHistory")}</h4>
       <ul className="divide-y divide-border">
         {payments.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -107,21 +104,21 @@ export function StudentFinanceSummary({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2"><Wallet className="size-4 text-muted-foreground" aria-hidden="true" /><CardTitle>{t("title")}</CardTitle></div>
-        {canEdit ? <Button type="button" size="sm" variant="outline" onClick={onOpenRecordPayment}><Plus className="size-4" aria-hidden="true" /><span>{t("recordPayment")}</span></Button> : null}
+    <Card className="overflow-hidden">
+      <CardHeader className="flex-row items-center gap-2 py-4">
+        <Wallet className="size-4 text-muted-foreground" aria-hidden="true" />
+        <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {financeByCurrency.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("empty")}</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {financeByCurrency.map((row) => <CurrencyBalanceCard key={row.currency} row={row} locale={locale} />)}
-          </div>
-        )}
-        <PaymentsHistoryList payments={payments} canEdit={canEdit} locale={locale} onRequestDelete={setDeleteId} />
-      </CardContent>
+      {financeByCurrency.length === 0 ? <p className="px-5 pb-4 text-sm text-muted-foreground">{t("empty")}</p> : null}
+      {financeByCurrency.map((row) => <CurrencyBalance key={row.currency} row={row} locale={locale} />)}
+      <PaymentsHistoryList payments={payments} canEdit={canEdit} locale={locale} onRequestDelete={setDeleteId} />
+      {canEdit ? (
+        <div className="border-t border-border p-4">
+          <Button type="button" size="sm" variant="outline" className="w-full whitespace-normal" onClick={onOpenRecordPayment}>
+            <Plus className="size-4" aria-hidden="true" /><span>{t("recordPayment")}</span>
+          </Button>
+        </div>
+      ) : null}
       <ConfirmDialog open={Boolean(deleteId)} onOpenChange={(o) => { if (!o) setDeleteId(null); }} title={t("deletePaymentTitle")} description={t("deletePaymentDescription")} confirmLabel={tCommon("delete")} destructive pending={deleting} onConfirm={handleConfirmDelete} />
     </Card>
   );

@@ -75,16 +75,27 @@ Deep slate surfaces avoid pure black (`#000000`), pair a slightly desaturated Tr
 | Tone | Meaning | Examples |
 |------|---------|----------|
 | Success (green) | Good outcome, finished | Accepted, validated, paid |
-| Warning (amber) | The agency has something to do | Documents requested, payment, deadline, interview |
+| Warning (amber) | The agency has something to do | Documents requested, payment, deadline, interview, application being prepared |
 | Danger (red) | Refused or broken | Refusal, rejected document |
 | Info (cyan) | In progress, being followed | Submitted, open file, visa update |
-| Neutral (plain tag) | A label, not a status | Counters, level, not started yet |
+| Neutral (plain tag) | A label, not a status | Counters, level, not started yet, withdrawn |
 
 "Made by the AI" is never a coloured badge: use `AiMarker` (small sparkle and muted text).
 
 ### Reading layout (mailbox pattern)
 
 List on one side, open item on the other from `xl`; below `xl` the item replaces the list. The open item starts with a full-width status band (type + date), then the subject, then titled sections separated by lines. No cards inside cards. Reading text is at most `max-w-prose` wide.
+
+### Panel layout (visa, scholarships, applications, documents)
+
+One panel per real thing (one visa, one scholarship, one application). From top to bottom, always in this order:
+
+1. `StatusBand`: the status in words and icon, plus its key fact ("5 missing documents").
+2. The subject: small line for country and organisation, then the name as the title, actions on the other side.
+3. The facts: `DetailList` with quiet labels and stronger values.
+4. The parts: `PaneSection`, or for documents one group per next step (to ask for, to check, to translate, done), each with one line that says what to do.
+
+A document is a row, not a card. A file can be dropped anywhere on its row. Each group has at most one filled button per row.
 
 > **Status rule:** Status colors stay strictly distinct from the primary blue (`#1D4ED8`). Status is always conveyed with **text + icon**, never color alone.
 
