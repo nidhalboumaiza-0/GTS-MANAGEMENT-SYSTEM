@@ -94,13 +94,14 @@ function TemplateWorkspaceCard(p: { tpl: PdfFormTemplateSummary; showEditor: boo
   );
 }
 
-export function StudentFormsWorkspace(p: { student: { id: string; fullName: string; countryId: string }; canEdit: boolean; identity: StudentIdentityRecord | null; templates: PdfFormTemplateSummary[]; savedForms: SavedFormRow[]; applications: Array<{ id: string; status: string; label: string }> }) {
+export function StudentFormsWorkspace(p: { student: { id: string; fullName: string; countryId: string }; canEdit: boolean; identity: StudentIdentityRecord | null; templates: PdfFormTemplateSummary[]; savedForms: SavedFormRow[]; applications: Array<{ id: string; status: string; label: string }>; initialTemplateId?: string | null }) {
   const t = useTranslations("pdfForms.workspace");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
   const [templates, setTemplates] = React.useState(p.templates);
-  const [selectedTplId, setSelectedTplId] = React.useState(p.templates[0]?.id ?? "");
+  const initialTpl = p.initialTemplateId && p.templates.some((tpl) => tpl.id === p.initialTemplateId) ? p.initialTemplateId : (p.templates[0]?.id ?? "");
+  const [selectedTplId, setSelectedTplId] = React.useState(initialTpl);
   const [selectedAppId, setSelectedAppId] = React.useState(p.applications[0]?.id ?? "");
   const [uploadName, setUploadName] = React.useState("");
   const [busy, setBusy] = React.useState<"upload" | "fill" | null>(null);

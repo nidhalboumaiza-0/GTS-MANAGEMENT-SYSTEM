@@ -16,10 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function StudentFormsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ templateId?: string }>;
 }) {
-  const { locale, id } = await params;
+  const [{ locale, id }, sp] = await Promise.all([params, searchParams]);
   const activeLocale: AppLocale = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
   setRequestLocale(activeLocale);
   await requireUser({ locale: activeLocale });
@@ -27,5 +29,5 @@ export default async function StudentFormsPage({
   const bundle = await getStudentFormsPageBundle(activeLocale, id);
   if (!bundle) notFound();
 
-  return <StudentFormsWorkspace {...bundle} />;
+  return <StudentFormsWorkspace {...bundle} initialTemplateId={sp.templateId ?? null} />;
 }

@@ -1,57 +1,116 @@
 "use client";
 
 import * as React from "react";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import { MessageSquare, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { usePathname } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
+import { getThreadMessagesAction } from "../chat/chat-actions";
+import type { ChatMessageItem, ChatThreadSummary } from "../chat/types";
 import { AssistantChatPanel } from "./assistant-chat-panel";
-import type { ChatThreadSummary } from "../chat/types";
 
-interface DrawerBundle { threads: ChatThreadSummary[]; memoryLimitTokens: number; aiConfigured: boolean; isTestAiProxy: boolean; chatPausedBudget: boolean; }
+interface DrawerBundle {
+  threads: ChatThreadSummary[];
+  initialMessages: ChatMessageItem[];
+  initialHasMore: boolean;
+  initialThreadId: string | null;
+  memoryLimitTokens: number;
+  aiConfigured: boolean;
+  isTestAiProxy: boolean;
+  chatPausedBudget: boolean;
+}
 
-function DrawerBody({ bundle }: { bundle: DrawerBundle | null }) {
+const STUDENT_PATH_RE = /\/students\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i;
+
+function extractStudentIdFromPath(pathname: string): string | null {
+  const m = STUDENT_PATH_RE.exec(pathname);
+  return m ? m[1] : null;
+}
+
+function DrawerBody({
+  bundle,
+  studentId,
+  onActiveThreadChange,
+}: {
+  bundle: DrawerBundle | null;
+  studentId: string | null;
+  onActiveThreadChange: (id: string | null) => void;
+}) {
   const t = useTranslations("assistant");
   if (!bundle) return <div className="p-6 text-center text-sm text-muted-foreground">{t("loading")}</div>;
   return (
     <AssistantChatPanel
-      initialThreads={bundle.threads} initialMessages={[]} initialThreadId={null}
-      memoryLimitTokens={bundle.memoryLimitTokens} aiConfigured={bundle.aiConfigured}
-      isTestAiProxy={bundle.isTestAiProxy} chatPausedBudget={bundle.chatPausedBudget} compactLayout
+      initialThreads={bundle.threads}
+      initialMessages={bundle.initialMessages}
+      initialHasMore={bundle.initialHasMore}
+      initialThreadId={bundle.initialThreadId}
+      initialStudentId={studentId}
+      memoryLimitTokens={bundle.memoryLimitTokens}
+      aiConfigured={bundle.aiConfigured}
+      isTestAiProxy={bundle.isTestAiProxy}
+      chatPausedBudget={bundle.chatPausedBudget}
+      compactLayout
+      onActiveThreadChange={onActiveThreadChange}
     />
   );
 }
 
+function pickDrawerThreadId(threads: ChatThreadSummary[], lastId: string | null, studentId: string | null): string | null {
+  if (lastId && threads.some((th) => th.id === lastId)) return lastId;
+  return studentId ? (threads.find((th) => th.studentId === studentId)?.id ?? null) : null;
+}
+
+async function fetchDrawerBundle(locale: AppLocale, lastThreadId: string | null, studentId: string | null): Promise<DrawerBundle | null> {
+  const res = await fetch("/api/assistant/threads").catch(() => null);
+  if (!res?.ok) return null;
+  const data = (await res.json()) as {
+    threads?: ChatThreadSummary[]; settings?: { memoryLimitTokens?: number };
+    aiConfigured?: boolean; isTestAiProxy?: boolean; budget?: { isChatPaused90?: boolean };
+  };
+  const threads = data.threads ?? [];
+  const chosenId = pickDrawerThreadId(threads, lastThreadId, studentId);
+  const page = chosenId ? await getThreadMessagesAction({ threadId: chosenId, locale }) : null;
+  return {
+    threads, initialMessages: page?.messages ?? [], initialHasMore: Boolean(page?.hasMore), initialThreadId: chosenId,
+    memoryLimitTokens: data.settings?.memoryLimitTokens ?? 30_000, aiConfigured: Boolean(data.aiConfigured),
+    isTestAiProxy: Boolean(data.isTestAiProxy), chatPausedBudget: Boolean(data.budget?.isChatPaused90),
+  };
+}
+
 export function AssistantSideDrawer() {
   const t = useTranslations("assistant");
+  const locale = useLocale() as AppLocale;
+  const studentId = extractStudentIdFromPath(usePathname());
   const [open, setOpen] = React.useState(false);
   const [bundle, setBundle] = React.useState<DrawerBundle | null>(null);
+  const lastThreadIdRef = React.useRef<string | null>(null);
 
-  async function openDrawer() {
-    setOpen(true);
-    if (bundle) return;
-    const res = await fetch("/api/assistant/threads").catch(() => null);
-    if (!res?.ok) return;
-    const data = await res.json();
-    setBundle({ threads: data.threads ?? [], memoryLimitTokens: data.settings?.memoryLimitTokens ?? 30_000, aiConfigured: Boolean(data.aiConfigured), isTestAiProxy: Boolean(data.isTestAiProxy), chatPausedBudget: Boolean(data.budget?.isChatPaused90) });
-  }
+  const handleOpenChange = async (next: boolean) => {
+    setOpen(next);
+    if (!next) return;
+    const fresh = await fetchDrawerBundle(locale, lastThreadIdRef.current, studentId);
+    if (fresh) setBundle(fresh);
+  };
 
   return (
-    <>
-      <Button type="button" variant="outline" size="sm" onClick={openDrawer} aria-label={t("drawerOpen")} className="shrink-0">
-        <MessageSquare className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{t("navLabel")}</span>
-      </Button>
-      {open ? (
-        <div className="fixed inset-0 z-modal flex justify-end bg-scrim" role="dialog" aria-modal="true" aria-label={t("pageTitle")}>
-          <div className="flex h-full w-full flex-col border-s border-border bg-background shadow-lg sm:max-w-lg">
-            <div className="flex h-header items-center justify-between border-b border-border px-4">
-              <span className="flex items-center gap-2 text-sm font-semibold text-foreground"><MessageSquare className="size-4 text-primary" aria-hidden="true" /><span>{t("pageTitle")}</span></span>
-              <Button type="button" size="icon" variant="ghost" aria-label={t("close")} onClick={() => setOpen(false)}><X className="size-4" aria-hidden="true" /></Button>
-            </div>
-            <div className="min-h-0 flex-1"><DrawerBody bundle={bundle} /></div>
+    <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
+      <DialogPrimitive.Trigger asChild>
+        <Button type="button" variant="outline" size="sm" aria-label={t("drawerOpen")} className="shrink-0">
+          <MessageSquare className="size-4" aria-hidden="true" /><span className="hidden sm:inline">{t("navLabel")}</span>
+        </Button>
+      </DialogPrimitive.Trigger>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-overlay bg-scrim" />
+        <DialogPrimitive.Content aria-label={t("pageTitle")} className="fixed inset-y-0 end-0 z-modal flex h-full w-full flex-col border-s border-border bg-background text-start text-foreground shadow-lg outline-none sm:max-w-lg">
+          <div className="flex h-header shrink-0 items-center justify-between border-b border-border px-4">
+            <DialogPrimitive.Title className="flex items-center gap-2 text-sm font-semibold text-foreground"><MessageSquare className="size-4 text-primary" aria-hidden="true" /><span>{t("pageTitle")}</span></DialogPrimitive.Title>
+            <DialogPrimitive.Close asChild><Button type="button" size="icon" variant="ghost" aria-label={t("close")}><X className="size-4" aria-hidden="true" /></Button></DialogPrimitive.Close>
           </div>
-        </div>
-      ) : null}
-    </>
+          <div className="min-h-0 flex-1"><DrawerBody bundle={bundle} studentId={studentId} onActiveThreadChange={(id) => { lastThreadIdRef.current = id; }} /></div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
