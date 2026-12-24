@@ -236,7 +236,8 @@
       "catalogUpdates": "Mises à jour",
       "catalogUpdatesTooltip": "Mises à jour du catalogue",
       "digest": "Résumé quotidien",
-      "replyTemplates": "Modèles de réponse"
+      "replyTemplates": "Modèles de réponse",
+      "assistant": "Assistant IA"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -2646,83 +2647,77 @@
     "empty": "Aucune notification pour le moment."
   },
   "assistant": {
-    "notes": {
-      "title": "Notes du dossier",
-      "lastBuilt": "Dernière mise à jour IA : {time}",
-      "addButton": "Ajouter une note",
-      "rebuildButton": "Reconstruire",
-      "rebuildConfirmTitle": "Reconstruire les notes IA ?",
-      "rebuildConfirmDesc": "Les notes générées par l’IA seront recréées à partir des e-mails. Vos notes modifiées manuellement seront conservées.",
-      "empty": "Aucune note pour le moment. Les résumés d’e-mails alimenteront automatiquement cette zone.",
-      "humanBadge": "Humain",
-      "aiBadge": "IA",
-      "sourceEmailLink": "E-mail source #{index}",
-      "kindLabel": "Type",
-      "textLabel": "Note",
-      "textPlaceholder": "Ex. Envoyer le relevé de notes certifié avant vendredi",
-      "dueDateLabel": "Échéance",
-      "saveButton": "Enregistrer",
-      "cancelButton": "Annuler",
-      "editButton": "Modifier",
-      "deleteButton": "Supprimer",
-      "savedToast": "Note enregistrée.",
-      "deletedToast": "Note supprimée.",
-      "rebuiltToast": "Notes IA reconstruites.",
-      "kinds": {
-        "pending_action": "Action en attente",
-        "deadline": "Échéance",
-        "risk": "Risque",
-        "fact": "Fait"
-      },
-      "errors": {
-        "invalidInput": "Saisie invalide.",
-        "forbidden": "Action non autorisée.",
-        "aiPaused": "IA en pause : budget mensuel atteint.",
-        "aiNotConfigured": "IA non configurée.",
-        "actionFailed": "L’action a échoué."
-      }
+    "pageTitle": "Assistant IA",
+    "navLabel": "Assistant",
+    "drawerOpen": "Ouvrir l’assistant IA",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "removeStudentChip": "Retirer l’étudiant du contexte",
+    "toolRunning": "Recherche en cours ({tool})…",
+    "banners": {
+      "testAiWarning": "IA de test : utilisez uniquement des étudiants de démonstration.",
+      "notConfigured": "IA non configurée (clé ANTHROPIC_API_KEY manquante).",
+      "pausedBudget90": "Chat en pause : 90 % du budget IA mensuel atteint.",
+      "chatPausedBudget": "Chat en pause : budget IA mensuel à 90 %.",
+      "chatDailyLimit": "Limite quotidienne de messages atteinte. Réessayez demain.",
+      "aiNotConfigured": "IA non configurée.",
+      "invalidInput": "Message invalide.",
+      "forbidden": "Accès refusé à cette conversation.",
+      "genericError": "Une erreur est survenue. Veuillez réessayer."
     },
-    "templates": {
-      "title": "Modèles de réponse",
-      "description": "Gérez les modèles de réponse réutilisables par langue et catégorie.",
-      "newButton": "Nouveau modèle",
-      "createTitle": "Créer un modèle",
-      "editTitle": "Modifier le modèle",
-      "nameLabel": "Nom du modèle",
-      "namePlaceholder": "Ex. Relance dossier France",
-      "languageLabel": "Langue",
-      "categoryLabel": "Catégorie",
-      "subjectLabel": "Objet",
-      "subjectPlaceholder": "Ex. Suite à votre candidature",
-      "bodyLabel": "Contenu",
-      "bodyPlaceholder": "Rédigez le texte du modèle ici…",
-      "allLanguages": "Toutes les langues",
-      "allCategories": "Toutes les catégories",
-      "saveButton": "Enregistrer",
-      "cancelButton": "Annuler",
-      "previewButton": "Aperçu",
-      "editButton": "Modifier",
-      "deactivateButton": "Désactiver",
-      "activateButton": "Activer",
-      "activeBadge": "Actif",
-      "inactiveBadge": "Inactif",
-      "savedToast": "Modèle enregistré.",
-      "emptyTitle": "Aucun modèle",
-      "emptyDesc": "Créez votre premier modèle de réponse pour accélérer les échanges.",
-      "categories": {
-        "general": "Général",
-        "acceptance": "Acceptation",
-        "refusal": "Refus",
-        "documents_requested": "Documents demandés",
-        "payment_requested": "Paiement demandé",
-        "interview_invitation": "Entretien",
-        "visa_update": "Visa",
-        "follow_up": "Relance"
-      },
-      "errors": {
-        "invalidInput": "Saisie invalide.",
-        "actionFailed": "L’action a échoué."
-      }
+    "suggestions": {
+      "heading": "Posez une question sur vos dossiers, universités, e-mails ou statistiques.",
+      "s1": "Quels dossiers ont des documents manquants ou refusés ?",
+      "s2": "Montre les statistiques de réussite par université.",
+      "s3": "Rédige un brouillon d’e-mail de relance pour une candidature.",
+      "s4": "Compare les motifs de refus les plus fréquents."
+    },
+    "threads": {
+      "newConversation": "Nouvelle conversation",
+      "searchPlaceholder": "Rechercher une conversation…",
+      "renamePlaceholder": "Ex. Dossier visa France",
+      "rename": "Renommer",
+      "delete": "Supprimer",
+      "save": "OK",
+      "empty": "Aucune conversation.",
+      "confirmDeleteTitle": "Supprimer la conversation ?",
+      "confirmDeleteDesc": "« {title} » et tous ses messages seront supprimés."
+    },
+    "message": {
+      "you": "Vous",
+      "assistantLabel": "Assistant IA",
+      "interrupted": "Interrompu",
+      "copy": "Copier la réponse",
+      "sourcesCount": "{count} source(s)"
+    },
+    "composer": {
+      "placeholder": "Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…",
+      "send": "Envoyer",
+      "stop": "Arrêter",
+      "retry": "Réessayer",
+      "disclaimer": "L’IA peut se tromper. Vérifiez toujours les sources."
+    },
+    "compaction": {
+      "meterLabel": "Mémoire {percent} %",
+      "compactNow": "Compacter",
+      "compacting": "Compactage…",
+      "doneToast": "{count} message(s) condensé(s) dans la mémoire.",
+      "summaryTitle": "Résumé des échanges précédents",
+      "showOriginals": "Afficher les messages d’origine",
+      "hideOriginals": "Masquer"
+    },
+    "cards": {
+      "emailDraftTitle": "Brouillon d’e-mail (non envoyé)",
+      "recipient": "Destinataire",
+      "subject": "Objet",
+      "copy": "Copier",
+      "copied": "Copié",
+      "noSendWarning": "Vérifiez et envoyez manuellement : l’IA n’envoie jamais d’e-mail.",
+      "answeredRatio": "{answered} / {total} renseigné(s)",
+      "missingCount": "{count} manquant(s)",
+      "warningsCount": "{count} alerte(s)",
+      "openPreview": "Ouvrir l’aperçu PDF",
+      "notEnoughData": "Pas assez de données"
     }
   },
   "pdfForms": {

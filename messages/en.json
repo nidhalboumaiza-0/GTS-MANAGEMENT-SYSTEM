@@ -236,7 +236,8 @@
       "catalogUpdates": "Catalog updates",
       "catalogUpdatesTooltip": "Catalog updates",
       "digest": "Daily digest",
-      "replyTemplates": "Reply templates"
+      "replyTemplates": "Reply templates",
+      "assistant": "AI Assistant"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -2646,83 +2647,77 @@
     "empty": "No notifications yet."
   },
   "assistant": {
-    "notes": {
-      "title": "Dossier notes",
-      "lastBuilt": "Last AI build: {time}",
-      "addButton": "Add note",
-      "rebuildButton": "Rebuild",
-      "rebuildConfirmTitle": "Rebuild AI notes?",
-      "rebuildConfirmDesc": "AI-generated notes will be recreated from emails. Your manually edited notes will be kept.",
-      "empty": "No notes yet. Processed email summaries will populate this section.",
-      "humanBadge": "Human",
-      "aiBadge": "AI",
-      "sourceEmailLink": "Source email #{index}",
-      "kindLabel": "Type",
-      "textLabel": "Note",
-      "textPlaceholder": "E.g. Send certified transcript before Friday",
-      "dueDateLabel": "Due date",
-      "saveButton": "Save",
-      "cancelButton": "Cancel",
-      "editButton": "Edit",
-      "deleteButton": "Delete",
-      "savedToast": "Note saved.",
-      "deletedToast": "Note deleted.",
-      "rebuiltToast": "AI notes rebuilt.",
-      "kinds": {
-        "pending_action": "Pending action",
-        "deadline": "Deadline",
-        "risk": "Risk",
-        "fact": "Fact"
-      },
-      "errors": {
-        "invalidInput": "Invalid input.",
-        "forbidden": "Action not allowed.",
-        "aiPaused": "AI paused: monthly budget reached.",
-        "aiNotConfigured": "AI not configured.",
-        "actionFailed": "Action failed."
-      }
+    "pageTitle": "AI Assistant",
+    "navLabel": "Assistant",
+    "drawerOpen": "Open AI assistant",
+    "close": "Close",
+    "loading": "Loading…",
+    "removeStudentChip": "Remove student context",
+    "toolRunning": "Searching ({tool})…",
+    "banners": {
+      "testAiWarning": "Test AI: use demo students only.",
+      "notConfigured": "AI not configured (missing ANTHROPIC_API_KEY).",
+      "pausedBudget90": "Chat paused: 90% of monthly AI budget reached.",
+      "chatPausedBudget": "Chat paused: monthly AI budget at 90%.",
+      "chatDailyLimit": "Daily chat message limit reached. Try again tomorrow.",
+      "aiNotConfigured": "AI not configured.",
+      "invalidInput": "Invalid message.",
+      "forbidden": "Access denied to this conversation.",
+      "genericError": "Something went wrong. Please try again."
     },
-    "templates": {
-      "title": "Reply templates",
-      "description": "Manage reusable email reply templates by language and category.",
-      "newButton": "New template",
-      "createTitle": "Create template",
-      "editTitle": "Edit template",
-      "nameLabel": "Template name",
-      "namePlaceholder": "E.g. Follow-up France application",
-      "languageLabel": "Language",
-      "categoryLabel": "Category",
-      "subjectLabel": "Subject",
-      "subjectPlaceholder": "E.g. Regarding your application",
-      "bodyLabel": "Body",
-      "bodyPlaceholder": "Write the template message here…",
-      "allLanguages": "All languages",
-      "allCategories": "All categories",
-      "saveButton": "Save",
-      "cancelButton": "Cancel",
-      "previewButton": "Preview",
-      "editButton": "Edit",
-      "deactivateButton": "Deactivate",
-      "activateButton": "Activate",
-      "activeBadge": "Active",
-      "inactiveBadge": "Inactive",
-      "savedToast": "Template saved.",
-      "emptyTitle": "No templates",
-      "emptyDesc": "Create your first reply template to speed up communication.",
-      "categories": {
-        "general": "General",
-        "acceptance": "Acceptance",
-        "refusal": "Refusal",
-        "documents_requested": "Documents requested",
-        "payment_requested": "Payment requested",
-        "interview_invitation": "Interview",
-        "visa_update": "Visa",
-        "follow_up": "Follow-up"
-      },
-      "errors": {
-        "invalidInput": "Invalid input.",
-        "actionFailed": "Action failed."
-      }
+    "suggestions": {
+      "heading": "Ask about your student files, universities, emails, or statistics.",
+      "s1": "Which files have missing or rejected documents?",
+      "s2": "Show acceptance statistics by university.",
+      "s3": "Draft a follow-up email for an application.",
+      "s4": "Compare the most common refusal reasons."
+    },
+    "threads": {
+      "newConversation": "New conversation",
+      "searchPlaceholder": "Search conversations…",
+      "renamePlaceholder": "e.g. France visa file",
+      "rename": "Rename",
+      "delete": "Delete",
+      "save": "OK",
+      "empty": "No conversations yet.",
+      "confirmDeleteTitle": "Delete conversation?",
+      "confirmDeleteDesc": "\"{title}\" and all its messages will be deleted."
+    },
+    "message": {
+      "you": "You",
+      "assistantLabel": "AI Assistant",
+      "interrupted": "Interrupted",
+      "copy": "Copy answer",
+      "sourcesCount": "{count} source(s)"
+    },
+    "composer": {
+      "placeholder": "Ask a question (Enter to send, Shift+Enter for new line)…",
+      "send": "Send",
+      "stop": "Stop",
+      "retry": "Retry",
+      "disclaimer": "AI can make mistakes. Always check the sources."
+    },
+    "compaction": {
+      "meterLabel": "Memory {percent}%",
+      "compactNow": "Compact now",
+      "compacting": "Compacting…",
+      "doneToast": "{count} message(s) folded into memory.",
+      "summaryTitle": "Summary of earlier messages",
+      "showOriginals": "Show original messages",
+      "hideOriginals": "Hide"
+    },
+    "cards": {
+      "emailDraftTitle": "Email draft (not sent)",
+      "recipient": "Recipient",
+      "subject": "Subject",
+      "copy": "Copy",
+      "copied": "Copied",
+      "noSendWarning": "Review and send manually: AI never sends emails.",
+      "answeredRatio": "{answered} / {total} answered",
+      "missingCount": "{count} missing",
+      "warningsCount": "{count} warning(s)",
+      "openPreview": "Open PDF preview",
+      "notEnoughData": "Not enough data"
     }
   },
   "pdfForms": {

@@ -205,14 +205,14 @@ isOneToOne: false
                   ]
                 },"chat_messages": {
                   Row: {
-                    "content": string,"created_at": string,"id": string,"role": string,"thread_id": string,"tool_calls": Json | null
+                    "card_data": Json | null,"content": string,"created_at": string,"id": string,"is_interrupted": boolean,"role": string,"sources": NonNullable<Json>,"thread_id": string,"tool_calls": Json | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: string,"created_at"?: string,"id"?: string,"role": string,"thread_id": string,"tool_calls"?: Json | null
+                    "card_data"?: Json | null,"content"?: string,"created_at"?: string,"id"?: string,"is_interrupted"?: boolean,"role": string,"sources"?: NonNullable<Json>,"thread_id": string,"tool_calls"?: Json | null
                   }
                   Update: {
-                    "content"?: string,"created_at"?: string,"id"?: string,"role"?: string,"thread_id"?: string,"tool_calls"?: Json | null
+                    "card_data"?: Json | null,"content"?: string,"created_at"?: string,"id"?: string,"is_interrupted"?: boolean,"role"?: string,"sources"?: NonNullable<Json>,"thread_id"?: string,"tool_calls"?: Json | null
                   }
                   Relationships: [
                     {
@@ -225,17 +225,29 @@ isOneToOne: false
                   ]
                 },"chat_threads": {
                   Row: {
-                    "created_at": string,"id": string,"title": string,"updated_at": string,"user_id": string
+                    "compacting_started_at": string | null,"context_tokens": number,"created_at": string,"id": string,"is_compacting": boolean,"last_compacted_at": string | null,"pinned": NonNullable<Json>,"student_id": string | null,"summary": string | null,"summary_until_message_id": string | null,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id": string
+                    "compacting_started_at"?: string | null,"context_tokens"?: number,"created_at"?: string,"id"?: string,"is_compacting"?: boolean,"last_compacted_at"?: string | null,"pinned"?: NonNullable<Json>,"student_id"?: string | null,"summary"?: string | null,"summary_until_message_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "compacting_started_at"?: string | null,"context_tokens"?: number,"created_at"?: string,"id"?: string,"is_compacting"?: boolean,"last_compacted_at"?: string | null,"pinned"?: NonNullable<Json>,"student_id"?: string | null,"summary"?: string | null,"summary_until_message_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "chat_threads_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "students"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_threads_summary_until_message_id_fkey"
+      columns: ["summary_until_message_id"]
+isOneToOne: false
+      referencedRelation: "chat_messages"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "chat_threads_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false

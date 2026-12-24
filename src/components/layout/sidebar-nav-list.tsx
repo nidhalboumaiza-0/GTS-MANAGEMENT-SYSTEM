@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Mail,
   MailWarning,
+  MessageSquare,
   RefreshCw,
   Settings,
   UserCog,
@@ -21,9 +22,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage";
+  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage" | "assistant";
   href: string;
-  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage";
+  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage" | "assistant";
   active?: boolean;
   subItem?: boolean;
   badge?: number;
@@ -44,6 +45,7 @@ const iconMap = {
   statistics: BarChart3,
   config: Settings,
   aiUsage: Activity,
+  assistant: MessageSquare,
 };
 
 function isNavItemActive(item: NavItem, pathname: string): boolean {

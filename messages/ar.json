@@ -236,7 +236,8 @@
       "catalogUpdates": "تحديثات الدليل",
       "catalogUpdatesTooltip": "تحديثات الدليل",
       "digest": "الملخص اليومي",
-      "replyTemplates": "قوالب الرد"
+      "replyTemplates": "قوالب الرد",
+      "assistant": "المساعد الذكي"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -2646,83 +2647,77 @@
     "empty": "لا توجد إشعارات حالياً."
   },
   "assistant": {
-    "notes": {
-      "title": "ملاحظات الملف",
-      "lastBuilt": "آخر تحديث بالذكاء الاصطناعي: {time}",
-      "addButton": "إضافة ملاحظة",
-      "rebuildButton": "إعادة البناء",
-      "rebuildConfirmTitle": "إعادة بناء ملاحظات الذكاء الاصطناعي؟",
-      "rebuildConfirmDesc": "سيتم إعادة إنشاء الملاحظات المولدة بالذكاء الاصطناعي من الرسائل مع الاحتفاظ بالملاحظات المعدلة يدوياً.",
-      "empty": "لا توجد ملاحظات بعد. ستملأ ملخصات الرسائل هذا القسم تلقائياً.",
-      "humanBadge": "يدوي",
-      "aiBadge": "ذكاء اصطناعي",
-      "sourceEmailLink": "البريد المصدر #{index}",
-      "kindLabel": "النوع",
-      "textLabel": "الملاحظة",
-      "textPlaceholder": "مثال: إرسال كشف الدرجات قبل يوم الجمعة",
-      "dueDateLabel": "تاريخ الاستحقاق",
-      "saveButton": "حفظ",
-      "cancelButton": "إلغاء",
-      "editButton": "تعديل",
-      "deleteButton": "حذف",
-      "savedToast": "تم حفظ الملاحظة.",
-      "deletedToast": "تم حذف الملاحظة.",
-      "rebuiltToast": "تمت إعادة بناء ملاحظات الذكاء الاصطناعي.",
-      "kinds": {
-        "pending_action": "إجراء منتظر",
-        "deadline": "موعد نهائي",
-        "risk": "تنبيه",
-        "fact": "معلومة"
-      },
-      "errors": {
-        "invalidInput": "إدخال غير صالح.",
-        "forbidden": "إجراء غير مسموح.",
-        "aiPaused": "الذكاء الاصطناعي متوقف: تم بلوغ الميزانية الشهرية.",
-        "aiNotConfigured": "الذكاء الاصطناعي غير مهيأ.",
-        "actionFailed": "فشل الإجراء."
-      }
+    "pageTitle": "المساعد الذكي",
+    "navLabel": "المساعد",
+    "drawerOpen": "فتح المساعد الذكي",
+    "close": "إغلاق",
+    "loading": "جارٍ التحميل…",
+    "removeStudentChip": "إزالة الطالب من السياق",
+    "toolRunning": "جارٍ البحث ({tool})…",
+    "banners": {
+      "testAiWarning": "ذكاء اصطناعي تجريبي: استخدم طلاب العرض التجريبي فقط.",
+      "notConfigured": "الذكاء الاصطناعي غير مُهيّأ (مفتاح ANTHROPIC_API_KEY مفقود).",
+      "pausedBudget90": "الدردشة متوقفة: تم بلوغ 90٪ من الميزانية الشهرية.",
+      "chatPausedBudget": "الدردشة متوقفة: الميزانية الشهرية بلغت 90٪.",
+      "chatDailyLimit": "تم بلوغ الحد اليومي للرسائل. حاول غداً.",
+      "aiNotConfigured": "الذكاء الاصطناعي غير مُهيّأ.",
+      "invalidInput": "رسالة غير صالحة.",
+      "forbidden": "الوصول مرفوض إلى هذه المحادثة.",
+      "genericError": "حدث خطأ. يرجى المحاولة مرة أخرى."
     },
-    "templates": {
-      "title": "قوالب الرد",
-      "description": "إدارة قوالب الرد القابلة لإعادة الاستخدام حسب اللغة والفئة.",
-      "newButton": "قالب جديد",
-      "createTitle": "إنشاء قالب",
-      "editTitle": "تعديل القالب",
-      "nameLabel": "اسم القالب",
-      "namePlaceholder": "مثال: متابعة ملف فرنسا",
-      "languageLabel": "اللغة",
-      "categoryLabel": "الفئة",
-      "subjectLabel": "الموضوع",
-      "subjectPlaceholder": "مثال: بخصوص ملف الترشح",
-      "bodyLabel": "المحتوى",
-      "bodyPlaceholder": "اكتب نص القالب هنا…",
-      "allLanguages": "كل اللغات",
-      "allCategories": "كل الفئات",
-      "saveButton": "حفظ",
-      "cancelButton": "إلغاء",
-      "previewButton": "معاينة",
-      "editButton": "تعديل",
-      "deactivateButton": "تعطيل",
-      "activateButton": "تفعيل",
-      "activeBadge": "نشط",
-      "inactiveBadge": "غير نشط",
-      "savedToast": "تم حفظ القالب.",
-      "emptyTitle": "لا توجد قوالب",
-      "emptyDesc": "أنشئ أول قالب رد لتسريع المراسلات.",
-      "categories": {
-        "general": "عام",
-        "acceptance": "قبول",
-        "refusal": "رفض",
-        "documents_requested": "مستندات مطلوبة",
-        "payment_requested": "دفع مطلوب",
-        "interview_invitation": "مقابلة",
-        "visa_update": "تأشيرة",
-        "follow_up": "متابعة"
-      },
-      "errors": {
-        "invalidInput": "إدخال غير صالح.",
-        "actionFailed": "فشل الإجراء."
-      }
+    "suggestions": {
+      "heading": "اسأل عن ملفات الطلبة، الجامعات، البريد الإلكتروني أو الإحصائيات.",
+      "s1": "ما هي الملفات التي تنقصها وثائق أو فيها وثائق مرفوضة؟",
+      "s2": "اعرض إحصائيات القبول حسب الجامعة.",
+      "s3": "اكتب مسودة بريد متابعة لترشح.",
+      "s4": "قارن بين أسباب الرفض الأكثر شيوعاً."
+    },
+    "threads": {
+      "newConversation": "محادثة جديدة",
+      "searchPlaceholder": "ابحث في المحادثات…",
+      "renamePlaceholder": "مثال: ملف تأشيرة فرنسا",
+      "rename": "إعادة تسمية",
+      "delete": "حذف",
+      "save": "حفظ",
+      "empty": "لا توجد محادثات بعد.",
+      "confirmDeleteTitle": "حذف المحادثة؟",
+      "confirmDeleteDesc": "سيتم حذف « {title} » وجميع رسائلها."
+    },
+    "message": {
+      "you": "أنت",
+      "assistantLabel": "المساعد الذكي",
+      "interrupted": "متوقف",
+      "copy": "نسخ الإجابة",
+      "sourcesCount": "{count} مصدر"
+    },
+    "composer": {
+      "placeholder": "اطرح سؤالاً (Enter للإرسال، Shift+Enter لسطر جديد)…",
+      "send": "إرسال",
+      "stop": "إيقاف",
+      "retry": "إعادة المحاولة",
+      "disclaimer": "قد يخطئ الذكاء الاصطناعي. تحقّق دائماً من المصادر."
+    },
+    "compaction": {
+      "meterLabel": "الذاكرة {percent}٪",
+      "compactNow": "ضغط الذاكرة",
+      "compacting": "جارٍ الضغط…",
+      "doneToast": "تم تلخيص {count} رسالة في الذاكرة.",
+      "summaryTitle": "ملخص الرسائل السابقة",
+      "showOriginals": "عرض الرسائل الأصلية",
+      "hideOriginals": "إخفاء"
+    },
+    "cards": {
+      "emailDraftTitle": "مسودة بريد (غير مُرسَلة)",
+      "recipient": "المستلم",
+      "subject": "الموضوع",
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "noSendWarning": "راجع وأرسل يدوياً: لا يرسل الذكاء الاصطناعي أي بريد.",
+      "answeredRatio": "{answered} / {total} مُجاب عنه",
+      "missingCount": "{count} ناقص",
+      "warningsCount": "{count} تنبيه",
+      "openPreview": "فتح معاينة PDF",
+      "notEnoughData": "لا توجد بيانات كافية"
     }
   },
   "pdfForms": {

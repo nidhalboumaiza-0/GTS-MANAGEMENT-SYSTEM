@@ -1,3 +1,5 @@
+export { AssistantChatPanel } from "./components/assistant-chat-panel";
+export { AssistantSideDrawer } from "./components/assistant-side-drawer";
 export { StudentNotesCard } from "./components/student-notes-card";
 export { ReplyTemplatesView } from "./components/reply-templates-view";
 export {
