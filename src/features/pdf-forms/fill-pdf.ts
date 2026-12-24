@@ -25,7 +25,7 @@ function getInputKind(box: PdfFormFieldBox): "text" | "date" | "choice" {
   return "text";
 }
 
-function buildMissingItem(box: PdfFormFieldBox): PdfFillMissingItem {
+function buildMissingItem(box: PdfFormFieldBox, optionsOverride?: string[]): PdfFillMissingItem {
   const key = box.dataKey ?? `unmapped:${box.id}`;
   return {
     dataKey: key,
@@ -37,17 +37,13 @@ function buildMissingItem(box: PdfFormFieldBox): PdfFillMissingItem {
     saveableKey: box.dataKey && IDENTITY_SAVEABLE_KEYS.has(box.dataKey) ? box.dataKey : null,
     inputType: getInputKind(box),
     questionNumber: box.questionNumber ?? extractQuestionNumber(box.label),
-    options: box.options,
+    options: optionsOverride ?? box.options,
   };
 }
 
 function fillFlatBox(
-  pages: PDFPage[],
-  box: PdfFormFieldBox,
-  raw: string,
-  formatted: string,
-  fonts: { latin: PDFFont; arabic: PDFFont },
-  warnings: PdfFillWarning[],
+  pages: PDFPage[], box: PdfFormFieldBox, raw: string, formatted: string,
+  fonts: { latin: PDFFont; arabic: PDFFont }, warnings: PdfFillWarning[],
 ): boolean {
   const page = pages[box.page];
   if (!page) {
@@ -55,27 +51,61 @@ function fillFlatBox(
     return false;
   }
   const { width: pw, height: ph } = page.getSize();
+  const boxH = box.height * ph;
   const isCheck = box.fieldType === "checkbox" || box.fieldType === "radio";
   if (isCheck) {
     if (!doesCheckboxValueMatch(raw, box)) return false;
-    const res = drawBidiTextInBox({
-      page, text: "X", fonts, x: box.x * pw, y: ph - box.y * ph - box.height * ph,
-      width: box.width * pw, height: box.height * ph,
-      preferredFontSize: box.fontSize ?? Math.max(7, Math.min(12, box.height * ph * 0.9)),
+    return drawBidiTextInBox({
+      page, text: "X", fonts, x: box.x * pw, y: ph - box.y * ph - boxH,
+      width: box.width * pw, height: boxH,
+      preferredFontSize: box.fontSize ?? Math.max(7, Math.min(12, boxH * 0.9)),
       align: "center",
-    });
-    return res.drawn;
+    }).drawn;
   }
+  // C7: Auto-wrap multi-word values inside cells >= 18pt tall (e.g. Q16 "Ministère de l'Intérieur").
   const res = drawBidiTextInBox({
-    page, text: formatted, fonts, x: box.x * pw, y: ph - box.y * ph - box.height * ph,
-    width: box.width * pw, height: box.height * ph,
-    preferredFontSize: box.fontSize, align: box.align, multiline: box.multiline,
+    page, text: formatted, fonts, x: box.x * pw, y: ph - box.y * ph - boxH,
+    width: box.width * pw, height: boxH,
+    preferredFontSize: box.fontSize, align: box.align, multiline: box.multiline ?? boxH >= 18,
   });
   if (!res.drawn) {
     warnings.push({ fieldName: box.fieldName, boxId: box.id, label: box.label, reason: "does_not_fit", attemptedValue: formatted });
     return false;
   }
   return true;
+}
+
+function isGroupedFlatCheckbox(box: PdfFormFieldBox, form: PDFForm | null): boolean {
+  return !form && (box.fieldType === "checkbox" || box.fieldType === "radio") && Boolean(box.dataKey);
+}
+
+function groupKeyForCheckbox(box: PdfFormFieldBox): string {
+  const q = box.questionNumber ?? extractQuestionNumber(box.label) ?? `p${box.page}`;
+  return `${q}::${box.dataKey}`;
+}
+
+function applyCheckboxGroup(params: {
+  boxes: PdfFormFieldBox[]; pages: PDFPage[]; fonts: { latin: PDFFont; arabic: PDFFont };
+  context: PdfFillContext; missingFields: PdfFillMissingItem[]; warnings: PdfFillWarning[];
+}): { filled: number; answered: boolean } {
+  const first = params.boxes[0];
+  const raw = resolvePdfDataValue(params.context, first.dataKey!);
+  const options = Array.from(new Set(params.boxes.map((b) => b.matchValue || b.label || b.fieldName).filter(Boolean)));
+  if (!raw) {
+    params.missingFields.push(buildMissingItem(first, options));
+    return { filled: 0, answered: false };
+  }
+  let filled = 0;
+  for (const box of params.boxes) {
+    if (fillFlatBox(params.pages, box, raw, raw, params.fonts, params.warnings)) filled += 1;
+  }
+  if (filled === 0) {
+    // C5: Never count an unticked checkbox group as answered; warn and ask staff to choose.
+    params.warnings.push({ fieldName: first.fieldName, boxId: first.id, label: first.label, reason: "option_unmatched", attemptedValue: raw });
+    params.missingFields.push(buildMissingItem(first, options));
+    return { filled: 0, answered: false };
+  }
+  return { filled, answered: true };
 }
 
 function applySingleBox(params: {
@@ -112,10 +142,8 @@ function applySingleBox(params: {
 }
 
 export async function fillPdfTemplateBytes(params: {
-  templateBytes: Uint8Array;
-  formType: "fillable" | "flat";
-  mapping: PdfFormFieldBox[];
-  context: PdfFillContext;
+  templateBytes: Uint8Array; formType: "fillable" | "flat";
+  mapping: PdfFormFieldBox[]; context: PdfFillContext;
 }): Promise<PdfFillOutcome> {
   const doc = await PDFDocument.load(params.templateBytes);
   doc.registerFontkit(fontkit);
@@ -125,15 +153,28 @@ export async function fillPdfTemplateBytes(params: {
   const missingFields: PdfFillMissingItem[] = [];
   const studentToComplete: string[] = [];
   const warnings: PdfFillWarning[] = [];
-  let filledCount = 0;
-  let totalQuestions = 0;
-  let answeredCount = 0;
+  const cbGroups = new Map<string, PdfFormFieldBox[]>();
+  let filledCount = 0; let totalQuestions = 0; let answeredCount = 0;
 
   for (const box of params.mapping) {
+    if (!box.studentToComplete && !isStudentToCompleteField(box.fieldName, box.label, box.dataKey) && isGroupedFlatCheckbox(box, form)) {
+      const gKey = groupKeyForCheckbox(box);
+      const list = cbGroups.get(gKey) ?? [];
+      list.push(box);
+      cbGroups.set(gKey, list);
+      continue;
+    }
     const r = applySingleBox({ doc, box, form, pages, fonts, context: params.context, missingFields, studentToComplete, warnings });
     if (r.filled) filledCount += 1;
     if (r.countedAsQuestion) totalQuestions += 1;
     if (r.answered) answeredCount += 1;
+  }
+
+  for (const groupBoxes of cbGroups.values()) {
+    const gr = applyCheckboxGroup({ boxes: groupBoxes, pages, fonts, context: params.context, missingFields, warnings });
+    filledCount += gr.filled;
+    totalQuestions += 1;
+    if (gr.answered) answeredCount += 1;
   }
   return { pdfBytes: await doc.save(), missingFields, studentToComplete, warnings, filledCount, totalQuestions, answeredCount };
 }

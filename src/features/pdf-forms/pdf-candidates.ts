@@ -1,8 +1,16 @@
 import "server-only";
+import {
+  CHECKBOX_GLYPH_RE,
+  deduplicateOverlappingAreas,
+  findNearbyLabel,
+  isReservedLabel,
+  mergeSameLineTextItems,
+  type ExtractedPdfTextItem,
+} from "./pdf-candidate-labels";
 import { MAX_PDF_TEMPLATE_PAGES } from "./schemas";
 import type { PdfCandidateZone } from "./types";
 
-export interface ExtractedPdfTextItem { str: string; x: number; y: number; width: number; height: number; }
+export type { ExtractedPdfTextItem };
 export interface PdfCandidatesResult {
   pageTexts: string[];
   candidates: PdfCandidateZone[];
@@ -11,49 +19,13 @@ export interface PdfCandidatesResult {
   prefillReasons: string[];
 }
 
-const CHECKBOX_GLYPH_RE = /^[\u2610\u25A1\u25A2\u25FB\u25FC\uF063\uF06F\uF0A8\uF0FE]$/;
-const RESERVED_LABEL_RE = /(reserve\s*a\s*l['’]?administration|cadre\s*reserve|usage\s*officiel|official\s*use\s*only|ne\s*rien\s*inscrire|partie\s*reservee)/i;
-const PHOTO_LABEL_RE = /(photographie|photo\s*d['’]?identite|coller\s*une\s*photo|espace\s*photo)/i;
 const PREFILL_EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
 const PREFILL_PASSPORT_RE = /\b[A-Z]{1,2}\d{6,9}\b/;
 const PREFILL_PHONE_RE = /\+216[\s.-]?\d{2}[\s.-]?\d{3}[\s.-]?\d{3}/;
-
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const isReservedLabel = (label: string) => {
-  const n = label.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  return RESERVED_LABEL_RE.test(n) || PHOTO_LABEL_RE.test(n);
-};
 
 function toTopLeftRect(bbox: [number, number, number, number], pw: number, ph: number) {
   return { x: clamp01(bbox[0] / pw), y: clamp01(1 - bbox[3] / ph), width: clamp01((bbox[2] - bbox[0]) / pw), height: clamp01((bbox[3] - bbox[1]) / ph) };
-}
-
-function checkboxLabelScore(it: ExtractedPdfTextItem, rx: number, ry: number, rw: number, rh: number): number {
-  if (Math.abs((it.y + it.height / 2) - (ry + rh / 2)) > 0.008) return Infinity;
-  const dxRight = it.x - (rx + rw);
-  if (dxRight >= -0.004 && dxRight < 0.16) return dxRight;
-  const dxLeft = rx - (it.x + it.width);
-  return dxLeft >= -0.004 && dxLeft < 0.14 ? dxLeft + 0.05 : Infinity;
-}
-
-function areaLabelScore(it: ExtractedPdfTextItem, rx: number, ry: number, rw: number, rh: number): number {
-  const above = ry - (it.y + it.height);
-  const sameCol = it.x >= rx - 0.02 && it.x <= rx + rw + 0.02;
-  if (above >= -0.004 && above < 0.032 && sameCol) return above + Math.abs(it.x - rx) * 0.2;
-  const dy = Math.abs((it.y + it.height / 2) - (ry + rh / 2));
-  const dxLeft = rx - (it.x + it.width);
-  return dy < 0.018 && dxLeft >= -0.01 && dxLeft < 0.18 ? dxLeft + 0.03 : Infinity;
-}
-
-function findNearbyLabel(items: ExtractedPdfTextItem[], rx: number, ry: number, rw: number, rh: number, kind: "area" | "checkbox"): string {
-  let best = "";
-  let bestScore = Infinity;
-  for (const it of items) {
-    if (!it.str || CHECKBOX_GLYPH_RE.test(it.str)) continue;
-    const score = kind === "checkbox" ? checkboxLabelScore(it, rx, ry, rw, rh) : areaLabelScore(it, rx, ry, rw, rh);
-    if (score < bestScore) { bestScore = score; best = it.str; }
-  }
-  return best.slice(0, 140);
 }
 
 function parseGlyphCheckboxes(items: ExtractedPdfTextItem[], pageIdx: number, counter: { n: number }): PdfCandidateZone[] {
@@ -77,7 +49,8 @@ function makeAreaFromRect(rect: { x: number; y: number; width: number; height: n
 }
 
 const isSquareShape = (wPt: number, hPt: number) => wPt >= 6 && wPt <= 18 && hPt >= 6 && hPt <= 18 && wPt / hPt >= 0.7 && wPt / hPt <= 1.4;
-const isAreaShape = (wPt: number, hPt: number, pw: number) => wPt >= 28 && wPt < pw * 0.92 && hPt >= 12 && hPt < 140;
+// C1: Allow tall multi-line cells (up to 260 pt, e.g. Cerfa 14571 Q22 and Q24 at ~181 pt) while still skipping outer page frames.
+const isAreaShape = (wPt: number, hPt: number, pw: number) => wPt >= 28 && wPt < pw * 0.92 && hPt >= 12 && hPt < 260 && !(wPt > pw * 0.85 && hPt > 220);
 
 function buildBoxCandidate(rect: { x: number; y: number; width: number; height: number }, wPt: number, hPt: number, pw: number, pageIdx: number, items: ExtractedPdfTextItem[], counter: { n: number }): PdfCandidateZone | null {
   if (isSquareShape(wPt, hPt)) {
@@ -126,7 +99,7 @@ export async function extractPdfCandidates(bytes: Uint8Array, pageCount: number)
   const task = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, disableFontFace: true });
   const pdf = await task.promise;
   const pageTexts: string[] = [];
-  const candidates: PdfCandidateZone[] = [];
+  const rawCandidates: PdfCandidateZone[] = [];
   const scannedPages: number[] = [];
   const clipOps = new Set<number>([pdfjs.OPS.clip, pdfjs.OPS.eoClip]);
   const counter = { n: 0 };
@@ -135,19 +108,21 @@ export async function extractPdfCandidates(bytes: Uint8Array, pageCount: number)
     const page = await pdf.getPage(p);
     const vp = page.getViewport({ scale: 1 });
     const content = await page.getTextContent();
-    const items: ExtractedPdfTextItem[] = content.items
+    const rawItems: ExtractedPdfTextItem[] = content.items
       .filter((raw): raw is typeof raw & { str: string; transform: number[]; width: number; height: number } => "str" in raw && Boolean(raw.str.trim()))
       .map((raw) => {
         const h = Math.max(0.008, (raw.height || Math.abs(raw.transform[3]) || 8) / vp.height);
         return { str: raw.str.trim(), x: clamp01(raw.transform[4] / vp.width), y: clamp01(1 - raw.transform[5] / vp.height - h), width: clamp01((raw.width || 6) / vp.width), height: h };
       });
+    const items = mergeSameLineTextItems(rawItems);
     if (items.length < 5) scannedPages.push(p - 1);
     pageTexts.push(items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim().slice(0, 3500));
-    candidates.push(...parseGlyphCheckboxes(items, p - 1, counter));
+    rawCandidates.push(...parseGlyphCheckboxes(items, p - 1, counter));
     const ops = await page.getOperatorList();
-    candidates.push(...parseOpPathShapes({ ops, constructPathOp: pdfjs.OPS.constructPath, clipOps, pw: vp.width, ph: vp.height, pageIdx: p - 1, items, counter }));
+    rawCandidates.push(...parseOpPathShapes({ ops, constructPathOp: pdfjs.OPS.constructPath, clipOps, pw: vp.width, ph: vp.height, pageIdx: p - 1, items, counter }));
   }
   await task.destroy();
+  const candidates = deduplicateOverlappingAreas(rawCandidates);
   const prefillReasons = detectPrefillReasons(pageTexts);
   return { pageTexts, candidates, scannedPages, looksPrefilled: prefillReasons.length > 0, prefillReasons };
 }

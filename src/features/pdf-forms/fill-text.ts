@@ -4,6 +4,7 @@ import {
   type PDFDocument, type PDFFont, type PDFForm, type PDFPage,
 } from "@cantoo/pdf-lib";
 import { containsArabicText, drawBidiTextInBox, MIN_PDF_FONT_SIZE, wrapTextToLines } from "./bidi-draw";
+import { doesSemanticChoiceMatch } from "./choice-codes";
 import type { PdfFillWarning, PdfFormFieldBox } from "./types";
 
 function normMatch(val: string): string {
@@ -14,7 +15,7 @@ export function doesCheckboxValueMatch(raw: string, box: PdfFormFieldBox): boole
   const cleaned = raw.trim();
   if (!cleaned) return false;
   if (box.matchValue && box.matchValue.trim()) {
-    return normMatch(cleaned) === normMatch(box.matchValue);
+    return doesSemanticChoiceMatch(cleaned, box.matchValue);
   }
   const mapped = box.optionMap?.[cleaned] ?? box.optionMap?.[cleaned.toLowerCase()];
   if (mapped === "checked") return true;

@@ -56,9 +56,27 @@ function MissingQuestionsSection(p: {
           <p className="text-xs font-semibold text-warning-fg">{t("pageHeading", { page: pageIdx + 1 })}</p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {items.map((m) => (
-              <div key={`${m.boxId}-${m.dataKey}`} className="space-y-1 rounded-control border border-warning-border bg-surface p-2">
+              <div key={`${m.boxId}-${m.dataKey}`} className="space-y-1.5 rounded-control border border-warning-border bg-surface p-2">
                 <FormField id={`ov-${m.boxId}`} label={m.questionNumber ? `${m.questionNumber} · ${m.label}` : m.label}>
-                  <Input id={`ov-${m.boxId}`} type="text" dir={m.inputType === "date" ? "ltr" : undefined} value={p.overrides[m.dataKey] ?? ""} onChange={(e) => p.onOverride(m.dataKey, e.target.value)} placeholder={t(m.inputType === "date" ? "dateInputPlaceholder" : "answerInputPlaceholder")} />
+                  {m.options && m.options.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {m.options.map((opt) => {
+                        const selected = (p.overrides[m.dataKey] ?? "") === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => p.onOverride(m.dataKey, opt)}
+                            className={selected ? "rounded-control border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground" : "rounded-control border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface-subtle"}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <Input id={`ov-${m.boxId}`} type="text" dir={m.inputType === "date" ? "ltr" : undefined} value={p.overrides[m.dataKey] ?? ""} onChange={(e) => p.onOverride(m.dataKey, e.target.value)} placeholder={t(m.inputType === "date" ? "dateInputPlaceholder" : "answerInputPlaceholder")} />
+                  )}
                 </FormField>
                 {p.canEdit && m.hasDbField && m.saveableKey ? (
                   <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={Boolean(p.saveKeys[m.saveableKey])} onChange={(e) => p.onToggleSaveKey(m.saveableKey!, e.target.checked)} /><span>{t("saveFieldToStudent")}</span></label>
