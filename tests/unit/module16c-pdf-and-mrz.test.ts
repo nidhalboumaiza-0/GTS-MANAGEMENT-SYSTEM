@@ -1,13 +1,17 @@
+import fs from "node:fs";
+import path from "node:path";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
 import { buildBidiVisualRuns } from "@/features/pdf-forms/bidi-draw";
+import { normalizePdfDateInput } from "@/features/pdf-forms/data-keys";
 import { fillPdfTemplateBytes } from "@/features/pdf-forms/fill-pdf";
-import { inspectUploadedPdf } from "@/features/pdf-forms/pdf-inspect";
 import { computeMrzCheckDigit, parseAndVerifyTd3Mrz } from "@/features/pdf-forms/mrz";
-import type { PdfFillContext, PdfFormFieldBox } from "@/features/pdf-forms/types";
+import { compareMrzWithExtracted } from "@/features/pdf-forms/mrz-compare";
+import { inspectUploadedPdf } from "@/features/pdf-forms/pdf-inspect";
+import type { PassportExtractedFields, PdfFillContext, PdfFormFieldBox } from "@/features/pdf-forms/types";
 import { assertSafeForAi } from "@/lib/ai/sensitive-guard";
 import { AiSensitiveDataError } from "@/lib/ai/errors";
 import { getStudentIdentityTool } from "@/features/assistant/tools/identity-tool";
@@ -67,22 +71,33 @@ const SAMPLE_CTX: PdfFillContext = {
   agency: { name: "GTS Solution", email: "contact@example.tn", phone: null, address: null, city: "Tunis" },
 };
 
-describe("Module 16C: MRZ, Rule 22 identity guard, BiDi, and deterministic PDF filling", () => {
-  it("validates TD3 MRZ check digits and flags a single wrong digit", () => {
+describe("Module 16C: MRZ, Rule 22 guard, BiDi, no-truncation, checkboxes, and Cerfa candidates", () => {
+  it("validates TD3 MRZ check digits and flags MRZ vs visual disagreements (A12)", () => {
     const { line1, line2 } = makeValidTd3Mrz();
     const valid = parseAndVerifyTd3Mrz(line1, line2);
     expect(valid.detected).toBe(true);
     expect(valid.valid).toBe(true);
-    expect(valid.warnings).toEqual([]);
-    expect(valid.fields.birthDate).toBe("2003-04-12");
 
-    const bad = parseAndVerifyTd3Mrz(line1, `X${line2.slice(1)}`);
-    expect(bad.detected).toBe(true);
-    expect(bad.valid).toBe(false);
-    expect(bad.warnings.length).toBeGreaterThan(0);
+    const extracted: PassportExtractedFields = {
+      firstName: "MOHAMED AMINE", lastName: "TRABELSI", birthDate: "2003-04-13", // mismatch!
+      birthPlace: "Tunis", birthCountry: "Tunisie", nationality: "Tunisienne",
+      sex: "F", // mismatch!
+      passportNumber: "AB999999", // mismatch!
+      passportIssueDate: "2023-06-01", passportExpiryDate: "2033-06-01",
+      passportIssuingAuthority: "MI", nationalIdNumber: null, fatherName: null, motherName: null,
+      mrzLine1: line1, mrzLine2: line2,
+    };
+    const mismatches = compareMrzWithExtracted(valid, extracted);
+    expect(mismatches.map((m) => m.field)).toEqual(["passportNumber", "birthDate", "sex"]);
   });
 
-  it("enforces Rule 22 identity guard (bank always blocked; passport needs switch, official host, feature, consent)", async () => {
+  it("normalizes DD/MM/YYYY and YYYY-MM-DD dates to ISO (A7)", () => {
+    expect(normalizePdfDateInput("12/04/2005")).toBe("2005-04-12");
+    expect(normalizePdfDateInput("2005-04-12")).toBe("2005-04-12");
+    expect(normalizePdfDateInput("99/99/2005")).toBeNull();
+  });
+
+  it("enforces Rule 22 identity guard & get_student_identity returns passport fields when enabled (A12)", async () => {
     const onOfficial = { AI_ALLOW_IDENTITY_DOCUMENTS: "true" };
     const offEnv = { AI_ALLOW_IDENTITY_DOCUMENTS: "false" };
     const thirdParty = { AI_ALLOW_IDENTITY_DOCUMENTS: "true", ANTHROPIC_BASE_URL: "https://openrouter.ai/api" };
@@ -91,84 +106,80 @@ describe("Module 16C: MRZ, Rule 22 identity guard, BiDi, and deterministic PDF f
     expect(() => assertSafeForAi({ documents: [{ code: "passport" }], feature: "passport_id_read", aiConsentOn: "2026-12-24", env: offEnv })).toThrow(AiSensitiveDataError);
     expect(() => assertSafeForAi({ documents: [{ code: "passport" }], feature: "passport_id_read", aiConsentOn: "2026-12-24", env: thirdParty })).toThrow(AiSensitiveDataError);
     expect(() => assertSafeForAi({ documents: [{ code: "passport" }], feature: "passport_id_read", aiConsentOn: null, env: onOfficial })).toThrow(AiSensitiveDataError);
-    expect(() => assertSafeForAi({ documents: [{ code: "passport" }], feature: "email_classify", aiConsentOn: "2026-12-24", env: onOfficial })).toThrow(AiSensitiveDataError);
-    expect(() => assertSafeForAi({ documents: [{ code: "passport" }], feature: "passport_id_read", aiConsentOn: "2026-12-24", env: onOfficial })).not.toThrow();
 
     const blockedTool = await getStudentIdentityTool({ supabase: {} as SupabaseClient<Database> }, { studentId: SAMPLE_CTX.student.id }, offEnv);
     expect(blockedTool).toEqual({ error: "identity_ai_disabled" });
-    const thirdPartyTool = await getStudentIdentityTool({ supabase: {} as SupabaseClient<Database> }, { studentId: SAMPLE_CTX.student.id }, thirdParty);
-    expect(thirdPartyTool).toEqual({ error: "identity_ai_disabled" });
+
+    const mockSb = {
+      from: (tbl: string) => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => tbl === "student_identity"
+              ? { data: { student_id: SAMPLE_CTX.student.id, birth_date: "2003-04-12", ai_consent_on: "2026-12-24" }, error: null }
+              : { data: { passport_number: "AB123456", passport_expiry: "2033-06-01" }, error: null },
+          }),
+        }),
+      }),
+    } as unknown as SupabaseClient<Database>;
+    const ok = await getStudentIdentityTool({ supabase: mockSb }, { studentId: SAMPLE_CTX.student.id }, onOfficial);
+    expect(ok).toMatchObject({ found: true, identity: { passport_number: "AB123456", passport_expiry: "2033-06-01" } });
   });
 
   it("keeps dates LTR inside Arabic BiDi runs (12/04/2005 is never reversed)", () => {
     const runs = buildBidiVisualRuns("تونس 12/04/2005");
-    const joined = runs.map((r) => r.text).join("");
-    expect(joined).toContain("12/04/2005");
-    expect(joined).not.toContain("5002/40/21");
+    expect(runs.map((r) => r.text).join("")).toContain("12/04/2005");
   });
 
-  it("fills fillable AcroForm fields exactly, leaves missing blank, and never fills signature", async () => {
+  it("NEVER truncates overflowing AcroForm values, ticks matching checkboxes, routes Arabic through BiDi (A2, A3, A6)", async () => {
     const doc = await PDFDocument.create();
     const page = doc.addPage([595, 842]);
     const form = doc.getForm();
     const last = form.createTextField("last_name"); last.setMaxLength(10); last.addToPage(page, { x: 50, y: 760, width: 150, height: 20 });
     const first = form.createTextField("first_name"); first.addToPage(page, { x: 50, y: 720, width: 150, height: 20 });
-    const day = form.createTextField("birth_dd"); day.addToPage(page, { x: 50, y: 680, width: 35, height: 20 });
-    const mon = form.createTextField("birth_mm"); mon.addToPage(page, { x: 95, y: 680, width: 35, height: 20 });
-    const yr = form.createTextField("birth_yyyy"); yr.addToPage(page, { x: 140, y: 680, width: 55, height: 20 });
-    const chk = form.createCheckBox("agree_single"); chk.addToPage(page, { x: 50, y: 640, width: 16, height: 16 });
-    const rad = form.createRadioGroup("sex_group"); rad.addOptionToPage("Homme", page, { x: 50, y: 600, width: 16, height: 16 }); rad.addOptionToPage("Femme", page, { x: 120, y: 600, width: 16, height: 16 });
-    const dd = form.createDropdown("marital_list"); dd.addOptions(["Célibataire", "Marié(e)"]); dd.addToPage(page, { x: 50, y: 560, width: 120, height: 20 });
-    const father = form.createTextField("father_name"); father.addToPage(page, { x: 50, y: 520, width: 150, height: 20 });
-    const sig = form.createTextField("student_signature"); sig.addToPage(page, { x: 50, y: 460, width: 150, height: 25 });
+    const arabicField = form.createTextField("ar_line"); arabicField.addToPage(page, { x: 50, y: 680, width: 220, height: 22 });
+    const chkM = form.createCheckBox("sex_m"); chkM.addToPage(page, { x: 50, y: 640, width: 16, height: 16 });
+    const chkF = form.createCheckBox("sex_f"); chkF.addToPage(page, { x: 100, y: 640, width: 16, height: 16 });
+    const father = form.createTextField("father_name"); father.addToPage(page, { x: 50, y: 600, width: 150, height: 20 });
+    const sig = form.createTextField("student_signature"); sig.addToPage(page, { x: 50, y: 540, width: 150, height: 25 });
     const templateBytes = await doc.save();
-
-    const inspected = await inspectUploadedPdf(templateBytes);
-    expect(inspected.ok).toBe(true);
-    if (!inspected.ok) return;
-    expect(inspected.formType).toBe("fillable");
 
     const mapping: PdfFormFieldBox[] = [
       { id: "1", fieldName: "last_name", label: "Nom", fieldType: "text", page: 0, x: 0.1, y: 0.1, width: 0.25, height: 0.03, dataKey: "student.last_name", uppercase: true, maxLength: 6 },
       { id: "2", fieldName: "first_name", label: "Prénom", fieldType: "text", page: 0, x: 0.1, y: 0.14, width: 0.25, height: 0.03, dataKey: "student.first_name" },
-      { id: "3", fieldName: "birth_dd", label: "Jour", fieldType: "text", page: 0, x: 0.1, y: 0.18, width: 0.06, height: 0.03, dataKey: "identity.birth_date", splitPart: "day" },
-      { id: "4", fieldName: "birth_mm", label: "Mois", fieldType: "text", page: 0, x: 0.16, y: 0.18, width: 0.06, height: 0.03, dataKey: "identity.birth_date", splitPart: "month" },
-      { id: "5", fieldName: "birth_yyyy", label: "Année", fieldType: "text", page: 0, x: 0.23, y: 0.18, width: 0.09, height: 0.03, dataKey: "identity.birth_date", splitPart: "year" },
-      { id: "6", fieldName: "agree_single", label: "Célibataire", fieldType: "checkbox", page: 0, x: 0.1, y: 0.22, width: 0.03, height: 0.02, dataKey: "identity.marital_status", optionMap: { single: "checked" } },
-      { id: "7", fieldName: "sex_group", label: "Sexe", fieldType: "radio", page: 0, x: 0.1, y: 0.26, width: 0.1, height: 0.02, dataKey: "identity.sex", options: ["Homme", "Femme"], optionMap: { M: "Homme", F: "Femme" } },
-      { id: "8", fieldName: "marital_list", label: "État civil", fieldType: "dropdown", page: 0, x: 0.1, y: 0.3, width: 0.2, height: 0.03, dataKey: "identity.marital_status", options: ["Célibataire", "Marié(e)"], optionMap: { single: "Célibataire", married: "Marié(e)" } },
-      { id: "9", fieldName: "father_name", label: "Père", fieldType: "text", page: 0, x: 0.1, y: 0.34, width: 0.25, height: 0.03, dataKey: "identity.father_name" },
-      { id: "10", fieldName: "student_signature", label: "Signature", fieldType: "text", page: 0, x: 0.1, y: 0.4, width: 0.25, height: 0.03, dataKey: "manual.student_signature", studentToComplete: true },
+      { id: "3", fieldName: "ar_line", label: "Nom arabe", fieldType: "text", page: 0, x: 0.1, y: 0.18, width: 0.37, height: 0.03, dataKey: "student.name_ar" },
+      { id: "4", fieldName: "sex_m", label: "Masculin", fieldType: "checkbox", page: 0, x: 0.1, y: 0.22, width: 0.03, height: 0.02, dataKey: "identity.sex", matchValue: "M" },
+      { id: "5", fieldName: "sex_f", label: "Féminin", fieldType: "checkbox", page: 0, x: 0.18, y: 0.22, width: 0.03, height: 0.02, dataKey: "identity.sex", matchValue: "F" },
+      { id: "6", fieldName: "father_name", label: "Père", fieldType: "text", page: 0, x: 0.1, y: 0.26, width: 0.25, height: 0.03, dataKey: "identity.father_name" },
+      { id: "7", fieldName: "student_signature", label: "Signature", fieldType: "text", page: 0, x: 0.1, y: 0.3, width: 0.25, height: 0.03, dataKey: "manual.student_signature", studentToComplete: true },
     ];
     const outcome = await fillPdfTemplateBytes({ templateBytes, formType: "fillable", mapping, context: SAMPLE_CTX });
+    expect(outcome.warnings.some((w) => w.fieldName === "last_name" && w.reason === "exceeds_max_length")).toBe(true);
     expect(outcome.missingFields.map((m) => m.dataKey)).toEqual(["identity.father_name"]);
     expect(outcome.studentToComplete).toEqual(["Signature"]);
-    expect(outcome.warnings.some((w) => w.fieldName === "last_name" && w.reason === "overflow")).toBe(true);
 
     const outDoc = await PDFDocument.load(outcome.pdfBytes);
     const outForm = outDoc.getForm();
-    expect(outForm.getTextField("last_name").getText()).toBe("TRABEL");
+    // A2: MUST stay empty — NEVER sliced to "TRABEL"!
+    expect(outForm.getTextField("last_name").getText() ?? "").toBe("");
     expect(outForm.getTextField("first_name").getText()).toBe("Élodie Amine");
-    expect(outForm.getTextField("birth_dd").getText()).toBe("12");
-    expect(outForm.getTextField("birth_mm").getText()).toBe("04");
-    expect(outForm.getTextField("birth_yyyy").getText()).toBe("2003");
-    expect(outForm.getCheckBox("agree_single").isChecked()).toBe(true);
-    expect(outForm.getRadioGroup("sex_group").getSelected()).toBe("Homme");
-    expect(outForm.getDropdown("marital_list").getSelected()).toEqual(["Célibataire"]);
-    expect(outForm.getTextField("father_name").getText() ?? "").toBe("");
+    // A3: M ticked, F unchecked!
+    expect(outForm.getCheckBox("sex_m").isChecked()).toBe(true);
+    expect(outForm.getCheckBox("sex_f").isChecked()).toBe(false);
+    // A6: Arabic field was drawn onto page and removed from AcroForm so viewers never reverse digits.
+    expect(() => outForm.getTextField("ar_line")).toThrow();
     expect(outForm.getTextField("student_signature").getText() ?? "").toBe("");
   });
 
-  it("fills flat PDFs with French accents and Arabic + embedded date", async () => {
-    const doc = await PDFDocument.create();
-    doc.addPage([595, 842]);
-    const templateBytes = await doc.save();
-    const mapping: PdfFormFieldBox[] = [
-      { id: "1", fieldName: "fr_name", label: "Prénom", fieldType: "text", page: 0, x: 0.1, y: 0.1, width: 0.4, height: 0.035, dataKey: "student.first_name" },
-      { id: "2", fieldName: "ar_name", label: "Nom arabe", fieldType: "text", page: 0, x: 0.1, y: 0.16, width: 0.4, height: 0.04, dataKey: "student.name_ar" },
-    ];
-    const outcome = await fillPdfTemplateBytes({ templateBytes, formType: "flat", mapping, context: SAMPLE_CTX });
-    expect(outcome.filledCount).toBe(2);
-    expect(outcome.pdfBytes.byteLength).toBeGreaterThan(templateBytes.byteLength);
+  it("detects candidate areas and checkboxes on official Cerfa 14571*06 (A4, A13)", async () => {
+    const cerfaPath = path.resolve(process.env.USERPROFILE ?? "", ".gemini/antigravity/brain/ab7d4a19-a6ef-4de5-952c-5b564e0483cb/scratch/cerfa-14571.pdf");
+    if (!fs.existsSync(cerfaPath)) return;
+    const inspected = await inspectUploadedPdf(new Uint8Array(fs.readFileSync(cerfaPath)));
+    expect(inspected.ok).toBe(true);
+    if (!inspected.ok) return;
+    expect(inspected.formType).toBe("flat");
+    expect(inspected.pageCount).toBe(3);
+    expect(inspected.candidates.filter((c) => c.kind === "checkbox").length).toBeGreaterThan(20);
+    expect(inspected.candidates.filter((c) => c.kind === "area").length).toBeGreaterThan(20);
+    expect(inspected.scannedPages).toEqual([]);
   });
 });

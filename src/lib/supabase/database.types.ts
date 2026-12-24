@@ -485,14 +485,14 @@ isOneToOne: false
                   ]
                 },"pdf_form_templates": {
                   Row: {
-                    "ai_mapped_at": string | null,"ai_model": string | null,"country_id": string | null,"created_at": string,"created_by": string | null,"file_hash": string,"file_size": number,"form_type": string,"id": string,"is_active": boolean,"mapping": NonNullable<Json>,"name": string,"page_count": number,"storage_path": string,"updated_at": string
+                    "ai_mapped_at": string | null,"ai_model": string | null,"country_id": string | null,"created_at": string,"created_by": string | null,"file_hash": string,"file_size": number,"form_type": string,"id": string,"is_active": boolean,"mapping": NonNullable<Json>,"mapping_edited_by_human": boolean,"mapping_error": string | null,"mapping_status": string,"name": string,"page_count": number,"storage_path": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash": string,"file_size": number,"form_type": string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"name": string,"page_count": number,"storage_path": string,"updated_at"?: string
+                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash": string,"file_size": number,"form_type": string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"mapping_edited_by_human"?: boolean,"mapping_error"?: string | null,"mapping_status"?: string,"name": string,"page_count": number,"storage_path": string,"updated_at"?: string
                   }
                   Update: {
-                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash"?: string,"file_size"?: number,"form_type"?: string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"name"?: string,"page_count"?: number,"storage_path"?: string,"updated_at"?: string
+                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash"?: string,"file_size"?: number,"form_type"?: string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"mapping_edited_by_human"?: boolean,"mapping_error"?: string | null,"mapping_status"?: string,"name"?: string,"page_count"?: number,"storage_path"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

@@ -176,7 +176,7 @@ function PassportReadButton({ item, canEdit }: { item: ChecklistDocumentItem; ca
         <ScanSearch className="size-3.5" aria-hidden="true" />
         <span>{tPdf("openButton")}</span>
       </Button>
-      <PassportReadDialog open={readOpen} onOpenChange={setReadOpen} studentId={file.studentId} storagePath={file.storagePath} mediaType={file.mimeType as "application/pdf" | "image/jpeg" | "image/png" | "image/webp"} docCode={item.documentCode as "passport" | "id_card" | "cin" | "national_id"} />
+      <PassportReadDialog open={readOpen} onOpenChange={setReadOpen} documentFileId={file.id} studentId={file.studentId} />
     </div>
   );
 }

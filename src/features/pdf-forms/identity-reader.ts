@@ -4,8 +4,9 @@ import type { LanguageModel, ModelMessage } from "ai";
 import { assertIdentityAiAllowed, generateAiStructured } from "@/lib/ai";
 import type { Database } from "@/lib/supabase/database.types";
 import { parseAndVerifyTd3Mrz } from "./mrz";
+import { compareMrzWithExtracted } from "./mrz-compare";
 import { passportExtractionSchema } from "./schemas";
-import type { MrzCheckResult, PassportExtractedFields, StudentIdentityRecord } from "./types";
+import type { MrzCheckResult, MrzFieldMismatch, PassportExtractedFields, StudentIdentityRecord } from "./types";
 
 const IDENTITY_READ_PROMPT = [
   "Extract ONLY visibly legible identity fields from this passport or national ID document.",
@@ -18,12 +19,15 @@ export interface IdentityDiffItem {
   field: string;
   currentValue: string | null;
   proposedValue: string | null;
+  mrzValue: string | null;
   changed: boolean;
+  mrzDisagrees: boolean;
 }
 
 export interface PassportReadResult {
   extracted: PassportExtractedFields;
   mrz: MrzCheckResult;
+  mrzMismatches: MrzFieldMismatch[];
   diffs: IdentityDiffItem[];
   modelId: string;
 }
@@ -34,10 +38,12 @@ function normPair(val: string | null | undefined): string {
 
 function buildIdentityDiffs(
   extracted: PassportExtractedFields,
+  mrzMismatches: MrzFieldMismatch[],
   currentStudent: { firstName: string; lastName: string; passportNumber: string | null; passportExpiry: string | null },
   currentIdentity: StudentIdentityRecord | null,
 ): IdentityDiffItem[] {
   const cur = currentIdentity;
+  const mismatchMap = new Map(mrzMismatches.map((m) => [m.field, m.mrzValue]));
   const pairs: Array<[string, string | null | undefined, string | null]> = [
     ["firstName", currentStudent.firstName, extracted.firstName],
     ["lastName", currentStudent.lastName, extracted.lastName],
@@ -55,12 +61,14 @@ function buildIdentityDiffs(
     ["motherName", cur?.motherName, extracted.motherName],
   ];
   return pairs
-    .filter(([, , prop]) => Boolean(prop))
+    .filter(([field, , prop]) => Boolean(prop) || mismatchMap.has(field))
     .map(([field, currentValue, proposedValue]) => ({
       field,
       currentValue: currentValue ?? null,
       proposedValue,
+      mrzValue: mismatchMap.get(field) ?? null,
       changed: normPair(currentValue) !== normPair(proposedValue),
+      mrzDisagrees: mismatchMap.has(field),
     }));
 }
 
@@ -88,20 +96,14 @@ export async function readPassportOrIdWithAi(params: {
     },
   ];
   const res = await generateAiStructured({
-    feature: "passport_id_read",
-    role: "fast",
-    schema: passportExtractionSchema,
-    system: IDENTITY_READ_PROMPT,
-    messages,
-    documents: [{ code: params.docCode }],
-    aiConsentOn,
-    supabase: params.supabase,
-    userId: params.userId,
-    modelOverride: params.modelOverride,
-    env: params.env,
+    feature: "passport_id_read", role: "fast", schema: passportExtractionSchema,
+    system: IDENTITY_READ_PROMPT, messages, documents: [{ code: params.docCode }],
+    aiConsentOn, supabase: params.supabase, userId: params.userId,
+    modelOverride: params.modelOverride, env: params.env,
   });
 
   const mrz = parseAndVerifyTd3Mrz(res.object.mrzLine1, res.object.mrzLine2);
-  const diffs = buildIdentityDiffs(res.object, params.currentStudent, params.currentIdentity);
-  return { extracted: res.object, mrz, diffs, modelId: res.modelId };
+  const mrzMismatches = compareMrzWithExtracted(mrz, res.object);
+  const diffs = buildIdentityDiffs(res.object, mrzMismatches, params.currentStudent, params.currentIdentity);
+  return { extracted: res.object, mrz, mrzMismatches, diffs, modelId: res.modelId };
 }

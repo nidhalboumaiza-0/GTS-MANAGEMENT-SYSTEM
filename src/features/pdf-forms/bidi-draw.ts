@@ -7,7 +7,7 @@ import { grayscale } from "@cantoo/pdf-lib";
 
 const bidi = bidiFactory();
 const ARABIC_CHAR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-const MIN_FONT_SIZE = 6;
+export const MIN_PDF_FONT_SIZE = 6;
 
 let latinFontBytes: Buffer | null = null;
 let arabicFontBytes: Buffer | null = null;
@@ -61,44 +61,95 @@ export function buildBidiVisualRuns(input: string): BidiVisualRun[] {
     const isRtl = ((embedding.levels[idx] ?? 0) & 1) === 1;
     const isArabic = ARABIC_CHAR_RE.test(ch) || (isRtl && ch === " ");
     const prev = grouped[grouped.length - 1];
-    if (prev && prev.isArabic === isArabic && prev.isRtl === isRtl) {
-      prev.indices.push(idx);
-    } else {
-      grouped.push({ isArabic, isRtl, indices: [idx] });
-    }
+    if (prev && prev.isArabic === isArabic && prev.isRtl === isRtl) prev.indices.push(idx);
+    else grouped.push({ isArabic, isRtl, indices: [idx] });
   }
   return grouped.map((g) => ({
     isArabic: g.isArabic,
     isRtl: g.isRtl,
-    // Keep logical index order inside each run (fontkit shapes Arabic RTL internally; LTR stays LTR).
     text: g.indices.slice().sort((a, b) => a - b).map((i) => chars[i]).join(""),
   }));
 }
 
-function measureRunsWidth(runs: BidiVisualRun[], fonts: { latin: PDFFont; arabic: PDFFont }, size: number): number {
+export function measureRunsWidth(runs: BidiVisualRun[], fonts: { latin: PDFFont; arabic: PDFFont }, size: number): number {
   let width = 0;
   for (const run of runs) {
-    const font = run.isArabic ? fonts.arabic : fonts.latin;
-    width += font.widthOfTextAtSize(run.text, size);
+    width += (run.isArabic ? fonts.arabic : fonts.latin).widthOfTextAtSize(run.text, size);
   }
   return width;
 }
 
-export function fitRunsToWidth(
-  runs: BidiVisualRun[],
-  fonts: { latin: PDFFont; arabic: PDFFont },
-  maxWidth: number,
-  preferredSize: number,
-): { size: number; totalWidth: number; overflowed: boolean } {
-  let size = Math.max(MIN_FONT_SIZE, preferredSize);
-  let totalWidth = measureRunsWidth(runs, fonts, size);
-  while (size > MIN_FONT_SIZE && totalWidth > maxWidth) {
-    size = Math.max(MIN_FONT_SIZE, size - 0.5);
-    totalWidth = measureRunsWidth(runs, fonts, size);
+export function wrapTextToLines(text: string, fonts: { latin: PDFFont; arabic: PDFFont }, maxWidth: number, size: number): string[] {
+  const paragraphs = text.split(/\r?\n/);
+  const lines: string[] = [];
+  for (const para of paragraphs) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) continue;
+    let current = words[0];
+    for (let i = 1; i < words.length; i += 1) {
+      const candidate = `${current} ${words[i]}`;
+      if (measureRunsWidth(buildBidiVisualRuns(candidate), fonts, size) <= maxWidth) {
+        current = candidate;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
   }
-  return { size, totalWidth, overflowed: totalWidth > maxWidth + 0.5 };
+  return lines;
 }
 
+function computeLineLayout(params: {
+  text: string;
+  fonts: { latin: PDFFont; arabic: PDFFont };
+  usableW: number;
+  usableH: number;
+  preferredSize: number;
+  multiline?: boolean;
+}): { size: number; lines: string[]; lineHeight: number; fits: boolean } {
+  const singleRuns = buildBidiVisualRuns(params.text);
+  let size = Math.max(MIN_PDF_FONT_SIZE, params.preferredSize);
+  let singleW = measureRunsWidth(singleRuns, params.fonts, size);
+  while (size > MIN_PDF_FONT_SIZE && singleW > params.usableW) {
+    size = Math.max(MIN_PDF_FONT_SIZE, size - 0.5);
+    singleW = measureRunsWidth(singleRuns, params.fonts, size);
+  }
+  if (!params.text.includes("\n") && singleW <= params.usableW + 0.5) {
+    return { size, lines: [params.text.trim()], lineHeight: size * 1.2, fits: true };
+  }
+  if (!params.multiline) {
+    return { size, lines: [params.text.trim()], lineHeight: size * 1.2, fits: false };
+  }
+  const wrapped = wrapTextToLines(params.text, params.fonts, params.usableW, MIN_PDF_FONT_SIZE);
+  const lineHeight = MIN_PDF_FONT_SIZE * 1.22;
+  const anyTooWide = wrapped.some((ln) => measureRunsWidth(buildBidiVisualRuns(ln), params.fonts, MIN_PDF_FONT_SIZE) > params.usableW + 0.5);
+  return { size: MIN_PDF_FONT_SIZE, lines: wrapped, lineHeight, fits: !anyTooWide && wrapped.length * lineHeight <= params.usableH + 1 };
+}
+
+function drawSingleLineRuns(params: {
+  page: PDFPage; line: string; fonts: { latin: PDFFont; arabic: PDFFont };
+  boxX: number; boxW: number; baselineY: number; size: number; align?: "start" | "center" | "end"; hasArabic: boolean;
+}) {
+  const runs = buildBidiVisualRuns(params.line);
+  const totalW = measureRunsWidth(runs, params.fonts, params.size);
+  let cursorX = params.boxX + 1.5;
+  if (params.align === "center") cursorX = params.boxX + Math.max(0, (params.boxW - totalW) / 2);
+  else if (params.align === "end" || (params.hasArabic && !params.align)) {
+    cursorX = params.boxX + Math.max(1.5, params.boxW - totalW - 1.5);
+  }
+  for (const run of runs) {
+    const font = run.isArabic ? params.fonts.arabic : params.fonts.latin;
+    params.page.drawText(run.text, { x: cursorX, y: params.baselineY, size: params.size, font, color: grayscale(0.08) });
+    cursorX += font.widthOfTextAtSize(run.text, params.size);
+  }
+}
+
+/**
+ * Draws text (Latin + French accents + Arabic RTL + LTR dates/numbers) inside a box.
+ * Never truncates or clips: if it does not fit even shrunk to 6 pt (and wrapped when multiline),
+ * draws nothing and returns `{ overflowed: true, drawn: false }`.
+ */
 export function drawBidiTextInBox(params: {
   page: PDFPage;
   text: string;
@@ -109,34 +160,23 @@ export function drawBidiTextInBox(params: {
   height: number;
   preferredFontSize?: number;
   align?: "start" | "center" | "end";
-}): { fontSize: number; overflowed: boolean } {
-  const runs = buildBidiVisualRuns(params.text);
-  if (runs.length === 0) return { fontSize: params.preferredFontSize ?? 10, overflowed: false };
+  multiline?: boolean;
+}): { fontSize: number; overflowed: boolean; drawn: boolean } {
+  const cleaned = params.text.trim();
+  if (!cleaned) return { fontSize: params.preferredFontSize ?? 10, overflowed: false, drawn: false };
+  const baseSize = params.preferredFontSize ?? Math.min(10.5, Math.max(MIN_PDF_FONT_SIZE, params.height * 0.62));
+  const layout = computeLineLayout({
+    text: cleaned, fonts: params.fonts, usableW: Math.max(4, params.width - 3),
+    usableH: Math.max(6, params.height - 2), preferredSize: baseSize, multiline: params.multiline,
+  });
+  if (!layout.fits) return { fontSize: layout.size, overflowed: true, drawn: false };
 
-  const baseSize = params.preferredFontSize ?? Math.min(11, Math.max(7, params.height * 0.62));
-  const fit = fitRunsToWidth(runs, params.fonts, Math.max(4, params.width - 2), baseSize);
-
-  const hasArabic = containsArabicText(params.text);
-  let startX = params.x + 1;
-  if (params.align === "center") startX = params.x + Math.max(0, (params.width - fit.totalWidth) / 2);
-  else if (params.align === "end" || (hasArabic && !params.align)) {
-    startX = params.x + Math.max(1, params.width - fit.totalWidth - 1);
+  const hasArabic = containsArabicText(cleaned);
+  const blockH = layout.lines.length * layout.lineHeight;
+  let baselineY = params.y + Math.max(1.5, (params.height + blockH) / 2 - layout.size * 0.92);
+  for (const line of layout.lines) {
+    drawSingleLineRuns({ page: params.page, line, fonts: params.fonts, boxX: params.x, boxW: params.width, baselineY, size: layout.size, align: params.align, hasArabic });
+    baselineY -= layout.lineHeight;
   }
-  const baselineY = params.y + Math.max(1, (params.height - fit.size * 0.85) / 2);
-
-  let cursorX = startX;
-  for (const run of runs) {
-    const font = run.isArabic ? params.fonts.arabic : params.fonts.latin;
-    // Notice: Arabic shaping via Cairo + fontkit needs logical order per run;
-    // reversing characters for bidi-js RTL indices would break ligatures if reversed again.
-    params.page.drawText(run.text, {
-      x: cursorX,
-      y: baselineY,
-      size: fit.size,
-      font,
-      color: grayscale(0.08),
-    });
-    cursorX += font.widthOfTextAtSize(run.text, fit.size);
-  }
-  return { fontSize: fit.size, overflowed: fit.overflowed };
+  return { fontSize: layout.size, overflowed: false, drawn: true };
 }

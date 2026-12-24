@@ -1,5 +1,6 @@
 export type StudentSex = "M" | "F" | "X";
 export type StudentMaritalStatus = "single" | "married" | "divorced" | "widowed" | "other";
+export type MappingStatus = "pending" | "ready" | "failed" | "to_check";
 
 export interface StudentIdentityRecord {
   studentId: string;
@@ -35,6 +36,12 @@ export interface MrzCheckResult {
   };
 }
 
+export interface MrzFieldMismatch {
+  field: string;
+  aiValue: string | null;
+  mrzValue: string | null;
+}
+
 export interface PassportExtractedFields {
   firstName: string | null;
   lastName: string | null;
@@ -57,6 +64,18 @@ export interface PassportExtractedFields {
 export type PdfFieldInputType = "text" | "checkbox" | "radio" | "dropdown" | "option_list";
 export type PdfDateFormat = "DD/MM/YYYY" | "YYYY-MM-DD" | "DDMMYYYY" | "DD" | "MM" | "YYYY";
 
+export interface PdfCandidateZone {
+  id: string;
+  page: number;
+  kind: "area" | "checkbox";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  nearbyLabel: string;
+  reserved?: boolean;
+}
+
 export interface PdfFormFieldBox {
   id: string;
   /** AcroForm field name for fillable PDFs, or synthetic label for flat PDFs. */
@@ -78,11 +97,20 @@ export interface PdfFormFieldBox {
   splitPart?: "full" | "day" | "month" | "year" | "char" | null;
   charIndex?: number | null;
   uppercase?: boolean;
+  multiline?: boolean;
   maxLength?: number | null;
+  /** When set on a checkbox/flat box, tick/draw X only when the student value matches this value. */
+  matchValue?: string | null;
   options?: string[];
   optionMap?: Record<string, string>;
+  /** Reference to the detected candidate zone in flat PDFs (prevents AI from inventing coords). */
+  candidateId?: string | null;
+  /** True when the position came from a scanned/textless page and must be checked by staff. */
+  needsCheck?: boolean;
   /** True when the field is a signature, signing date, or student declaration. */
   studentToComplete?: boolean;
+  /** Optional question number extracted from label (e.g. "Q12"). */
+  questionNumber?: string | null;
 }
 
 export interface PdfFormTemplateSummary {
@@ -96,6 +124,9 @@ export interface PdfFormTemplateSummary {
   pageCount: number;
   fileSize: number;
   mapping: PdfFormFieldBox[];
+  mappingStatus: MappingStatus;
+  mappingError: string | null;
+  mappingEditedByHuman: boolean;
   aiMappedAt: string | null;
   isActive: boolean;
   createdAt: string;
@@ -124,6 +155,9 @@ export interface PdfFillContext {
     universityName: string | null;
     universityCity: string | null;
     universityCountryFr: string | null;
+    universityAddress?: string | null;
+    universityEmail?: string | null;
+    universityPhone?: string | null;
     programName: string | null;
     appliedOn: string | null;
   } | null;
@@ -137,15 +171,33 @@ export interface PdfFillContext {
   overrides?: Record<string, string>;
 }
 
+export type PdfFillWarningReason =
+  | "does_not_fit"
+  | "exceeds_max_length"
+  | "option_unmatched"
+  | "field_missing"
+  | "read_only"
+  | "unknown_value";
+
 export interface PdfFillWarning {
   fieldName: string;
-  reason: "overflow" | "option_unmatched" | "field_missing" | "read_only";
+  boxId?: string;
+  label?: string;
+  reason: PdfFillWarningReason;
+  attemptedValue?: string;
 }
 
 export interface PdfFillMissingItem {
   dataKey: string;
   label: string;
   fieldName: string;
+  boxId: string;
+  page: number;
+  hasDbField: boolean;
+  saveableKey: string | null;
+  inputType: "text" | "date" | "choice";
+  questionNumber: string | null;
+  options?: string[];
 }
 
 export interface PdfFillOutcome {
@@ -154,4 +206,6 @@ export interface PdfFillOutcome {
   studentToComplete: string[];
   warnings: PdfFillWarning[];
   filledCount: number;
+  totalQuestions: number;
+  answeredCount: number;
 }

@@ -60,7 +60,12 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       const { data: tplRow } = await sb.from("pdf_form_templates").select("id, storage_path").eq("file_hash", fileHash).single();
       if (tplRow) tplIds.push(tplRow.id);
 
-      // Second upload of identical bytes reuses existing template (0 AI calls)
+      // A8: An empty/failed mapping is not marked "reused" until saved as ready.
+      await pageUi.getByRole("button", { name: "Modifier le mappage" }).click();
+      await pageUi.getByRole("button", { name: "Enregistrer le mappage" }).click();
+      await expect(pageUi.getByText("Mappage enregistré.")).toBeVisible();
+
+      // Second upload of identical bytes reuses existing READY template (0 AI calls)
       await pageUi.locator("input[type='file'][accept='application/pdf']").setInputFiles({ name: `e2e-dup-${runId}.pdf`, mimeType: "application/pdf", buffer: pdfBuffer });
       await expect(pageUi.getByText("Formulaire déjà connu").first()).toBeVisible();
 

@@ -27,28 +27,65 @@ async function loadAgencyContext(supabase: SupabaseClient<Database>): Promise<Pd
   return { name: map.get("agency_name") ?? "GTS Solution", email: map.get("agency_email") ?? null, phone: map.get("agency_phone") ?? null, address: map.get("agency_address") ?? null, city: map.get("agency_city") ?? null };
 }
 
-function mapAppContext(appRow: Record<string, unknown> | null): PdfFillContext["application"] {
-  if (!appRow) return null;
-  const uni = appRow.universities as { name?: string; city?: string; countries?: { name_fr?: string } | null } | null;
-  const prog = appRow.university_programs as { name?: string } | null;
-  return { id: String(appRow.id), universityName: uni?.name ?? null, universityCity: uni?.city ?? null, universityCountryFr: uni?.countries?.name_fr ?? null, programName: prog?.name ?? null, appliedOn: (appRow.applied_on as string | null) ?? null };
+function pickStr(val: string | null | undefined): string | null {
+  return val ?? null;
+}
+
+function formatAppRow(
+  data: { id: string; applied_on: string | null; universities: unknown; university_programs: unknown },
+  contact: { email: string | null; phone: string | null } | null,
+): PdfFillContext["application"] {
+  const uni = (data.universities ?? {}) as { name?: string; city?: string; countries?: { name_fr?: string } | null };
+  const prog = (data.university_programs ?? {}) as { name?: string };
+  return {
+    id: data.id,
+    universityName: pickStr(uni.name),
+    universityCity: pickStr(uni.city),
+    universityCountryFr: pickStr(uni.countries?.name_fr),
+    universityAddress: pickStr(uni.city),
+    universityEmail: pickStr(contact?.email),
+    universityPhone: pickStr(contact?.phone),
+    programName: pickStr(prog.name),
+    appliedOn: pickStr(data.applied_on),
+  };
+}
+
+async function loadAppContext(supabase: SupabaseClient<Database>, studentId: string, applicationId: string | null | undefined): Promise<PdfFillContext["application"]> {
+  if (!applicationId) return null;
+  const { data } = await supabase
+    .from("applications")
+    .select("id, applied_on, university_id, universities!applications_university_id_fkey(name, city, countries(name_fr)), university_programs(name)")
+    .eq("id", applicationId).eq("student_id", studentId).maybeSingle();
+  if (!data) return null;
+  const contactRes = data.university_id
+    ? await supabase.from("university_contacts").select("email, phone").eq("university_id", data.university_id).eq("is_active", true).order("last_seen_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle()
+    : null;
+  return formatAppRow(data, contactRes?.data ?? null);
 }
 
 async function loadFillContext(supabase: SupabaseClient<Database>, studentId: string, applicationId: string | null | undefined, overrides?: Record<string, string>): Promise<PdfFillContext> {
-  const [stuRes, idRes, appRes, agency] = await Promise.all([
+  const [stuRes, idRes, appCtx, agency] = await Promise.all([
     supabase.from("students").select("id, first_name, last_name, name_ar, email, application_email, phone, address, passport_number, passport_expiry, countries(code, name_fr), levels(name_fr), study_fields(name_fr)").eq("id", studentId).single(),
     supabase.from("student_identity").select("*").eq("student_id", studentId).maybeSingle(),
-    applicationId ? supabase.from("applications").select("id, applied_on, universities!applications_university_id_fkey(name, city, countries(name_fr)), university_programs(name)").eq("id", applicationId).eq("student_id", studentId).maybeSingle() : Promise.resolve({ data: null }),
+    loadAppContext(supabase, studentId, applicationId),
     loadAgencyContext(supabase),
   ]);
   if (stuRes.error || !stuRes.data) throw new Error("Student not found or access denied");
   const s = stuRes.data;
   const c = s.countries as { code?: string; name_fr?: string } | null;
   return {
-    student: { id: s.id, firstName: s.first_name, lastName: s.last_name, nameAr: s.name_ar, email: s.email, applicationEmail: s.application_email, phone: s.phone, address: s.address, passportNumber: s.passport_number, passportExpiry: s.passport_expiry, countryCode: c?.code ?? null, countryNameFr: c?.name_fr ?? null, levelNameFr: (s.levels as { name_fr?: string } | null)?.name_fr ?? null, desiredFieldNameFr: (s.study_fields as { name_fr?: string } | null)?.name_fr ?? null },
+    student: {
+      id: s.id, firstName: s.first_name, lastName: s.last_name, nameAr: s.name_ar, email: s.email,
+      applicationEmail: s.application_email, phone: s.phone, address: s.address,
+      passportNumber: s.passport_number, passportExpiry: s.passport_expiry,
+      countryCode: c?.code ?? null, countryNameFr: c?.name_fr ?? null,
+      levelNameFr: (s.levels as { name_fr?: string } | null)?.name_fr ?? null,
+      desiredFieldNameFr: (s.study_fields as { name_fr?: string } | null)?.name_fr ?? null,
+    },
     identity: mapIdentityRow(idRes.data),
-    application: mapAppContext(appRes.data as Record<string, unknown> | null),
-    agency, overrides,
+    application: appCtx,
+    agency,
+    overrides,
   };
 }
 
@@ -64,7 +101,7 @@ async function persistFilledPdf(params: { supabase: SupabaseClient<Database>; ac
   const { error: upErr } = await params.supabase.storage.from(STUDENT_FILES_BUCKET).upload(storagePath, params.pdfBytes, { contentType: "application/pdf", upsert: false });
   if (upErr) throw new Error(`Failed saving filled PDF: ${upErr.message}`);
   const { data: savedRow, error: insErr } = await params.supabase.from("student_saved_forms").insert({ student_id: params.studentId, template_id: params.templateId, application_id: params.applicationId ?? null, form_name: params.templateName, storage_path: storagePath, created_by: params.actorUserId }).select("id").single();
-  if (insErr) throw new Error(`Failed recording saved form: ${insErr.message}`);
+  if (insErr || !savedRow) throw new Error(`Failed recording saved form: ${insErr?.message ?? "no row"}`);
   await params.supabase.rpc("log_activity", { p_action: "pdf_form_saved", p_entity: "student_saved_forms", p_entity_id: savedRow.id, p_student_id: params.studentId, p_details: { form_name: params.templateName, template_id: params.templateId } });
   return { savedFormId: savedRow.id, savedPath: storagePath };
 }
