@@ -132,12 +132,13 @@ test.describe("Module 14: email inbox sync, student Emails tab, and admin queues
       await expect(empPage.getByText(/Accès refusé/i)).toBeVisible();
 
       await empPage.goto(`/fr/students/${studentId}?tab=emails`);
-      await expect(empPage.getByText(`Convocation entretien ${runId}`)).toBeVisible();
-      await expect(empPage.getByText("convocation.pdf")).toBeVisible();
-      await expect(empPage.getByText(/1 non lu/i)).toBeVisible();
+      const emailPane = empPage.locator("[data-slot='email-pane']:visible");
+      await expect(emailPane.getByRole("heading", { name: `Convocation entretien ${runId}` })).toBeVisible();
+      await expect(emailPane.getByText("convocation.pdf")).toBeVisible();
+      await expect(empPage.getByText("1 non lu", { exact: true }).first()).toBeVisible();
 
-      await empPage.getByRole("button", { name: /Marquer comme lu/i }).click();
-      await expect(empPage.getByText(/Tout lu/i)).toBeVisible();
+      await emailPane.getByRole("button", { name: "Marquer comme lu", exact: true }).click();
+      await expect(empPage.getByText("Tout lu", { exact: true })).toBeVisible();
 
       // 3. Admin checks /config/inbox ("Inbox not configured") + triggers sync
       const adminPage = await adminContext.newPage();
@@ -171,7 +172,7 @@ test.describe("Module 14: email inbox sync, student Emails tab, and admin queues
       await expect(adminPage.getByText("E-mail assigné au dossier de l'étudiant.", { exact: true })).toBeVisible();
 
       await empPage.goto(`/fr/students/${studentId}?tab=emails`);
-      await expect(empPage.getByText(`Dossier à vérifier ${runId}`)).toBeVisible();
+      await expect(empPage.locator("[data-slot='email-list']:visible").getByText(`Dossier à vérifier ${runId}`)).toBeVisible();
     } finally {
       await empContext.close();
       await adminContext.close();

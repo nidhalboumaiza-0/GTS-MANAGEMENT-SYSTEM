@@ -56,6 +56,14 @@ export interface StudentTaskItem {
   createdAt: string;
 }
 
+export interface EmailExtractedFacts {
+  programName: string | null;
+  amountMinor: number | null;
+  currency: string | null;
+  documentsList: string[];
+  referenceNumber: string | null;
+}
+
 export interface EmailListItem {
   id: string;
   imapUid: number | null;
@@ -90,6 +98,7 @@ export interface EmailListItem {
   proposedChanges?: ProposedEmailChange[];
   aiChanges?: EmailAiChangeItem[];
   aiAttachmentMeta?: AiAttachmentAuditMetaClient | null;
+  extracted?: EmailExtractedFacts | null;
   studentApplications?: Array<{ id: string; universityName: string; programName: string | null; status: string }>;
 }
 
@@ -117,12 +126,25 @@ export interface InboxConfigStatus {
   retentionMonths: number;
 }
 
+export const STUDENT_MAIL_FILTERS = ["all", "unread", "todo"] as const;
+export type StudentMailFilter = (typeof STUDENT_MAIL_FILTERS)[number];
+
 export interface StudentEmailsBundle {
   items: EmailListItem[];
+  /** Email asked for by a link when it is not in `items`. */
+  focused: EmailListItem | null;
+  /** Emails matching `filter`. */
   total: number;
+  /** All emails of the student, whatever the filter. */
+  totalAll: number;
   unreadCount: number;
   page: number;
   pageSize: number;
+  filter: StudentMailFilter;
+  /** The list could not be read: never shown as "no emails". */
+  failed: boolean;
+  /** Server time, compared with read markers saved since. */
+  loadedAt: string;
 }
 
 export interface AdminEmailsQueueBundle {

@@ -79,8 +79,7 @@ test.describe("Module 15D: visible skipped attachments badge", () => {
       await page.waitForURL("**/fr/dashboard");
 
       await page.goto(`/fr/students/${studentId}?tab=emails`);
-      await expect(page.getByText(/1 pièce jointe non lue par l’IA/)).toBeVisible();
-      await expect(page.getByText(/document financier ou d’identité/)).toBeVisible();
+      await expect(page.getByText("Non lue par l’IA : document financier ou d’identité").first()).toBeVisible();
 
       await page.goto("/fr/emails/to-check");
       await expect(page.getByText(`Facture M15D ${runId}`)).toBeVisible();

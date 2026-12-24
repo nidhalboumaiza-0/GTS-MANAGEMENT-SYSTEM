@@ -5,11 +5,9 @@ import { AlertTriangle, Flag, Minus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 
-function toneForImportance(score: number): "danger" | "warning" | "info" | "neutral" {
-  if (score >= 5) return "danger";
-  if (score === 4) return "warning";
-  if (score === 3) return "info";
-  return "neutral";
+function toneForImportance(score: number): "warning" | "neutral" {
+  // Never red: an acceptance can be very important, and red means refused.
+  return score >= 4 ? "warning" : "neutral";
 }
 
 export function ImportanceBadge({

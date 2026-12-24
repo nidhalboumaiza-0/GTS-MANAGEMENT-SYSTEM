@@ -6,7 +6,8 @@ import { getActivityHistory } from "@/features/activity/queries";
 import { getStudentNotesData } from "@/features/assistant/queries";
 import { getStudentApplicationsData } from "@/features/applications/queries";
 import { getStudentCredentialSummary } from "@/features/credentials/queries";
-import { getStudentEmailsData } from "@/features/emails/queries";
+import { getStudentEmailsData } from "@/features/emails/queries-student";
+import { parseStudentMailParams } from "@/features/emails/mail-params";
 import { getStudentTasksAndAiChanges } from "@/features/emails/queries-to-check";
 import { getStudentChecklistsBundle } from "@/features/documents/queries";
 import { getStudentIdentityData } from "@/features/pdf-forms/queries";
@@ -28,19 +29,7 @@ export async function generateMetadata({
   return { title: t("studentDetailTitle"), description: t("description") };
 }
 
-function parsePageParams(sp: Record<string, string | string[] | undefined>, isAdmin: boolean) {
-  const initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history" =
-    sp.tab === "history" && isAdmin
-      ? "history"
-      : sp.tab === "emails"
-        ? "emails"
-        : sp.tab === "applications"
-          ? "applications"
-          : sp.tab === "visa"
-            ? "visa"
-            : sp.tab === "scholarships"
-              ? "scholarships"
-              : "overview";
+function parsePageParams(sp: Record<string, string | string[] | undefined>) {
   const initialNewAppUniversityId = typeof sp.newAppFor === "string" ? sp.newAppFor : null;
   const activityFilters = {
     actorId: typeof sp.actorId === "string" ? sp.actorId : "",
@@ -49,7 +38,7 @@ function parsePageParams(sp: Record<string, string | string[] | undefined>, isAd
     toDate: typeof sp.to === "string" ? sp.to : "",
     page: parsePageParam(sp.page),
   };
-  return { initialTab, initialNewAppUniversityId, activityFilters };
+  return { initialNewAppUniversityId, activityFilters };
 }
 
 export default async function StudentDetailPage({
@@ -67,15 +56,16 @@ export default async function StudentDetailPage({
   const detail = await getStudentDetail(activeLocale, id);
   if (!detail) notFound();
 
-  const parsed = parsePageParams(await searchParams, detail.isAdmin);
+  const query = await searchParams;
+  const parsed = parsePageParams(query);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
-  const emailsPage = parsed.initialTab === "emails" ? parsed.activityFilters.page : 1;
+  const mailParams = query.tab === "emails" ? parseStudentMailParams(query) : {};
   const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, notesRecord, identityData, activityData] = await Promise.all([
     getStudentChecklistsBundle(activeLocale, detail.id),
     getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
     getStudentCredentialSummary(activeLocale, detail.id),
-    getStudentEmailsData(activeLocale, detail.id, emailsPage),
+    getStudentEmailsData(activeLocale, detail.id, mailParams),
     getStudentTasksAndAiChanges(activeLocale, detail.id),
     getStudentNotesData(activeLocale, detail.id),
     getStudentIdentityData(activeLocale, detail.id),
@@ -97,7 +87,6 @@ export default async function StudentDetailPage({
       notesRecord={notesRecord}
       identityData={identityData}
       initialNewAppUniversityId={parsed.initialNewAppUniversityId}
-      initialTab={parsed.initialTab}
       activityData={activityData}
       activityFilters={activityFilters}
     />

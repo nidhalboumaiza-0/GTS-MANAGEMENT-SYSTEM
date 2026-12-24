@@ -2442,7 +2442,7 @@
     },
     "studentTab": {
       "title": "Received emails",
-      "count": "{count} total",
+      "count": "{count, plural, one {# email} other {# emails}}",
       "unreadCount": "{count} unread",
       "allRead": "All read",
       "emptyTitle": "No emails yet",
@@ -2519,7 +2519,7 @@
       "other": "Other"
     },
     "aiUndo": {
-      "sectionTitle": "Recent AI updates",
+      "sectionTitle": "Recent updates",
       "button": "Undo",
       "undone": "Undone",
       "success": "AI change undone and previous value restored."
@@ -2637,6 +2637,69 @@
         "same_name_and_university": "Same name and applied to {university}",
         "same_name": "Same name only"
       }
+    },
+    "read": {
+      "markAll": "Mark all as read",
+      "allMarked": "{count, plural, =0 {Everything was already read.} one {# email marked as read.} other {# emails marked as read.}}",
+      "undo": "Undo",
+      "markedRead": "Email marked as read.",
+      "markedUnread": "Email marked as unread.",
+      "saveFailed": "The change was not saved.",
+      "saveFailedHint": "Check your connection, then try again."
+    },
+    "list": {
+      "filterLabel": "Filter emails",
+      "filters": {
+        "all": "All",
+        "unread": "Unread",
+        "todo": "To do"
+      },
+      "empty": {
+        "all": "No emails on this page.",
+        "unread": "No unread emails.",
+        "todo": "No email has a pending task."
+      },
+      "loadFailed": "The emails could not be loaded.",
+      "loadFailedHint": "Refresh the page to try again."
+    },
+    "keyDate": {
+      "before": "Before {date}",
+      "on": "On {date}",
+      "inDays": "{days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+      "past": "date passed"
+    },
+    "pane": {
+      "from": "From",
+      "back": "Back to the list",
+      "notSorted": "Not analysed yet",
+      "keyFactsTitle": "Key points",
+      "readByAi": "Summarised by AI",
+      "amount": "Amount",
+      "program": "Programme",
+      "reference": "Reference",
+      "documents": "Documents requested",
+      "changesTitle": "Changes in the student's file",
+      "originalTitle": "Original email",
+      "showAll": "Show the whole email",
+      "showLess": "Show less",
+      "attachmentsTitle": "{count, plural, one {# attachment} other {# attachments}}",
+      "notReadByAi": "Not read by AI: {reason}",
+      "toCheck": "The AI is not sure it read this correctly.",
+      "toCheckLink": "Check this email"
+    },
+    "changes": {
+      "byAi": "Done by AI",
+      "byStaff": "Approved by the team",
+      "statusFromTo": "Application changed from “{before}” to “{after}”",
+      "statusTo": "Application changed to “{after}”",
+      "taskCreated": "Task added: {title}",
+      "taskCreatedPlain": "Task added",
+      "visaNote": "Note added to the visa file: {note}",
+      "linkedToStudent": "Email linked to this student",
+      "contactAdded": "Contact added to the university: {email}",
+      "contactAddedPlain": "Contact added to the university",
+      "universityUpdated": "University page updated",
+      "other": "File information updated"
     }
   },
   "notifications": {

@@ -13,6 +13,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { acceptEmailToCheckAction, dismissEmailToCheckAction } from "../ai/actions";
 import type { ProposedEmailChange } from "../ai/schemas";
+import { studentEmailHref } from "../mail-params";
 import type { EmailListItem } from "../types";
 import { EmailBodyViewer } from "./email-body-viewer";
 import { ImportanceBadge } from "./importance-badge";
@@ -57,7 +58,7 @@ function ToCheckCardHeader({
           <ToCheckStatusBadges email={email} />
           <p className="text-xs text-muted-foreground">
             {email.studentId && email.studentName ? (
-              <Link href={`/students/${email.studentId}?tab=emails`} className="font-medium text-primary hover:underline">{email.studentName}</Link>
+              <Link href={studentEmailHref(email.studentId, email.id)} className="font-medium text-primary hover:underline">{email.studentName}</Link>
             ) : (
               <span>{t("toCheck.unmatched")}</span>
             )}

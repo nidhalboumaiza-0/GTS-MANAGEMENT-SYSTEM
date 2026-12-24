@@ -59,7 +59,7 @@ function NoteItemRow({
         {item.source_email_ids.length > 0 ? (
           <div className="flex flex-wrap gap-2 text-xs">
             {item.source_email_ids.map((eid, idx) => (
-              <Link key={eid} href={`/students/${studentId}?tab=emails`} className="text-primary hover:underline">
+              <Link key={eid} href={`/students/${studentId}?tab=emails&email=${eid}`} className="text-primary hover:underline">
                 {t("sourceEmailLink", { index: idx + 1 })}
               </Link>
             ))}

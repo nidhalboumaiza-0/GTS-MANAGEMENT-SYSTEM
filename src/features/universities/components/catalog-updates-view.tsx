@@ -82,7 +82,7 @@ function SuggestionSourcesFooter({ item }: { item: CatalogSuggestionItem }) {
           <span>{t("noVisibleSource")}</span>
         ) : (
           item.sourceEmails.map((em) => (
-            <Link key={em.id} href={em.studentId ? `/students/${em.studentId}?tab=emails` : "/emails"} className="rounded-control border border-border px-2 py-0.5 text-primary hover:underline">
+            <Link key={em.id} href={em.studentId ? `/students/${em.studentId}?tab=emails&email=${em.id}` : "/emails"} className="rounded-control border border-border px-2 py-0.5 text-primary hover:underline">
               {em.subject || format.dateTime(new Date(em.receivedAt), { dateStyle: "short", timeZone: "Africa/Tunis" })}
             </Link>
           ))

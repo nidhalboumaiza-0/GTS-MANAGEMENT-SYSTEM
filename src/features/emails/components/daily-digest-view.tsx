@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { FormField, Input } from "@/components/ui/input";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { DigestEmailItem, DigestFilterParams, DigestStudentGroup, DigestStudentOption } from "../digest-queries";
+import { studentEmailHref } from "../mail-params";
 import type { SyncHealthStatus } from "../sync-status";
 import { ImportanceBadge } from "./importance-badge";
 import { LastRunStatusLine, SyncStatusBanner } from "./sync-status-banner";
@@ -50,7 +51,7 @@ function DigestItemCard({ item }: { item: DigestEmailItem }) {
             <span>{showOriginal ? t("hideOriginal") : t("showOriginal")}</span>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href={`/students/${item.studentId}?tab=emails`}><span>{t("openEmail")}</span><ExternalLink className="size-3.5" aria-hidden="true" /></Link>
+            <Link href={studentEmailHref(item.studentId, item.id)}><span>{t("openEmail")}</span><ExternalLink className="size-3.5" aria-hidden="true" /></Link>
           </Button>
         </div>
       </div>

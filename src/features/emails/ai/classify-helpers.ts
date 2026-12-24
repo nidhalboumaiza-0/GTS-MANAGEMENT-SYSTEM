@@ -7,6 +7,7 @@ import {
   getStudentNotificationRecipients,
 } from "@/lib/notifications/server";
 import type { Database } from "@/lib/supabase/database.types";
+import { studentEmailHref } from "../mail-params";
 import type { EmailClassificationOutput } from "./schemas";
 import { maskIbansInText } from "./sender-class";
 
@@ -123,7 +124,7 @@ export async function emitOutcomeNotifications(params: {
   if (recipientIds.length === 0) return;
 
   const imp = params.classification.importance ?? 3;
-  const link = params.autoApplied ? `/students/${params.studentId}?tab=emails` : "/emails/to-check";
+  const link = params.autoApplied ? studentEmailHref(params.studentId, params.emailId) : "/emails/to-check";
   const { notifType, prefix } = outcomeNotifMeta(params.autoApplied, params.createdDocumentTask);
   const impTag = imp >= 4 ? `[${imp}/5] ` : "";
   const isImportant = imp >= 4 || params.classification.urgency === "high" || !params.autoApplied || params.createdDocumentTask;

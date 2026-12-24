@@ -2442,8 +2442,8 @@
     },
     "studentTab": {
       "title": "E-mails reçus",
-      "count": "{count} au total",
-      "unreadCount": "{count} non lu(s)",
+      "count": "{count, plural, one {# e-mail} other {# e-mails}}",
+      "unreadCount": "{count, plural, one {# non lu} other {# non lus}}",
       "allRead": "Tout lu",
       "emptyTitle": "Aucun e-mail reçu",
       "emptyDescription": "Les messages transférés correspondant à cet étudiant apparaîtront ici."
@@ -2519,7 +2519,7 @@
       "other": "Autre"
     },
     "aiUndo": {
-      "sectionTitle": "Mises à jour récentes par IA",
+      "sectionTitle": "Mises à jour récentes",
       "button": "Annuler",
       "undone": "Annulée",
       "success": "Modification annulée et état précédent restauré."
@@ -2637,6 +2637,69 @@
         "same_name_and_university": "Même nom et candidature à {university}",
         "same_name": "Même nom uniquement"
       }
+    },
+    "read": {
+      "markAll": "Tout marquer comme lu",
+      "allMarked": "{count, plural, =0 {Tout était déjà lu.} one {# e-mail marqué comme lu.} other {# e-mails marqués comme lus.}}",
+      "undo": "Annuler",
+      "markedRead": "E-mail marqué comme lu.",
+      "markedUnread": "E-mail marqué comme non lu.",
+      "saveFailed": "Le changement n’a pas été enregistré.",
+      "saveFailedHint": "Vérifiez votre connexion, puis réessayez."
+    },
+    "list": {
+      "filterLabel": "Filtrer les e-mails",
+      "filters": {
+        "all": "Tous",
+        "unread": "Non lus",
+        "todo": "À faire"
+      },
+      "empty": {
+        "all": "Aucun e-mail sur cette page.",
+        "unread": "Aucun e-mail non lu.",
+        "todo": "Aucun e-mail n’a de tâche en attente."
+      },
+      "loadFailed": "Impossible de charger les e-mails.",
+      "loadFailedHint": "Actualisez la page pour réessayer."
+    },
+    "keyDate": {
+      "before": "Avant le {date}",
+      "on": "Le {date}",
+      "inDays": "{days, plural, =0 {aujourd’hui} =1 {demain} other {dans # jours}}",
+      "past": "date passée"
+    },
+    "pane": {
+      "from": "De",
+      "back": "Retour à la liste",
+      "notSorted": "Pas encore analysé",
+      "keyFactsTitle": "À retenir",
+      "readByAi": "Résumé par l’IA",
+      "amount": "Montant",
+      "program": "Formation",
+      "reference": "Référence",
+      "documents": "Documents demandés",
+      "changesTitle": "Changements dans le dossier",
+      "originalTitle": "E-mail d’origine",
+      "showAll": "Afficher tout l’e-mail",
+      "showLess": "Réduire",
+      "attachmentsTitle": "{count, plural, one {# pièce jointe} other {# pièces jointes}}",
+      "notReadByAi": "Non lue par l’IA : {reason}",
+      "toCheck": "L’IA n’est pas sûre de sa lecture.",
+      "toCheckLink": "Vérifier cet e-mail"
+    },
+    "changes": {
+      "byAi": "Fait par l’IA",
+      "byStaff": "Validé par l’équipe",
+      "statusFromTo": "Candidature passée de « {before} » à « {after} »",
+      "statusTo": "Candidature passée à « {after} »",
+      "taskCreated": "Tâche ajoutée : {title}",
+      "taskCreatedPlain": "Tâche ajoutée",
+      "visaNote": "Note ajoutée au dossier visa : {note}",
+      "linkedToStudent": "E-mail relié à cet étudiant",
+      "contactAdded": "Contact ajouté à l’université : {email}",
+      "contactAddedPlain": "Contact ajouté à l’université",
+      "universityUpdated": "Fiche de l’université mise à jour",
+      "other": "Information du dossier mise à jour"
     }
   },
   "notifications": {

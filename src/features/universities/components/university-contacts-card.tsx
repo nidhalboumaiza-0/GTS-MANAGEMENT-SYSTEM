@@ -115,7 +115,7 @@ function ContactRow({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span>{t("contacts.lastSeen", { date: formattedLastSeen })}</span>
           {contact.sourceEmailStudentId && contact.sourceEmailId ? (
-            <Link href={`/students/${contact.sourceEmailStudentId}?tab=emails`} className="text-primary hover:underline">{t("contacts.sourceEmail")}</Link>
+            <Link href={`/students/${contact.sourceEmailStudentId}?tab=emails&email=${contact.sourceEmailId}`} className="text-primary hover:underline">{t("contacts.sourceEmail")}</Link>
           ) : null}
         </div>
       </div>

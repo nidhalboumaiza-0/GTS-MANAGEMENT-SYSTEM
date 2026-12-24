@@ -46,6 +46,13 @@
   --palette-red-700: #b91c1c;
   --palette-red-800: #991b1b;
 
+  /* Info Cyan */
+  --palette-cyan-50: #ecfeff;
+  --palette-cyan-200: #a5f3fc;
+  --palette-cyan-300: #67e8f9;
+  --palette-cyan-700: #0e7490;
+  --palette-cyan-800: #155e75;
+
   /* Accent Teal (Charts only, distinct from status/primary) */
   --palette-teal-700: #0f766e;
 
@@ -69,6 +76,8 @@
   --palette-amber-950: #451a03;
   --palette-red-400: #f87171;
   --palette-red-950: #450a0a;
+  --palette-cyan-400: #22d3ee;
+  --palette-cyan-950: #083344;
   --palette-teal-400: #2dd4bf;
   --palette-dark-chart-5: #a5b4c8;
 
@@ -172,12 +181,12 @@
   --semantic-danger-fg: var(--palette-red-800);
   --semantic-danger-border: var(--palette-red-300);
 
-  /* Status: Info (Neutral Slate — distinct from Primary Blue) */
-  --semantic-info: var(--palette-slate-600);
+  /* Status: Info (Cyan — distinct from Primary Blue and from neutral tags) */
+  --semantic-info: var(--palette-cyan-700);
   --semantic-info-foreground: var(--palette-white);
-  --semantic-info-bg: var(--palette-slate-100);
-  --semantic-info-fg: var(--palette-slate-700);
-  --semantic-info-border: var(--palette-slate-300);
+  --semantic-info-bg: var(--palette-cyan-50);
+  --semantic-info-fg: var(--palette-cyan-800);
+  --semantic-info-border: var(--palette-cyan-200);
 
   /* Overlay */
   --semantic-scrim: rgb(15 23 42 / 0.5);
@@ -205,6 +214,9 @@
   --comp-dialog-md-width: 32rem;
   --comp-dialog-max-height: 90dvh;
   --comp-toast-width: 24rem;
+  --comp-mail-list-width: 23rem;
+  --comp-mail-list-top: calc(var(--comp-header-height) + var(--scale-space-4));
+  --comp-mail-list-max-height: calc(100dvh - var(--comp-header-height) - var(--scale-space-8));
 
   /* Controls & Touch Targets */
   --comp-touch-height: var(--scale-space-11);
@@ -288,12 +300,12 @@
   --semantic-danger-fg: var(--palette-red-300);
   --semantic-danger-border: var(--palette-red-800);
 
-  /* Status: Info (Neutral Slate — distinct from Primary Blue) */
-  --semantic-info: var(--palette-dark-text-muted);
+  /* Status: Info (Cyan — distinct from Primary Blue and from neutral tags) */
+  --semantic-info: var(--palette-cyan-400);
   --semantic-info-foreground: var(--palette-dark-bg);
-  --semantic-info-bg: var(--palette-dark-secondary);
-  --semantic-info-fg: var(--palette-slate-300);
-  --semantic-info-border: var(--palette-slate-700);
+  --semantic-info-bg: var(--palette-cyan-950);
+  --semantic-info-fg: var(--palette-cyan-300);
+  --semantic-info-border: var(--palette-cyan-800);
 
   /* Overlay */
   --semantic-scrim: rgb(2 6 23 / 0.7);
@@ -415,6 +427,9 @@
   --spacing-control-lg: var(--comp-control-height-lg);
   --spacing-progress: var(--comp-progress-height);
   --spacing-toast: var(--comp-toast-width);
+  --spacing-mail-list: var(--comp-mail-list-width);
+  --spacing-mail-list-top: var(--comp-mail-list-top);
+  --spacing-mail-list-max-h: var(--comp-mail-list-max-height);
   --spacing-dialog-sm: var(--comp-dialog-sm-width);
   --spacing-dialog-md: var(--comp-dialog-md-width);
   --spacing-dialog-max-h: var(--comp-dialog-max-height);

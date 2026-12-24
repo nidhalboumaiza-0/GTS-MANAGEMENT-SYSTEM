@@ -18,7 +18,7 @@ const KNOWN_REASON_KEYS = new Set([
   "fetch_error",
 ]);
 
-function normalizeReasonKey(reason: string): string {
+export function normalizeSkipReason(reason: string): string {
   return KNOWN_REASON_KEYS.has(reason) ? reason : "other";
 }
 
@@ -31,13 +31,13 @@ export function SkippedAttachmentsBadge({
   const skipped = meta?.skipped ?? [];
   if (skipped.length === 0) return null;
 
-  const uniqueReasons = [...new Set(skipped.map((s) => normalizeReasonKey(s.reason)))];
+  const uniqueReasons = [...new Set(skipped.map((s) => normalizeSkipReason(s.reason)))];
   const reasonSummary = uniqueReasons.map((key) => t(`reasons.${key}`)).join(", ");
 
   return (
     <Badge
       tone="warning"
-      title={skipped.map((s) => `${s.name} — ${t(`reasons.${normalizeReasonKey(s.reason)}`)}`).join("\n")}
+      title={skipped.map((s) => `${s.name} — ${t(`reasons.${normalizeSkipReason(s.reason)}`)}`).join("\n")}
       className="max-w-full whitespace-normal text-start"
     >
       <Paperclip className="size-3 shrink-0" aria-hidden="true" />

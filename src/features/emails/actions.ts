@@ -1,49 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin, requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { classifyPendingMatchedEmails } from "./ai/classify-job";
 import { resolveMatchingApplicationId } from "./matching";
 import {
   assignEmailSchema,
   searchStudentsAssignSchema,
-  toggleEmailReadSchema,
   triggerSyncSchema,
 } from "./schemas";
 import { runEmailSync, type EmailSyncResult } from "./sync";
 import type { AssignableStudentOption } from "./types";
-
-export async function toggleEmailReadAction(input: {
-  emailId: string;
-  read: boolean;
-  locale: string;
-}): Promise<{ errorKey?: string }> {
-  const parsed = toggleEmailReadSchema.safeParse(input);
-  if (!parsed.success) return { errorKey: "invalidInput" };
-
-  const session = await requireUser({ locale: parsed.data.locale });
-  if (parsed.data.read) {
-    const { error } = await session.supabase
-      .from("email_reads")
-      .upsert(
-        { email_id: parsed.data.emailId, user_id: session.user.id },
-        { onConflict: "email_id,user_id", ignoreDuplicates: true },
-      );
-    if (error) return { errorKey: "actionFailed" };
-  } else {
-    const { error } = await session.supabase
-      .from("email_reads")
-      .delete()
-      .eq("email_id", parsed.data.emailId)
-      .eq("user_id", session.user.id);
-    if (error) return { errorKey: "actionFailed" };
-  }
-
-  revalidatePath(`/${parsed.data.locale}/students`);
-  revalidatePath(`/${parsed.data.locale}/emails`);
-  return {};
-}
 
 interface SearchStudentRpcRow {
   id: string;

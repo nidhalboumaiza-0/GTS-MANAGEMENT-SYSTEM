@@ -3,7 +3,6 @@
 import * as React from "react";
 import { ArrowLeft, Award, Briefcase, History, Info, Mail, Stamp, UserCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,6 +20,7 @@ import {
 import {
   StudentEmailsTab,
   StudentTasksCard,
+  StudentUnreadCount,
   type EmailAiChangeItem,
   type StudentEmailsBundle,
   type StudentTaskItem,
@@ -36,6 +36,7 @@ import { setArchiveStudentAction } from "../admin-actions";
 import type { StudentDetail } from "../types";
 import { DeleteStudentDialog, ReassignStudentsDialog } from "./student-admin-dialogs";
 import { StudentHeaderCard, StudentInfoGrid } from "./student-detail-sections";
+import { useStudentTab } from "./use-student-tab";
 import { navigateBackToStudentsList } from "./use-students-return-url";
 
 interface StudentDetailTabsProps {
@@ -52,26 +53,17 @@ interface StudentDetailTabsProps {
   notesRecord: StudentNotesRecord;
   identityData: { identity: StudentIdentityRecord | null; identityAiEnabled: boolean };
   initialNewAppUniversityId: string | null;
-  initialTab: "overview" | "visa" | "scholarships" | "applications" | "emails" | "history";
   activityData: ActivityHistoryResult | null;
   activityFilters: { action: string; studentId: string; fromDate: string; toDate: string };
-}
-
-function resolveDefaultTab(
-  initialTab: StudentDetailTabsProps["initialTab"],
-  showHistory: boolean,
-): StudentDetailTabsProps["initialTab"] {
-  if (initialTab === "history") return showHistory ? "history" : "overview";
-  return initialTab;
 }
 
 function StudentDetailTabs(p: StudentDetailTabsProps) {
   const t = useTranslations("students");
   const showHistory = p.detail.isAdmin && p.activityData !== null;
-  const defaultTab = resolveDefaultTab(p.initialTab, showHistory);
+  const { tab, openTab } = useStudentTab(showHistory);
 
   return (
-    <Tabs defaultValue={defaultTab}>
+    <Tabs value={tab} onValueChange={openTab}>
       <TabsList className="flex-wrap">
         <TabsTrigger value="overview"><UserCheck className="size-4" aria-hidden="true" /><span>{t("detail.tabs.application")}</span></TabsTrigger>
         <TabsTrigger value="visa"><Stamp className="size-4" aria-hidden="true" /><span>{t("detail.tabs.visa", { count: p.studentFilesBundle.visaFiles.length })}</span></TabsTrigger>
@@ -80,9 +72,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         <TabsTrigger value="emails">
           <Mail className="size-4" aria-hidden="true" />
           <span>{t("detail.tabs.emails")}</span>
-          {p.emailsBundle.unreadCount > 0 ? (
-            <Badge tone="info" className="ms-1 px-1.5 py-0 text-xs">{p.emailsBundle.unreadCount}</Badge>
-          ) : null}
+          <StudentUnreadCount studentId={p.detail.id} bundle={p.emailsBundle} />
         </TabsTrigger>
         {showHistory ? <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger> : null}
       </TabsList>

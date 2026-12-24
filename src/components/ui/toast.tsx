@@ -20,6 +20,8 @@ export interface ToastInput {
   description?: string;
   tone?: ToastTone;
   durationMs?: number;
+  /** One quick reaction such as "Undo"; the toast closes after it. */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastItem extends ToastInput {
@@ -68,6 +70,18 @@ const toneStyles: Record<
   },
 };
 
+function ToastActionLink({ label, onClick }: NonNullable<ToastInput["action"]>) {
+  return (
+    <ToastPrimitive.Action
+      altText={label}
+      onClick={onClick}
+      className="inline-flex min-h-touch items-center rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-control-sm"
+    >
+      {label}
+    </ToastPrimitive.Action>
+  );
+}
+
 function ToastItemCard({
   item,
   closeLabel,
@@ -105,6 +119,7 @@ function ToastItemCard({
             {item.description}
           </ToastPrimitive.Description>
         ) : null}
+        {item.action ? <ToastActionLink {...item.action} /> : null}
       </div>
       <ToastPrimitive.Close
         aria-label={closeLabel}

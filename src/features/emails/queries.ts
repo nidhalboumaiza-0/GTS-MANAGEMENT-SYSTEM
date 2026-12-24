@@ -1,21 +1,16 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AppLocale } from "@/i18n/routing";
-import { requireAdmin, requireUser } from "@/lib/auth";
-import type { Database } from "@/lib/supabase/database.types";
+import { requireAdmin } from "@/lib/auth";
 import {
   asNullableNum,
   asNullableStr,
   parseAttachmentsList,
-  parseProposedChanges,
 } from "./queries-to-check";
 import { getInboxConfigStatus, readRetentionMonthsSetting } from "./sync";
 import type {
   AdminEmailsQueueBundle,
-  EmailAiChangeItem,
   EmailListItem,
   InboxConfigStatus,
-  StudentEmailsBundle,
   SyncRunRecord,
 } from "./types";
 
@@ -25,113 +20,6 @@ function buildPaginationRange(page: number, pageSize: number) {
   const safePage = Number.isFinite(page) && page >= 1 ? Math.trunc(page) : 1;
   const from = (safePage - 1) * pageSize;
   return { page: safePage, from, to: from + pageSize - 1 };
-}
-
-async function resolveUniversityNamesByApplication(supabase: SupabaseClient<Database>, appIds: string[]): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
-  if (appIds.length === 0) return map;
-  const { data } = await supabase.from("applications").select("id, universities!applications_university_id_fkey(name)").in("id", appIds);
-  for (const row of data ?? []) {
-    const uni = row.universities as { name?: string } | null;
-    if (uni?.name) map.set(row.id, uni.name);
-  }
-  return map;
-}
-
-function groupEmailChanges(rows: Array<Database["public"]["Tables"]["email_ai_changes"]["Row"]>) {
-  const map = new Map<string, EmailAiChangeItem[]>();
-  for (const c of rows) {
-    const arr = map.get(c.email_id) ?? [];
-    arr.push({
-      id: c.id,
-      emailId: c.email_id,
-      studentId: c.student_id,
-      entity: c.entity as EmailAiChangeItem["entity"],
-      entityId: c.entity_id,
-      field: c.field,
-      beforeValue: c.before_value,
-      afterValue: c.after_value,
-      confidence: Number(c.confidence),
-      model: c.model,
-      appliedBy: c.applied_by as "ai" | "staff",
-      appliedAt: c.applied_at,
-      undoneAt: c.undone_at,
-      undoneByName: null,
-    });
-    map.set(c.email_id, arr);
-  }
-  return map;
-}
-
-function mapStudentEmailItem(
-  r: Record<string, unknown>,
-  uniMap: Map<string, string>,
-  changesByEmail: Map<string, EmailAiChangeItem[]>,
-): EmailListItem {
-  const id = String(r.id);
-  const appId = asNullableStr(r.application_id);
-  const reads = r.email_reads;
-  return {
-    id,
-    imapUid: typeof r.imap_uid === "number" ? r.imap_uid : null,
-    studentId: asNullableStr(r.student_id),
-    studentName: null,
-    applicationId: appId,
-    universityName: appId ? (uniMap.get(appId) ?? null) : null,
-    matchedBy: asNullableStr(r.matched_by),
-    sender: String(r.sender ?? ""),
-    senderName: asNullableStr(r.sender_name),
-    subject: String(r.subject ?? ""),
-    receivedAt: String(r.received_at ?? ""),
-    bodyText: asNullableStr(r.body_text),
-    bodyPrunedAt: asNullableStr(r.body_pruned_at),
-    attachments: parseAttachmentsList(r.attachments),
-    isRestricted: Boolean(r.is_restricted),
-    isRead: Array.isArray(reads) && reads.length > 0,
-    summary: asNullableStr(r.summary),
-    category: asNullableStr(r.category),
-    deadline: asNullableStr(r.deadline),
-    urgency: asNullableStr(r.urgency),
-    importance: asNullableNum(r.importance),
-    importanceReason: asNullableStr(r.importance_reason),
-    aiMatchStatus: asNullableStr(r.ai_match_status),
-    confidence: asNullableNum(r.confidence),
-    modelUsed: asNullableStr(r.model_used),
-    reviewStatus: asNullableStr(r.review_status),
-    aiStatus: asNullableStr(r.ai_status),
-    lastError: asNullableStr(r.last_error),
-    dismissReason: asNullableStr(r.dismiss_reason),
-    proposedChanges: parseProposedChanges(r.proposed_changes),
-    aiChanges: changesByEmail.get(id) ?? [],
-    aiAttachmentMeta: (r.ai_attachment_meta as EmailListItem["aiAttachmentMeta"]) ?? null,
-  };
-}
-
-export async function getStudentUnreadEmailCount(supabase: SupabaseClient<Database>, studentId: string): Promise<number> {
-  const { data } = await supabase.from("emails").select("id, email_reads(id)").eq("student_id", studentId).eq("is_restricted", false);
-  if (!data) return 0;
-  return data.filter((r) => !Array.isArray(r.email_reads) || r.email_reads.length === 0).length;
-}
-
-export async function getStudentEmailsData(locale: AppLocale, studentId: string, page = 1): Promise<StudentEmailsBundle> {
-  const session = await requireUser({ locale });
-  const range = buildPaginationRange(page, PAGE_SIZE);
-  const cols =
-    "id, imap_uid, student_id, application_id, matched_by, sender, sender_name, subject, received_at, body_text, body_pruned_at, attachments, is_restricted, summary, category, deadline, urgency, importance, importance_reason, ai_match_status, confidence, model_used, review_status, ai_status, last_error, dismiss_reason, proposed_changes, ai_attachment_meta, email_reads(id)";
-
-  const [listRes, unreadCount, changesRes] = await Promise.all([
-    session.supabase.from("emails").select(cols, { count: "exact" }).eq("student_id", studentId).eq("is_restricted", false).order("received_at", { ascending: false }).range(range.from, range.to),
-    getStudentUnreadEmailCount(session.supabase, studentId),
-    session.supabase.from("email_ai_changes").select("*").eq("student_id", studentId).order("applied_at", { ascending: false }),
-  ]);
-
-  const rows = listRes.data ?? [];
-  const appIds = [...new Set(rows.map((r) => r.application_id).filter((v): v is string => Boolean(v)))];
-  const uniMap = await resolveUniversityNamesByApplication(session.supabase, appIds);
-  const changesByEmail = groupEmailChanges(changesRes.data ?? []);
-  const items = rows.map((r) => mapStudentEmailItem(r as unknown as Record<string, unknown>, uniMap, changesByEmail));
-
-  return { items, total: listRes.count ?? 0, unreadCount, page: range.page, pageSize: PAGE_SIZE };
 }
 
 function mapQueueRow(r: Record<string, unknown>, readIds: Set<string>): EmailListItem {

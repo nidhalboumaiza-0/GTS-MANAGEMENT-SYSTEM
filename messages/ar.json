@@ -2442,8 +2442,8 @@
     },
     "studentTab": {
       "title": "الرسائل الواردة",
-      "count": "الإجمالي {count}",
-      "unreadCount": "{count} غير مقروءة",
+      "count": "{count, plural, zero {لا رسائل} one {رسالة واحدة} two {رسالتان} few {# رسائل} other {# رسالة}}",
+      "unreadCount": "{count, plural, zero {لا رسائل غير مقروءة} one {رسالة غير مقروءة} two {رسالتان غير مقروءتين} few {# رسائل غير مقروءة} other {# رسالة غير مقروءة}}",
       "allRead": "الكل مقروء",
       "emptyTitle": "لا توجد رسائل بعد",
       "emptyDescription": "ستظهر هنا الرسائل المحوّلة المرتبطة بهذا الطالب."
@@ -2519,7 +2519,7 @@
       "other": "أخرى"
     },
     "aiUndo": {
-      "sectionTitle": "تحديثات الذكاء الاصطناعي الأخيرة",
+      "sectionTitle": "آخر التحديثات",
       "button": "تراجع",
       "undone": "تم التراجع",
       "success": "تم التراجع عن التعديل واستعادة الحالة السابقة."
@@ -2637,6 +2637,69 @@
         "same_name_and_university": "نفس الاسم وتقديم إلى {university}",
         "same_name": "نفس الاسم فقط"
       }
+    },
+    "read": {
+      "markAll": "تحديد الكل كمقروء",
+      "allMarked": "{count, plural, =0 {كل الرسائل مقروءة بالفعل.} one {تم تحديد رسالة واحدة كمقروءة.} two {تم تحديد رسالتين كمقروءتين.} few {تم تحديد # رسائل كمقروءة.} other {تم تحديد # رسالة كمقروءة.}}",
+      "undo": "تراجع",
+      "markedRead": "تم تحديد الرسالة كمقروءة.",
+      "markedUnread": "تم تحديد الرسالة كغير مقروءة.",
+      "saveFailed": "لم يتم حفظ التغيير.",
+      "saveFailedHint": "تحقق من الاتصال ثم أعد المحاولة."
+    },
+    "list": {
+      "filterLabel": "تصفية الرسائل",
+      "filters": {
+        "all": "الكل",
+        "unread": "غير المقروءة",
+        "todo": "للإنجاز"
+      },
+      "empty": {
+        "all": "لا توجد رسائل في هذه الصفحة.",
+        "unread": "لا توجد رسائل غير مقروءة.",
+        "todo": "لا توجد رسالة لها مهمة معلّقة."
+      },
+      "loadFailed": "تعذّر تحميل الرسائل.",
+      "loadFailedHint": "حدّث الصفحة لإعادة المحاولة."
+    },
+    "keyDate": {
+      "before": "قبل {date}",
+      "on": "يوم {date}",
+      "inDays": "{days, plural, =0 {اليوم} =1 {غدًا} two {بعد يومين} few {بعد # أيام} other {بعد # يومًا}}",
+      "past": "انقضى التاريخ"
+    },
+    "pane": {
+      "from": "من",
+      "back": "العودة إلى القائمة",
+      "notSorted": "لم تُحلَّل بعد",
+      "keyFactsTitle": "أهم ما جاء",
+      "readByAi": "ملخّص من الذكاء الاصطناعي",
+      "amount": "المبلغ",
+      "program": "التخصص",
+      "reference": "المرجع",
+      "documents": "الوثائق المطلوبة",
+      "changesTitle": "التغييرات في الملف",
+      "originalTitle": "الرسالة الأصلية",
+      "showAll": "عرض الرسالة كاملة",
+      "showLess": "عرض أقل",
+      "attachmentsTitle": "{count, plural, one {مرفق واحد} two {مرفقان} few {# مرفقات} other {# مرفقًا}}",
+      "notReadByAi": "لم يقرأه الذكاء الاصطناعي: {reason}",
+      "toCheck": "الذكاء الاصطناعي غير متأكد من قراءته.",
+      "toCheckLink": "التحقق من هذه الرسالة"
+    },
+    "changes": {
+      "byAi": "بواسطة الذكاء الاصطناعي",
+      "byStaff": "اعتمده الفريق",
+      "statusFromTo": "تغيّر الترشح من «{before}» إلى «{after}»",
+      "statusTo": "تغيّر الترشح إلى «{after}»",
+      "taskCreated": "أُضيفت مهمة: {title}",
+      "taskCreatedPlain": "أُضيفت مهمة",
+      "visaNote": "أُضيفت ملاحظة إلى ملف التأشيرة: {note}",
+      "linkedToStudent": "رُبطت الرسالة بهذا الطالب",
+      "contactAdded": "أُضيفت جهة اتصال للجامعة: {email}",
+      "contactAddedPlain": "أُضيفت جهة اتصال للجامعة",
+      "universityUpdated": "حُدّثت صفحة الجامعة",
+      "other": "حُدّثت معلومة في الملف"
     }
   },
   "notifications": {

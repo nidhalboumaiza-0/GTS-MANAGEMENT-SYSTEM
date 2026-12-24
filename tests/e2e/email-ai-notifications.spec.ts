@@ -181,10 +181,12 @@ test.describe("Module 15: email AI auto-update undo, Emails to check Accept, and
       await expect(page.getByRole("button", { name: /Notifications \(0 non lues\)/i })).toBeVisible();
 
       await page.goto(`/fr/students/${studentId}?tab=emails`);
-      const autoCard = page.locator("[data-slot='card']", { hasText: `Décision favorable ${runId}` }).first();
-      await expect(autoCard).toBeVisible();
-      await expect(autoCard.getByText("IA", { exact: true }).first()).toBeVisible();
-      await autoCard.getByRole("button", { name: /Annuler/i }).click();
+      await page.locator("[data-slot='email-list']:visible").getByRole("button", { name: `Décision favorable ${runId}` }).click();
+      const emailPane = page.locator("[data-slot='email-pane']:visible");
+      await expect(emailPane.getByRole("heading", { name: `Décision favorable ${runId}` })).toBeVisible();
+      await expect(emailPane.getByText("Candidature passée de « Soumise » à « Acceptée »")).toBeVisible();
+      await expect(emailPane.getByText("Fait par l’IA").first()).toBeVisible();
+      await emailPane.getByRole("button", { name: /Annuler/i }).click();
       await expect(page.getByText("Modification annulée et état précédent restauré.", { exact: true })).toBeVisible();
 
       await page.goto(`/fr/students/${studentId}?tab=applications`);

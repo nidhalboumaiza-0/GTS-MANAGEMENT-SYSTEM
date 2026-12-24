@@ -93,8 +93,8 @@ test.describe("Module 15E: unmatched AI candidates and importance badge", () => 
       }).toBe(studentId);
 
       await page.goto(`/fr/students/${studentId}?tab=emails`);
-      await expect(page.getByText(`RDV Visa M15E ${runId}`)).toBeVisible();
-      await expect(page.getByText("Importance 5/5")).toBeVisible();
+      await expect(page.getByRole("heading", { name: `RDV Visa M15E ${runId}` })).toBeVisible();
+      await expect(page.getByText("Importance 5/5").first()).toBeVisible();
     } finally {
       await ctx.close();
       if (emailId) await sb.from("emails").delete().eq("id", emailId);

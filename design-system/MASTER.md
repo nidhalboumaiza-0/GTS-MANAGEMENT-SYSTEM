@@ -41,7 +41,7 @@
 | Success (Green) | `#15803D` | `--color-success` | `5.02:1` with `#FFFFFF`; subtle `#DCFCE7` / `#166534` (`6.49:1`) |
 | Warning (Amber) | `#B45309` | `--color-warning` | `5.02:1` with `#FFFFFF`; subtle `#FEF3C7` / `#92400E` (`6.37:1`) |
 | Danger (Red) | `#DC2626` | `--color-danger` | `4.83:1` with `#FFFFFF`; subtle `#FEE2E2` / `#991B1B` (`6.80:1`) |
-| Info (Neutral Slate) | `#475569` | `--color-info` | `7.58:1` with `#FFFFFF`; subtle `#F1F5F9` / `#334155` (`9.45:1`) |
+| Info (Cyan) | `#0E7490` | `--color-info` | White text on solid; subtle `#ECFEFF` / `#155E75` text, border `#A5F3FC` |
 
 ### Dark Palette & Primitives (`.dark`, WCAG AA Verified)
 
@@ -67,8 +67,24 @@ Deep slate surfaces avoid pure black (`#000000`), pair a slightly desaturated Tr
 | Success (Green) | `#4ADE80` | `--color-success` | `10.81:1` with `#0B1120` ink; subtle `#052E16` / `#86EFAC` (`10.62:1`, border `#166534`) |
 | Warning (Amber) | `#FBBF24` | `--color-warning` | `11.28:1` with `#0B1120` ink; subtle `#451A03` / `#FCD34D` (`10.39:1`, border `#92400E`) |
 | Danger (Red) | `#F87171` | `--color-danger` | `6.81:1` with `#0B1120` ink; subtle `#450A0A` / `#FCA5A5` (`8.51:1`, border `#991B1B`) |
-| Info (Neutral Slate) | `#94A3B8` | `--color-info` | `7.34:1` with `#0B1120` ink; subtle `#1E293B` / `#CBD5E1` (`9.85:1`, border `#334155`) |
+| Info (Cyan) | `#22D3EE` | `--color-info` | Subtle `#083344` / `#67E8F9` text, border `#155E75` |
 | Chart Series 1–5 | `#60A5FA`, `#4ADE80`, `#FBBF24`, `#2DD4BF`, `#A5B4C8` | `--color-chart-1`..`5` | Every chart series `>= 6.70:1` on `#131C2E` |
+
+### What each tone means
+
+| Tone | Meaning | Examples |
+|------|---------|----------|
+| Success (green) | Good outcome, finished | Accepted, validated, paid |
+| Warning (amber) | The agency has something to do | Documents requested, payment, deadline, interview |
+| Danger (red) | Refused or broken | Refusal, rejected document |
+| Info (cyan) | In progress, being followed | Submitted, open file, visa update |
+| Neutral (plain tag) | A label, not a status | Counters, level, not started yet |
+
+"Made by the AI" is never a coloured badge: use `AiMarker` (small sparkle and muted text).
+
+### Reading layout (mailbox pattern)
+
+List on one side, open item on the other from `xl`; below `xl` the item replaces the list. The open item starts with a full-width status band (type + date), then the subject, then titled sections separated by lines. No cards inside cards. Reading text is at most `max-w-prose` wide.
 
 > **Status rule:** Status colors stay strictly distinct from the primary blue (`#1D4ED8`). Status is always conveyed with **text + icon**, never color alone.
 
