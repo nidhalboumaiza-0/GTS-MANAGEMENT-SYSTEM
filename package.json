@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:types": "npx supabase gen types typescript --remote > src/lib/supabase/database.types.ts"
+    "db:types": "node scripts/gen-db-types.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.125",

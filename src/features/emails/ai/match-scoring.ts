@@ -34,6 +34,7 @@ export interface EmailAiMatchCandidate {
   score: number;
   tier: "sure" | "likely" | "weak";
   reasons: MatchReasonCode[];
+  nameConflict?: boolean;
 }
 
 function normalizeTextForMatch(raw: string | null | undefined): string {
@@ -51,18 +52,29 @@ function normalizeTextForMatch(raw: string | null | undefined): string {
     .trim();
 }
 
+function tokenizeName(raw: string | null | undefined): string[] {
+  const norm = normalizeTextForMatch(raw);
+  if (!norm) return [];
+  return [...new Set(norm.split(" ").filter((w) => w.length >= 2))];
+}
+
+function wordSubsetMatch(tokensA: string[], tokensB: string[]): boolean {
+  if (tokensA.length < 2 || tokensB.length < 2) return false;
+  const [shorter, longer] = tokensA.length <= tokensB.length ? [tokensA, tokensB] : [tokensB, tokensA];
+  const longerSet = new Set(longer);
+  return shorter.every((w) => longerSet.has(w));
+}
+
 function doesNameMatchStudent(extracted: StudentIdentifierExtraction, student: MatchStudentRecord): boolean {
-  const latFull = normalizeTextForMatch(`${student.firstName} ${student.lastName}`);
-  const latRev = normalizeTextForMatch(`${student.lastName} ${student.firstName}`);
-  const arFull = normalizeTextForMatch(student.nameAr);
+  const stuLat = tokenizeName(`${student.firstName} ${student.lastName}`);
+  const stuAr = tokenizeName(student.nameAr);
+  const exLat = tokenizeName(extracted.fullNameLatin);
+  const exAr = tokenizeName(extracted.fullNameArabic);
+  return wordSubsetMatch(exLat, stuLat) || wordSubsetMatch(exAr, stuAr);
+}
 
-  const exLat = normalizeTextForMatch(extracted.fullNameLatin);
-  const exAr = normalizeTextForMatch(extracted.fullNameArabic);
-
-  if (exLat.length >= 4 && (latFull === exLat || latRev === exLat || latFull.includes(exLat) || exLat.includes(latFull))) {
-    return true;
-  }
-  return Boolean(exAr.length >= 4 && arFull && (arFull === exAr || arFull.includes(exAr) || exAr.includes(arFull)));
+function hasExtractedName(extracted: StudentIdentifierExtraction): boolean {
+  return tokenizeName(extracted.fullNameLatin).length >= 2 || tokenizeName(extracted.fullNameArabic).length >= 2;
 }
 
 function findMatchingUniversityApp(
@@ -101,10 +113,9 @@ function tierForScore(score: number): EmailAiMatchCandidate["tier"] {
   return score >= 0.7 ? "likely" : "weak";
 }
 
-function collectMatchSignals(
+function resolveIdMatch(
   student: MatchStudentRecord,
   apps: MatchApplicationRecord[],
-  extracted: StudentIdentifierExtraction,
   targetPassportHashes: Set<string>,
   refTokens: Set<string>,
   knownRefAppId: string | null | undefined,
@@ -115,10 +126,26 @@ function collectMatchSignals(
   if (stuHash && targetPassportHashes.has(stuHash)) { reasons.push("same_passport"); score = 0.98; }
   const refApp = findReferenceApp(apps, refTokens);
   if (refApp || knownRefAppId !== undefined) { reasons.push("same_reference"); score = Math.max(score, 0.95); }
+  return { reasons, score, refApp };
+}
+
+function collectMatchSignals(
+  student: MatchStudentRecord,
+  apps: MatchApplicationRecord[],
+  extracted: StudentIdentifierExtraction,
+  targetPassportHashes: Set<string>,
+  refTokens: Set<string>,
+  knownRefAppId: string | null | undefined,
+) {
+  const base = resolveIdMatch(student, apps, targetPassportHashes, refTokens, knownRefAppId);
   const nameMatch = doesNameMatchStudent(extracted, student);
   const uniApp = nameMatch ? findMatchingUniversityApp(apps, extracted) : null;
-  if (nameMatch) { reasons.push(uniApp ? "same_name_and_university" : "same_name"); score = Math.max(score, uniApp ? 0.78 : 0.45); }
-  return { reasons, score, matchedApp: refApp ?? (knownRefAppId ? apps.find((a) => a.id === knownRefAppId) : null) ?? uniApp };
+  let score = base.score;
+  if (nameMatch) { base.reasons.push(uniApp ? "same_name_and_university" : "same_name"); score = Math.max(score, uniApp ? 0.78 : 0.45); }
+  const nameConflict = score >= 0.95 && hasExtractedName(extracted) && !nameMatch;
+  if (nameConflict) score = Math.min(score, 0.85);
+  const fallbackApp = knownRefAppId ? apps.find((a) => a.id === knownRefAppId) : null;
+  return { reasons: base.reasons, score, nameConflict, matchedApp: base.refApp ?? fallbackApp ?? uniApp };
 }
 
 function buildLookupMaps(params: {
@@ -152,7 +179,7 @@ function scoreSingleStudent(
   refTokens: Set<string>,
   knownRefAppId: string | null | undefined,
 ): EmailAiMatchCandidate | null {
-  const { reasons, score, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHashes, refTokens, knownRefAppId);
+  const { reasons, score, nameConflict, matchedApp } = collectMatchSignals(student, apps, extracted, targetPassportHashes, refTokens, knownRefAppId);
   if (reasons.length === 0) return null;
   return {
     studentId: student.id,
@@ -162,6 +189,7 @@ function scoreSingleStudent(
     score,
     tier: tierForScore(score),
     reasons,
+    ...(nameConflict ? { nameConflict: true } : {}),
   };
 }
 
@@ -185,6 +213,7 @@ export function scoreStudentCandidates(params: {
 
 export function pickAutoLinkCandidate(candidates: EmailAiMatchCandidate[]): EmailAiMatchCandidate | null {
   if (candidates.length === 0) return null;
+  if (candidates.some((c) => c.nameConflict)) return null;
   const top = candidates[0];
   if (top.tier !== "sure" || top.score < AI_MATCH_AUTO_LINK_THRESHOLD) return null;
   const second = candidates[1];

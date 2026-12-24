@@ -1,7 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { callUntypedRpc } from "@/lib/supabase/rpc";
 import type { MatchApplicationRecord, MatchStudentRecord } from "./match-scoring";
 import type { StudentIdentifierExtraction } from "./schemas";
 
@@ -11,12 +10,6 @@ interface MatchStudentRow {
   last_name: string;
   name_ar: string | null;
   passport_number: string | null;
-}
-
-interface MatchRefRow {
-  student_id: string;
-  application_id: string | null;
-  matched_ref: string;
 }
 
 export interface KnownReferenceMatch {
@@ -40,7 +33,7 @@ async function queryStudentsByPassportTokens(
   passportTokens: string[],
 ): Promise<MatchStudentRecord[]> {
   if (passportTokens.length === 0) return [];
-  const { data, error } = await callUntypedRpc<MatchStudentRow[]>(admin, "match_students_by_passport", {
+  const { data, error } = await admin.rpc("match_students_by_passport", {
     p_tokens: passportTokens,
     p_limit: 20,
   });
@@ -54,7 +47,7 @@ async function queryReferences(
 ): Promise<{ refs: KnownReferenceMatch[]; students: MatchStudentRecord[] }> {
   const valid = refTokens.filter((t) => t.length >= 6 && /\d/.test(t));
   if (valid.length === 0) return { refs: [], students: [] };
-  const { data, error } = await callUntypedRpc<MatchRefRow[]>(admin, "match_students_by_reference", {
+  const { data, error } = await admin.rpc("match_students_by_reference", {
     p_tokens: valid,
     p_limit: 20,
   });
@@ -84,7 +77,7 @@ async function queryStudentsByName(
   if (queries.length === 0) return [];
   const map = new Map<string, MatchStudentRecord>();
   for (const q of queries) {
-    const { data, error } = await callUntypedRpc<MatchStudentRow[]>(admin, "match_students_by_name", {
+    const { data, error } = await admin.rpc("match_students_by_name", {
       p_name: q.trim(),
       p_limit: 20,
     });

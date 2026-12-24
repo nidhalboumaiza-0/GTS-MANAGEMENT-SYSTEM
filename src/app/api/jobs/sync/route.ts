@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { retryPendingNotesBuilds } from "@/features/assistant/notes-builder";
 import { classifyPendingMatchedEmails } from "@/features/emails/ai/classify-job";
 import { matchPendingUnmatchedEmails } from "@/features/emails/ai/match-job";
 import { runEmailSync } from "@/features/emails/sync";
@@ -11,12 +12,15 @@ async function handleSyncRequest(request: Request) {
   const denied = authorizeCronRequest(request);
   if (denied) return denied;
 
+  const admin = createAdminClient();
   const syncResult = await runEmailSync({ triggeredByUserId: null });
   const matchResult = await matchPendingUnmatchedEmails();
   const classifyResult = await classifyPendingMatchedEmails();
+  const notesRetry = classifyResult.pausedByBudget || classifyResult.notConfigured
+    ? []
+    : await retryPendingNotesBuilds({ admin, limit: 5 });
 
   if (syncResult.runId && classifyResult.processed > 0) {
-    const admin = createAdminClient();
     await admin
       .from("sync_runs")
       .update({
@@ -31,6 +35,7 @@ async function handleSyncRequest(request: Request) {
     ...syncResult,
     matching: matchResult,
     classification: classifyResult,
+    notesRetryCount: notesRetry.filter((r) => r.status === "updated").length,
   });
 }
 

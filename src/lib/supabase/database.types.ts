@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"applications": {
                   Row: {
-                    "applied_on": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"expected_fee_amount": number | null,"expected_fee_currency": string | null,"id": string,"is_free": boolean,"note": string | null,"platform_id": string | null,"program_id": string | null,"status": string,"student_id": string,"university_id": string,"updated_at": string
+                    "applied_on": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"expected_fee_amount": number | null,"expected_fee_currency": string | null,"id": string,"is_free": boolean,"note": string | null,"platform_id": string | null,"program_id": string | null,"refusal_reason": string | null,"refusal_reason_category": string | null,"status": string,"student_id": string,"university_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id": string,"university_id": string,"updated_at"?: string
+                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"status"?: string,"student_id": string,"university_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"status"?: string,"student_id"?: string,"university_id"?: string,"updated_at"?: string
+                    "applied_on"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"expected_fee_amount"?: number | null,"expected_fee_currency"?: string | null,"id"?: string,"is_free"?: boolean,"note"?: string | null,"platform_id"?: string | null,"program_id"?: string | null,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"status"?: string,"student_id"?: string,"university_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -407,14 +407,14 @@ isOneToOne: false
                   ]
                 },"emails": {
                   Row: {
-                    "action_required": string | null,"ai_attachment_meta": NonNullable<Json>,"ai_attempts": number,"ai_error": string | null,"ai_match_attempts": number,"ai_match_candidates": NonNullable<Json>,"ai_match_error": string | null,"ai_match_status": string,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"importance": number | null,"importance_reason": string | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
+                    "action_required": string | null,"ai_attachment_meta": NonNullable<Json>,"ai_attempts": number,"ai_error": string | null,"ai_match_attempts": number,"ai_match_candidates": NonNullable<Json>,"ai_match_error": string | null,"ai_match_status": string,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"importance": number | null,"importance_reason": string | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"refusal_reason": string | null,"refusal_reason_category": string | null,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Update: {
-                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Relationships: [
                     {
@@ -705,14 +705,14 @@ isOneToOne: false
                   ]
                 },"student_notes": {
                   Row: {
-                    "build_attempts": number,"items": NonNullable<Json>,"last_built_at": string | null,"last_email_received_at": string | null,"last_error": string | null,"student_id": string,"updated_at": string
+                    "build_attempts": number,"items": NonNullable<Json>,"last_built_at": string | null,"last_email_activity_at": string | null,"last_email_received_at": string | null,"last_error": string | null,"last_failed_activity_at": string | null,"student_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "build_attempts"?: number,"items"?: NonNullable<Json>,"last_built_at"?: string | null,"last_email_received_at"?: string | null,"last_error"?: string | null,"student_id": string,"updated_at"?: string
+                    "build_attempts"?: number,"items"?: NonNullable<Json>,"last_built_at"?: string | null,"last_email_activity_at"?: string | null,"last_email_received_at"?: string | null,"last_error"?: string | null,"last_failed_activity_at"?: string | null,"student_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "build_attempts"?: number,"items"?: NonNullable<Json>,"last_built_at"?: string | null,"last_email_received_at"?: string | null,"last_error"?: string | null,"student_id"?: string,"updated_at"?: string
+                    "build_attempts"?: number,"items"?: NonNullable<Json>,"last_built_at"?: string | null,"last_email_activity_at"?: string | null,"last_email_received_at"?: string | null,"last_error"?: string | null,"last_failed_activity_at"?: string | null,"student_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1267,6 +1267,18 @@ isOneToOne: false
 "ai_apply_application_status":
 { Args: { "p_application_id": string,"p_confidence": number,"p_email_id": string,"p_model": string,"p_new_status": string }; Returns: string
                            },
+"assistant_agency_stats":
+{ Args: { "p_country_code"?: string,"p_field_code"?: string,"p_from"?: string,"p_group_by"?: string,"p_level_code"?: string,"p_status"?: string,"p_to"?: string }; Returns: Json
+                           },
+"assistant_refusal_patterns":
+{ Args: { "p_country_code"?: string,"p_from"?: string,"p_to"?: string,"p_university_id"?: string }; Returns: Json
+                           },
+"assistant_similar_cases":
+{ Args: { "p_limit"?: number,"p_student_id": string }; Returns: Json
+                           },
+"assistant_student_history":
+{ Args: { "p_student_id": string }; Returns: Json
+                           },
 "build_student_search_text":
 { Args: { "p_application_email": string,"p_email": string,"p_first_name": string,"p_last_name": string,"p_name_ar": string,"p_passport_number": string,"p_phone": string }; Returns: string
                            },
@@ -1327,6 +1339,9 @@ isOneToOne: false
               "email": string,"has_credentials": boolean,"updated_at": string,"updated_by": string,"updated_by_name": string
             }[]
                            },
+"get_university_agency_stats":
+{ Args: { "p_university_id": string }; Returns: Json
+                           },
 "is_active_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1351,8 +1366,29 @@ isOneToOne: false
 "mask_sensitive_text":
 { Args: { "p_val": string }; Returns: string
                            },
+"match_students_by_name":
+{ Args: { "p_limit"?: number,"p_name": string }; Returns: {
+              "first_name": string,"id": string,"last_name": string,"name_ar": string,"passport_number": string
+            }[]
+                           },
+"match_students_by_passport":
+{ Args: { "p_limit"?: number,"p_tokens": (string)[] }; Returns: {
+              "first_name": string,"id": string,"last_name": string,"name_ar": string,"passport_number": string
+            }[]
+                           },
+"match_students_by_reference":
+{ Args: { "p_limit"?: number,"p_tokens": (string)[] }; Returns: {
+              "application_id": string,"matched_ref": string,"student_id": string
+            }[]
+                           },
 "merge_universities":
 { Args: { "p_source_id": string,"p_target_id": string }; Returns: undefined
+                           },
+"mutate_student_note_item":
+{ Args: { "p_due_date"?: string,"p_item_id": string,"p_kind"?: string,"p_op": string,"p_student_id": string,"p_text"?: string }; Returns: Json
+                           },
+"normalize_passport_token":
+{ Args: { "input": string }; Returns: string
                            },
 "normalize_phone_digits":
 { Args: { "input": string }; Returns: string
@@ -1374,6 +1410,9 @@ isOneToOne: false
 "record_ai_usage":
 { Args: { "p_cached_tokens"?: number,"p_cost_usd"?: number,"p_feature": string,"p_input_tokens"?: number,"p_model": string,"p_off_topic"?: boolean,"p_output_tokens"?: number,"p_user_id"?: string }; Returns: string
                            },
+"record_student_notes_failure":
+{ Args: { "p_attempts": number,"p_error": string,"p_failed_activity_at": string,"p_student_id": string }; Returns: undefined
+                           },
 "reuse_student_document_files":
 { Args: { "p_source_student_document_id": string,"p_target_student_document_id": string }; Returns: number
                            },
@@ -1382,6 +1421,14 @@ isOneToOne: false
                            },
 "save_country_level_requirements":
 { Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
+                           },
+"save_student_notes_ai_merge":
+{ Args: { "p_ai_items": Json,"p_last_email_activity_at": string,"p_last_email_received_at": string,"p_student_id": string }; Returns: number
+                           },
+"search_catalog_for_assistant":
+{ Args: { "p_country_code"?: string,"p_field_code"?: string,"p_level_code"?: string,"p_limit"?: number,"p_offers_doctorate"?: boolean,"p_program_query"?: string,"p_query"?: string,"p_teaching_language"?: string }; Returns: {
+              "agency_accepted": number,"agency_pending": number,"agency_refused": number,"agency_total": number,"agency_withdrawn": number,"application_url": string,"city": string,"country_code": string,"country_name_fr": string,"default_fee_amount": number,"fee_currency": string,"how_to_apply": string,"id": string,"is_free": boolean,"language_requirement": string,"matching_programs": Json,"name": string,"offers_doctorate": boolean,"required_documents": Json,"teaching_languages": (string)[]
+            }[]
                            },
 "search_emails_fts":
 { Args: { "p_limit"?: number,"p_query": string,"p_student_id"?: string }; Returns: {

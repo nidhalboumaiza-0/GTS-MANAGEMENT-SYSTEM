@@ -1,15 +1,15 @@
 import "server-only";
 import { z } from "zod";
-import { callUntypedRpc } from "@/lib/supabase/rpc";
 import type { AssistantToolContext } from "./student-tools";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function unwrapStatsResult(toolName: string, data: Record<string, unknown> | null, error: { message: string } | null) {
+function unwrapStatsResult(toolName: string, data: unknown, error: { message: string } | null) {
   if (error) return { error: `${toolName} failed: ${error.message}` };
-  if (!data) return { error: `${toolName} returned no data` };
-  if (typeof data.error === "string") return { error: `${toolName} failed: ${data.error}` };
-  return data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return { error: `${toolName} returned no data` };
+  const obj = data as Record<string, unknown>;
+  if (typeof obj.error === "string") return { error: `${toolName} failed: ${obj.error}` };
+  return obj;
 }
 
 export const agencyStatsInput = z.object({
@@ -23,14 +23,14 @@ export const agencyStatsInput = z.object({
 });
 
 export async function agencyStatsTool(ctx: AssistantToolContext, input: z.infer<typeof agencyStatsInput>) {
-  const { data, error } = await callUntypedRpc<Record<string, unknown>>(ctx.supabase, "assistant_agency_stats", {
+  const { data, error } = await ctx.supabase.rpc("assistant_agency_stats", {
     p_group_by: input.groupBy,
-    p_country_code: input.countryCode ?? null,
-    p_field_code: input.fieldCode ?? null,
-    p_level_code: input.levelCode ?? null,
-    p_from: input.from ?? null,
-    p_to: input.to ?? null,
-    p_status: input.status ?? null,
+    p_country_code: input.countryCode ?? undefined,
+    p_field_code: input.fieldCode ?? undefined,
+    p_level_code: input.levelCode ?? undefined,
+    p_from: input.from ?? undefined,
+    p_to: input.to ?? undefined,
+    p_status: input.status ?? undefined,
   });
   return unwrapStatsResult("agency_stats", data, error);
 }
@@ -40,7 +40,7 @@ export const studentHistoryInput = z.object({
 });
 
 export async function studentHistoryTool(ctx: AssistantToolContext, input: z.infer<typeof studentHistoryInput>) {
-  const { data, error } = await callUntypedRpc<Record<string, unknown>>(ctx.supabase, "assistant_student_history", {
+  const { data, error } = await ctx.supabase.rpc("assistant_student_history", {
     p_student_id: input.studentId,
   });
   return unwrapStatsResult("student_history", data, error);
@@ -52,7 +52,7 @@ export const similarCasesInput = z.object({
 });
 
 export async function similarCasesTool(ctx: AssistantToolContext, input: z.infer<typeof similarCasesInput>) {
-  const { data, error } = await callUntypedRpc<Record<string, unknown>>(ctx.supabase, "assistant_similar_cases", {
+  const { data, error } = await ctx.supabase.rpc("assistant_similar_cases", {
     p_student_id: input.studentId,
     p_limit: input.limit,
   });
@@ -67,11 +67,11 @@ export const refusalPatternsInput = z.object({
 });
 
 export async function refusalPatternsTool(ctx: AssistantToolContext, input: z.infer<typeof refusalPatternsInput>) {
-  const { data, error } = await callUntypedRpc<Record<string, unknown>>(ctx.supabase, "assistant_refusal_patterns", {
-    p_country_code: input.countryCode ?? null,
-    p_university_id: input.universityId ?? null,
-    p_from: input.from ?? null,
-    p_to: input.to ?? null,
+  const { data, error } = await ctx.supabase.rpc("assistant_refusal_patterns", {
+    p_country_code: input.countryCode ?? undefined,
+    p_university_id: input.universityId ?? undefined,
+    p_from: input.from ?? undefined,
+    p_to: input.to ?? undefined,
   });
   return unwrapStatsResult("refusal_patterns", data, error);
 }

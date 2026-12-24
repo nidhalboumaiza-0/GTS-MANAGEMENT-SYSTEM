@@ -4,11 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LanguageModel } from "ai";
 import { AiBudgetPausedError, AiNotConfiguredError, generateAiStructured } from "@/lib/ai";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { callUntypedRpc } from "@/lib/supabase/rpc";
 import { aiNotesBuilderOutputSchema } from "./schemas";
 import type { StudentNoteItem } from "./types";
 
 const MAX_NOTES_ATTEMPTS = 3;
+const MAX_TOTAL_NOTES_ITEMS = 40;
+const DEFAULT_RETRY_LIMIT = 5;
 
 const NOTES_SYSTEM_PROMPT = [
   "You maintain concise structured memory notes for a student dossier at a study-abroad agency.",
@@ -42,7 +43,9 @@ export function mergeNotesPreservingHuman(
     edited_by: null,
     updated_at: now,
   }));
-  return [...humanItems, ...generated].slice(0, 40);
+  // Never cut human items: the 40-item cap applies ONLY to AI items
+  const aiCap = Math.max(0, MAX_TOTAL_NOTES_ITEMS - humanItems.length);
+  return [...humanItems, ...generated.slice(0, aiCap)];
 }
 
 export function parseStudentNoteItems(raw: unknown): StudentNoteItem[] {
@@ -52,7 +55,7 @@ export function parseStudentNoteItems(raw: unknown): StudentNoteItem[] {
 
 async function loadNotesContext(admin: SupabaseClient<Database>, studentId: string) {
   const [notesRes, emailsRes, tasksRes, appsRes] = await Promise.all([
-    admin.from("student_notes").select("items, last_built_at, last_email_received_at, build_attempts, last_email_activity_at" as "items").eq("student_id", studentId).maybeSingle(),
+    admin.from("student_notes").select("items, last_built_at, last_email_received_at, build_attempts, last_email_activity_at, last_failed_activity_at").eq("student_id", studentId).maybeSingle(),
     admin.from("emails").select("id, category, importance, summary, deadline, received_at, ai_processed_at, updated_at, extracted").eq("student_id", studentId).eq("is_restricted", false).eq("ai_status", "done").order("received_at", { ascending: false }).limit(25),
     admin.from("student_tasks").select("title, task_type, due_date, done_at").eq("student_id", studentId).is("done_at", null).limit(20),
     admin.from("applications").select("status, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", studentId).limit(15),
@@ -63,7 +66,7 @@ async function loadNotesContext(admin: SupabaseClient<Database>, studentId: stri
   if (appsRes.error) throw new Error(`applications load for notes failed: ${appsRes.error.message}`);
 
   return {
-    existing: notesRes.data as unknown as { items: Json; last_built_at: string | null; last_email_received_at: string | null; build_attempts: number; last_email_activity_at: string | null } | null,
+    existing: notesRes.data,
     emails: emailsRes.data ?? [],
     openTasks: tasksRes.data ?? [],
     apps: appsRes.data ?? [],
@@ -103,13 +106,19 @@ function computeNewestActivityAt(emails: Array<{ received_at: string; ai_process
   return latest;
 }
 
+function isNewerThan(candidate: string | null, baseline: string | null): boolean {
+  if (!candidate) return false;
+  return !baseline || candidate > baseline;
+}
+
 function getNotesActivityState(ctx: Awaited<ReturnType<typeof loadNotesContext>>) {
   const newestEmailAt = ctx.emails[0]?.received_at ?? null;
   const newestActivityAt = computeNewestActivityAt(ctx.emails);
-  const lastAct = ctx.existing?.last_email_activity_at ?? ctx.existing?.last_built_at ?? null;
-  const hasNewData = Boolean(newestActivityAt && (!lastAct || newestActivityAt > lastAct));
-  // Reset retry counter whenever new email data arrives so past failures never block a student forever
-  const prevAttempts = hasNewData ? 0 : (ctx.existing?.build_attempts ?? 0);
+  const ex = ctx.existing;
+  const baseline = ex ? (ex.last_email_activity_at ?? ex.last_built_at) : null;
+  const hasNewData = isNewerThan(newestActivityAt, baseline);
+  const resetRetry = hasNewData && isNewerThan(newestActivityAt, ex?.last_failed_activity_at ?? null);
+  const prevAttempts = resetRetry ? 0 : (ex?.build_attempts ?? 0);
   return { newestEmailAt, newestActivityAt, hasNewData, prevAttempts };
 }
 
@@ -127,17 +136,20 @@ async function handleNotesError(
   err: unknown,
   admin: SupabaseClient<Database>,
   studentId: string,
-  existingItems: StudentNoteItem[],
   prevAttempts: number,
+  failedActivityAt: string | null,
 ): Promise<NotesBuildResult> {
   if (err instanceof AiBudgetPausedError) return { studentId, status: "paused_budget", itemCount: 0 };
   if (err instanceof AiNotConfiguredError) return { studentId, status: "not_configured", itemCount: 0 };
   const msg = err instanceof Error ? err.message.slice(0, 300) : "Notes build failed";
-  const { error: upsertErr } = await admin.from("student_notes").upsert(
-    { student_id: studentId, items: existingItems as unknown as NonNullable<Json>, build_attempts: prevAttempts + 1, last_error: msg },
-    { onConflict: "student_id" },
-  );
-  if (upsertErr) return { studentId, status: "failed", itemCount: 0, error: `${msg} (save failed: ${upsertErr.message})` };
+  // NEVER write items on failure: preserves any human edit made while the AI call was running
+  const { error: failErr } = await admin.rpc("record_student_notes_failure", {
+    p_student_id: studentId,
+    p_attempts: prevAttempts + 1,
+    p_error: msg,
+    p_failed_activity_at: failedActivityAt ?? new Date().toISOString(),
+  });
+  if (failErr) return { studentId, status: "failed", itemCount: 0, error: `${msg} (save failed: ${failErr.message})` };
   return { studentId, status: "failed", itemCount: 0, error: msg };
 }
 
@@ -175,14 +187,16 @@ export async function buildStudentNotes(params: {
       source_email_ids: item.source_email_ids.filter((id) => allowedEmailIds.has(id)),
       edited_by_human: false, edited_by: null, updated_at: now,
     }));
-    const { data: mergedCount, error: rpcErr } = await callUntypedRpc<number>(params.admin, "save_student_notes_ai_merge", {
-      p_student_id: params.studentId, p_ai_items: aiItems,
-      p_last_email_received_at: newestEmailAt, p_last_email_activity_at: newestActivityAt,
+    const { data: mergedCount, error: rpcErr } = await params.admin.rpc("save_student_notes_ai_merge", {
+      p_student_id: params.studentId,
+      p_ai_items: aiItems as unknown as NonNullable<Json>,
+      p_last_email_received_at: newestEmailAt ?? "",
+      p_last_email_activity_at: newestActivityAt ?? "",
     });
     if (rpcErr) throw new Error(`save_student_notes_ai_merge failed: ${rpcErr.message}`);
     return { studentId: params.studentId, status: "updated", itemCount: mergedCount ?? aiItems.length };
   } catch (err) {
-    return handleNotesError(err, params.admin, params.studentId, existingItems, prevAttempts);
+    return handleNotesError(err, params.admin, params.studentId, prevAttempts, newestActivityAt);
   }
 }
 
@@ -200,4 +214,21 @@ export async function rebuildNotesForStudents(params: {
     if (r.status === "paused_budget" || r.status === "not_configured") break;
   }
   return results;
+}
+
+export async function retryPendingNotesBuilds(params: {
+  admin: SupabaseClient<Database>;
+  limit?: number;
+  fastModelOverride?: LanguageModel;
+  env?: Record<string, string | undefined>;
+}): Promise<NotesBuildResult[]> {
+  const cap = Math.max(1, Math.min(params.limit ?? DEFAULT_RETRY_LIMIT, 10));
+  const [failedRes, recentRes] = await Promise.all([
+    params.admin.from("student_notes").select("student_id").gt("build_attempts", 0).lt("build_attempts", MAX_NOTES_ATTEMPTS).not("last_error", "is", null).order("updated_at", { ascending: true }).limit(cap),
+    params.admin.from("emails").select("student_id").not("student_id", "is", null).eq("is_restricted", false).eq("ai_status", "done").order("ai_processed_at", { ascending: false, nullsFirst: false }).limit(20),
+  ]);
+  const ids = new Set<string>();
+  for (const r of failedRes.data ?? []) ids.add(r.student_id);
+  for (const r of recentRes.data ?? []) if (ids.size < cap && r.student_id) ids.add(r.student_id);
+  return rebuildNotesForStudents({ admin: params.admin, studentIds: [...ids].slice(0, cap), fastModelOverride: params.fastModelOverride, env: params.env });
 }

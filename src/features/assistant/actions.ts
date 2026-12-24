@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { callUntypedRpc } from "@/lib/supabase/rpc";
 import { buildStudentNotes } from "./notes-builder";
 import {
   deleteStudentNoteItemSchema,
@@ -33,13 +32,13 @@ export async function saveStudentNoteItemAction(input: {
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
   if (!(await canEditStudent(session.supabase, parsed.data.studentId))) return { errorKey: "forbidden" };
 
-  const { error } = await callUntypedRpc(session.supabase, "mutate_student_note_item", {
+  const { error } = await session.supabase.rpc("mutate_student_note_item", {
     p_student_id: parsed.data.studentId,
     p_op: "upsert",
-    p_item_id: parsed.data.itemId ?? null,
+    p_item_id: parsed.data.itemId ?? "",
     p_kind: parsed.data.kind,
     p_text: parsed.data.text,
-    p_due_date: parsed.data.dueDate ?? null,
+    p_due_date: parsed.data.dueDate ?? undefined,
   });
   if (error) return { errorKey: "actionFailed" };
 
@@ -58,7 +57,7 @@ export async function deleteStudentNoteItemAction(input: {
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
   if (!(await canEditStudent(session.supabase, parsed.data.studentId))) return { errorKey: "forbidden" };
 
-  const { error } = await callUntypedRpc(session.supabase, "mutate_student_note_item", {
+  const { error } = await session.supabase.rpc("mutate_student_note_item", {
     p_student_id: parsed.data.studentId,
     p_op: "delete",
     p_item_id: parsed.data.itemId,

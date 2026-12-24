@@ -2,7 +2,6 @@ import "server-only";
 import { z } from "zod";
 // eslint-disable-next-line gts/cross-feature-imports -- pure passport masker shared with email matcher
 import { maskPassportsInText } from "@/features/emails/ai/match-redact";
-import { callUntypedRpc } from "@/lib/supabase/rpc";
 import type { AssistantToolContext } from "./student-tools";
 
 const MAX_EMAIL_BODY_TOOL_CHARS = 3500;
@@ -111,7 +110,7 @@ export async function getUniversityTool(ctx: AssistantToolContext, input: z.infe
       .select("id, name, city, website_url, application_url, how_to_apply, required_documents, language_requirement, teaching_languages, offers_doctorate, default_fee_amount, fee_currency, notes, countries(code, name_fr)")
       .eq("id", input.universityId)
       .maybeSingle(),
-    callUntypedRpc<Record<string, number>>(ctx.supabase, "get_university_agency_stats", {
+    ctx.supabase.rpc("get_university_agency_stats", {
       p_university_id: input.universityId,
     }),
     ctx.supabase
@@ -145,14 +144,14 @@ export const searchCatalogInput = z.object({
 });
 
 export async function searchCatalogTool(ctx: AssistantToolContext, input: z.infer<typeof searchCatalogInput>) {
-  const { data, error } = await callUntypedRpc<Array<Record<string, unknown>>>(ctx.supabase, "search_catalog_for_assistant", {
-    p_country_code: input.countryCode ?? null,
-    p_field_code: input.fieldCode ?? null,
-    p_level_code: input.levelCode ?? null,
-    p_offers_doctorate: input.offersDoctorate ?? null,
-    p_teaching_language: input.teachingLanguage ?? null,
-    p_program_query: input.programQuery ?? null,
-    p_query: input.query ?? null,
+  const { data, error } = await ctx.supabase.rpc("search_catalog_for_assistant", {
+    p_country_code: input.countryCode ?? undefined,
+    p_field_code: input.fieldCode ?? undefined,
+    p_level_code: input.levelCode ?? undefined,
+    p_offers_doctorate: input.offersDoctorate ?? undefined,
+    p_teaching_language: input.teachingLanguage ?? undefined,
+    p_program_query: input.programQuery ?? undefined,
+    p_query: input.query ?? undefined,
     p_limit: input.limit,
   });
   if (error) return { error: `search_catalog failed: ${error.message}` };

@@ -49,19 +49,22 @@ function buildClassificationUpdate(params: {
   };
 }
 
-async function syncRefusalReasonToApplications(params: {
+export async function syncRefusalReasonToApplications(params: {
   admin: SupabaseClient<Database>;
   proposals: ProposedEmailChange[];
-  classification: EmailClassificationOutput;
+  refusalCategory: string | null;
+  refusalReason: string | null;
 }) {
-  const refusal = extractRefusalFields(params.classification);
-  if (!refusal.refusal_reason_category && !refusal.refusal_reason) return;
+  const cat = params.refusalCategory?.trim() || null;
+  const reason = params.refusalReason?.trim() || null;
+  if (!cat && !reason) return;
   for (const p of params.proposals) {
     if (p.kind !== "application_status" || p.targetStatus !== "refused" || !p.applicationId) continue;
-    await params.admin
+    const { error } = await params.admin
       .from("applications")
-      .update(refusal as unknown as Database["public"]["Tables"]["applications"]["Update"])
+      .update({ refusal_reason_category: cat, refusal_reason: reason })
       .eq("id", p.applicationId);
+    if (error) throw new Error(`Failed saving refusal reason on application: ${error.message}`);
   }
 }
 
@@ -85,10 +88,16 @@ export async function persistClassificationResult(params: {
       : { createdDocumentTask: false };
 
   if (autoApply && classification.type === "refusal") {
-    await syncRefusalReasonToApplications({ admin, proposals, classification });
+    const refusal = extractRefusalFields(classification);
+    await syncRefusalReasonToApplications({
+      admin,
+      proposals,
+      refusalCategory: refusal.refusal_reason_category,
+      refusalReason: refusal.refusal_reason,
+    });
   }
 
-  const updatePayload = buildClassificationUpdate(params) as unknown as Database["public"]["Tables"]["emails"]["Update"];
+  const updatePayload = buildClassificationUpdate(params) as Database["public"]["Tables"]["emails"]["Update"];
   const { error } = await admin.from("emails").update(updatePayload).eq("id", row.id);
   if (error) throw new Error(`Failed saving classification: ${error.message}`);
   return { createdDocumentTask: applied.createdDocumentTask };

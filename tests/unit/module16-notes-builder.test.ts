@@ -96,6 +96,18 @@ describe("Module 16: assistant memory notes builder & tool registry", () => {
     expect(merged).toHaveLength(2);
     expect(merged.find((i) => i.id === "human-1")?.edited_by_human).toBe(true);
     expect(merged.find((i) => !i.edited_by_human)?.source_email_ids).toEqual(["e-1"]);
+
+    // 40-item limit MUST only cut AI items, never human items
+    const manyHuman: StudentNoteItem[] = Array.from({ length: 42 }, (_, idx) => ({
+      id: `h-${idx}`, kind: "fact", text: `Human ${idx}`, due_date: null, source_email_ids: [], edited_by_human: true, edited_by: "u1", updated_at: "2026-12-20T00:00:00Z",
+    }));
+    const capped = mergeNotesPreservingHuman(
+      manyHuman,
+      [{ kind: "pending_action", text: "Extra AI", due_date: null, source_email_ids: ["e-1"] }],
+      new Set(["e-1"]),
+    );
+    expect(capped).toHaveLength(42);
+    expect(capped.every((i) => i.edited_by_human)).toBe(true);
   });
 
   it("makes one call per student, respects retry cap, and resets retries when new/late-linked email arrives", async () => {
@@ -134,15 +146,29 @@ describe("Module 16: assistant memory notes builder & tool registry", () => {
 
   it("handles build failures by incrementing attempts, and tools return { error } on DB failure", async () => {
     const errState = {
-      notesRow: { items: [], last_built_at: "2026-12-01T00:00:00Z", last_email_received_at: null, last_email_activity_at: "2026-12-01T00:00:00Z", build_attempts: 0 },
+      notesRow: { items: [{ id: "h-keep", kind: "fact", text: "Keep", due_date: null, source_email_ids: [], edited_by_human: true, edited_by: "u1", updated_at: "2026-12-20T00:00:00Z" }], last_built_at: "2026-12-01T00:00:00Z", last_email_received_at: null, last_email_activity_at: "2026-12-01T00:00:00Z", last_failed_activity_at: null, build_attempts: 0 },
       emails: [{ id: "e-1", category: "info", importance: 3, summary: "Hi", deadline: null, received_at: "2026-12-20T09:00:00Z", ai_processed_at: "2026-12-20T09:05:00Z", updated_at: "2026-12-20T09:05:00Z", extracted: null }],
-      rpcCalls: [],
+      rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
       upserts: [] as Array<Record<string, unknown>>,
     };
     const fakeFail = makeFakeModel("fake/fail", true);
     const out = await buildStudentNotes({ admin: makeFakeAdmin(errState), studentId: "stu-1", fastModelOverride: fakeFail.model, skipBudgetCheck: true });
     expect(out.status).toBe("failed");
-    expect(errState.upserts[0]?.build_attempts).toBe(1);
+    expect(errState.upserts).toHaveLength(0);
+    const failRpc = errState.rpcCalls.find((c) => c.fn === "record_student_notes_failure");
+    expect(failRpc?.args.p_attempts).toBe(1);
+    expect(failRpc?.args.p_failed_activity_at).toBe("2026-12-20T09:05:00Z");
+
+    // 3 failures on the SAME activity hit the retry cap and skip instead of resetting to 0
+    const cappedFailState = {
+      ...errState,
+      notesRow: { ...errState.notesRow, build_attempts: 3, last_failed_activity_at: "2026-12-20T09:05:00Z" },
+      rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
+    };
+    const fakeSkip = makeFakeModel();
+    const skippedSame = await buildStudentNotes({ admin: makeFakeAdmin(cappedFailState), studentId: "stu-1", fastModelOverride: fakeSkip.model, skipBudgetCheck: true });
+    expect(skippedSame.status).toBe("skipped");
+    expect(fakeSkip.getCalls()).toBe(0);
 
     // Budget pause stops build cleanly with status "paused_budget"
     const baseFake = makeFakeAdmin(errState);

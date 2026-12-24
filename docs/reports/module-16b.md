@@ -62,3 +62,28 @@ Added structured refusal-reason extraction to the email classifier and four SQL-
 1. Run `npx vitest run tests/rls/module16b-statistics-tools.test.ts tests/unit/module16b-refusal-classifier.test.ts`.
 2. Verify the 4 SQL functions directly as an authenticated staff user: `assistant_agency_stats`, `assistant_student_history`, `assistant_similar_cases`, `assistant_refusal_patterns`.
 3. Verify `ASSISTANT_TOOL_REGISTRY` lists all 14 tools in `src/features/assistant/tools/registry.ts`.
+
+## 10. Review Fixes 2 (Part A)
+Applied in commit `"fix: module 16b review"` with migration `supabase/migrations/20261224210000_module16b_review_fixes.sql` (pushed to `qefnicuuhtnakbuiujuq`).
+
+### Changes
+- **A1 (Reference/passport match must not contradict name)**: `match-scoring.ts` now flags `nameConflict` whenever a candidate matched by `same_passport` or `same_reference` contradicts an extracted student name (Latin or Arabic, `>= 2` tokens), caps its score at `0.85`, and `pickAutoLinkCandidate` returns `null` when any conflict exists. Emails with no extracted name + unique reference still auto-link.
+- **A2 (Multi-word names, bidirectional)**: `match-scoring.ts` (`wordSubsetMatch`) and SQL `public.match_students_by_name` now compare unique `>= 2`-char word sets bidirectionally (all words of the shorter name in the longer name, minimum 2 words) for both Latin and Arabic. Name matches remain candidates only.
+- **A3 (Statistics `decided` & `rate_too_small`)**: Updated `public.assistant_agency_stats` (total and groups) and `public.assistant_similar_cases` (summary) to include `decided = accepted + refused` and `rate_too_small = (decided < 5)`. When a `status` filter is passed to `assistant_agency_stats`, `acceptance_rate` is `null`.
+- **A4 (Notes builder failure safety & retry)**:
+  - Added `student_notes.last_failed_activity_at` and `service_role`-only `public.record_student_notes_failure(...)` so failures update only `build_attempts`, `last_error`, and `last_failed_activity_at` (never overwriting `items`).
+  - Retry counter resets only when `newestActivityAt` is strictly newer than both `last_email_activity_at`/`last_built_at` and `last_failed_activity_at`.
+  - Added `retryPendingNotesBuilds` (called from `/api/jobs/sync`, capped at 5 students per run) to retry failed/budget-paused builds.
+  - Updated the 40-item cap in both `mergeNotesPreservingHuman` and SQL `save_student_notes_ai_merge` to cap **AI items only**, never cutting human items.
+- **A5 (Refusal reason sync on staff confirmation)**: Exported `syncRefusalReasonToApplications` (now throwing on DB errors) from `classify-persist.ts` and called it from `acceptEmailToCheckAction` (`emails/ai/actions.ts`) when staff confirm a refusal email or `refused` status change.
+- **A6 (`db:types` restored & typed RPCs)**: Confirmed `npx supabase projects list` sees **GTS SOLUTION (`qefnicuuhtnakbuiujuq`)**. Added safe temp-file script `scripts/gen-db-types.mjs` (`package.json` `db:types` now replaces `database.types.ts` only on success), regenerated `src/lib/supabase/database.types.ts` (91,866 bytes), and replaced all `callUntypedRpc` usages in `src/` with typed `.rpc()` calls.
+
+### Verification Results (Part A)
+- `npx supabase db push --remote --yes`: **passed** (`20261224210000_module16b_review_fixes.sql`).
+- `npm run db:types`: **passed** (91,866 bytes).
+- `npm run lint` (`eslint --max-warnings 0`): **passed** (0 errors, 0 warnings).
+- `npm run typecheck`: **passed** (0 errors).
+- `npx vitest run tests/rls/module16b-review-fixes.test.ts`: **passed** (3/3 live tests).
+- Targeted Part A suite (`module16-notes-builder`, `module15e-matching-importance`, `sql-audit-regression`, `module16-review-fixes`, `module16b-statistics-tools`): **passed** prior to final 1-line `notes-builder.ts` cleanup. Full Vitest & Playwright suites will also run at the end of Part B.
+- `npm run build`: **passed** (105/105 routes).
+

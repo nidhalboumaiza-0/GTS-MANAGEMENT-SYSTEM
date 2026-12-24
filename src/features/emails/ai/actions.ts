@@ -5,6 +5,7 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { applyEmailProposedChanges } from "./apply-changes";
+import { syncRefusalReasonToApplications } from "./classify-persist";
 import { didHumanEditProposals, recordEmailAiCorrection } from "./corrections";
 import {
   acceptProposedChangesSchema,
@@ -120,27 +121,46 @@ async function claimEmailToCheck(admin: ReturnType<typeof createAdminClient>, em
   return { claimed: data, error };
 }
 
+async function syncConfirmedRefusalIfNeeded(
+  admin: ReturnType<typeof createAdminClient>,
+  emailRow: { category: string | null; refusal_reason_category: string | null; refusal_reason: string | null },
+  changes: ProposedEmailChange[],
+): Promise<boolean> {
+  const isRefusal = emailRow.category === "refusal" || changes.some((c) => c.kind === "application_status" && c.targetStatus === "refused");
+  if (!isRefusal) return true;
+  try {
+    await syncRefusalReasonToApplications({ admin, proposals: changes, refusalCategory: emailRow.refusal_reason_category, refusalReason: emailRow.refusal_reason });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function validateAcceptRequest(session: StaffSession, emailId: string, changes: ProposedEmailChange[]) {
+  const { data: emailRow } = await session.supabase.from("emails").select("id, student_id, application_id, category, summary, proposed_changes, confidence, model_used, is_restricted, refusal_reason_category, refusal_reason").eq("id", emailId).maybeSingle();
+  if (!emailRow || emailRow.is_restricted) return { errorKey: "notFound" as const };
+  if (!emailRow.student_id) return { errorKey: "unmatchedStudent" as const };
+  if (!(await ensureStudentEditPermission(session, emailRow.student_id))) return { errorKey: "forbidden" as const };
+  if (changes.some((c) => c.kind === "application_status" && !c.applicationId)) return { errorKey: "selectApplication" as const };
+  if (!(await verifyApplicationsBelongToStudent(session, emailRow.student_id, changes))) return { errorKey: "invalidInput" as const };
+  return { emailRow: { ...emailRow, student_id: emailRow.student_id } };
+}
+
 export async function acceptEmailToCheckAction(input: { emailId: string; changes: ProposedEmailChange[]; locale: string }): Promise<{ errorKey?: string }> {
   const parsed = acceptProposedChangesSchema.safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data: emailRow } = await session.supabase.from("emails").select("id, student_id, application_id, category, summary, proposed_changes, confidence, model_used, is_restricted").eq("id", parsed.data.emailId).maybeSingle();
-  if (!emailRow || emailRow.is_restricted) return { errorKey: "notFound" };
-  if (!emailRow.student_id) return { errorKey: "unmatchedStudent" };
-  if (!(await ensureStudentEditPermission(session, emailRow.student_id))) return { errorKey: "forbidden" };
-  if (parsed.data.changes.some((c) => c.kind === "application_status" && !c.applicationId)) return { errorKey: "selectApplication" };
-  if (!(await verifyApplicationsBelongToStudent(session, emailRow.student_id, parsed.data.changes))) return { errorKey: "invalidInput" };
-
+  const check = await validateAcceptRequest(session, parsed.data.emailId, parsed.data.changes);
+  if (!check.emailRow) return { errorKey: check.errorKey };
+  const { emailRow } = check;
   const admin = createAdminClient();
   const { claimed } = await claimEmailToCheck(admin, emailRow.id, { review_status: "confirmed", ai_status: "done" });
   if (!claimed) return { errorKey: "alreadyHandled" };
-
   const studentName = await loadStudentFullName(session, emailRow.student_id);
   await applyEmailProposedChanges({ admin, userSupabase: session.supabase, emailId: emailRow.id, studentId: emailRow.student_id, studentName, confidence: Number(emailRow.confidence ?? 0.5), model: emailRow.model_used ?? "staff", actorMode: "staff", actorUserId: session.user.id, changes: parsed.data.changes });
+  if (!(await syncConfirmedRefusalIfNeeded(admin, emailRow, parsed.data.changes))) return { errorKey: "actionFailed" };
   const origProposals = asProposalList(emailRow.proposed_changes);
-  if (didHumanEditProposals(origProposals, parsed.data.changes)) {
-    await recordCorrectionHelper(admin, { emailId: emailRow.id, studentId: emailRow.student_id, applicationId: emailRow.application_id, category: emailRow.category, summary: emailRow.summary, originalProposals: origProposals, correctedProposals: parsed.data.changes, action: "accepted_edited", reason: null, userId: session.user.id });
-  }
+  if (didHumanEditProposals(origProposals, parsed.data.changes)) await recordCorrectionHelper(admin, { emailId: emailRow.id, studentId: emailRow.student_id, applicationId: emailRow.application_id, category: emailRow.category, summary: emailRow.summary, originalProposals: origProposals, correctedProposals: parsed.data.changes, action: "accepted_edited", reason: null, userId: session.user.id });
   await session.supabase.rpc("log_activity", { p_action: "email_ai_accepted", p_entity: "emails", p_entity_id: emailRow.id, p_student_id: emailRow.student_id, p_details: { student_name: studentName, changes_count: parsed.data.changes.length } });
   revalidateEmailAndStudentRoutes(parsed.data.locale, emailRow.student_id);
   return {};
@@ -171,75 +191,26 @@ export async function dismissEmailToCheckAction(input: { emailId: string; reason
   return {};
 }
 
-export async function toggleStudentTaskAction(input: {
-  taskId: string;
-  done: boolean;
-  locale: string;
-}): Promise<{ errorKey?: string }> {
+export async function toggleStudentTaskAction(input: { taskId: string; done: boolean; locale: string }): Promise<{ errorKey?: string }> {
   const parsed = toggleStudentTaskSchema.safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
-
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data: row } = await session.supabase
-    .from("student_tasks")
-    .select("id, student_id, title")
-    .eq("id", parsed.data.taskId)
-    .maybeSingle();
+  const { data: row } = await session.supabase.from("student_tasks").select("id, student_id, title").eq("id", parsed.data.taskId).maybeSingle();
   if (!row) return { errorKey: "notFound" };
-
-  const { error } = await session.supabase
-    .from("student_tasks")
-    .update({
-      done_at: parsed.data.done ? new Date().toISOString() : null,
-      done_by: parsed.data.done ? session.user.id : null,
-    })
-    .eq("id", row.id);
+  const { error } = await session.supabase.from("student_tasks").update({ done_at: parsed.data.done ? new Date().toISOString() : null, done_by: parsed.data.done ? session.user.id : null }).eq("id", row.id);
   if (error) return { errorKey: "forbidden" };
-
-  await session.supabase.rpc("log_activity", {
-    p_action: parsed.data.done ? "student_task_completed" : "student_task_reopened",
-    p_entity: "student_tasks",
-    p_entity_id: row.id,
-    p_student_id: row.student_id,
-    p_details: { task_title: row.title },
-  });
-
+  await session.supabase.rpc("log_activity", { p_action: parsed.data.done ? "student_task_completed" : "student_task_reopened", p_entity: "student_tasks", p_entity_id: row.id, p_student_id: row.student_id, p_details: { task_title: row.title } });
   revalidateEmailAndStudentRoutes(parsed.data.locale, row.student_id);
   return {};
 }
 
-export async function createStudentTaskAction(input: {
-  studentId: string;
-  title: string;
-  dueDate?: string | null;
-  locale: string;
-}): Promise<{ errorKey?: string }> {
+export async function createStudentTaskAction(input: { studentId: string; title: string; dueDate?: string | null; locale: string }): Promise<{ errorKey?: string }> {
   const parsed = createStudentTaskSchema.safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
-
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
-  const { data, error } = await session.supabase
-    .from("student_tasks")
-    .insert({
-      student_id: parsed.data.studentId,
-      title: parsed.data.title,
-      due_date: parsed.data.dueDate ?? null,
-      task_type: "general",
-      created_by_ai: false,
-      created_by: session.user.id,
-    })
-    .select("id")
-    .single();
+  const { data, error } = await session.supabase.from("student_tasks").insert({ student_id: parsed.data.studentId, title: parsed.data.title, due_date: parsed.data.dueDate ?? null, task_type: "general", created_by_ai: false, created_by: session.user.id }).select("id").single();
   if (error || !data) return { errorKey: "forbidden" };
-
-  await session.supabase.rpc("log_activity", {
-    p_action: "student_task_created",
-    p_entity: "student_tasks",
-    p_entity_id: data.id,
-    p_student_id: parsed.data.studentId,
-    p_details: { task_title: parsed.data.title },
-  });
-
+  await session.supabase.rpc("log_activity", { p_action: "student_task_created", p_entity: "student_tasks", p_entity_id: data.id, p_student_id: parsed.data.studentId, p_details: { task_title: parsed.data.title } });
   revalidateEmailAndStudentRoutes(parsed.data.locale, parsed.data.studentId);
   return {};
 }

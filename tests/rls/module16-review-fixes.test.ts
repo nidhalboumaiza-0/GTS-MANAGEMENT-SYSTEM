@@ -8,7 +8,6 @@ import { queryCandidatePool } from "@/features/emails/ai/match-candidates-query"
 import { pickAutoLinkCandidate, scoreStudentCandidates } from "@/features/emails/ai/match-scoring";
 import { ASSISTANT_TOOL_REGISTRY } from "@/features/assistant/tools/registry";
 import type { Database } from "@/lib/supabase/database.types";
-import { callUntypedRpc } from "@/lib/supabase/rpc";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -102,7 +101,7 @@ describe("Module 16 Review Fixes (Part A) live DB & RLS tests", () => {
   it("A1/A5/A6: blocks employee from service-role RPC & edited_by_human=false writes, and runs all 10 tools cleanly", async () => {
     const empClient = await signInTemp(empEmail, password);
 
-    const { error: matchDeny } = await callUntypedRpc(empClient, "match_students_by_name", { p_name: uniqueLast, p_limit: 5 });
+    const { error: matchDeny } = await empClient.rpc("match_students_by_name", { p_name: uniqueLast, p_limit: 5 });
     expect(matchDeny).not.toBeNull();
 
     // A5: client cannot insert AI note item with edited_by_human=false
