@@ -3,6 +3,7 @@ import type { LanguageModel } from "ai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateAiStructured } from "@/lib/ai";
 import type { Database } from "@/lib/supabase/database.types";
+import { normalizeFeeCurrency } from "../fee-currency";
 import { aiUniversityDraftSchema, sanitizeHttpUrl, type DraftScalarField, type UniversityDraftResult } from "./schemas";
 
 const EXTRACT_SYSTEM_PROMPT = [
@@ -61,6 +62,8 @@ export async function extractUniversityDraftFromText(params: {
   const country = cNeedle ? params.countries.find((c) => [c.code, c.nameFr, c.nameEn, c.nameAr].some((n) => norm(n) === cNeedle || norm(n).includes(cNeedle))) : undefined;
   const levels = matchManagedIds(raw.levels, params.levels);
   const fields = matchManagedIds(raw.studyFields, params.studyFields);
+  const rawCurrency = raw.feeCurrency.value;
+  const normalizedCurrency = normalizeFeeCurrency(rawCurrency);
   return {
     modelId: res.modelId,
     draft: {
@@ -71,7 +74,13 @@ export async function extractUniversityDraftFromText(params: {
       websiteUrl: attachCheck({ value: sanitizeHttpUrl(raw.websiteUrl.value), quote: raw.websiteUrl.quote }, clipped),
       applicationUrl: attachCheck({ value: sanitizeHttpUrl(raw.applicationUrl.value), quote: raw.applicationUrl.quote }, clipped),
       feeAmount: attachCheck(raw.feeAmount, clipped),
-      feeCurrency: attachCheck(raw.feeCurrency, clipped),
+      feeCurrency: raw.feeCurrency.value === null
+        ? { value: null, quote: null, quoteVerified: true }
+        : {
+          value: normalizedCurrency,
+          quote: raw.feeCurrency.quote,
+          quoteVerified: isQuoteInSourceText(raw.feeCurrency.quote, clipped),
+        },
       howToApply: attachCheck(raw.howToApply, clipped),
       languageRequirement: attachCheck(raw.languageRequirement, clipped),
       requiredDocuments: raw.requiredDocuments,

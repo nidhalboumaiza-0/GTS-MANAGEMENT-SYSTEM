@@ -10,6 +10,15 @@ export interface AnswerMeta {
   label: string;
   inputType: "text" | "date" | "choice";
   options?: string[];
+  questionNumber?: string | null;
+  page?: number;
+}
+
+function answerSortTuple(key: string, meta?: AnswerMeta): [number, number, string] {
+  const page = meta?.page ?? 99;
+  const m = /^Q(\d+)([a-z]*)$/i.exec(meta?.questionNumber ?? "");
+  if (m) return [page, Number(m[1]), m[2].toLowerCase()];
+  return [page, 999, (meta?.label ?? key).toLowerCase()];
 }
 
 function GivenAnswerRow({
@@ -38,6 +47,10 @@ function GivenAnswerRow({
   );
 }
 
+/**
+ * A13: Keeps a row visible even while staff temporarily clear its text to retype,
+ * and sorts answers in the paper form order.
+ */
 export function GivenAnswersSection({
   overrides, metaMap, onOverride, onRemove,
 }: {
@@ -46,7 +59,11 @@ export function GivenAnswersSection({
 }) {
   const t = useTranslations("pdfForms.workspace");
   const [open, setOpen] = React.useState(false);
-  const entries = Object.entries(overrides).filter(([, v]) => v.trim().length > 0);
+  const entries = Object.entries(overrides).sort(([ka], [kb]) => {
+    const [ap, an, al] = answerSortTuple(ka, metaMap[ka]);
+    const [bp, bn, bl] = answerSortTuple(kb, metaMap[kb]);
+    return ap !== bp ? ap - bp : an !== bn ? an - bn : al.localeCompare(bl);
+  });
   if (entries.length === 0) return null;
   return (
     <div className="rounded-control border border-border bg-surface-subtle">

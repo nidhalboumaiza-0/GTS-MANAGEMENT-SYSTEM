@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
+import { persistDraftExtras, type DraftExtrasResult } from "./draft-extras-persistence";
 import {
   reportUniversitySchema,
   toggleFavouriteSchema,
@@ -55,7 +56,14 @@ function parseEmailDomains(raw: string | undefined): string[] {
 }
 
 function buildUniversityMutationPayload(data: ReturnType<typeof universityFormSchema.parse>) {
-  const hasFee = typeof data.defaultFeeAmount === "number";
+  const isFree = data.isFree === true || data.defaultFeeAmount === 0;
+  const feeFields = isFree
+    ? { default_fee_amount: 0, is_free: true, fee_currency: data.feeCurrency ?? null }
+    : data.defaultFeeAmount === null
+      ? { default_fee_amount: null, is_free: false, fee_currency: null }
+      : typeof data.defaultFeeAmount === "number"
+        ? { default_fee_amount: data.defaultFeeAmount, is_free: false, fee_currency: data.feeCurrency ?? null }
+        : {};
   return {
     kind: data.kind,
     name: data.name.trim(),
@@ -75,64 +83,54 @@ function buildUniversityMutationPayload(data: ReturnType<typeof universityFormSc
     teaching_languages: data.teachingLanguages,
     email_domains: parseEmailDomains(data.emailDomainsText),
     notes: trimOrNull(data.notes),
-    ...(hasFee ? { default_fee_amount: data.defaultFeeAmount, is_free: data.defaultFeeAmount === 0 } : {}),
-    ...(data.feeCurrency ? { fee_currency: data.feeCurrency.toUpperCase() } : {}),
+    ...feeFields,
   };
 }
 
-async function persistDraftExtras(supabase: StaffSession["supabase"], universityId: string, data: ReturnType<typeof universityFormSchema.parse>) {
-  if (data.requiredDocumentsList && data.requiredDocumentsList.length > 0) {
-    const { data: existing } = await supabase.from("universities").select("required_documents").eq("id", universityId).maybeSingle();
-    const current = (existing?.required_documents ?? {}) as Record<string, string[]>;
-    const mergedMaster = Array.from(new Set([...(current.master ?? []), ...data.requiredDocumentsList]));
-    await supabase.from("universities").update({ required_documents: { ...current, master: mergedMaster } }).eq("id", universityId);
-  }
-  if (data.draftPrograms && data.draftPrograms.length > 0) {
-    await supabase.from("university_programs").insert(
-      data.draftPrograms.map((pr) => ({ university_id: universityId, name: pr.name })),
-    );
-  }
+function hasInvalidPaidFee(data: ReturnType<typeof universityFormSchema.parse>): boolean {
+  return data.isFree !== true && typeof data.defaultFeeAmount === "number" && data.defaultFeeAmount > 0 && !data.feeCurrency;
 }
 
-export async function saveUniversityAction(input: unknown): Promise<{
-  ok?: boolean;
-  universityId?: string;
-  errorKey?: UniversityActionErrorKey;
-}> {
-  const parsed = universityFormSchema.safeParse(input);
-  if (!parsed.success) return { errorKey: "invalidInput" };
-
-  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
-  const payload = buildUniversityMutationPayload(parsed.data);
-
-  if (parsed.data.universityId) {
-    const { error } = await session.supabase
-      .from("universities")
-      .update(payload)
-      .eq("id", parsed.data.universityId);
-    if (error) return { errorKey: "actionFailed" };
-    await syncUniversityFormRelations(
-      session.supabase,
-      parsed.data.universityId,
-      parsed.data.levelIds,
-      parsed.data.studyFieldIds,
-    );
-    await persistDraftExtras(session.supabase, parsed.data.universityId, parsed.data);
-    revalidateUniversityPaths(parsed.data.universityId);
-    return { ok: true, universityId: parsed.data.universityId };
+async function upsertUniversityRecord(
+  session: StaffSession,
+  data: ReturnType<typeof universityFormSchema.parse>,
+  payload: ReturnType<typeof buildUniversityMutationPayload>,
+): Promise<string | null> {
+  if (data.universityId) {
+    const { error } = await session.supabase.from("universities").update(payload).eq("id", data.universityId);
+    return error ? null : data.universityId;
   }
-
   const { data: created, error } = await session.supabase
     .from("universities")
     .insert({ ...payload, source: "staff_manual", last_checked_at: new Date().toISOString(), created_by: session.user.id, is_active: true })
     .select("id")
     .single();
-  if (error || !created) return { errorKey: "actionFailed" };
+  return error || !created ? null : created.id;
+}
 
-  await syncUniversityFormRelations(session.supabase, created.id, parsed.data.levelIds, parsed.data.studyFieldIds);
-  await persistDraftExtras(session.supabase, created.id, parsed.data);
-  revalidateUniversityPaths(created.id);
-  return { ok: true, universityId: created.id };
+export async function saveUniversityAction(input: unknown): Promise<{
+  ok?: boolean;
+  universityId?: string;
+  warnings?: DraftExtrasResult["warnings"];
+  skippedDuplicateProgramsCount?: number;
+  errorKey?: UniversityActionErrorKey;
+}> {
+  const parsed = universityFormSchema.safeParse(input);
+  if (!parsed.success || hasInvalidPaidFee(parsed.data)) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const universityId = await upsertUniversityRecord(session, parsed.data, buildUniversityMutationPayload(parsed.data));
+  if (!universityId) return { errorKey: "actionFailed" };
+
+  await syncUniversityFormRelations(session.supabase, universityId, parsed.data.levelIds, parsed.data.studyFieldIds);
+  const extras = await persistDraftExtras(session.supabase, universityId, parsed.data);
+  revalidateUniversityPaths(universityId);
+  return {
+    ok: true,
+    universityId,
+    warnings: extras.warnings,
+    skippedDuplicateProgramsCount: extras.skippedDuplicateProgramsCount,
+  };
 }
 
 export async function toggleFavouriteAction(input: {

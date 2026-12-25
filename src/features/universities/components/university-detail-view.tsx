@@ -40,6 +40,7 @@ import type {
 } from "../types";
 import { FavouriteButton, UniversityKindBadge } from "./university-badges";
 import { UniversityContactsCard } from "./university-contacts-card";
+import { UniversityFeeLine } from "./university-fee-fields";
 import {
   AddProgramDialog,
   MergeUniversityDialog,
@@ -61,6 +62,7 @@ function UniversityIdentityCard({ detail }: { detail: UniversityDetail }) {
           {detail.phone ? <div className="flex items-center gap-2"><Phone className="size-4 text-muted-foreground" aria-hidden="true" /><span dir="ltr">{detail.phone}</span></div> : null}
           {detail.websiteUrl ? <div><a href={detail.websiteUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline" dir="ltr">{detail.websiteUrl}</a></div> : null}
           {detail.applicationUrl ? <div><a href={detail.applicationUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline" dir="ltr">{detail.applicationUrl}</a></div> : null}
+          <UniversityFeeLine detail={detail} />
         </dl>
         <div className="space-y-3">
           <div className="flex flex-wrap gap-1.5">

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +23,11 @@ import type {
   UniversityLevelOption,
 } from "../types";
 import { DuplicateWarningBanner, FillFromTextPanel } from "./fill-from-text-panel";
+import {
+  SaveButtonRow,
+  UniversityFeeFields,
+  UniversityNotesTextareas,
+} from "./university-fee-fields";
 import {
   buildInitialFormState,
   CheckboxPillGrid,
@@ -106,23 +111,23 @@ function UniversityIdentityInputs({
   );
 }
 
-function UniversityNotesTextareas({ form, onPatch }: { form: UniversityFormState; onPatch: (patch: Partial<UniversityFormState>) => void }) {
+function UniversityClassificationSection({
+  form, levels, fields, onPatch,
+}: {
+  form: UniversityFormState; levels: UniversityLevelOption[]; fields: UniversityFieldOption[];
+  onPatch: (patch: Partial<UniversityFormState>) => void;
+}) {
   const t = useTranslations("universities");
   return (
-    <div className="space-y-3">
-      <div className="space-y-1.5">
-        <label className="text-sm font-medium text-foreground">{t("detail.howToApply")}</label>
-        <textarea rows={3} value={form.howToApply} onChange={(e) => onPatch({ howToApply: e.target.value })} placeholder={t("form.howToApplyPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
-      </div>
-      <div className="space-y-1.5">
-        <label className="text-sm font-medium text-foreground">{t("detail.languageRequirement")}</label>
-        <textarea rows={2} value={form.languageRequirement} onChange={(e) => onPatch({ languageRequirement: e.target.value })} placeholder={t("form.languageRequirementPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
-      </div>
-      <div className="space-y-1.5">
-        <label className="text-sm font-medium text-foreground">{t("detail.staffNotesTitle")}</label>
-        <textarea rows={3} value={form.notes} onChange={(e) => onPatch({ notes: e.target.value })} placeholder={t("form.notesPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
-      </div>
-    </div>
+    <>
+      <label className="inline-flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground sm:min-h-0">
+        <input type="checkbox" checked={form.offersDoctorate} onChange={(e) => onPatch({ offersDoctorate: e.target.checked })} className="size-4 accent-primary" />
+        <span>{t("form.offersDoctorate")}</span>
+      </label>
+      <CheckboxPillGrid title={t("form.levelsLabel")} options={levels.map((l) => ({ value: l.id, label: l.name }))} selected={form.levelIds} onToggle={(id) => onPatch({ levelIds: toggleInList(form.levelIds, id) })} />
+      <CheckboxPillGrid title={t("form.teachingLanguagesLabel")} options={TEACHING_LANGUAGES.map((l) => ({ value: l, label: t(`languages.${l}`) }))} selected={form.teachingLanguages} onToggle={(l) => onPatch({ teachingLanguages: toggleInList(form.teachingLanguages, l) })} />
+      <CheckboxPillGrid title={t("form.fieldsLabel")} options={fields.map((f) => ({ value: f.id, label: f.name }))} selected={form.studyFieldIds} onToggle={(id) => onPatch({ studyFieldIds: toggleInList(form.studyFieldIds, id) })} />
+    </>
   );
 }
 
@@ -142,10 +147,21 @@ function useUniversityForm(initial: UniversityDetail | undefined, countries: Uni
   const patch = (next: Partial<UniversityFormState>) => { setForm((prev) => ({ ...prev, ...next })); setAllowDup(false); };
   const persistUniversity = async () => {
     setPending(true);
-    const res = await saveUniversityAction({ universityId: initial?.id, ...form, acceptsTunisian: true, locale });
+    const res = await saveUniversityAction({
+      universityId: initial?.id,
+      ...form,
+      feeCurrency: form.feeCurrency || null,
+      acceptsTunisian: true,
+      locale,
+    });
     setPending(false);
     if (!res.ok || !res.universityId) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
-    toast({ title: t(initial ? "toasts.updatedTitle" : "toasts.createdTitle"), tone: "success" });
+    if (res.warnings && res.warnings.length > 0) {
+      const messages = res.warnings.map((w) => t(`aiCatalog.warnings.${w}`)).join(" · ");
+      toast({ title: messages, tone: "warning" });
+    } else {
+      toast({ title: t(initial ? "toasts.updatedTitle" : "toasts.createdTitle"), tone: "success" });
+    }
     router.push(`/universities/${res.universityId}`);
   };
   const handleSubmit = async (e: React.FormEvent) => {
@@ -161,6 +177,12 @@ function useUniversityForm(initial: UniversityDetail | undefined, countries: Uni
   return { form, pending, duplicates, dupRef, patch, handleSubmit, proceedAnyway };
 }
 
+function formatFeeLabelForDiff(form: UniversityFormState): string {
+  if (form.defaultFeeAmount === null) return "";
+  const divisor = form.feeCurrency === "TND" ? 1000 : 100;
+  return `${form.defaultFeeAmount / divisor} ${form.feeCurrency ?? ""}`.trim();
+}
+
 export function UniversityFormView({
   initial, countries, levels, fields, defaultCountryCode, defaultDomain, initialEmailText, initialEmailSender, initialEmailSenderName,
 }: {
@@ -170,7 +192,7 @@ export function UniversityFormView({
   const t = useTranslations("universities");
   const { form, pending, duplicates, dupRef, patch, handleSubmit, proceedAnyway } = useUniversityForm(initial, countries, defaultCountryCode, defaultDomain, initialEmailSender ?? undefined);
   const countryLabel = countries.find((c) => c.id === form.countryId)?.name ?? "";
-  const feeLabel = form.defaultFeeAmount !== null ? `${form.defaultFeeAmount / (form.feeCurrency === "TND" ? 1000 : 100)} ${form.feeCurrency ?? "EUR"}` : "";
+  const missingCurrency = !form.isFree && form.defaultFeeAmount !== null && form.defaultFeeAmount > 0 && !form.feeCurrency;
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
@@ -178,13 +200,11 @@ export function UniversityFormView({
         <Link href={initial ? `/universities/${initial.id}` : "/universities"}><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("actions.backToExplorer")}</span></Link>
       </Button>
       <FillFromTextPanel
-        initialText={initialEmailText}
-        initialEmailSender={initialEmailSender}
-        initialEmailSenderName={initialEmailSenderName}
-        currentValues={{ name: form.name, city: form.city, websiteUrl: form.websiteUrl, applicationUrl: form.applicationUrl, howToApply: form.howToApply, languageRequirement: form.languageRequirement, countryLabel, feeLabel }}
+        initialText={initialEmailText} initialEmailSender={initialEmailSender} initialEmailSenderName={initialEmailSenderName}
+        currentValues={{ name: form.name, city: form.city, websiteUrl: form.websiteUrl, applicationUrl: form.applicationUrl, howToApply: form.howToApply, languageRequirement: form.languageRequirement, countryLabel, feeLabel: formatFeeLabelForDiff(form) }}
         onApplyField={(key, val) => patch({ [key]: val })}
         onApplyCountry={(countryId) => patch({ countryId })}
-        onApplyFee={(defaultFeeAmount, feeCurrency) => patch({ defaultFeeAmount, feeCurrency })}
+        onApplyFee={(defaultFeeAmount, feeCurrency) => patch({ defaultFeeAmount, feeCurrency, isFree: defaultFeeAmount === 0 })}
         onApplyRelations={(rel) => patch({
           levelIds: Array.from(new Set([...form.levelIds, ...rel.levelIds])),
           studyFieldIds: Array.from(new Set([...form.studyFieldIds, ...rel.studyFieldIds])),
@@ -196,16 +216,11 @@ export function UniversityFormView({
         <CardHeader><CardTitle>{t(initial ? "form.editTitle" : "form.createTitle")}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <UniversityIdentityInputs form={form} countries={countries} onPatch={patch} />
-          <label className="inline-flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground sm:min-h-0">
-            <input type="checkbox" checked={form.offersDoctorate} onChange={(e) => patch({ offersDoctorate: e.target.checked })} className="size-4 accent-primary" />
-            <span>{t("form.offersDoctorate")}</span>
-          </label>
-          <CheckboxPillGrid title={t("form.levelsLabel")} options={levels.map((l) => ({ value: l.id, label: l.name }))} selected={form.levelIds} onToggle={(id) => patch({ levelIds: toggleInList(form.levelIds, id) })} />
-          <CheckboxPillGrid title={t("form.teachingLanguagesLabel")} options={TEACHING_LANGUAGES.map((l) => ({ value: l, label: t(`languages.${l}`) }))} selected={form.teachingLanguages} onToggle={(l) => patch({ teachingLanguages: toggleInList(form.teachingLanguages, l) })} />
-          <CheckboxPillGrid title={t("form.fieldsLabel")} options={fields.map((f) => ({ value: f.id, label: f.name }))} selected={form.studyFieldIds} onToggle={(id) => patch({ studyFieldIds: toggleInList(form.studyFieldIds, id) })} />
+          <UniversityFeeFields form={form} onPatch={patch} />
+          <UniversityClassificationSection form={form} levels={levels} fields={fields} onPatch={patch} />
           <UniversityNotesTextareas form={form} onPatch={patch} />
           <DuplicateWarningBanner bannerRef={dupRef} duplicates={duplicates} onProceed={proceedAnyway} />
-          <Button type="submit" disabled={pending || form.name.trim().length < 2 || !form.countryId}><Save className="size-4" aria-hidden="true" /><span>{pending ? t("form.saving") : t("form.save")}</span></Button>
+          <SaveButtonRow pending={pending} missingName={form.name.trim().length < 2} missingCountry={!form.countryId} missingCurrency={missingCurrency} missingLevelForDocs={form.requiredDocumentsList.length > 0 && form.levelIds.length === 0} />
         </CardContent>
       </Card>
     </form>

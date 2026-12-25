@@ -22,7 +22,10 @@ function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return true;
   try {
-    return new URL(origin).host === new URL(request.url).host;
+    // A5: Compare Origin host with x-forwarded-host or Host header (not internal request.url).
+    const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const expectedHost = forwarded || request.headers.get("host") || new URL(request.url).host;
+    return new URL(origin).host === expectedHost;
   } catch {
     return false;
   }
@@ -35,19 +38,22 @@ function mapTranscribeError(err: unknown): { status: number; errorKey: string } 
   return { status: 500, errorKey: "generic_error" };
 }
 
-function parseDuration(raw: FormDataEntryValue | null): number | undefined | "too_long" {
-  const dur = typeof raw === "string" && raw.trim() ? Number(raw) : NaN;
-  if (!Number.isFinite(dur) || dur < 0) return undefined;
+function parseDuration(raw: FormDataEntryValue | null): number | "invalid" | "too_long" {
+  // A6: Missing or non-numeric durationSeconds must be rejected with 400 (never skip the 60s limit).
+  if (typeof raw !== "string" || !raw.trim()) return "invalid";
+  const dur = Number(raw);
+  if (!Number.isFinite(dur) || dur < 0) return "invalid";
   return dur > MAX_VOICE_SECONDS ? "too_long" : dur;
 }
 
-async function parseValidatedAudioForm(request: Request): Promise<{ bytes: Uint8Array; mediaType: string; duration?: number; language?: string } | { errorKey: string; status: number }> {
+async function parseValidatedAudioForm(request: Request): Promise<{ bytes: Uint8Array; mediaType: string; duration: number; language?: string } | { errorKey: string; status: number }> {
   const fd = await request.formData().catch(() => null);
   const file = fd?.get("file");
   if (!fd || !(file instanceof File)) return { errorKey: "unsupported_format", status: 400 };
   if (file.size === 0) return { errorKey: "empty_audio", status: 400 };
   if (file.size > MAX_VOICE_BYTES) return { errorKey: "too_large", status: 400 };
   const duration = parseDuration(fd.get("durationSeconds"));
+  if (duration === "invalid") return { errorKey: "unsupported_format", status: 400 };
   if (duration === "too_long") return { errorKey: "too_long", status: 400 };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const format = detectAudioMagicBytes(bytes);

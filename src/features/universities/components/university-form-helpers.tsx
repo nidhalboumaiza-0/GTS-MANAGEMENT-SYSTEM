@@ -21,6 +21,7 @@ export interface UniversityFormState {
   howToApply: string;
   languageRequirement: string;
   notes: string;
+  isFree: boolean;
   defaultFeeAmount: number | null;
   feeCurrency: string | null;
   requiredDocumentsList: string[];
@@ -55,7 +56,7 @@ export function buildInitialFormState(
       websiteUrl: safeDomainUrl(defaultDomain), applicationUrl: "", contactEmail: defaultEmail ?? "", phone: "",
       offersDoctorate: false, teachingLanguages: [], levelIds: [], studyFieldIds: [],
       howToApply: "", languageRequirement: "", notes: "",
-      defaultFeeAmount: null, feeCurrency: null, requiredDocumentsList: [], draftPrograms: [],
+      isFree: false, defaultFeeAmount: null, feeCurrency: null, requiredDocumentsList: [], draftPrograms: [],
     };
   }
   return {
@@ -67,6 +68,7 @@ export function buildInitialFormState(
     levelIds: initial.levels.map((l) => l.id), studyFieldIds: initial.fields.map((f) => f.id),
     howToApply: strOrEmpty(initial.howToApply), languageRequirement: strOrEmpty(initial.languageRequirement),
     notes: strOrEmpty(initial.notes),
+    isFree: initial.isFree,
     defaultFeeAmount: initial.defaultFeeAmount ?? null, feeCurrency: initial.feeCurrency ?? null,
     requiredDocumentsList: [], draftPrograms: [],
   };

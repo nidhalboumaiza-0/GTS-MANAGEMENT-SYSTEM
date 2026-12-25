@@ -67,6 +67,8 @@ export function ChatComposerBar(p: {
   const t = useTranslations("assistant.composer");
   const tv = useTranslations("assistant.voice");
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+  const inputRef = React.useRef(p.input);
+  React.useEffect(() => { inputRef.current = p.input; }, [p.input]);
   const [dictated, setDictated] = React.useState(false);
 
   const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -75,12 +77,14 @@ export function ChatComposerBar(p: {
       if (!p.streaming && p.input.trim()) { setDictated(false); p.onSend(); }
     }
   };
-  const handleTranscript = (text: string) => {
+  const { onChange } = p;
+  const handleTranscript = React.useCallback((text: string) => {
     const el = textareaRef.current;
-    p.onChange(insertAtCursor(p.input, text, el?.selectionStart ?? null, el?.selectionEnd ?? null));
+    // A3: Always insert into the CURRENT input text at the CURRENT cursor position.
+    onChange(insertAtCursor(inputRef.current, text, el?.selectionStart ?? null, el?.selectionEnd ?? null));
     setDictated(true);
     el?.focus();
-  };
+  }, [onChange]);
 
   return (
     <div className="space-y-2 border-t border-border bg-surface p-3">

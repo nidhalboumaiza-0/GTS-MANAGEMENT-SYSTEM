@@ -1547,7 +1547,9 @@
       "agencyHistoryTitle": "Agency history",
       "agencyHistoryModule8cHint": "Past student applications to this university will appear here starting in Module 8C.",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "feeFree": "Free",
+      "applicationFee": "Application fee"
     },
     "specialties": {
       "indexTitle": "Explore by specialty",
@@ -1607,7 +1609,17 @@
       "namePlaceholder": "e.g. University of Bordeaux",
       "howToApplyPlaceholder": "e.g. Apply via Études en France before Dec 15...",
       "languageRequirementPlaceholder": "e.g. IELTS 6.5 or B2 French certificate",
-      "notesPlaceholder": "e.g. Scholarships available, interview required..."
+      "notesPlaceholder": "e.g. Scholarships available, interview required...",
+      "feeSectionTitle": "Application fee",
+      "feeFreeLabel": "Free",
+      "feeAmountLabel": "Amount",
+      "feeAmountPlaceholder": "e.g. 100",
+      "feeCurrencyLabel": "Currency",
+      "feeCurrencyPlaceholder": "Choose a currency",
+      "missingName": "Name required (at least 2 characters)",
+      "missingCountry": "Country required",
+      "missingCurrency": "Currency required for this amount",
+      "missingLevelForDocs": "Select at least one level for extracted documents"
     },
     "dialogs": {
       "report": {
@@ -1877,7 +1889,14 @@
       "programsHeading": "Extracted programs",
       "quoteNotFoundWarning": "Sentence not found in the text, please verify",
       "fromEmailHint": "Prefilled from the email by {sender}. Click Extract draft to run the AI.",
-      "addDomainToUniversity": "Add this domain to {university}"
+      "addDomainToUniversity": "Add this domain to {university}",
+      "countryNotInListWarning": "Country is not in the list; ask an administrator to add it.",
+      "chooseCurrencyWarning": "Unrecognized currency: please choose the currency before saving.",
+      "warnings": {
+        "documentsSaveFailed": "Extracted required documents could not be saved.",
+        "programsSaveFailed": "Extracted programs could not be saved.",
+        "documentsNeedLevel": "Select at least one level to save extracted required documents."
+      }
     }
   },
   "applications": {

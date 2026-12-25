@@ -73,7 +73,7 @@ function MissingQuestionCard({
 }) {
   const t = useTranslations("pdfForms.workspace");
   const title = formatMissingQuestionTitle(m);
-  const meta: AnswerMeta = { label: title, inputType: m.inputType, options: m.options };
+  const meta: AnswerMeta = { label: title, inputType: m.inputType, options: m.options, questionNumber: m.questionNumber, page: m.page };
   return (
     <div className="space-y-1.5 rounded-control border border-warning-border bg-surface p-2">
       <FormField id={`ov-${m.boxId}`} label={title}>

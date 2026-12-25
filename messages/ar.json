@@ -1547,7 +1547,9 @@
       "agencyHistoryTitle": "سجل الوكالة",
       "agencyHistoryModule8cHint": "ستظهر الترشحات السابقة للوكالة نحو هذه الجامعة هنا بدءاً من الوحدة 8C.",
       "yes": "نعم",
-      "no": "لا"
+      "no": "لا",
+      "feeFree": "مجاني",
+      "applicationFee": "رسوم التقديم"
     },
     "specialties": {
       "indexTitle": "الاستكشاف حسب التخصص",
@@ -1607,7 +1609,17 @@
       "namePlaceholder": "مثال: جامعة بوردو",
       "howToApplyPlaceholder": "مثال: التقديم عبر منصة Études en France قبل 15 ديسمبر...",
       "languageRequirementPlaceholder": "مثال: شهادة B2 في الفرنسية أو IELTS 6.5",
-      "notesPlaceholder": "مثال: منح متاحة، مقابلة مطلوبة..."
+      "notesPlaceholder": "مثال: منح متاحة، مقابلة مطلوبة...",
+      "feeSectionTitle": "رسوم التقديم",
+      "feeFreeLabel": "مجاني",
+      "feeAmountLabel": "المبلغ",
+      "feeAmountPlaceholder": "مثال: 100",
+      "feeCurrencyLabel": "العملة",
+      "feeCurrencyPlaceholder": "اختر عملة",
+      "missingName": "الاسم مطلوب (حرفان على الأقل)",
+      "missingCountry": "الدولة مطلوبة",
+      "missingCurrency": "العملة مطلوبة لهذا المبلغ",
+      "missingLevelForDocs": "اختر مستوى واحدا على الأقل للوثائق المستخرجة"
     },
     "dialogs": {
       "report": {
@@ -1877,7 +1889,14 @@
       "programsHeading": "البرامج المستخرجة",
       "quoteNotFoundWarning": "الجملة غير موجودة في النص، يُرجى التحقق",
       "fromEmailHint": "مملوء مسبقًا من البريد الإلكتروني لـ {sender}. انقر على استخراج مسودة لتشغيل الذكاء الاصطناعي.",
-      "addDomainToUniversity": "إضافة هذا النطاق إلى {university}"
+      "addDomainToUniversity": "إضافة هذا النطاق إلى {university}",
+      "countryNotInListWarning": "الدولة غير موجودة في القائمة، اطلب من المدير إضافتها.",
+      "chooseCurrencyWarning": "عملة غير معروفة: يرجى اختيار العملة قبل الحفظ.",
+      "warnings": {
+        "documentsSaveFailed": "تعذر حفظ الوثائق المطلوبة المستخرجة.",
+        "programsSaveFailed": "تعذر حفظ البرامج المستخرجة.",
+        "documentsNeedLevel": "اختر مستوى واحدا على الأقل لحفظ الوثائق المطلوبة المستخرجة."
+      }
     }
   },
   "applications": {

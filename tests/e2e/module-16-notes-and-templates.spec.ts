@@ -86,8 +86,10 @@ test.describe("Module 16: student notes card & reply templates", () => {
       await page.waitForURL("**/fr/dashboard");
 
       await page.goto(`/fr/students/${studentId}`);
-      await expect(page.getByText(`Action IA ${runId}`)).toBeVisible();
-      await expect(page.getByText("E-mail source #1")).toBeVisible();
+      // A12: Scope to visible tabpanel so streaming/hydration duplicates never trip strict mode.
+      const panel = page.getByRole("tabpanel");
+      await expect(panel.getByText(`Action IA ${runId}`)).toBeVisible();
+      await expect(panel.getByText("E-mail source #1")).toBeVisible();
 
       // Edit the AI note -> becomes human-edited -> survives Rebuild
       const noteRow = page.locator("div", { hasText: `Action IA ${runId}` }).filter({ has: page.getByRole("button", { name: "Modifier" }) }).last();

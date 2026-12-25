@@ -166,7 +166,8 @@ function useFormsWorkspace(p: { studentId: string; countryId: string; canEdit: b
     setBusy("fill");
     const idPatch = p.canEdit ? buildIdentityPatchFromSelected(ans.overrides, ans.saveKeys) : {};
     if (Object.keys(idPatch).length > 0 && (await saveStudentIdentityAction({ studentId: p.studentId, ...idPatch, locale })).errorKey) { setBusy(null); return toast({ title: t("identitySaveError"), tone: "danger" }); }
-    const res = await postFillRequest(p.studentId, selectedTpl.id, selectedAppId, ans.overrides, mode);
+    const cleanOverrides = Object.fromEntries(Object.entries(ans.overrides).filter(([, v]) => v.trim().length > 0));
+    const res = await postFillRequest(p.studentId, selectedTpl.id, selectedAppId, cleanOverrides, mode);
     setBusy(null);
     if (!res.ok) return toast({ title: t("fillError"), tone: "danger" });
     if (mode === "download") return downloadPdfBlob(res, selectedTpl.name);
@@ -183,7 +184,7 @@ export function StudentFormsWorkspace(p: { student: { id: string; fullName: stri
     <div className="space-y-6">
       <div className="space-y-1"><Button asChild variant="ghost" size="sm"><Link href={`/students/${p.student.id}`}><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("backToStudent")}</span></Link></Button><h1 className="text-xl font-semibold text-foreground">{t("title", { name: p.student.fullName })}</h1></div>
       {s.prefillWarning ? <div role="alert" className="flex items-start gap-2 rounded-control border border-warning-border bg-warning-bg p-3 text-sm text-warning-fg"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><span>{t("prefilledWarningBanner")}</span></div> : null}
-      <TemplatePickerCard templates={s.templates} selectedTplId={s.selectedTplId} uploadName={s.uploadName} uploading={s.busy === "upload"} applications={p.applications} selectedAppId={s.selectedAppId} onSelectTpl={(id) => { s.setSelectedTplId(id); s.setPreview(null); }} onUploadName={s.setUploadName} onUpload={s.handleUpload} onSelectApp={s.setSelectedAppId} />
+      <TemplatePickerCard templates={s.templates} selectedTplId={s.selectedTplId} uploadName={s.uploadName} uploading={s.busy === "upload"} applications={p.applications} selectedAppId={s.selectedAppId} onSelectTpl={(id) => { s.setSelectedTplId(id); s.setPreview(null); }} onUploadName={s.setUploadName} onUpload={s.handleUpload} onSelectApp={(id) => { s.setSelectedAppId(id); s.setPreview(null); }} />
       {s.selectedTpl ? <TemplateWorkspaceCard tpl={s.selectedTpl} showEditor={s.showEditor} filling={s.busy === "fill"} canEdit={p.canEdit} overrides={s.overrides} metaMap={s.metaMap} saveKeys={s.saveKeys} preview={s.preview} onToggleEditor={() => s.setShowEditor((v) => !v)} onRequestPreset={() => s.setConfirmPreset(true)} onFill={s.runFill} onSaved={(next, status, err) => s.setTemplates((prev) => prev.map((x) => (x.id === s.selectedTpl!.id ? { ...x, mapping: next, mappingStatus: status ?? x.mappingStatus, mappingError: err !== undefined ? err : x.mappingError, mappingEditedByHuman: true } : x)))} onOverride={s.setAnswer} onRemoveOverride={s.removeAnswer} onToggleSaveKey={(k, v) => s.setSaveKeys((prev) => ({ ...prev, [k]: v }))} /> : null}
       <SavedFormsListCard canEdit={p.canEdit} savedForms={p.savedForms} locale={s.locale} onDeleted={() => s.router.refresh()} />
       <ConfirmDialog open={s.confirmPreset} onOpenChange={s.setConfirmPreset} title={t("useVerifiedMapping")} description={t("useVerifiedMappingConfirm")} confirmLabel={t("useVerifiedMapping")} pending={s.busy === "preset"} onConfirm={() => void s.handleApplyPreset()} />

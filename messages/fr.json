@@ -1547,7 +1547,9 @@
       "agencyHistoryTitle": "Historique agence",
       "agencyHistoryModule8cHint": "Les candidatures passées de l'agence vers cette université apparaîtront ici à partir du Module 8C.",
       "yes": "Oui",
-      "no": "Non"
+      "no": "Non",
+      "feeFree": "Gratuit",
+      "applicationFee": "Frais de candidature"
     },
     "specialties": {
       "indexTitle": "Explorer par spécialité",
@@ -1607,7 +1609,17 @@
       "namePlaceholder": "Ex. Université de Bordeaux",
       "howToApplyPlaceholder": "Ex. Dépôt via Études en France avant le 15 décembre...",
       "languageRequirementPlaceholder": "Ex. TCF B2 ou DELF B2 minimum",
-      "notesPlaceholder": "Ex. Bourses disponibles, entretien requis..."
+      "notesPlaceholder": "Ex. Bourses disponibles, entretien requis...",
+      "feeSectionTitle": "Frais de candidature",
+      "feeFreeLabel": "Gratuit",
+      "feeAmountLabel": "Montant",
+      "feeAmountPlaceholder": "Ex. 100",
+      "feeCurrencyLabel": "Devise",
+      "feeCurrencyPlaceholder": "Choisir une devise",
+      "missingName": "Nom requis (2 caractères min.)",
+      "missingCountry": "Pays requis",
+      "missingCurrency": "Devise requise pour ce montant",
+      "missingLevelForDocs": "Sélectionnez au moins un niveau pour les documents extraits"
     },
     "dialogs": {
       "report": {
@@ -1877,7 +1889,14 @@
       "programsHeading": "Programmes extraits",
       "quoteNotFoundWarning": "Phrase non trouvée dans le texte, à vérifier",
       "fromEmailHint": "Prérempli depuis l’e-mail de {sender}. Cliquez sur Extraire un brouillon pour lancer l’IA.",
-      "addDomainToUniversity": "Ajouter ce domaine à {university}"
+      "addDomainToUniversity": "Ajouter ce domaine à {university}",
+      "countryNotInListWarning": "Pays absent de la liste, demandez à l’administrateur de l’ajouter.",
+      "chooseCurrencyWarning": "Devise non reconnue : choisissez la devise avant d’enregistrer.",
+      "warnings": {
+        "documentsSaveFailed": "Les documents requis extraits n’ont pas pu être enregistrés.",
+        "programsSaveFailed": "Les programmes extraits n’ont pas pu être enregistrés.",
+        "documentsNeedLevel": "Choisissez au moins un niveau pour enregistrer les documents requis extraits."
+      }
     }
   },
   "applications": {

@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 
 const URL_RE = /https?:\/\/[^\s)>"']+/gi;
-// C1: Case-sensitive uppercase-only test names so "act" never triggers "ACT".
 const TEST_TOKEN_RE = /\b(TCF|TEF|IELTS|TOEFL|DELF|DALF|GMAT|GRE|SAT|ACT|CAE|CPE|C1|C2|B1|B2|A2)\b/g;
 
 const ARABIC_DIGITS: Record<string, string> = {
@@ -10,54 +9,89 @@ const ARABIC_DIGITS: Record<string, string> = {
   "٫": ".", "٬": ",",
 };
 
-const MONTH_MAP: Array<[RegExp, number]> = [
-  [/\b(?:jan(?:uary)?|janvier|janv\.?)\b|جانفي|يناير/giu, 1],
-  [/\b(?:feb(?:ruary)?|f[eé]vrier|f[eé]vr\.?)\b|فيفري|فبراير/giu, 2],
-  [/\b(?:mar(?:ch)?|mars)\b|مارس/giu, 3],
-  [/\b(?:apr(?:il)?|avril|avr\.?)\b|أفريل|افريل|أبريل|ابريل/giu, 4],
-  [/\b(?:may|mai)\b|ماي|مايو/giu, 5],
-  [/\b(?:jun(?:e)?|juin)\b|جوان|يونيو/giu, 6],
-  [/\b(?:jul(?:y)?|juillet|juil\.?)\b|جويلية|يوليو/giu, 7],
-  [/\b(?:aug(?:ust)?|ao[uû]t)\b|أوت|اوت|أغسطس|اغسطس/giu, 8],
-  [/\b(?:sep(?:t(?:ember)?)?|septembre)\b|سبتمبر/giu, 9],
-  [/\b(?:oct(?:ober)?|octobre)\b|أكتوبر|اكتوبر/giu, 10],
-  [/\b(?:nov(?:ember)?|novembre)\b|نوفمبر/giu, 11],
-  [/\b(?:dec(?:ember)?|d[eé]cembre|d[eé]c\.?)\b|ديسمبر/giu, 12],
+const CURRENCY_ALIASES: Array<[RegExp, string]> = [
+  [/€|\beuros?\b|\beur\b|يورو|أورو/giu, "EUR"],
+  [/\$|\bdollars?\b|\busd\b|دولار/giu, "USD"],
+  [/£|\bpounds?\b|\bgbp\b|جنيه/giu, "GBP"],
+  [/\bchf\b|فرنك/giu, "CHF"],
+  [/\btnd\b|\bdt\b|دينار/giu, "TND"],
+  [/\bron\b/giu, "RON"],
 ];
 
-function toLatinDigits(s: string): string {
-  return s.replace(/[٠-٩٫٬]/g, (ch) => ARABIC_DIGITS[ch] ?? ch);
-}
+// A10: Month regexes; "may" is matched ONLY when capitalized (May) or next to a day/year.
+const MONTH_PATTERNS: Array<[string, number, boolean]> = [
+  ["(?:Jan(?:uary)?|jan(?:uary)?|janvier|janv\\.?|جانفي|يناير)", 1, false],
+  ["(?:Feb(?:ruary)?|feb(?:ruary)?|f[eé]vrier|f[eé]vr\\.?|فيفري|فبراير)", 2, false],
+  ["(?:Mar(?:ch)?|mar(?:ch)?|mars|مارس)", 3, false],
+  ["(?:Apr(?:il)?|apr(?:il)?|avril|avr\\.?|أفريل|افريل|أبريل|ابريل)", 4, false],
+  ["(?:May|mai|ماي|مايو)", 5, true],
+  ["(?:Jun(?:e)?|jun(?:e)?|juin|جوان|يونيو)", 6, false],
+  ["(?:Jul(?:y)?|jul(?:y)?|juillet|juil\\.?|جويلية|يوليو)", 7, false],
+  ["(?:Aug(?:ust)?|aug(?:ust)?|ao[uû]t|أوت|اوت|أغسطس|اغسطس)", 8, false],
+  ["(?:Sep(?:t(?:ember)?)?|sep(?:t(?:ember)?)?|septembre|سبتمبر)", 9, false],
+  ["(?:Oct(?:ober)?|oct(?:ober)?|octobre|أكتوبر|اكتوبر)", 10, false],
+  ["(?:Nov(?:ember)?|nov(?:ember)?|novembre|نوفمبر)", 11, false],
+  ["(?:Dec(?:ember)?|dec(?:ember)?|d[eé]cembre|d[eé]c\\.?|ديسمبر)", 12, false],
+];
+
+const toLatinDigits = (s: string) => s.replace(/[٠-٩٫٬]/g, (ch) => ARABIC_DIGITS[ch] ?? ch);
 
 function normalizeNumberString(raw: string): string {
   const s = raw.replace(/[\s\u00a0\u202f]/g, "");
-  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) return s.replace(/,/g, "");
-  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(s)) return s.replace(/\./g, "").replace(/,/g, ".");
-  const normalized = s.replace(/,/g, ".");
-  const num = Number(normalized);
-  return Number.isFinite(num) ? String(num) : normalized;
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) return String(Number(s.replace(/,/g, "")));
+  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(s)) return String(Number(s.replace(/\./g, "").replace(/,/g, ".")));
+  const num = Number(s.replace(/,/g, "."));
+  return Number.isFinite(num) ? String(num) : s;
 }
 
-/** Extracts full multiset of numbers (preserving duplicates), normalized across separators & Arabic digits. */
 export function extractNormalizedNumbers(text: string): string[] {
   const clean = toLatinDigits(text).replace(URL_RE, " ");
   const matches = clean.match(/\d{1,3}(?:[.,\s\u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g) ?? [];
   return matches.map(normalizeNumberString).sort();
 }
 
-/** Extracts written day+month pairs across FR, EN, and AR (incl. Tunisian month names). */
-export function extractWrittenMonthDays(text: string): string[] {
-  const clean = toLatinDigits(text);
-  const found: string[] = [];
-  for (const [re, month] of MONTH_MAP) {
-    const pattern = new RegExp(`(?:\\b(\\d{1,2})(?:er|st|nd|rd|th)?\\s+(?:de\\s+|of\\s+)?(?:${re.source})|(?:${re.source})\\s+(\\d{1,2})(?:er|st|nd|rd|th)?\\b)`, "giu");
-    let m: RegExpExecArray | null;
-    while ((m = pattern.exec(clean)) !== null) {
-      const day = Number(m[1] || m[2]);
-      if (day >= 1 && day <= 31) found.push(`${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
-    }
+function normalizeCurrencyCode(raw: string): string | null {
+  for (const [re, code] of CURRENCY_ALIASES) {
+    re.lastIndex = 0;
+    if (re.test(raw)) return code;
   }
-  return found.sort();
+  return null;
+}
+
+/** A10: Extracts normalized currency+amount pairs (e.g. "100 EUR" === "100 euros" === "100 €"). */
+export function extractCurrencyAmounts(text: string): string[] {
+  const clean = toLatinDigits(text).replace(URL_RE, " ");
+  const numSrc = "(?:\\d{1,3}(?:[.,\\s\\u00a0\\u202f]\\d{3})+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?)";
+  const curSrc = "(?:€|\\$|£|euros?|eur|dollars?|usd|pounds?|gbp|chf|tnd|dt|ron|يورو|أورو|دولار|جنيه|فرنك|دينار)";
+  const re = new RegExp(`(${curSrc})\\s*(${numSrc})|(${numSrc})\\s*(${curSrc})`, "giu");
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(clean)) !== null) {
+    const cur = normalizeCurrencyCode(m[1] || m[4]);
+    const num = normalizeNumberString(m[2] || m[3]);
+    if (cur) out.push(`${num}:${cur}`);
+  }
+  return out.sort();
+}
+
+/** A10: Extracts standalone months (incl. "December 2026" without a day) and day+month pairs. */
+export function extractWrittenMonthsAndDays(text: string): { monthDays: string[]; months: string[] } {
+  const clean = toLatinDigits(text);
+  const monthDays: string[] = [];
+  const months: string[] = [];
+  for (const [src, num, caseSensitive] of MONTH_PATTERNS) {
+    const flags = caseSensitive ? "gu" : "giu";
+    const dayRe = new RegExp(`(?:\\b(\\d{1,2})(?:er|st|nd|rd|th)?\\s+(?:de\\s+|of\\s+)?${src}|${src}\\s+(\\d{1,2})(?:er|st|nd|rd|th)?\\b)`, flags);
+    let m: RegExpExecArray | null;
+    while ((m = dayRe.exec(clean)) !== null) {
+      const day = Number(m[1] || m[2]);
+      if (day >= 1 && day <= 31) monthDays.push(`${String(num).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
+    }
+    const standaloneRe = new RegExp(`(?<![\\p{L}\\p{N}])${src}(?![\\p{L}\\p{N}])`, flags);
+    const hits = clean.match(standaloneRe) ?? [];
+    for (let i = 0; i < hits.length; i += 1) months.push(String(num).padStart(2, "0"));
+  }
+  return { monthDays: monthDays.sort(), months: months.sort() };
 }
 
 function diffMultisets(orig: string[], trans: string[], prefix: string): string[] {
@@ -77,26 +111,17 @@ function checkFieldFacts(originalText: string, translatedText: string, fieldName
   const origUrls = (originalText.match(URL_RE) ?? []).map((u) => u.replace(/[.,;:)]+$/, "")).sort();
   const transUrls = (translatedText.match(URL_RE) ?? []).map((u) => u.replace(/[.,;:)]+$/, "")).sort();
   diffs.push(...diffMultisets(origUrls, transUrls, `${fieldName}:url:`));
-
-  const origTests = (originalText.match(TEST_TOKEN_RE) ?? []).sort();
-  const transTests = (translatedText.match(TEST_TOKEN_RE) ?? []).sort();
-  diffs.push(...diffMultisets(origTests, transTests, `${fieldName}:test:`));
-
-  const origNums = extractNormalizedNumbers(originalText);
-  const transNums = extractNormalizedNumbers(translatedText);
-  diffs.push(...diffMultisets(origNums, transNums, `${fieldName}:num:`));
-
-  const origDates = extractWrittenMonthDays(originalText);
-  const transDates = extractWrittenMonthDays(translatedText);
-  diffs.push(...diffMultisets(origDates, transDates, `${fieldName}:date:`));
+  diffs.push(...diffMultisets((originalText.match(TEST_TOKEN_RE) ?? []).sort(), (translatedText.match(TEST_TOKEN_RE) ?? []).sort(), `${fieldName}:test:`));
+  diffs.push(...diffMultisets(extractNormalizedNumbers(originalText), extractNormalizedNumbers(translatedText), `${fieldName}:num:`));
+  diffs.push(...diffMultisets(extractCurrencyAmounts(originalText), extractCurrencyAmounts(translatedText), `${fieldName}:cur:`));
+  const od = extractWrittenMonthsAndDays(originalText);
+  const td = extractWrittenMonthsAndDays(translatedText);
+  diffs.push(...diffMultisets(od.monthDays, td.monthDays, `${fieldName}:date:`));
+  diffs.push(...diffMultisets(od.months, td.months, `${fieldName}:month:`));
   return diffs;
 }
 
-export function computeUniversitySourceHash(src: {
-  howToApply: string | null;
-  languageRequirement: string | null;
-  requiredDocuments: string[];
-}): string {
+export function computeUniversitySourceHash(src: { howToApply: string | null; languageRequirement: string | null; requiredDocuments: string[] }): string {
   return crypto.createHash("sha256").update(JSON.stringify({
     howToApply: (src.howToApply ?? "").trim(),
     languageRequirement: (src.languageRequirement ?? "").trim(),
@@ -104,14 +129,7 @@ export function computeUniversitySourceHash(src: {
   })).digest("hex");
 }
 
-/**
- * C1: Strict bidirectional verification for URLs, uppercase test names, full number multisets,
- * written FR/EN/AR/Tunisian dates, and document counts.
- */
-export function verifyTranslationPreservesFacts(
-  originalText: string,
-  translatedText: string,
-): { ok: boolean; missing: string[] } {
+export function verifyTranslationPreservesFacts(originalText: string, translatedText: string): { ok: boolean; missing: string[] } {
   const missing = checkFieldFacts(originalText, translatedText, "text");
   return { ok: missing.length === 0, missing };
 }
