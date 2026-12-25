@@ -1872,7 +1872,12 @@
         "aiDailyLimit": "تم بلوغ الحد اليومي للذكاء الاصطناعي.",
         "translationFactMismatch": "تم رفض الترجمة: تم تغيير مبلغ أو تاريخ أو رابط أو اسم اختبار (TCF، IELTS…).",
         "actionFailed": "فشل إجراء الذكاء الاصطناعي."
-      }
+      },
+      "feeLabel": "رسوم التقديم",
+      "programsHeading": "البرامج المستخرجة",
+      "quoteNotFoundWarning": "الجملة غير موجودة في النص، يُرجى التحقق",
+      "fromEmailHint": "مملوء مسبقًا من البريد الإلكتروني لـ {sender}. انقر على استخراج مسودة لتشغيل الذكاء الاصطناعي.",
+      "addDomainToUniversity": "إضافة هذا النطاق إلى {university}"
     }
   },
   "applications": {

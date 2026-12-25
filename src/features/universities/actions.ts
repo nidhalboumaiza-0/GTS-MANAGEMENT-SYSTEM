@@ -55,6 +55,7 @@ function parseEmailDomains(raw: string | undefined): string[] {
 }
 
 function buildUniversityMutationPayload(data: ReturnType<typeof universityFormSchema.parse>) {
+  const hasFee = typeof data.defaultFeeAmount === "number";
   return {
     kind: data.kind,
     name: data.name.trim(),
@@ -74,7 +75,23 @@ function buildUniversityMutationPayload(data: ReturnType<typeof universityFormSc
     teaching_languages: data.teachingLanguages,
     email_domains: parseEmailDomains(data.emailDomainsText),
     notes: trimOrNull(data.notes),
+    ...(hasFee ? { default_fee_amount: data.defaultFeeAmount, is_free: data.defaultFeeAmount === 0 } : {}),
+    ...(data.feeCurrency ? { fee_currency: data.feeCurrency.toUpperCase() } : {}),
   };
+}
+
+async function persistDraftExtras(supabase: StaffSession["supabase"], universityId: string, data: ReturnType<typeof universityFormSchema.parse>) {
+  if (data.requiredDocumentsList && data.requiredDocumentsList.length > 0) {
+    const { data: existing } = await supabase.from("universities").select("required_documents").eq("id", universityId).maybeSingle();
+    const current = (existing?.required_documents ?? {}) as Record<string, string[]>;
+    const mergedMaster = Array.from(new Set([...(current.master ?? []), ...data.requiredDocumentsList]));
+    await supabase.from("universities").update({ required_documents: { ...current, master: mergedMaster } }).eq("id", universityId);
+  }
+  if (data.draftPrograms && data.draftPrograms.length > 0) {
+    await supabase.from("university_programs").insert(
+      data.draftPrograms.map((pr) => ({ university_id: universityId, name: pr.name })),
+    );
+  }
 }
 
 export async function saveUniversityAction(input: unknown): Promise<{
@@ -100,6 +117,7 @@ export async function saveUniversityAction(input: unknown): Promise<{
       parsed.data.levelIds,
       parsed.data.studyFieldIds,
     );
+    await persistDraftExtras(session.supabase, parsed.data.universityId, parsed.data);
     revalidateUniversityPaths(parsed.data.universityId);
     return { ok: true, universityId: parsed.data.universityId };
   }
@@ -112,6 +130,7 @@ export async function saveUniversityAction(input: unknown): Promise<{
   if (error || !created) return { errorKey: "actionFailed" };
 
   await syncUniversityFormRelations(session.supabase, created.id, parsed.data.levelIds, parsed.data.studyFieldIds);
+  await persistDraftExtras(session.supabase, created.id, parsed.data);
   revalidateUniversityPaths(created.id);
   return { ok: true, universityId: created.id };
 }

@@ -126,15 +126,18 @@ function UniversityNotesTextareas({ form, onPatch }: { form: UniversityFormState
   );
 }
 
-function useUniversityForm(initial: UniversityDetail | undefined, countries: UniversityCountryOption[], defaultCountryCode?: string, defaultDomain?: string) {
+function useUniversityForm(initial: UniversityDetail | undefined, countries: UniversityCountryOption[], defaultCountryCode?: string, defaultDomain?: string, defaultEmail?: string) {
   const t = useTranslations("universities");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
-  const [form, setForm] = React.useState<UniversityFormState>(() => buildInitialFormState(initial, countries, defaultCountryCode, defaultDomain));
+  const dupRef = React.useRef<HTMLDivElement>(null);
+  const [form, setForm] = React.useState<UniversityFormState>(() => buildInitialFormState(initial, countries, defaultCountryCode, defaultDomain, defaultEmail));
   const [pending, setPending] = React.useState(false);
   const [duplicates, setDuplicates] = React.useState<Array<{ id: string; name: string; reason: "same_domain" | "similar_name" }>>([]);
   const [allowDup, setAllowDup] = React.useState(false);
+
+  React.useEffect(() => { if (duplicates.length > 0) dupRef.current?.focus(); }, [duplicates]);
 
   const patch = (next: Partial<UniversityFormState>) => { setForm((prev) => ({ ...prev, ...next })); setAllowDup(false); };
   const persistUniversity = async () => {
@@ -155,16 +158,19 @@ function useUniversityForm(initial: UniversityDetail | undefined, countries: Uni
     await persistUniversity();
   };
   const proceedAnyway = () => { setAllowDup(true); setDuplicates([]); void persistUniversity(); };
-  return { form, pending, duplicates, patch, handleSubmit, proceedAnyway };
+  return { form, pending, duplicates, dupRef, patch, handleSubmit, proceedAnyway };
 }
 
 export function UniversityFormView({
-  initial, countries, levels, fields, defaultCountryCode, defaultDomain,
+  initial, countries, levels, fields, defaultCountryCode, defaultDomain, initialEmailText, initialEmailSender, initialEmailSenderName,
 }: {
-  initial?: UniversityDetail; countries: UniversityCountryOption[]; levels: UniversityLevelOption[]; fields: UniversityFieldOption[]; defaultCountryCode?: string; defaultDomain?: string;
+  initial?: UniversityDetail; countries: UniversityCountryOption[]; levels: UniversityLevelOption[]; fields: UniversityFieldOption[];
+  defaultCountryCode?: string; defaultDomain?: string; initialEmailText?: string; initialEmailSender?: string | null; initialEmailSenderName?: string | null;
 }) {
   const t = useTranslations("universities");
-  const { form, pending, duplicates, patch, handleSubmit, proceedAnyway } = useUniversityForm(initial, countries, defaultCountryCode, defaultDomain);
+  const { form, pending, duplicates, dupRef, patch, handleSubmit, proceedAnyway } = useUniversityForm(initial, countries, defaultCountryCode, defaultDomain, initialEmailSender ?? undefined);
+  const countryLabel = countries.find((c) => c.id === form.countryId)?.name ?? "";
+  const feeLabel = form.defaultFeeAmount !== null ? `${form.defaultFeeAmount / (form.feeCurrency === "TND" ? 1000 : 100)} ${form.feeCurrency ?? "EUR"}` : "";
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
@@ -172,15 +178,20 @@ export function UniversityFormView({
         <Link href={initial ? `/universities/${initial.id}` : "/universities"}><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("actions.backToExplorer")}</span></Link>
       </Button>
       <FillFromTextPanel
-        currentValues={{ name: form.name, city: form.city, websiteUrl: form.websiteUrl, applicationUrl: form.applicationUrl, howToApply: form.howToApply, languageRequirement: form.languageRequirement }}
+        initialText={initialEmailText}
+        initialEmailSender={initialEmailSender}
+        initialEmailSenderName={initialEmailSenderName}
+        currentValues={{ name: form.name, city: form.city, websiteUrl: form.websiteUrl, applicationUrl: form.applicationUrl, howToApply: form.howToApply, languageRequirement: form.languageRequirement, countryLabel, feeLabel }}
         onApplyField={(key, val) => patch({ [key]: val })}
+        onApplyCountry={(countryId) => patch({ countryId })}
+        onApplyFee={(defaultFeeAmount, feeCurrency) => patch({ defaultFeeAmount, feeCurrency })}
         onApplyRelations={(rel) => patch({
-          ...(rel.countryId && !form.countryId ? { countryId: rel.countryId } : {}),
           levelIds: Array.from(new Set([...form.levelIds, ...rel.levelIds])),
           studyFieldIds: Array.from(new Set([...form.studyFieldIds, ...rel.studyFieldIds])),
+          requiredDocumentsList: rel.requiredDocuments,
+          draftPrograms: rel.programs.map((pr) => ({ name: pr.name, level: pr.level })),
         })}
       />
-      <DuplicateWarningBanner duplicates={duplicates} onProceed={proceedAnyway} />
       <Card>
         <CardHeader><CardTitle>{t(initial ? "form.editTitle" : "form.createTitle")}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
@@ -193,7 +204,8 @@ export function UniversityFormView({
           <CheckboxPillGrid title={t("form.teachingLanguagesLabel")} options={TEACHING_LANGUAGES.map((l) => ({ value: l, label: t(`languages.${l}`) }))} selected={form.teachingLanguages} onToggle={(l) => patch({ teachingLanguages: toggleInList(form.teachingLanguages, l) })} />
           <CheckboxPillGrid title={t("form.fieldsLabel")} options={fields.map((f) => ({ value: f.id, label: f.name }))} selected={form.studyFieldIds} onToggle={(id) => patch({ studyFieldIds: toggleInList(form.studyFieldIds, id) })} />
           <UniversityNotesTextareas form={form} onPatch={patch} />
-          <Button type="submit" disabled={pending || form.name.trim().length < 2}><Save className="size-4" aria-hidden="true" /><span>{pending ? t("form.saving") : t("form.save")}</span></Button>
+          <DuplicateWarningBanner bannerRef={dupRef} duplicates={duplicates} onProceed={proceedAnyway} />
+          <Button type="submit" disabled={pending || form.name.trim().length < 2 || !form.countryId}><Save className="size-4" aria-hidden="true" /><span>{pending ? t("form.saving") : t("form.save")}</span></Button>
         </CardContent>
       </Card>
     </form>

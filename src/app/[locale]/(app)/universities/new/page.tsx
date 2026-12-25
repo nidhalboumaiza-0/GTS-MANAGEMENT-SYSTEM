@@ -17,6 +17,8 @@ export async function generateMetadata({
   return { title: t("newUniversityTitle"), description: t("description") };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default async function NewUniversityPage({
   params,
   searchParams,
@@ -30,7 +32,25 @@ export default async function NewUniversityPage({
     ? locale
     : routing.defaultLocale;
   setRequestLocale(activeLocale);
-  await requireUser({ locale: activeLocale });
+  const session = await requireUser({ locale: activeLocale });
+
+  // C6: Load source email with the user's own session (never restricted, never auto-calls AI).
+  let initialEmailText: string | undefined;
+  let initialEmailSender: string | null = null;
+  let initialEmailSenderName: string | null = null;
+  if (sp.fromEmail && UUID_RE.test(sp.fromEmail)) {
+    const { data: emailRow } = await session.supabase
+      .from("emails")
+      .select("subject, sender, sender_name, body_text, is_restricted")
+      .eq("id", sp.fromEmail)
+      .eq("is_restricted", false)
+      .maybeSingle();
+    if (emailRow && !emailRow.is_restricted) {
+      initialEmailText = [emailRow.subject, emailRow.body_text].filter(Boolean).join("\n\n").slice(0, 30_000);
+      initialEmailSender = emailRow.sender;
+      initialEmailSenderName = emailRow.sender_name;
+    }
+  }
 
   const options = await getUniversityFormOptions(activeLocale);
   return (
@@ -38,6 +58,9 @@ export default async function NewUniversityPage({
       {...options}
       defaultCountryCode={sp.country?.toLowerCase()}
       defaultDomain={sp.domain}
+      initialEmailText={initialEmailText}
+      initialEmailSender={initialEmailSender}
+      initialEmailSenderName={initialEmailSenderName}
     />
   );
 }

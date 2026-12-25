@@ -1872,7 +1872,12 @@
         "aiDailyLimit": "Limite quotidienne IA atteinte.",
         "translationFactMismatch": "Traduction refusée : un montant, une date, un lien ou un test (TCF, IELTS…) a été modifié.",
         "actionFailed": "L’action IA a échoué."
-      }
+      },
+      "feeLabel": "Frais de candidature",
+      "programsHeading": "Programmes extraits",
+      "quoteNotFoundWarning": "Phrase non trouvée dans le texte, à vérifier",
+      "fromEmailHint": "Prérempli depuis l’e-mail de {sender}. Cliquez sur Extraire un brouillon pour lancer l’IA.",
+      "addDomainToUniversity": "Ajouter ce domaine à {university}"
     }
   },
   "applications": {

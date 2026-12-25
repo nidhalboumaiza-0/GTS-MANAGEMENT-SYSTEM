@@ -83,7 +83,7 @@ describe("Part C: Module 17B Catalog AI (C1–C8)", () => {
     const orig = "Apply at https://apply.uni.fr before 2027-03-01. Fee: 150 EUR. Need IELTS 6.5 or TCF B2.";
     expect(verifyTranslationPreservesFacts(orig, "Postulez sur https://apply.uni.fr avant le 2027-03-01. Frais : 150 EUR. IELTS 6.5 ou TCF B2.").ok).toBe(true);
     expect(verifyTranslationPreservesFacts(orig, "Postulez sur https://apply.uni.fr avant le 2027-03-01. Frais : 120 EUR. IELTS 6.5 ou TCF B2.").ok).toBe(false);
-    expect(verifyTranslationPreservesFacts(orig, "Postulez sur https://apply.uni.fr avant le 2027-03-01. Frais : 150 EUR. TOEFL ou TCF B2.").missing).toContain("IELTS");
+    expect(verifyTranslationPreservesFacts(orig, "Postulez sur https://apply.uni.fr avant le 2027-03-01. Frais : 150 EUR. TOEFL ou TCF B2.").missing.some((m) => m.includes("IELTS"))).toBe(true);
 
     const badModel = createFakeLanguageModel({
       responses: [{

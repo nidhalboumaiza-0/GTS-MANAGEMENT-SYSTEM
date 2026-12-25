@@ -70,6 +70,7 @@ export interface EmailListItem {
   studentId: string | null;
   studentName: string | null;
   applicationId: string | null;
+  universityId?: string | null;
   universityName: string | null;
   matchedBy: string | null;
   sender: string;

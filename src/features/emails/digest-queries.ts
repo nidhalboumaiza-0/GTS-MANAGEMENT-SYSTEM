@@ -94,7 +94,7 @@ export async function getDailyDigestData(locale: AppLocale, filters: DigestFilte
   const fromIso = filters.from ? `${filters.from}T00:00:00.000Z` : new Date(Date.now() - 86_400_000).toISOString();
   let query = session.supabase
     .from("emails")
-    .select("id, student_id, subject, sender, received_at, category, urgency, importance, importance_reason, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to, email, application_email)")
+    .select("id, student_id, application_id, subject, sender, received_at, category, urgency, importance, importance_reason, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to, email, application_email)")
     .eq("is_restricted", false).not("student_id", "is", null).gte("received_at", fromIso)
     .order("received_at", { ascending: false }).limit(200);
   if (!isAdmin) query = query.eq("students.assigned_to", session.user.id);
@@ -115,11 +115,13 @@ export async function getDailyDigestData(locale: AppLocale, filters: DigestFilte
       const stu = r.students as { email?: string | null; application_email?: string | null } | null;
       return isEligibleOrgDomain({
         senderEmail: optStr(r.sender),
+        aiCategory: optStr(r.category),
+        linkedUniversityId: optStr(r.application_id),
         studentEmails: [stu?.email, stu?.application_email],
         knownDomains: domainSets.knownDomains,
         dismissedDomains: domainSets.dismissedDomains,
       }) !== null;
-    }).map((r) => ({ id: String(r.id), sender: optStr(r.sender), isRestricted: false })),
+    }).map((r) => ({ id: String(r.id), sender: optStr(r.sender), isRestricted: false, aiCategory: optStr(r.category), linkedUniversityId: optStr(r.application_id) })),
     domainSets.knownDomains,
     domainSets.dismissedDomains,
   ).map((d) => ({ domain: d.domain, emailId: d.email.id }));

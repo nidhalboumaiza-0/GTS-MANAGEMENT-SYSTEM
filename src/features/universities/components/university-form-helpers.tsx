@@ -21,6 +21,10 @@ export interface UniversityFormState {
   howToApply: string;
   languageRequirement: string;
   notes: string;
+  defaultFeeAmount: number | null;
+  feeCurrency: string | null;
+  requiredDocumentsList: string[];
+  draftPrograms: Array<{ name: string; level?: string | null }>;
 }
 
 export function toggleInList<T>(list: T[], val: T): T[] {
@@ -36,19 +40,22 @@ function safeDomainUrl(domain: string | undefined): string {
   return clean && clean.includes(".") ? `https://${clean}` : "";
 }
 
+/** C2: For a new university, start with NO country unless provided explicitly via ?country= in URL. */
 export function buildInitialFormState(
   initial: UniversityDetail | undefined,
   countries: UniversityCountryOption[],
   defaultCountryCode: string | undefined,
   defaultDomain?: string,
+  defaultEmail?: string,
 ): UniversityFormState {
-  const defaultCountry = countries.find((c) => c.code === defaultCountryCode)?.id ?? countries[0]?.id ?? "";
+  const urlCountry = defaultCountryCode ? (countries.find((c) => c.code === defaultCountryCode)?.id ?? "") : "";
   if (!initial) {
     return {
-      kind: "university", name: "", countryId: defaultCountry, city: "", region: "",
-      websiteUrl: safeDomainUrl(defaultDomain), applicationUrl: "", contactEmail: "", phone: "",
+      kind: "university", name: "", countryId: urlCountry, city: "", region: "",
+      websiteUrl: safeDomainUrl(defaultDomain), applicationUrl: "", contactEmail: defaultEmail ?? "", phone: "",
       offersDoctorate: false, teachingLanguages: [], levelIds: [], studyFieldIds: [],
       howToApply: "", languageRequirement: "", notes: "",
+      defaultFeeAmount: null, feeCurrency: null, requiredDocumentsList: [], draftPrograms: [],
     };
   }
   return {
@@ -60,19 +67,15 @@ export function buildInitialFormState(
     levelIds: initial.levels.map((l) => l.id), studyFieldIds: initial.fields.map((f) => f.id),
     howToApply: strOrEmpty(initial.howToApply), languageRequirement: strOrEmpty(initial.languageRequirement),
     notes: strOrEmpty(initial.notes),
+    defaultFeeAmount: initial.defaultFeeAmount ?? null, feeCurrency: initial.feeCurrency ?? null,
+    requiredDocumentsList: [], draftPrograms: [],
   };
 }
 
 export function CheckboxPillGrid<T extends string>({
-  title,
-  options,
-  selected,
-  onToggle,
+  title, options, selected, onToggle,
 }: {
-  title: string;
-  options: Array<{ value: T; label: string }>;
-  selected: T[];
-  onToggle: (val: T) => void;
+  title: string; options: Array<{ value: T; label: string }>; selected: T[]; onToggle: (val: T) => void;
 }) {
   return (
     <div className="space-y-2">

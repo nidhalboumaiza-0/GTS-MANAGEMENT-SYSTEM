@@ -1872,7 +1872,12 @@
         "aiDailyLimit": "Daily AI limit reached.",
         "translationFactMismatch": "Translation refused: an amount, date, link, or test name (TCF, IELTS…) was altered.",
         "actionFailed": "The AI action failed."
-      }
+      },
+      "feeLabel": "Application fee",
+      "programsHeading": "Extracted programs",
+      "quoteNotFoundWarning": "Sentence not found in the text, please verify",
+      "fromEmailHint": "Prefilled from the email by {sender}. Click Extract draft to run the AI.",
+      "addDomainToUniversity": "Add this domain to {university}"
     }
   },
   "applications": {

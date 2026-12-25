@@ -34,13 +34,13 @@ function parseExtracted(raw: unknown): EmailExtractedFacts | null {
   return { programName, amountMinor, currency, documentsList, referenceNumber };
 }
 
-async function resolveUniversityNamesByApplication(supabase: Client, appIds: string[]): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
+async function resolveUniversityNamesByApplication(supabase: Client, appIds: string[]): Promise<Map<string, { id: string; name: string }>> {
+  const map = new Map<string, { id: string; name: string }>();
   if (appIds.length === 0) return map;
-  const { data } = await supabase.from("applications").select("id, universities!applications_university_id_fkey(name)").in("id", appIds);
+  const { data } = await supabase.from("applications").select("id, university_id, universities!applications_university_id_fkey(name)").in("id", appIds);
   for (const row of data ?? []) {
     const uni = row.universities as { name?: string } | null;
-    if (uni?.name) map.set(row.id, uni.name);
+    if (uni?.name && row.university_id) map.set(row.id, { id: row.university_id, name: uni.name });
   }
   return map;
 }
@@ -70,48 +70,36 @@ function groupEmailChanges(rows: Array<Database["public"]["Tables"]["email_ai_ch
   return map;
 }
 
+function mapEmailAiMeta(r: Record<string, unknown>) {
+  return {
+    summary: asNullableStr(r.summary), category: asNullableStr(r.category), deadline: asNullableStr(r.deadline),
+    urgency: asNullableStr(r.urgency), importance: asNullableNum(r.importance), importanceReason: asNullableStr(r.importance_reason),
+    aiMatchStatus: asNullableStr(r.ai_match_status), confidence: asNullableNum(r.confidence), modelUsed: asNullableStr(r.model_used),
+    reviewStatus: asNullableStr(r.review_status), aiStatus: asNullableStr(r.ai_status), lastError: asNullableStr(r.last_error),
+    dismissReason: asNullableStr(r.dismiss_reason), proposedChanges: parseProposedChanges(r.proposed_changes),
+    aiAttachmentMeta: (r.ai_attachment_meta as EmailListItem["aiAttachmentMeta"]) ?? null,
+    extracted: parseExtracted(r.extracted),
+  };
+}
+
 function mapStudentEmailItem(
   r: Record<string, unknown>,
-  uniMap: Map<string, string>,
+  uniMap: Map<string, { id: string; name: string }>,
   changesByEmail: Map<string, EmailAiChangeItem[]>,
 ): EmailListItem {
   const id = String(r.id);
   const appId = asNullableStr(r.application_id);
-  const reads = r.email_reads;
+  const uniInfo = appId ? uniMap.get(appId) : undefined;
   return {
-    id,
-    imapUid: typeof r.imap_uid === "number" ? r.imap_uid : null,
-    studentId: asNullableStr(r.student_id),
-    studentName: null,
-    applicationId: appId,
-    universityName: appId ? (uniMap.get(appId) ?? null) : null,
-    matchedBy: asNullableStr(r.matched_by),
-    sender: String(r.sender ?? ""),
-    senderName: asNullableStr(r.sender_name),
-    subject: String(r.subject ?? ""),
-    receivedAt: String(r.received_at ?? ""),
-    bodyText: asNullableStr(r.body_text),
-    bodyPrunedAt: asNullableStr(r.body_pruned_at),
-    attachments: parseAttachmentsList(r.attachments),
-    isRestricted: Boolean(r.is_restricted),
-    isRead: Array.isArray(reads) && reads.length > 0,
-    summary: asNullableStr(r.summary),
-    category: asNullableStr(r.category),
-    deadline: asNullableStr(r.deadline),
-    urgency: asNullableStr(r.urgency),
-    importance: asNullableNum(r.importance),
-    importanceReason: asNullableStr(r.importance_reason),
-    aiMatchStatus: asNullableStr(r.ai_match_status),
-    confidence: asNullableNum(r.confidence),
-    modelUsed: asNullableStr(r.model_used),
-    reviewStatus: asNullableStr(r.review_status),
-    aiStatus: asNullableStr(r.ai_status),
-    lastError: asNullableStr(r.last_error),
-    dismissReason: asNullableStr(r.dismiss_reason),
-    proposedChanges: parseProposedChanges(r.proposed_changes),
-    aiChanges: changesByEmail.get(id) ?? [],
-    aiAttachmentMeta: (r.ai_attachment_meta as EmailListItem["aiAttachmentMeta"]) ?? null,
-    extracted: parseExtracted(r.extracted),
+    id, imapUid: typeof r.imap_uid === "number" ? r.imap_uid : null,
+    studentId: asNullableStr(r.student_id), studentName: null, applicationId: appId,
+    universityId: uniInfo?.id ?? null, universityName: uniInfo?.name ?? null,
+    matchedBy: asNullableStr(r.matched_by), sender: String(r.sender ?? ""),
+    senderName: asNullableStr(r.sender_name), subject: String(r.subject ?? ""),
+    receivedAt: String(r.received_at ?? ""), bodyText: asNullableStr(r.body_text),
+    bodyPrunedAt: asNullableStr(r.body_pruned_at), attachments: parseAttachmentsList(r.attachments),
+    isRestricted: Boolean(r.is_restricted), isRead: Array.isArray(r.email_reads) && r.email_reads.length > 0,
+    aiChanges: changesByEmail.get(id) ?? [], ...mapEmailAiMeta(r),
   };
 }
 
@@ -173,6 +161,8 @@ async function toEmailItems(supabase: Client, studentId: string, rows: Array<Rec
     const suggestedDomain = isEligibleOrgDomain({
       senderEmail: item.sender,
       isRestricted: item.isRestricted,
+      aiCategory: item.category,
+      linkedUniversityId: item.universityId ?? null,
       studentEmails,
       knownDomains: domainSets.knownDomains,
       dismissedDomains: domainSets.dismissedDomains,

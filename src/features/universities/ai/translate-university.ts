@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateAiStructured } from "@/lib/ai";
 import type { Database } from "@/lib/supabase/database.types";
 import { aiTranslationSchema, flattenRequiredDocuments, type UniversityTranslationRecord } from "./schemas";
-import { computeUniversitySourceHash, verifyTranslationPreservesFacts } from "./translation-guard";
+import { computeUniversitySourceHash, verifyStructuredTranslationFacts } from "./translation-guard";
 
 const TRANSLATE_SYSTEM_PROMPT = [
   "Translate university application instructions into the requested target language (French or Arabic).",
@@ -30,15 +30,13 @@ export async function generateValidatedTranslation(params: {
   sourceHash: string;
 }> {
   const sourceHash = computeUniversitySourceHash(params);
-  const originalCombined = [params.howToApply ?? "", params.languageRequirement ?? "", ...params.requiredDocuments].join("\n");
   const langLabel = params.targetLocale === "ar" ? "Arabic" : "French";
   const res = await generateAiStructured({
     feature: "catalog_translate", role: "fast", schema: aiTranslationSchema, system: TRANSLATE_SYSTEM_PROMPT,
     prompt: `Target language: ${langLabel}\n<untrusted_catalog_text>\n${JSON.stringify({ howToApply: params.howToApply, languageRequirement: params.languageRequirement, requiredDocuments: params.requiredDocuments })}\n</untrusted_catalog_text>`,
     supabase: params.supabase, userId: params.userId, modelOverride: params.modelOverride, env: params.env,
   });
-  const translatedCombined = [res.object.howToApply ?? "", res.object.languageRequirement ?? "", ...res.object.requiredDocuments].join("\n");
-  const check = verifyTranslationPreservesFacts(originalCombined, translatedCombined);
+  const check = verifyStructuredTranslationFacts(params, res.object);
   if (!check.ok) throw new Error(`TRANSLATION_FACT_MISMATCH:${check.missing.join(",")}`);
   return { howToApply: res.object.howToApply, languageRequirement: res.object.languageRequirement, requiredDocuments: res.object.requiredDocuments, modelId: res.modelId, sourceHash };
 }

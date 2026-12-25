@@ -28,6 +28,10 @@ export const universityFormSchema = z.object({
   studyFieldIds: z.array(z.string().uuid()).default([]),
   emailDomainsText: optTrimmed(500),
   notes: optTrimmed(4000),
+  defaultFeeAmount: z.number().int().nonnegative().nullable().optional(),
+  feeCurrency: z.string().trim().max(8).nullable().optional(),
+  requiredDocumentsList: z.array(z.string().trim().min(1).max(200)).max(30).optional(),
+  draftPrograms: z.array(z.object({ name: z.string().trim().min(2).max(200), level: z.string().max(80).nullable().optional() })).max(20).optional(),
   locale: localeEnum,
 });
 

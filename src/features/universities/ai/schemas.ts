@@ -38,22 +38,28 @@ export const aiUniversityDraftSchema = z.object({
 
 export type AiUniversityDraftRaw = z.infer<typeof aiUniversityDraftSchema>;
 
+export interface DraftScalarField<T> {
+  value: T | null;
+  quote: string | null;
+  quoteVerified?: boolean;
+}
+
 export interface UniversityDraftResult {
-  name: { value: string | null; quote: string | null };
-  city: { value: string | null; quote: string | null };
+  name: DraftScalarField<string>;
+  city: DraftScalarField<string>;
   countryId: string | null;
-  countryName: { value: string | null; quote: string | null };
-  websiteUrl: { value: string | null; quote: string | null };
-  applicationUrl: { value: string | null; quote: string | null };
-  feeAmount: { value: number | null; quote: string | null };
-  feeCurrency: { value: string | null; quote: string | null };
-  howToApply: { value: string | null; quote: string | null };
-  languageRequirement: { value: string | null; quote: string | null };
+  countryName: DraftScalarField<string>;
+  websiteUrl: DraftScalarField<string>;
+  applicationUrl: DraftScalarField<string>;
+  feeAmount: DraftScalarField<number>;
+  feeCurrency: DraftScalarField<string>;
+  howToApply: DraftScalarField<string>;
+  languageRequirement: DraftScalarField<string>;
   requiredDocuments: string[];
   levelIds: string[];
   matchedFieldIds: string[];
   unknownFields: string[];
-  programs: Array<{ name: string; level: string | null; quote: string | null }>;
+  programs: Array<{ name: string; level: string | null; quote: string | null; quoteVerified?: boolean }>;
 }
 
 export const aiTranslationSchema = z.object({
