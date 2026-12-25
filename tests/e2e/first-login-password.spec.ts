@@ -46,6 +46,7 @@ test.describe("First-login password change for script-created admin", () => {
         adminEmail,
         "--name",
         adminName,
+        "--yes",
       ],
       { encoding: "utf8" },
     );

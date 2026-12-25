@@ -981,6 +981,8 @@
       "passportWarningHint": "Warn staff when a passport expires within this many months.",
       "emailRetentionLabel": "Email text retention (months)",
       "emailRetentionHint": "Number of months synchronized email text is kept before cleanup.",
+      "emailSyncStartDaysLabel": "First sync lookback (days)",
+      "emailSyncStartDaysHint": "On the very first run, fetches only emails from the last N days.",
       "aiDailyLimitLabel": "Daily AI requests per user",
       "aiDailyLimitHint": "Daily assistant request cap per staff member.",
       "aiMonthlyBudgetLabel": "Monthly AI budget (USD)",
@@ -1014,6 +1016,7 @@
       "storageTotal": "Estimated total",
       "storageDocuments": "Student documents",
       "storageTemplates": "PDF templates",
+      "storageOrphanTemplates": "Orphan PDF templates (unconfirmed)",
       "recentErrorsTitle": "Recent job errors",
       "noErrors": "No recent job errors recorded.",
       "never": "Never",
@@ -2582,7 +2585,8 @@
       "unmatchedStudent": "Assign this email to a student first.",
       "selectApplication": "Please select a target application first.",
       "changedSinceAi": "Changed since AI update — manual edit cannot be undone automatically.",
-      "alreadyHandled": "This email has already been handled."
+      "alreadyHandled": "This email has already been handled.",
+      "syncAlreadyRunning": "A sync is already running."
     },
     "studentTab": {
       "title": "Received emails",

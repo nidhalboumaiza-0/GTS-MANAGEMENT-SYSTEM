@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { createSupabaseJobLockBackend, withJobLock } from "@/lib/cron/job-lock";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { classifyPendingMatchedEmails } from "./ai/classify-job";
 import { resolveMatchingApplicationId } from "./matching";
@@ -120,16 +121,29 @@ export async function triggerManualSyncAction(input: {
   if (!parsed.success) return { errorKey: "invalidInput" };
 
   const session = await requireAdmin({ locale: parsed.data.locale });
-  const result = await runEmailSync({ triggeredByUserId: session.user.id });
-  const classifyResult = await classifyPendingMatchedEmails();
+  const admin = createAdminClient();
+  const locked = await withJobLock({
+    backend: createSupabaseJobLockBackend(admin),
+    jobName: "email-sync",
+    ttlSeconds: 360,
+    run: async () => {
+      const deadlineMs = Date.now() + 240_000;
+      const result = await runEmailSync({ triggeredByUserId: session.user.id, deadlineMs });
+      const classifyResult = Date.now() < deadlineMs
+        ? await classifyPendingMatchedEmails({ deadlineMs })
+        : { processed: 0, autoApplied: 0, toCheck: 0, failed: 0, pausedByBudget: false, notConfigured: false };
+      if (result.runId && classifyResult.processed > 0) {
+        await admin
+          .from("sync_runs")
+          .update({ summarised: classifyResult.processed, failed: result.failed + classifyResult.failed })
+          .eq("id", result.runId);
+      }
+      return { result, classifyResult };
+    },
+  });
+  if (!locked.acquired) return { errorKey: "syncAlreadyRunning" };
 
-  if (result.runId && classifyResult.processed > 0) {
-    const admin = createAdminClient();
-    await admin
-      .from("sync_runs")
-      .update({ summarised: classifyResult.processed, failed: result.failed + classifyResult.failed })
-      .eq("id", result.runId);
-  }
+  const { result, classifyResult } = locked.result;
 
   await session.supabase.rpc("log_activity", {
     p_action: "email_sync_run",

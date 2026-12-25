@@ -55,10 +55,10 @@ function CatalogWebsiteCheckToggle({ checked, onChange }: { checked: boolean; on
 }
 
 function SettingsFormFields(p: {
-  summaryLanguage: AppLocale; passportMonths: string; retentionMonths: string;
+  summaryLanguage: AppLocale; passportMonths: string; retentionMonths: string; syncStartDays: string;
   aiLimit: string; aiBudget: string; chat: ChatSettingsState; catalogWebsiteCheck: boolean;
   onSummaryLangChange: (v: AppLocale) => void; onPassportChange: (v: string) => void;
-  onRetentionChange: (v: string) => void; onAiLimitChange: (v: string) => void;
+  onRetentionChange: (v: string) => void; onSyncStartDaysChange: (v: string) => void; onAiLimitChange: (v: string) => void;
   onAiBudgetChange: (v: string) => void; onChatChange: (patch: Partial<ChatSettingsState>) => void;
   onCatalogWebsiteCheckChange: (v: boolean) => void;
 }) {
@@ -77,6 +77,9 @@ function SettingsFormFields(p: {
       </FormField>
       <FormField id="setting-retention-months" label={t("settings.emailRetentionLabel")} hint={t("settings.emailRetentionHint")} required>
         <Input id="setting-retention-months" type="number" dir="ltr" min={1} max={120} placeholder="12" value={p.retentionMonths} onChange={(e) => p.onRetentionChange(e.target.value)} required />
+      </FormField>
+      <FormField id="setting-sync-start-days" label={t("settings.emailSyncStartDaysLabel")} hint={t("settings.emailSyncStartDaysHint")} required>
+        <Input id="setting-sync-start-days" type="number" dir="ltr" min={1} max={365} placeholder="30" value={p.syncStartDays} onChange={(e) => p.onSyncStartDaysChange(e.target.value)} required />
       </FormField>
       <FormField id="setting-ai-limit" label={t("settings.aiDailyLimitLabel")} hint={t("settings.aiDailyLimitHint")} required>
         <Input id="setting-ai-limit" type="number" dir="ltr" min={1} max={1000} placeholder="50" value={p.aiLimit} onChange={(e) => p.onAiLimitChange(e.target.value)} required />
@@ -98,6 +101,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
   const [summaryLanguage, setSummaryLanguage] = React.useState<AppLocale>(initial.summaryLanguage);
   const [passportMonths, setPassportMonths] = React.useState(String(initial.passportExpiryWarningMonths));
   const [retentionMonths, setRetentionMonths] = React.useState(String(initial.emailRetentionMonths));
+  const [syncStartDays, setSyncStartDays] = React.useState(String(initial.emailSyncStartDays));
   const [aiLimit, setAiLimit] = React.useState(String(initial.aiDailyLimitPerUser));
   const [aiBudget, setAiBudget] = React.useState(String(initial.aiMonthlyBudgetUsd));
   const [chat, setChat] = React.useState<ChatSettingsState>({
@@ -114,6 +118,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
     e.preventDefault(); setSaving(true); setErrorKey(null);
     const res = await updateAgencySettingsAction({
       summaryLanguage, passportExpiryWarningMonths: Number(passportMonths), emailRetentionMonths: Number(retentionMonths),
+      emailSyncStartDays: Number(syncStartDays),
       aiDailyLimitPerUser: Number(aiLimit), aiMonthlyBudgetUsd: Number(aiBudget),
       aiChatDailyLimitPerUser: Number(chat.dailyLimit), aiChatMaxAnswerTokens: Number(chat.maxAnswerTokens),
       aiChatMaxDraftTokens: Number(chat.maxDraftTokens), aiChatMemoryLimitTokens: Number(chat.memoryLimitTokens),
@@ -130,7 +135,7 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
       <CardHeader><CardTitle>{t("settings.title")}</CardTitle><CardDescription>{t("settings.description")}</CardDescription></CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="max-w-xl space-y-4">
-          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} aiLimit={aiLimit} aiBudget={aiBudget} chat={chat} catalogWebsiteCheck={catalogWebsiteCheck} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onAiLimitChange={setAiLimit} onAiBudgetChange={setAiBudget} onChatChange={(patch) => setChat((prev) => ({ ...prev, ...patch }))} onCatalogWebsiteCheckChange={setCatalogWebsiteCheck} />
+          <SettingsFormFields summaryLanguage={summaryLanguage} passportMonths={passportMonths} retentionMonths={retentionMonths} syncStartDays={syncStartDays} aiLimit={aiLimit} aiBudget={aiBudget} chat={chat} catalogWebsiteCheck={catalogWebsiteCheck} onSummaryLangChange={setSummaryLanguage} onPassportChange={setPassportMonths} onRetentionChange={setRetentionMonths} onSyncStartDaysChange={setSyncStartDays} onAiLimitChange={setAiLimit} onAiBudgetChange={setAiBudget} onChatChange={(patch) => setChat((prev) => ({ ...prev, ...patch }))} onCatalogWebsiteCheckChange={setCatalogWebsiteCheck} />
           {errorKey ? <p role="alert" className="text-sm font-medium text-danger-fg">{t(`errors.${errorKey}`)}</p> : null}
           <Button type="submit" disabled={saving}><Save className="size-4" aria-hidden="true" /><span>{saving ? t("actions.saving") : t("actions.save")}</span></Button>
         </form>

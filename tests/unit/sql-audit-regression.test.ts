@@ -78,4 +78,14 @@ describe("SQL migration security & performance audit regression check", () => {
     expect(res.missingFkIdx).toEqual([]);
     expect(res.unwrappedPolicies).toEqual([]);
   });
+
+  it("includes full public-function anon lockdown and default privileges revoke (Point 7)", () => {
+    const lockFile = path.join(MIG_DIR, "20261225040000_module19_lock_all_functions_and_health_rpc.sql");
+    expect(fs.existsSync(lockFile)).toBe(true);
+    const sql = fs.readFileSync(lockFile, "utf8").toLowerCase();
+    expect(sql).toContain("revoke execute on function %s from public, anon");
+    expect(sql).toContain("revoke execute on functions from public, anon");
+    expect(sql).toContain("revoke execute on functions from public");
+    expect(sql).toContain("get_admin_system_health_totals");
+  });
 });

@@ -981,6 +981,8 @@
       "passportWarningHint": "تنبيه الفريق عند قرب انتهاء صلاحية جواز السفر بهذه المدة.",
       "emailRetentionLabel": "مدة الاحتفاظ بنص البريد (أشهر)",
       "emailRetentionHint": "عدد الأشهر للاحتفاظ بنصوص البريد المتزامنة قبل الحذف.",
+      "emailSyncStartDaysLabel": "نطاق المزامنة الأولى (أيام)",
+      "emailSyncStartDaysHint": "في أول تشغيل فقط، تُجلب رسائل آخر N يوماً.",
       "aiDailyLimitLabel": "الحد اليومي لطلبات المساعد لكل مستخدم",
       "aiDailyLimitHint": "أقصى عدد من طلبات المساعد الذكي يومياً لكل موظف.",
       "aiMonthlyBudgetLabel": "الميزانية الشهرية للذكاء الاصطناعي (دولار أمريكي)",
@@ -1014,6 +1016,7 @@
       "storageTotal": "الإجمالي التقديري",
       "storageDocuments": "وثائق الطلاب",
       "storageTemplates": "نماذج PDF",
+      "storageOrphanTemplates": "نماذج PDF يتيمة (غير مؤكدة)",
       "recentErrorsTitle": "آخر أخطاء المهام",
       "noErrors": "لا توجد أخطاء حديثة مسجلة.",
       "never": "أبدا",
@@ -2582,7 +2585,8 @@
       "unmatchedStudent": "يرجى ربط هذا البريد بطالب أولاً.",
       "selectApplication": "يرجى اختيار الترشح المستهدف أولاً.",
       "changedSinceAi": "تم تغيير الحالة يدوياً بعد تحديث الذكاء الاصطناعي.",
-      "alreadyHandled": "تمت معالجة هذا البريد مسبقًا."
+      "alreadyHandled": "تمت معالجة هذا البريد مسبقًا.",
+      "syncAlreadyRunning": "توجد مزامنة قيد التشغيل حالياً."
     },
     "studentTab": {
       "title": "الرسائل الواردة",

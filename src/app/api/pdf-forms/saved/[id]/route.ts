@@ -27,7 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const isDownload = new URL(request.url).searchParams.get("download") === "1";
   const safeName = row.form_name.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 80) || "form";
-  return new NextResponse(Buffer.from(await data.arrayBuffer()), {
+  return new Response(data.stream(), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `${isDownload ? "attachment" : "inline"}; filename="${safeName}.pdf"`,

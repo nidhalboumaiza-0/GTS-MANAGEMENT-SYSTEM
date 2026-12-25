@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/lib/supabase/database.types";
+import { confirmTargetSupabase } from "./lib/confirm-target.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -46,6 +47,14 @@ async function main() {
   }
 
   const { filePath, dryRun } = parseCliArgs(process.argv.slice(2));
+  if (!dryRun) {
+    const confirmed = await confirmTargetSupabase({
+      url,
+      actionLabel: `Import universities from ${path.basename(filePath)}`,
+      argv: process.argv.slice(2),
+    });
+    if (!confirmed) process.exit(1);
+  }
   const resolvedPath = path.resolve(process.cwd(), filePath);
   if (!fs.existsSync(resolvedPath)) {
     console.error(`File not found: ${resolvedPath}`);

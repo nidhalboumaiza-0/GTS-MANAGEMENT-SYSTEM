@@ -111,9 +111,14 @@ test.describe("A14: Voice recorder fixes (cursor, typing, cancel, Escape, unmoun
 
       // A2: Close drawer while getUserMedia is pending -> 0 live tracks, 0 uploads
       await page.evaluate(() => {
-        const w = window as unknown as { __liveTracks: MediaStreamTrack[]; __resolveGUM?: () => void };
+        const w = window as unknown as {
+          __origGUM?: typeof navigator.mediaDevices.getUserMedia;
+          __liveTracks: MediaStreamTrack[];
+          __resolveGUM?: () => void;
+        };
         w.__liveTracks = [];
-        const orig = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        const orig = w.__origGUM ?? navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        w.__origGUM = orig;
         navigator.mediaDevices.getUserMedia = (constraints) =>
           new Promise((resolve, reject) => {
             w.__resolveGUM = () => {
@@ -141,6 +146,50 @@ test.describe("A14: Voice recorder fixes (cursor, typing, cancel, Escape, unmoun
       expect(liveCount).toBe(0);
       expect(uploadCount).toBe(2);
 
+      // Point 1: Press Dicter, press Escape while permission is pending, press Dicter again BEFORE first resolves (2s delay) -> 0 live tracks after Arrêter
+      await page.evaluate(() => {
+        const w = window as unknown as {
+          __origGUM: typeof navigator.mediaDevices.getUserMedia;
+          __raceTracks: MediaStreamTrack[];
+          __raceCall: number;
+        };
+        w.__raceTracks = [];
+        w.__raceCall = 0;
+        const orig = w.__origGUM;
+        navigator.mediaDevices.getUserMedia = (constraints) => {
+          w.__raceCall += 1;
+          const callNum = w.__raceCall;
+          const delay = callNum === 1 ? 2000 : 150;
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              orig(constraints).then((stream) => {
+                w.__raceTracks.push(...stream.getTracks());
+                resolve(stream);
+              }, reject);
+            }, delay);
+          });
+        };
+      });
+      await page.getByRole("button", { name: /Assistant IA/i }).first().click();
+      await expect(drawer).toBeVisible();
+      await drawer.getByRole("button", { name: "Dicter" }).click();
+      await page.waitForTimeout(100);
+      await page.keyboard.press("Escape");
+      await expect(drawer).toBeVisible();
+      await drawer.getByRole("button", { name: "Dicter" }).click();
+      await expect(drawer.getByRole("button", { name: "Arrêter" })).toBeVisible();
+      await page.waitForTimeout(2200);
+      await drawer.getByRole("button", { name: "Arrêter" }).click();
+      await page.waitForTimeout(400);
+      const raceLiveCount = await page.evaluate(() => {
+        const w = window as unknown as { __raceTracks: MediaStreamTrack[] };
+        return w.__raceTracks.filter((t) => t.readyState === "live").length;
+      });
+      expect(raceLiveCount).toBe(0);
+      expect(uploadCount).toBe(3);
+      await drawer.getByRole("button", { name: "Fermer" }).click();
+      await expect(drawer).toBeHidden();
+
       // Permission refused -> shows error alert, 0 uploads
       await page.evaluate(() => {
         navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Denied", "NotAllowedError"));
@@ -148,7 +197,7 @@ test.describe("A14: Voice recorder fixes (cursor, typing, cancel, Escape, unmoun
       await page.getByRole("button", { name: /Assistant IA/i }).first().click();
       await drawer.getByRole("button", { name: "Dicter" }).click();
       await expect(drawer.getByRole("alert")).toBeVisible();
-      expect(uploadCount).toBe(2);
+      expect(uploadCount).toBe(3);
 
       // No chat message created before clicking Envoyer
       const { count } = await sb.from("chat_threads").select("id", { count: "exact", head: true }).eq("user_id", userId);

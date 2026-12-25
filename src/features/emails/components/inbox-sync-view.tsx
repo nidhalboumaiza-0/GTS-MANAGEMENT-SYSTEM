@@ -125,6 +125,7 @@ export function InboxSyncView({ status, runs }: { status: InboxConfigStatus; run
     setSyncing(true);
     const res = await triggerManualSyncAction({ locale });
     setSyncing(false);
+    if (res.errorKey === "syncAlreadyRunning") return toast({ title: t("errors.syncAlreadyRunning"), tone: "warning" });
     if (res.errorKey || !res.result) return toast({ title: t("errors.actionFailed"), tone: "danger" });
     if (res.result.status === "not_configured") toast({ title: t("inbox.notConfiguredToast"), tone: "warning" });
     else if (res.result.status === "failed") toast({ title: res.result.error ?? t("errors.actionFailed"), tone: "danger" });

@@ -4,6 +4,7 @@ import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../src/lib/supabase/database.types";
+import { confirmTargetSupabase } from "./lib/confirm-target.mjs";
 
 function loadEnvLocal() {
   const envPath = path.resolve(process.cwd(), ".env.local");
@@ -78,6 +79,13 @@ async function main() {
   }
 
   const { email, name } = parsed.data;
+  const confirmed = await confirmTargetSupabase({
+    url,
+    actionLabel: `Create admin profile for ${email}`,
+    argv: process.argv.slice(2),
+  });
+  if (!confirmed) process.exit(1);
+
   const tempPassword = generateTemporaryPassword();
 
   const admin = createClient<Database>(url, secretKey, {

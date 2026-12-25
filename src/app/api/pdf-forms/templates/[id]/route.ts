@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { data, error } = await session.supabase.storage.from("pdf-templates").download(tpl.storage_path);
   if (error || !data) return new NextResponse("Download failed", { status: 500 });
 
-  return new NextResponse(Buffer.from(await data.arrayBuffer()), {
+  return new Response(data.stream(), {
     headers: {
       "Content-Type": "application/pdf",
       "X-Content-Type-Options": "nosniff",

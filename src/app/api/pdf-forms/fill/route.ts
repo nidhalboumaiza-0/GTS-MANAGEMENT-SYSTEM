@@ -16,13 +16,46 @@ const fillRequestSchema = z.object({
 
 export const dynamic = "force-dynamic";
 
-function encodeSummaryHeader(payload: Record<string, unknown>): string {
-  return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+function bytesToStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
+  const CHUNK_SIZE = 64 * 1024;
+  let offset = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (offset >= bytes.byteLength) { controller.close(); return; }
+      const end = Math.min(offset + CHUNK_SIZE, bytes.byteLength);
+      controller.enqueue(bytes.subarray(offset, end));
+      offset = end;
+    },
+  });
+}
+
+function buildFillResponse(res: Awaited<ReturnType<typeof fillStudentPdfForm>>, mode: "preview" | "download" | "save") {
+  const safeName = res.templateName.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 80) || "form";
+  if (mode === "download") {
+    return new Response(bytesToStream(res.pdfBytes), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${safeName}.pdf"`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+  const summary = {
+    templateId: res.templateId, templateName: res.templateName, filledCount: res.filledCount,
+    totalQuestions: res.totalQuestions, answeredCount: res.answeredCount, missingFields: res.missingFields,
+    studentToComplete: res.studentToComplete, warnings: res.warnings, savedFormId: res.savedFormId ?? null,
+  };
+  const fd = new FormData();
+  fd.append("summary", new Blob([JSON.stringify(summary)], { type: "application/json" }), "summary.json");
+  fd.append("pdf", new Blob([Buffer.from(res.pdfBytes)], { type: "application/pdf" }), `${safeName}.pdf`);
+  return new Response(fd, { headers: { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
 }
 
 /**
- * B2: Returns filled PDFs as raw binary streams (no +33% base64 JSON inflation),
- * carrying summary metadata in the X-Pdf-Fill-Summary base64url header.
+ * Streams filled PDFs without large summary headers or base64 JSON inflation.
+ * - download: raw PDF ReadableStream
+ * - preview/save: multipart/form-data body ("summary" JSON part + "pdf" binary part)
  */
 export async function POST(request: Request) {
   try {
@@ -30,43 +63,14 @@ export async function POST(request: Request) {
     if (!body.success) return NextResponse.json({ errorKey: "invalidInput" }, { status: 400 });
     const d = body.data;
     const session = await requireUser({ locale: "fr", mode: "action" });
-
     const res = await fillStudentPdfForm({
-      supabase: session.supabase,
-      actorUserId: session.user.id,
-      studentId: d.studentId,
-      templateId: d.templateId,
-      applicationId: d.applicationId,
-      overrides: d.overrides,
-      mappingOverride: d.mappingOverride as PdfFormFieldBox[] | undefined,
-      saveToStudentFile: d.mode === "save",
+      supabase: session.supabase, actorUserId: session.user.id, studentId: d.studentId,
+      templateId: d.templateId, applicationId: d.applicationId, overrides: d.overrides,
+      mappingOverride: d.mappingOverride as PdfFormFieldBox[] | undefined, saveToStudentFile: d.mode === "save",
     });
-
-    const safeName = res.templateName.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 80) || "form";
-    const summaryHeader = encodeSummaryHeader({
-      templateId: res.templateId,
-      templateName: res.templateName,
-      filledCount: res.filledCount,
-      totalQuestions: res.totalQuestions,
-      answeredCount: res.answeredCount,
-      missingFields: res.missingFields,
-      studentToComplete: res.studentToComplete,
-      warnings: res.warnings,
-      savedFormId: res.savedFormId ?? null,
-    });
-
-    return new NextResponse(Buffer.from(res.pdfBytes), {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `${d.mode === "download" ? "attachment" : "inline"}; filename="${safeName}.pdf"`,
-        "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "no-store",
-        "X-Pdf-Fill-Summary": summaryHeader,
-      },
-    });
+    return buildFillResponse(res, d.mode);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Fill failed";
-    const status = msg.includes("Forbidden") ? 403 : 500;
-    return NextResponse.json({ errorKey: "fillFailed", message: msg }, { status });
+    return NextResponse.json({ errorKey: "fillFailed", message: msg }, { status: msg.includes("Forbidden") ? 403 : 500 });
   }
 }

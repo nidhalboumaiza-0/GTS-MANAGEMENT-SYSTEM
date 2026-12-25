@@ -126,11 +126,12 @@ test.describe("Module 11: student application email password E2E", () => {
       await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/students/${student!.id}?tab=history`);
-      await expect(adminPage.getByText(/a défini le mot de passe e-mail de candidature/i)).toBeVisible();
-      await expect(adminPage.getByText(/a consulté le mot de passe e-mail de candidature/i).first()).toBeVisible();
-      await expect(adminPage.getByText(/a modifié le mot de passe e-mail de candidature/i)).toBeVisible();
+      const historyPanel = adminPage.locator("#main-content [role='tabpanel']:visible").first();
+      await expect(historyPanel.getByText(/a défini le mot de passe e-mail de candidature/i)).toBeVisible();
+      await expect(historyPanel.getByText(/a consulté le mot de passe e-mail de candidature/i).first()).toBeVisible();
+      await expect(historyPanel.getByText(/a modifié le mot de passe e-mail de candidature/i)).toBeVisible();
 
-      const historyText = await adminPage.locator("#main-content").innerText();
+      const historyText = await historyPanel.innerText();
       expect(historyText).not.toContain(appSecret1);
       expect(historyText).not.toContain(appSecret2);
     } finally {

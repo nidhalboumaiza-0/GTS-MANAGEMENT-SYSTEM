@@ -20,9 +20,10 @@
 - [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
 - [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push`) — la configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
 - [ ] Vérifier que les buckets `student-files` et `pdf-templates` sont **privés** (`public = false`).
-- [ ] Importer le catalogue des universités (`scripts/import-universities.ts`).
-- [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`).
-- [ ] Créer le premier compte administrateur avec `scripts/create-first-admin.ts`.
+- [ ] Importer le catalogue des universités (`scripts/import-universities.ts`). Le script affiche l'hôte Supabase cible et demande confirmation (ajouter `--yes` en non-interactif).
+- [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`). Le script affiche l'hôte Supabase cible et demande confirmation.
+- [ ] Créer le premier compte administrateur avec `scripts/create-admin.ts` (`npx tsx scripts/create-admin.ts --email "dir@agence.tn" --name "Nom"`).
+- [ ] **Important (terminal local)** : les scripts lisent les variables déjà présentes dans le terminal **avant** `.env.local`. Pour cibler la production depuis votre PC sans modifier `.env.local`, définissez `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SECRET_KEY` dans la session terminal courante (PowerShell : `$env:NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`; Bash : `export NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`) et vérifiez bien l'hôte affiché avant de répondre `y`.
 - [ ] Ne charger **aucune** fausse donnée (`fake-data.ts` interdit en production).
 
 ## 4. Clés IA officielles (retirer le proxy de test)
@@ -34,7 +35,7 @@
 
 ## 5. Secrets de production et sauvegarde de la clé de chiffrement
 - [ ] Générer un nouveau `CRON_SECRET` aléatoire d'au moins **32 caractères** (`openssl rand -hex 32`).
-- [ ] Renseigner `INBOX_EMAIL` et `INBOX_APP_PASSWORD` (mot de passe d'application Gmail, accès lecture seule).
+- [ ] Renseigner `INBOX_EMAIL` et `INBOX_APP_PASSWORD` (mot de passe d'application Gmail, accès lecture seule). **Important (SPEC A9)** : cette boîte doit être une **nouvelle adresse Gmail dédiée** qui ne reçoit **que** les e-mails transférés des étudiants (jamais une boîte personnelle ou ancienne). Au tout premier passage, la synchronisation lit uniquement les **30 derniers jours** (`email_sync_start_days`, réglable dans `/config/settings`).
 - [ ] Générer une **NOUVELLE** clé `CREDENTIALS_ENCRYPTION_KEY` (32 octets en base64 : `openssl rand -base64 32`).
 - [ ] Conserver une copie hors ligne / coffre-fort (gestionnaire de mots de passe) de `CREDENTIALS_ENCRYPTION_KEY` : **sans elle, les mots de passe des e-mails de candidature enregistrés sont définitivement perdus**.
 - [ ] Renseigner `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (projet production, jamais le projet dev `qefnicuuhtnakbuiujuq`).

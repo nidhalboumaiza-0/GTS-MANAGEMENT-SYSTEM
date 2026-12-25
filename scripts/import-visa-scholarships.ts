@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/lib/supabase/database.types";
 import type { VisaScholarshipImportSummary } from "../src/features/visa-scholarships/importer";
+import { confirmTargetSupabase } from "./lib/confirm-target.mjs";
 
 interface RegisterHookContext {
   parentURL?: string;
@@ -68,6 +69,14 @@ async function main() {
   }
 
   const { basePath, additionsPath, dryRun } = parseCliArgs(process.argv.slice(2));
+  if (!dryRun) {
+    const confirmed = await confirmTargetSupabase({
+      url,
+      actionLabel: `Import visa & scholarships from ${path.basename(basePath)} + ${path.basename(additionsPath)}`,
+      argv: process.argv.slice(2),
+    });
+    if (!confirmed) process.exit(1);
+  }
   const resolvedBase = path.resolve(process.cwd(), basePath);
   const resolvedAdditions = path.resolve(process.cwd(), additionsPath);
   if (!fs.existsSync(resolvedBase) || !fs.existsSync(resolvedAdditions)) {

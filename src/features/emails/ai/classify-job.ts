@@ -171,6 +171,27 @@ async function fetchPendingEmailRows(admin: SupabaseClient<Database>, limit: num
   return error || !data ? [] : (data as Array<PendingEmailRow & { review_status?: string | null }>);
 }
 
+function isPastDeadline(deadlineMs?: number): boolean {
+  return deadlineMs !== undefined && Date.now() >= deadlineMs;
+}
+
+async function runPendingEmailLoop(
+  pendingRows: Array<PendingEmailRow & { review_status?: string | null }>,
+  ctx: { admin: SupabaseClient<Database>; fastModelOverride?: LanguageModel; strongModelOverride?: LanguageModel; env?: Record<string, string | undefined>; deadlineMs?: number },
+  summary: ClassifyPendingResult,
+): Promise<string[]> {
+  const touchedStudentIds: string[] = [];
+  for (const row of pendingRows) {
+    if (isPastDeadline(ctx.deadlineMs)) break;
+    if (shouldSkipPendingRow(row)) continue;
+    const before = summary.processed;
+    const decision = await processSinglePendingEmail(row, ctx, summary);
+    if (summary.processed > before) touchedStudentIds.push(row.student_id);
+    if (decision === "stop") break;
+  }
+  return touchedStudentIds;
+}
+
 export async function classifyPendingMatchedEmails(opts: {
   admin?: SupabaseClient<Database>;
   limit?: number;
@@ -178,19 +199,16 @@ export async function classifyPendingMatchedEmails(opts: {
   fastModelOverride?: LanguageModel;
   strongModelOverride?: LanguageModel;
   env?: Record<string, string | undefined>;
+  deadlineMs?: number;
 } = {}): Promise<ClassifyPendingResult> {
   const admin = opts.admin ?? createAdminClient();
-  const limit = Math.min(50, Math.max(1, opts.limit ?? 20));
   const summary: ClassifyPendingResult = { processed: 0, autoApplied: 0, toCheck: 0, failed: 0, pausedByBudget: false, notConfigured: false };
-  const pendingRows = await fetchPendingEmailRows(admin, limit, opts.emailIds);
-  const touchedStudentIds: string[] = [];
-  for (const row of pendingRows) {
-    if (shouldSkipPendingRow(row)) continue;
-    const before = summary.processed;
-    const decision = await processSinglePendingEmail(row, { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env }, summary);
-    if (summary.processed > before) touchedStudentIds.push(row.student_id);
-    if (decision === "stop") break;
-  }
+  const pendingRows = await fetchPendingEmailRows(admin, Math.min(50, Math.max(1, opts.limit ?? 20)), opts.emailIds);
+  const touchedStudentIds = await runPendingEmailLoop(
+    pendingRows,
+    { admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env, deadlineMs: opts.deadlineMs },
+    summary,
+  );
   if (touchedStudentIds.length > 0 && !summary.pausedByBudget && !summary.notConfigured) {
     await rebuildNotesForStudents({ admin, studentIds: touchedStudentIds, fastModelOverride: opts.fastModelOverride, env: opts.env });
   }

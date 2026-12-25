@@ -172,6 +172,7 @@ export async function matchPendingUnmatchedEmails(opts: {
   strongModelOverride?: LanguageModel;
   env?: Record<string, string | undefined>;
   skipClassify?: boolean;
+  deadlineMs?: number;
 } = {}): Promise<MatchUnmatchedResult> {
   const admin = opts.admin ?? createAdminClient();
   const limit = Math.min(50, Math.max(1, opts.limit ?? 20));
@@ -190,6 +191,7 @@ export async function matchPendingUnmatchedEmails(opts: {
   const rows = (data ?? []) as UnmatchedEmailRow[];
 
   for (const row of rows) {
+    if (opts.deadlineMs && Date.now() >= opts.deadlineMs) break;
     const step = await processUnmatchedRow({ row, admin, fastModelOverride: opts.fastModelOverride, strongModelOverride: opts.strongModelOverride, env: opts.env, summary, skipClassify: opts.skipClassify });
     if (step === "stop") break;
   }

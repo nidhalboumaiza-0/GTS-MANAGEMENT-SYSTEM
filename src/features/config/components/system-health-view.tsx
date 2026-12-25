@@ -73,7 +73,7 @@ function StorageSummaryCard({ storage }: { storage: SystemHealthData["storage"] 
   return (
     <Card>
       <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><HardDrive className="size-4 text-primary" aria-hidden="true" /><span>{t("storageTitle")}</span></CardTitle></CardHeader>
-      <CardContent className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+      <CardContent className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-control border border-border bg-surface-subtle p-3">
           <p className="text-xs text-muted-foreground">{t("storageTotal")}</p>
           <p className="mt-1 text-lg font-semibold tabular-nums text-foreground" dir="ltr">{formatMb(storage.totalBytes)} MB</p>
@@ -85,6 +85,10 @@ function StorageSummaryCard({ storage }: { storage: SystemHealthData["storage"] 
         <div className="rounded-control border border-border bg-surface-subtle p-3">
           <p className="text-xs text-muted-foreground">{t("storageTemplates")}</p>
           <p className="mt-1 font-medium tabular-nums text-foreground" dir="ltr">{storage.pdfTemplatesCount} · {formatMb(storage.pdfTemplatesBytes)} MB</p>
+        </div>
+        <div className="rounded-control border border-border bg-surface-subtle p-3">
+          <p className="text-xs text-muted-foreground">{t("storageOrphanTemplates")}</p>
+          <p className="mt-1 font-medium tabular-nums text-foreground" dir="ltr">{storage.orphanTemplatesCount} · {formatMb(storage.orphanTemplatesBytes)} MB</p>
         </div>
       </CardContent>
     </Card>

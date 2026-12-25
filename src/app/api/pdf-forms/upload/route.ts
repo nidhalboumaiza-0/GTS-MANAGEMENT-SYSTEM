@@ -6,6 +6,7 @@ import { inspectUploadedPdf, type InspectedPdfResult } from "@/features/pdf-form
 import { getVerifiedPresetByHash } from "@/features/pdf-forms/presets/cerfa-14571-06";
 import type { MappingStatus } from "@/features/pdf-forms/types";
 import { requireUser, type StaffSession } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 
 const PDF_TEMPLATES_BUCKET = "pdf-templates";
@@ -108,22 +109,47 @@ function resolveTemplateName(raw: FormDataEntryValue | null, fileName: string): 
   return (String(raw ?? "").trim() || fileName.replace(/\.pdf$/i, "") || "Formulaire PDF").slice(0, 200);
 }
 
+async function removeUnreferencedTemplateObject(storagePath: string): Promise<void> {
+  const admin = createAdminClient();
+  const { count, error } = await admin
+    .from("pdf_form_templates")
+    .select("id", { count: "exact", head: true })
+    .eq("storage_path", storagePath);
+  if (error || (count ?? 0) > 0) return;
+  await admin.storage.from(PDF_TEMPLATES_BUCKET).remove([storagePath]);
+}
+
 async function handleSignedUploadConfirm(session: StaffSession, request: Request) {
   const parsed = signedUploadConfirmSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ errorKey: "notPdf" }, { status: 400 });
   const { storagePath, name, countryId } = parsed.data;
+
+  // Idempotent double-submit/retry guard: if a row already owns this storagePath, return it untouched.
+  const { data: owned } = await session.supabase
+    .from("pdf_form_templates")
+    .select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash, is_active, created_by")
+    .eq("storage_path", storagePath)
+    .maybeSingle();
+  if (owned) {
+    return NextResponse.json({
+      template: owned, reused: true, presetRecognised: false,
+      canReplacePreset: session.profile.role === "admin" || owned.created_by === session.user.id,
+      looksPrefilled: false, scannedPages: [],
+    });
+  }
+
   const { data: blob, error: dlErr } = await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).download(storagePath);
   if (dlErr || !blob) return NextResponse.json({ errorKey: "uploadFailed" }, { status: 400 });
 
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const inspected = await inspectUploadedPdf(bytes);
   if (!inspected.ok) {
-    await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).remove([storagePath]);
+    await removeUnreferencedTemplateObject(storagePath);
     return NextResponse.json({ errorKey: inspected.errorKey, message: inspected.message }, { status: 400 });
   }
   const existingRes = await handleExistingHash(session, inspected);
   if (existingRes) {
-    await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).remove([storagePath]);
+    await removeUnreferencedTemplateObject(storagePath);
     return existingRes;
   }
   return storeAndMapTemplate({

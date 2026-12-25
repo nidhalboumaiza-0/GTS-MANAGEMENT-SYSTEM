@@ -981,6 +981,8 @@
       "passportWarningHint": "Avertir l'équipe lorsqu'un passeport expire dans ce délai.",
       "emailRetentionLabel": "Conservation des e-mails (mois)",
       "emailRetentionHint": "Durée de conservation du texte des e-mails synchronisés.",
+      "emailSyncStartDaysLabel": "Première synchronisation (jours)",
+      "emailSyncStartDaysHint": "Au tout premier passage, récupère uniquement les e-mails des N derniers jours.",
       "aiDailyLimitLabel": "Limite quotidienne IA par utilisateur",
       "aiDailyLimitHint": "Nombre maximal de requêtes à l'assistant par jour et par membre.",
       "aiMonthlyBudgetLabel": "Budget mensuel IA (USD)",
@@ -1014,6 +1016,7 @@
       "storageTotal": "Total estimé",
       "storageDocuments": "Documents étudiants",
       "storageTemplates": "Modèles PDF",
+      "storageOrphanTemplates": "Modèles PDF orphelins (non confirmés)",
       "recentErrorsTitle": "Dernières erreurs de tâches",
       "noErrors": "Aucune erreur récente enregistrée.",
       "never": "Jamais",
@@ -2582,7 +2585,8 @@
       "unmatchedStudent": "Associez d’abord cet e-mail à un étudiant.",
       "selectApplication": "Sélectionnez d'abord une candidature cible.",
       "changedSinceAi": "Modifié manuellement depuis la mise à jour IA — annulation automatique bloquée.",
-      "alreadyHandled": "Cet e-mail a déjà été traité."
+      "alreadyHandled": "Cet e-mail a déjà été traité.",
+      "syncAlreadyRunning": "Une synchronisation est déjà en cours."
     },
     "studentTab": {
       "title": "E-mails reçus",

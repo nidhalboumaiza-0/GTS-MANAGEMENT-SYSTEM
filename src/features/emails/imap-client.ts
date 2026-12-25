@@ -18,7 +18,7 @@ export interface ImapAttachmentDownload {
 export interface ImapMailboxHandle {
   uidValidity: bigint;
   uidNext: number;
-  fetchUids(startUid: number): Promise<number[]>;
+  fetchUids(startUid: number, opts?: { sinceDate?: Date }): Promise<number[]>;
   fetchMessagesByUids(uids: number[]): Promise<ImapMessagePayload[]>;
   downloadPart(uid: number, part: string): Promise<ImapAttachmentDownload | null>;
 }
@@ -39,6 +39,39 @@ export function readInboxCredentials(env: Record<string, string | undefined> = p
   return { email, appPassword };
 }
 
+function buildImapMailboxHandle(client: ImapFlow): ImapMailboxHandle {
+  const box = client.mailbox || { uidValidity: BigInt(0), uidNext: 1 };
+  return {
+    uidValidity: box.uidValidity,
+    uidNext: box.uidNext,
+    async fetchUids(startUid: number, opts?: { sinceDate?: Date }) {
+      const safeStart = Math.max(1, startUid);
+      const criteria = safeStart <= 1 && opts?.sinceDate
+        ? { uid: `${safeStart}:*`, since: opts.sinceDate }
+        : { uid: `${safeStart}:*` };
+      const found = await client.search(criteria, { uid: true });
+      return (Array.isArray(found) ? found : []).filter((uid) => uid >= safeStart).sort((a, b) => a - b);
+    },
+    async fetchMessagesByUids(uids: number[]) {
+      if (uids.length === 0) return [];
+      const rows: ImapMessagePayload[] = [];
+      for await (const msg of client.fetch(uids, { uid: true, bodyStructure: true, source: true }, { uid: true })) {
+        if (msg.source) rows.push({ uid: msg.uid, source: msg.source, bodyStructure: msg.bodyStructure });
+      }
+      return rows.sort((a, b) => a.uid - b.uid);
+    },
+    async downloadPart(uid: number, part: string) {
+      const downloaded = await client.download(String(uid), part, { uid: true });
+      if (!downloaded?.content) return null;
+      return {
+        content: downloaded.content,
+        contentType: downloaded.meta?.contentType || "application/octet-stream",
+        filename: downloaded.meta?.filename || "attachment",
+      };
+    },
+  };
+}
+
 export class ImapFlowInboxClient implements EmailInboxClient {
   private readonly creds: { email: string; appPassword: string } | null;
 
@@ -57,47 +90,14 @@ export class ImapFlowInboxClient implements EmailInboxClient {
   async withReadOnlyMailbox<T>(fn: (mailbox: ImapMailboxHandle) => Promise<T>): Promise<T> {
     if (!this.creds) throw new Error("Inbox not configured");
     const client = new ImapFlow({
-      host: "imap.gmail.com",
-      port: 993,
-      secure: true,
-      auth: { user: this.creds.email, pass: this.creds.appPassword },
-      logger: false,
+      host: "imap.gmail.com", port: 993, secure: true,
+      auth: { user: this.creds.email, pass: this.creds.appPassword }, logger: false,
     });
-
     await client.connect();
     try {
       const lock = await client.getMailboxLock("INBOX", { readOnly: true });
       try {
-        const box = client.mailbox || { uidValidity: BigInt(0), uidNext: 1 };
-        const handle: ImapMailboxHandle = {
-          uidValidity: box.uidValidity,
-          uidNext: box.uidNext,
-          async fetchUids(startUid: number) {
-            const safeStart = Math.max(1, startUid);
-            const found = await client.search({ uid: `${safeStart}:*` }, { uid: true });
-            return (Array.isArray(found) ? found : []).filter((uid) => uid >= safeStart).sort((a, b) => a - b);
-          },
-          async fetchMessagesByUids(uids: number[]) {
-            if (uids.length === 0) return [];
-            const rows: ImapMessagePayload[] = [];
-            for await (const msg of client.fetch(uids, { uid: true, bodyStructure: true, source: true }, { uid: true })) {
-              if (msg.source) {
-                rows.push({ uid: msg.uid, source: msg.source, bodyStructure: msg.bodyStructure });
-              }
-            }
-            return rows.sort((a, b) => a.uid - b.uid);
-          },
-          async downloadPart(uid: number, part: string) {
-            const downloaded = await client.download(String(uid), part, { uid: true });
-            if (!downloaded?.content) return null;
-            return {
-              content: downloaded.content,
-              contentType: downloaded.meta?.contentType || "application/octet-stream",
-              filename: downloaded.meta?.filename || "attachment",
-            };
-          },
-        };
-        return await fn(handle);
+        return await fn(buildImapMailboxHandle(client));
       } finally {
         lock.release();
       }
@@ -110,12 +110,12 @@ export class ImapFlowInboxClient implements EmailInboxClient {
 export class InMemoryInboxClient implements EmailInboxClient {
   uidValidity: bigint;
   private readonly inboxEmail: string | null;
-  messages: Array<{ uid: number; raw: Buffer | string }>;
+  messages: Array<{ uid: number; raw: Buffer | string; receivedAt?: Date | string }>;
 
   constructor(opts: {
     uidValidity?: bigint | number;
     inboxEmail?: string | null;
-    messages?: Array<{ uid: number; raw: Buffer | string }>;
+    messages?: Array<{ uid: number; raw: Buffer | string; receivedAt?: Date | string }>;
   }) {
     this.uidValidity = BigInt(opts.uidValidity ?? 1001);
     this.inboxEmail = opts.inboxEmail !== undefined ? opts.inboxEmail : "agency-inbox@example.tn";
@@ -136,7 +136,19 @@ export class InMemoryInboxClient implements EmailInboxClient {
     const handle: ImapMailboxHandle = {
       uidValidity: this.uidValidity,
       uidNext: maxUid + 1,
-      fetchUids: async (startUid: number) => sorted.filter((m) => m.uid >= startUid).map((m) => m.uid),
+      fetchUids: async (startUid: number, opts?: { sinceDate?: Date }) => {
+        const sinceMs = startUid <= 1 && opts?.sinceDate ? opts.sinceDate.getTime() : null;
+        return sorted
+          .filter((m) => {
+            if (m.uid < startUid) return false;
+            if (sinceMs !== null && m.receivedAt !== undefined) {
+              const ms = typeof m.receivedAt === "string" ? Date.parse(m.receivedAt) : m.receivedAt.getTime();
+              if (Number.isFinite(ms) && ms < sinceMs) return false;
+            }
+            return true;
+          })
+          .map((m) => m.uid);
+      },
       fetchMessagesByUids: async (uids: number[]) =>
         sorted
           .filter((m) => uids.includes(m.uid))

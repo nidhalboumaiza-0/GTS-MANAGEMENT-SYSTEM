@@ -146,7 +146,7 @@ Student accounts; the app sending emails; spoken replies from the assistant; fin
 | `levels` | id, code, name_fr, name_en, name_ar, is_active, sort_order |
 | `document_types` | id, code, name_fr, name_en, name_ar, is_active |
 | `requirements` | country_id, level_id, document_type_id, needs_translation (unique on the three ids) |
-| `app_settings` | key, value (for example summary_language, email_retention_months, ai_daily_limit_per_user, ai_monthly_budget_usd, ai_auto_update_threshold, notify_admin_events) |
+| `app_settings` | key, value (for example summary_language, email_retention_months, email_sync_start_days, ai_daily_limit_per_user, ai_monthly_budget_usd, ai_auto_update_threshold, notify_admin_events) |
 | `students` | fields of A4 (`photo_path` included), search_text (normalised), created_by, assigned_to |
 | `student_documents` | student_id, student_file_id, document_type_id, year_label (for one-per-year types), (unique per file, type and year), is_required, needs_translation, status, rejection_reason, status_changed_at, note |
 | `document_files` | student_document_id, student_id, kind (`original`/`translation`), storage_path, mime_type, size, uploaded_by |
@@ -865,7 +865,8 @@ Task: go to production.
 - Production Supabase project (Pro) in an EU region: migrations applied, configuration seed only (no fake data), public sign-up disabled, backups enabled.
 - Vercel Pro project, functions in the same region as Supabase, environment variables, first admin created with the script.
 - Vercel Schedules (`vercel.json` `schedules`, replacing legacy Cron Jobs): `requestMethod: "GET"`, `timezone: "Africa/Tunis"`, region `dub1` (matching Supabase `eu-west-1`): `/api/jobs/sync` every 15 minutes from 07:00 to 20:00 Tunis time (`*/15 7-19 * * *` + `0 20 * * *`), `/api/jobs/reminders` at `50 7 * * *` (digest ready before 08:00), and nightly retention `/api/jobs/retention?dryRun=1` at `0 2 * * *` (decision-linked emails protected until the retention rule is approved).
-- Production preparation artifacts (Module 19 prep): `src/lib/env.ts` + `src/instrumentation.ts`, `supabase/migrations/20261218010050_seed_agency_config_data.sql` (build from migrations alone), `supabase/migrations/20261225030000_module19_job_locks.sql`, `supabase/migrations/20261225030100_module19_revoke_anon_functions.sql`, `/config/health`, `docs/restore.md`, and `docs/go-live.md`.
+- Production preparation artifacts (Module 19 prep + fixes): `src/lib/env.ts` + `src/instrumentation.ts`, `supabase/migrations/20261218010050_seed_agency_config_data.sql` (build from migrations alone), `supabase/migrations/20261225030000_module19_job_locks.sql`, `supabase/migrations/20261225030100_module19_revoke_anon_functions.sql`, `supabase/migrations/20261225040000_module19_lock_all_functions_and_health_rpc.sql` (local DB tested, not applied to dev cloud DB), `/config/health`, `docs/restore.md`, and `docs/go-live.md`.
+- Email sync reliability: `email_sync_start_days` (default `30`, editable in `/config/settings`) limits the very first IMAP run; checkpoints `(uid_validity, last_uid)` are saved after every batch and resumed regardless of prior run status; stale `running` runs older than 15 minutes are marked `failed`; `/api/jobs/sync` has `maxDuration = 300`, a 240s time budget, and a `360s` `"email-sync"` lock shared with manual sync. Retention runs **only** in `/api/jobs/retention` (never inside `runEmailSync`).
 - Anthropic paid API account with a monthly spend limit matching the AI budget setting, data retention options checked; Groq for voice with a spending limit.
 - Error monitoring and an AI usage view for the admin.
 - Restore a backup on a test project.

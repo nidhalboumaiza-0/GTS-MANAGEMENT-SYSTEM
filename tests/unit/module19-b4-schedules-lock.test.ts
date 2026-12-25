@@ -67,14 +67,18 @@ describe("B4: Vercel Schedules, job concurrency lock, and retention protection",
             select: () => ({
               not: () => ({
                 lt: () => ({
-                  limit: async () => ({
-                    data: [
-                      { id: "e-old-info", review_status: null, category: "info" },
-                      { id: "e-decision-cat", review_status: null, category: "acceptance" },
-                      { id: "e-linked-change", review_status: null, category: "info" },
-                      { id: "e-confirmed", review_status: "confirmed", category: "other" },
-                    ],
-                    error: null,
+                  order: () => ({
+                    order: () => ({
+                      range: async () => ({
+                        data: [
+                          { id: "e-old-info", review_status: null, category: "info" },
+                          { id: "e-decision-cat", review_status: null, category: "acceptance" },
+                          { id: "e-linked-change", review_status: null, category: "info" },
+                          { id: "e-confirmed", review_status: "confirmed", category: "other" },
+                        ],
+                        error: null,
+                      }),
+                    }),
                   }),
                 }),
               }),
@@ -88,9 +92,9 @@ describe("B4: Vercel Schedules, job concurrency lock, and retention protection",
           };
         }
         if (table === "email_ai_changes") {
-          return { select: () => ({ in: async () => ({ data: [{ email_id: "e-linked-change" }] }) }) };
+          return { select: () => ({ in: async () => ({ data: [{ email_id: "e-linked-change" }], error: null }) }) };
         }
-        return { select: () => ({ in: async () => ({ data: [] }) }) };
+        return { select: () => ({ in: async () => ({ data: [], error: null }) }) };
       },
     } as unknown as SupabaseClient<Database>;
 

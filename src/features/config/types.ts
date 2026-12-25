@@ -83,6 +83,7 @@ export interface AgencySettings {
   summaryLanguage: AppLocale;
   passportExpiryWarningMonths: number;
   emailRetentionMonths: number;
+  emailSyncStartDays: number;
   aiDailyLimitPerUser: number;
   aiMonthlyBudgetUsd: number;
   aiChatDailyLimitPerUser: number;

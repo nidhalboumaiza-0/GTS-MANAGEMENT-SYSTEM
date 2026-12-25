@@ -12,13 +12,13 @@ const MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"] as
 
 interface RecorderBag {
   rec: MediaRecorder | null; stream: MediaStream | null; chunks: Blob[];
-  cancelled: boolean; unmounted: boolean; startedAt: number;
+  cancelled: boolean; unmounted: boolean; startedAt: number; attemptSeq: number;
   uploadAbort: AbortController | null;
   timer: ReturnType<typeof setInterval> | null; raf: number | null; audioCtx: AudioContext | null;
 }
 
 const emptyBag = (): RecorderBag => ({
-  rec: null, stream: null, chunks: [], cancelled: false, unmounted: false, startedAt: 0,
+  rec: null, stream: null, chunks: [], cancelled: false, unmounted: false, startedAt: 0, attemptSeq: 0,
   uploadAbort: null, timer: null, raf: null, audioCtx: null,
 });
 
@@ -104,40 +104,54 @@ async function beginStreamRecording(p: {
   setElapsed: (n: number) => void; setLevel: (n: number) => void; stop: (cancel?: boolean) => void;
 }) {
   const { bag } = p;
+  bag.attemptSeq += 1;
+  const myAttempt = bag.attemptSeq;
   p.setErrorKey(null); p.setState("asking_permission"); bag.chunks = []; bag.cancelled = false;
+  const isStale = () => bag.unmounted || bag.cancelled || bag.attemptSeq !== myAttempt;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    // A2: If panel closed or cancelled while waiting for permission, stop tracks immediately and record nothing.
-    if (bag.unmounted || bag.cancelled) { stopTracks(stream); if (!bag.unmounted) p.setState("ready"); return; }
+    // Stop tracks immediately if panel closed, cancelled, or superseded by a newer recording attempt.
+    if (isStale()) { stopTracks(stream); if (!bag.unmounted && bag.attemptSeq === myAttempt) p.setState("ready"); return; }
     bag.stream = stream; const mime = pickSupportedMime();
     const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     bag.rec = rec;
-    rec.ondataavailable = (ev) => { if (ev.data.size > 0) bag.chunks.push(ev.data); };
+    rec.ondataavailable = (ev) => { if (ev.data.size > 0 && bag.attemptSeq === myAttempt) bag.chunks.push(ev.data); };
     rec.onstop = async () => {
       const dur = (Date.now() - bag.startedAt) / 1000;
       const blob = new Blob(bag.chunks, { type: rec.mimeType || mime || "audio/webm" });
-      const skip = bag.cancelled || bag.unmounted;
-      resetBag(bag);
-      if (bag.unmounted) return;
+      const skip = isStale();
+      if (bag.attemptSeq === myAttempt) resetBag(bag);
+      if (bag.unmounted || bag.attemptSeq !== myAttempt) return;
       p.setLevel(0);
       if (skip) return p.setState("ready");
       p.setState("transcribing");
       const out = await uploadVoiceBlob(bag, blob, dur, p.lang);
-      if (bag.unmounted || bag.cancelled || out.aborted) return;
-      // A3: Read latest callback via ref so text typed during recording/transcribing is never lost.
+      if (isStale() || out.aborted) return;
       if (out.text) { p.onTranscriptRef.current(out.text); p.setState("ready"); p.setErrorKey(null); }
       else { p.setErrorKey(out.errorKey ?? "generic_error"); p.setState("error"); }
     };
     bag.startedAt = Date.now(); p.setElapsed(0); p.setState("recording");
     rec.start(250); attachMeter(bag, stream, p.setLevel);
     bag.timer = setInterval(() => {
+      if (bag.attemptSeq !== myAttempt) return;
       const sec = Math.floor((Date.now() - bag.startedAt) / 1000);
       p.setElapsed(sec); if (sec >= MAX_RECORD_SECONDS) p.stop(false);
     }, 250);
   } catch (err) {
-    resetBag(bag);
-    if (!bag.unmounted && !bag.cancelled) { p.setLevel(0); p.setErrorKey(mapMediaErrorKey(err)); p.setState("error"); }
+    if (bag.attemptSeq === myAttempt) resetBag(bag);
+    if (!isStale()) { p.setLevel(0); p.setErrorKey(mapMediaErrorKey(err)); p.setState("error"); }
   }
+}
+
+function cancelActiveRecording(bag: RecorderBag, setLevel: (n: number) => void, setState: (s: VoiceState) => void) {
+  bag.attemptSeq += 1;
+  bag.uploadAbort?.abort();
+  if (bag.rec) {
+    bag.rec.onstop = null;
+    if (bag.rec.state !== "inactive") { try { bag.rec.stop(); } catch { /* noop */ } }
+  }
+  resetBag(bag);
+  if (!bag.unmounted) { setLevel(0); setState("ready"); }
 }
 
 export function useVoiceRecorder(onTranscript: (text: string) => void) {
@@ -159,6 +173,7 @@ export function useVoiceRecorder(onTranscript: (text: string) => void) {
     return () => {
       bag.unmounted = true;
       bag.cancelled = true;
+      bag.attemptSeq += 1;
       bag.uploadAbort?.abort();
       if (bag.rec && bag.rec.state !== "inactive") { try { bag.rec.stop(); } catch { /* noop */ } }
       resetBag(bag);
@@ -170,7 +185,7 @@ export function useVoiceRecorder(onTranscript: (text: string) => void) {
   };
   const stopRecording = React.useCallback((cancel = false) => {
     const bag = bagRef.current; bag.cancelled = cancel;
-    if (cancel) bag.uploadAbort?.abort();
+    if (cancel) { cancelActiveRecording(bag, setLevel, setState); return; }
     if (bag.rec && bag.rec.state !== "inactive") bag.rec.stop();
     else { resetBag(bag); if (!bag.unmounted) { setLevel(0); setState("ready"); } }
   }, []);

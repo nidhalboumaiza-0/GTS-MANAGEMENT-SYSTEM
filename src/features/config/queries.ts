@@ -170,38 +170,15 @@ export async function getAgencySettings(
 
   return {
     summaryLanguage: parseLocaleSetting(map.get("summary_language")),
-    passportExpiryWarningMonths: parseIntSetting(
-      map.get("passport_expiry_warning_months"),
-      6,
-    ),
-    emailRetentionMonths: parseIntSetting(
-      map.get("email_retention_months"),
-      12,
-    ),
-    aiDailyLimitPerUser: parseIntSetting(
-      map.get("ai_daily_limit_per_user"),
-      50,
-    ),
-    aiMonthlyBudgetUsd: parseFloatSetting(
-      map.get("ai_monthly_budget_usd"),
-      10,
-    ),
-    aiChatDailyLimitPerUser: parseIntSetting(
-      map.get("ai_chat_daily_limit_per_user"),
-      60,
-    ),
-    aiChatMaxAnswerTokens: parseIntSetting(
-      map.get("ai_chat_max_answer_tokens"),
-      800,
-    ),
-    aiChatMaxDraftTokens: parseIntSetting(
-      map.get("ai_chat_max_draft_tokens"),
-      1500,
-    ),
-    aiChatMemoryLimitTokens: parseIntSetting(
-      map.get("ai_chat_memory_limit_tokens"),
-      30000,
-    ),
+    passportExpiryWarningMonths: parseIntSetting(map.get("passport_expiry_warning_months"), 6),
+    emailRetentionMonths: parseIntSetting(map.get("email_retention_months"), 12),
+    emailSyncStartDays: parseIntSetting(map.get("email_sync_start_days"), 30),
+    aiDailyLimitPerUser: parseIntSetting(map.get("ai_daily_limit_per_user"), 50),
+    aiMonthlyBudgetUsd: parseFloatSetting(map.get("ai_monthly_budget_usd"), 10),
+    aiChatDailyLimitPerUser: parseIntSetting(map.get("ai_chat_daily_limit_per_user"), 60),
+    aiChatMaxAnswerTokens: parseIntSetting(map.get("ai_chat_max_answer_tokens"), 800),
+    aiChatMaxDraftTokens: parseIntSetting(map.get("ai_chat_max_draft_tokens"), 1500),
+    aiChatMemoryLimitTokens: parseIntSetting(map.get("ai_chat_memory_limit_tokens"), 30000),
     catalogWebsiteCheckEnabled: map.get("catalog_website_check_enabled") === true,
   };
 }

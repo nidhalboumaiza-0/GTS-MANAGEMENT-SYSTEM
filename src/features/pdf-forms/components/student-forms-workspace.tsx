@@ -106,15 +106,6 @@ async function uploadBlankTemplate(file: File, name: string, countryId: string) 
   return { ok: res.ok, data: await res.json() };
 }
 
-function decodeSummaryHeader(raw: string | null): Omit<FormsPreviewState, "pdfBlobUrl"> {
-  if (!raw) throw new Error("Missing fill summary header");
-  const normalized = raw.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
-  const bin = atob(padded);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return JSON.parse(new TextDecoder().decode(bytes)) as Omit<FormsPreviewState, "pdfBlobUrl">;
-}
-
 async function downloadPdfBlob(res: Response, name: string) {
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a"); a.href = url; a.download = `${name}.pdf`; a.click(); URL.revokeObjectURL(url);
@@ -142,8 +133,14 @@ async function postFillRequest(studentId: string, templateId: string, applicatio
 }
 
 async function readPreviewResponse(res: Response): Promise<FormsPreviewState> {
-  const summary = decodeSummaryHeader(res.headers.get("X-Pdf-Fill-Summary"));
-  return { ...summary, pdfBlobUrl: URL.createObjectURL(await res.blob()) };
+  const fd = await res.formData();
+  const summaryRaw = fd.get("summary");
+  const pdfRaw = fd.get("pdf");
+  if (!(summaryRaw instanceof Blob) || !(pdfRaw instanceof Blob)) {
+    throw new Error("Invalid multipart fill response");
+  }
+  const summary = JSON.parse(await summaryRaw.text()) as Omit<FormsPreviewState, "pdfBlobUrl">;
+  return { ...summary, pdfBlobUrl: URL.createObjectURL(pdfRaw) };
 }
 
 function useAnswerOverrides() {
