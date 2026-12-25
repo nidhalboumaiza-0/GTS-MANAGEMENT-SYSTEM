@@ -27,7 +27,7 @@ Ce guide décrit étape par étape comment restaurer la base de données Postgre
   # Supprimer immédiatement le fichier déchiffré temporaire
   rm -f db.dump
   ```
-- **Option C — Base neuve sans données** : appliquer uniquement `supabase/migrations/` dans l'ordre (`npx supabase db push`), puis importer les catalogues (`scripts/import-universities.ts`, `scripts/import-visa-scholarships.ts`).
+- **Option C — Base neuve sans données** : appliquer uniquement `supabase/migrations/` dans l'ordre (`npx supabase db push --remote`, en vérifiant la ligne **`Target:`** avant de confirmer — sans `--remote`, la CLI cible une base locale), puis importer les catalogues (`scripts/import-universities.ts`, `scripts/import-visa-scholarships.ts`).
 
 ## Étape 3 — Restaurer les fichiers Storage (chiffrés)
 1. Télécharger et déchiffrer l'archive la plus récente correspondant au jour du dump PostgreSQL.

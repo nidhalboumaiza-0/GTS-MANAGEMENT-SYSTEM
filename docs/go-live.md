@@ -2,15 +2,16 @@
 
 > Un seul geste par case. À cocher dans l'ordre le jour de la mise en production. **Ne rien déployer ni acheter avant d'avoir validé chaque point.**
 
-## 1. Rendre le dépôt privé et protéger la facturation Vercel
+## 1. Rendre le dépôt privé
 - [ ] Passer le dépôt GitHub `GTS-MANAGEMENT-SYSTEM` en **Private**.
-- [ ] Dans Vercel → *Team Settings → Billing / Members*, désactiver **"Automatically add private repository committers as Developers"** (chaque siège coûte **$20 / mois**).
-- [ ] Vérifier qu'un seul siège payant (le vôtre) est actif sur Vercel.
 
 ## 2. Vérifier et activer les services payants (prix relus le 2026-12-25)
 - [ ] Relire les tarifs officiels le jour J avant de payer.
 - [ ] **Supabase Pro** : à partir de **$25 / mois** (inclut $10 de crédit compute Micro, ~8 Go DB, 100 Go Storage, sauvegardes DB quotidiennes 7 jours — **sans les fichiers Storage**).
 - [ ] **Vercel Pro** : **$20 / mois** pour 1 siège (inclut $20 de crédit d'usage, 1 To egress, Schedules avec fuseau horaire `Africa/Tunis`).
+- [ ] Dans Vercel → *Settings → Members → Collaboration*, choisir **"Manual Approval"**, pour que personne ne devienne un siège payant sans mon accord.
+- [ ] Vérifier qu'un seul siège payant (le vôtre) est actif sur Vercel.
+- [ ] Vérifier que mon compte Vercel est bien connecté au compte GitHub qui fait les commits : pour un dépôt privé, Vercel refuse les commits d'un auteur qui n'est pas membre de l'équipe (https://vercel.com/docs/git#deploying-private-git-repositories).
 - [ ] **Budget IA Anthropic** : **$10 / mois** (plafond dans l'application + limite mensuelle chez Anthropic).
 - [ ] **Total estimé** : environ **$55 / mois HT** (hors éventuelle sauvegarde Storage externe ~$0–$0.50/mois).
 
@@ -18,14 +19,14 @@
 - [ ] Créer un nouveau projet Supabase en région **EU (`eu-west-1` Dublin)**.
 - [ ] Désactiver l'inscription publique (*Authentication → Sign In / Providers → Allow new users to sign up = OFF*).
 - [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
-- [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push`) — la configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
-- [ ] **ATTENTION** : `supabase link` pointe maintenant vers la **PRODUCTION** sur ce PC. Reliez immédiatement le projet de développement (`supabase link --project-ref qefnicuuhtnakbuiujuq`) et vérifiez avec `supabase migration list`, sinon les migrations du prochain module partiront en production.
+- [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push --remote`) — sans `--remote`, la CLI Supabase touche une base **locale**. Toujours lire la ligne **`Target:`** affichée avant de confirmer. La configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
+- [ ] **ATTENTION** : `supabase link` pointe maintenant vers la **PRODUCTION** sur ce PC. Reliez immédiatement le projet de développement (`supabase link --project-ref qefnicuuhtnakbuiujuq`) et vérifiez avec `supabase migration list --remote` (en lisant la ligne **`Target:`**), sinon les migrations du prochain module partiront en production.
 - [ ] Vérifier que les buckets `student-files` et `pdf-templates` sont **privés** (`public = false`).
+- [ ] **Important (terminal local)** : les scripts lisent les variables déjà présentes dans le terminal **avant** `.env.local`. Pour cibler la production depuis votre PC sans modifier `.env.local`, définissez `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SECRET_KEY` dans la session terminal courante (PowerShell : `$env:NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`; Bash : `export NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`) et vérifiez bien l'hôte affiché avant de répondre `y`.
 - [ ] Importer le catalogue des universités (`scripts/import-universities.ts`). Le script affiche l'hôte Supabase cible et demande confirmation (ajouter `--yes` en non-interactif).
 - [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`). Le script affiche l'hôte Supabase cible et demande confirmation.
 - [ ] Créer le premier compte administrateur avec `scripts/create-admin.ts` (`npx tsx scripts/create-admin.ts --email "dir@agence.tn" --name "Nom"`).
 - [ ] Vérifier que le premier compte administrateur est créé sans erreur `permission denied`.
-- [ ] **Important (terminal local)** : les scripts lisent les variables déjà présentes dans le terminal **avant** `.env.local`. Pour cibler la production depuis votre PC sans modifier `.env.local`, définissez `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SECRET_KEY` dans la session terminal courante (PowerShell : `$env:NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`; Bash : `export NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`) et vérifiez bien l'hôte affiché avant de répondre `y`.
 - [ ] **Fermer le terminal** juste après les imports et la création du premier administrateur, pour que l'adresse et la clé secrète de production n'y restent pas.
 - [ ] Ne charger **aucune** fausse donnée (`fake-data.ts` interdit en production).
 

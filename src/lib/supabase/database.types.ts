@@ -2,11 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: '17.2'
-  }
+  
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -462,6 +458,20 @@ isOneToOne: false
       referencedRelation: "students"
       referencedColumns: ["id"]
     }
+                  ]
+                },"job_locks": {
+                  Row: {
+                    "expires_at": string,"job_name": string,"locked_at": string,"owner_token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"job_name": string,"locked_at"?: string,"owner_token": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"job_name"?: string,"locked_at"?: string,"owner_token"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"levels": {
                   Row: {
@@ -1470,6 +1480,9 @@ isOneToOne: false
 "get_admin_dashboard_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_admin_system_health_totals":
+{ Args: { "p_end": string,"p_start": string }; Returns: Json
+                           },
 "get_ai_monthly_spend_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1564,6 +1577,9 @@ isOneToOne: false
 "record_student_notes_failure":
 { Args: { "p_attempts": number,"p_error": string,"p_failed_activity_at": string,"p_student_id": string }; Returns: undefined
                            },
+"release_job_lock":
+{ Args: { "p_job_name": string,"p_owner_token": string }; Returns: boolean
+                           },
 "reuse_student_document_files":
 { Args: { "p_source_student_document_id": string,"p_target_student_document_id": string }; Returns: number
                            },
@@ -1591,6 +1607,9 @@ isOneToOne: false
                            },
 "set_student_archive_state":
 { Args: { "p_archived": boolean,"p_student_id": string }; Returns: Database["public"]['Enums']["student_file_status"]
+                           },
+"try_acquire_job_lock":
+{ Args: { "p_job_name": string,"p_owner_token": string,"p_ttl_seconds"?: number }; Returns: boolean
                            },
 "undo_email_ai_change":
 { Args: { "p_change_id": string }; Returns: Json

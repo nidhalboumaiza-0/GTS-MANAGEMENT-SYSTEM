@@ -80,7 +80,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Every new table: RLS, policies and explicit GRANT in the same migration. Every new function: explicit GRANT.
 - Never log passwords, keys, passport numbers, document contents or email contents.
 - `.env*` files are never committed; keep `.env.example` with empty values. Read secrets from `.env.local` only; never print, copy or log their values.
-- Development database: the Supabase cloud project `qefnicuuhtnakbuiujuq` (development only, fake data). Apply migrations with the Supabase CLI (`supabase link`, then `supabase db push`) and generate types from it. Never run a reset or a destructive command against it without asking me.
+- Development database: the Supabase cloud project `qefnicuuhtnakbuiujuq` (development only, fake data). Apply migrations with the Supabase CLI (`supabase link`, `supabase migration list --remote`, then `supabase db push --remote` — without `--remote`, the CLI targets a local database; always read the `Target:` line before confirming) and generate types from it. Never run a reset or a destructive command against it without asking me.
 - E2E tests run sequentially because they share the cloud database. Every test deletes the users and rows it created (afterAll, also on failure), and test accounts are never left active.
 
 ## Data and time

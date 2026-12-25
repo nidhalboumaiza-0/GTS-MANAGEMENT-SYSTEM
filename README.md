@@ -173,9 +173,12 @@ node -e "const fs=require('fs');const k=require('crypto').randomBytes(32).toStri
 
 ```powershell
 npx supabase link --project-ref <your-project-ref>
-npx supabase db push
+npx supabase migration list --remote
+npx supabase db push --remote
 npm run db:types
 ```
+
+Always check the `Target:` line before confirming any `--remote` command (without `--remote`, the Supabase CLI targets a local database).
 
 ### 4. Reference data
 
