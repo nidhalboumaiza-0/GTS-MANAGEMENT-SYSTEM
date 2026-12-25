@@ -32,9 +32,10 @@ test.describe("B7: Admin System Health page (/config/health)", () => {
       await page.waitForURL("**/fr/dashboard");
 
       await page.goto("/fr/config/health");
-      await expect(page.getByRole("heading", { name: "Santé du système" })).toBeVisible();
-      await expect(page.getByText("Budget IA du mois")).toBeVisible();
-      await expect(page.getByText("Stockage enregistré (base)")).toBeVisible();
+      const main = page.locator("#main-content");
+      await expect(main.getByRole("heading", { name: "Santé du système" })).toBeVisible();
+      await expect(main.getByText("Budget IA du mois")).toBeVisible();
+      await expect(main.getByText("Stockage enregistré (base)")).toBeVisible();
       await page.screenshot({ path: path.join(SHOTS_DIR, "health-fr-desktop.png"), fullPage: true });
 
       await page.getByRole("button", { name: /Thème/i }).click();

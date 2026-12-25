@@ -92,7 +92,7 @@ test.describe("Module 16: student notes card & reply templates", () => {
       await expect(panel.getByText("E-mail source #1")).toBeVisible();
 
       // Edit the AI note -> becomes human-edited -> survives Rebuild
-      const noteRow = page.locator("div", { hasText: `Action IA ${runId}` }).filter({ has: page.getByRole("button", { name: "Modifier" }) }).last();
+      const noteRow = panel.getByRole("listitem").filter({ hasText: `Action IA ${runId}` });
       await noteRow.getByRole("button", { name: "Modifier" }).click();
       await page.locator("#note-text").fill(`Action éditée ${runId}`);
       await page.getByRole("button", { name: "Enregistrer" }).click();

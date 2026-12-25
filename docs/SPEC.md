@@ -864,7 +864,8 @@ Task: go to production.
 - List every paid service with its current price and wait for my approval before changing anything.
 - Production Supabase project (Pro) in an EU region: migrations applied, configuration seed only (no fake data), public sign-up disabled, backups enabled.
 - Vercel Pro project, functions in the same region as Supabase, environment variables, first admin created with the script.
-- Vercel Cron: /api/jobs/sync and email processing every 15 minutes from 07:00 to 20:00 Tunis time (Tunisia is UTC+1 all year, so "*/15 6-18 * * *" in UTC), the digest ready at 08:00, deadline reminders each morning, a nightly retention job.
+- Vercel Schedules (`vercel.json` `schedules`, replacing legacy Cron Jobs): `requestMethod: "GET"`, `timezone: "Africa/Tunis"`, region `dub1` (matching Supabase `eu-west-1`): `/api/jobs/sync` every 15 minutes from 07:00 to 20:00 Tunis time (`*/15 7-19 * * *` + `0 20 * * *`), `/api/jobs/reminders` at `50 7 * * *` (digest ready before 08:00), and nightly retention `/api/jobs/retention?dryRun=1` at `0 2 * * *` (decision-linked emails protected until the retention rule is approved).
+- Production preparation artifacts (Module 19 prep): `src/lib/env.ts` + `src/instrumentation.ts`, `supabase/migrations/20261218010050_seed_agency_config_data.sql` (build from migrations alone), `supabase/migrations/20261225030000_module19_job_locks.sql`, `supabase/migrations/20261225030100_module19_revoke_anon_functions.sql`, `/config/health`, `docs/restore.md`, and `docs/go-live.md`.
 - Anthropic paid API account with a monthly spend limit matching the AI budget setting, data retention options checked; Groq for voice with a spending limit.
 - Error monitoring and an AI usage view for the admin.
 - Restore a backup on a test project.

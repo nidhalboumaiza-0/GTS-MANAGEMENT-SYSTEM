@@ -28,7 +28,6 @@ import type {
 const PAGE_SIZE = 25;
 const MISSING_FILTER_UUID = "00000000-0000-0000-0000-000000000000";
 const uuidSchema = z.string().uuid();
-type StudentRow = Database["public"]["Tables"]["students"]["Row"];
 
 function localeNameCol(locale: AppLocale) {
   return locale === "fr" ? "name_fr" : locale === "ar" ? "name_ar" : "name_en";

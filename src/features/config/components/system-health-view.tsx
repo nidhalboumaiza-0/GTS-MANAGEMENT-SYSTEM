@@ -5,7 +5,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SystemHealthData } from "../system-health-queries";
-import { ConfigSectionNav } from "./config-section-nav";
 
 function formatMb(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(2);
@@ -122,7 +121,6 @@ export function SystemHealthView({ data }: { data: SystemHealthData }) {
   const t = useTranslations("config.health");
   return (
     <div className="space-y-6">
-      <ConfigSectionNav />
       <div className="space-y-1">
         <h2 className="text-xl font-semibold text-foreground">{t("heading")}</h2>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
