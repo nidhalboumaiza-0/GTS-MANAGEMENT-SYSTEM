@@ -49,7 +49,7 @@ export const scopeGuardResultSchema = z.object({
 });
 
 export const compactionProposalSchema = z.object({
-  summary: z.string().max(4000),
+  summary: z.string().max(8000),
   proposedPins: z.array(z.object({
     label: z.string().max(80),
     value: z.string().max(240),

@@ -31,17 +31,22 @@ function extractStudentIdFromPath(pathname: string): string | null {
 
 function DrawerBody({
   bundle,
+  loading,
+  loadSeq,
   studentId,
   onActiveThreadChange,
 }: {
   bundle: DrawerBundle | null;
+  loading: boolean;
+  loadSeq: number;
   studentId: string | null;
   onActiveThreadChange: (id: string | null) => void;
 }) {
   const t = useTranslations("assistant");
-  if (!bundle) return <div className="p-6 text-center text-sm text-muted-foreground">{t("loading")}</div>;
+  if (loading || !bundle) return <div className="p-6 text-center text-sm text-muted-foreground">{t("loading")}</div>;
   return (
     <AssistantChatPanel
+      key={`${bundle.initialThreadId ?? "new"}:${loadSeq}`}
       initialThreads={bundle.threads}
       initialMessages={bundle.initialMessages}
       initialHasMore={bundle.initialHasMore}
@@ -85,13 +90,20 @@ export function AssistantSideDrawer() {
   const studentId = extractStudentIdFromPath(usePathname());
   const [open, setOpen] = React.useState(false);
   const [bundle, setBundle] = React.useState<DrawerBundle | null>(null);
+  const [loading, setLoading] = React.useState(false);
+  const [loadSeq, setLoadSeq] = React.useState(0);
   const lastThreadIdRef = React.useRef<string | null>(null);
 
   const handleOpenChange = async (next: boolean) => {
     setOpen(next);
     if (!next) return;
+    setLoading(true);
     const fresh = await fetchDrawerBundle(locale, lastThreadIdRef.current, studentId);
-    if (fresh) setBundle(fresh);
+    if (fresh) {
+      setBundle(fresh);
+      setLoadSeq((n) => n + 1);
+    }
+    setLoading(false);
   };
 
   return (
@@ -108,7 +120,7 @@ export function AssistantSideDrawer() {
             <DialogPrimitive.Title className="flex items-center gap-2 text-sm font-semibold text-foreground"><MessageSquare className="size-4 text-primary" aria-hidden="true" /><span>{t("pageTitle")}</span></DialogPrimitive.Title>
             <DialogPrimitive.Close asChild><Button type="button" size="icon" variant="ghost" aria-label={t("close")}><X className="size-4" aria-hidden="true" /></Button></DialogPrimitive.Close>
           </div>
-          <div className="min-h-0 flex-1"><DrawerBody bundle={bundle} studentId={studentId} onActiveThreadChange={(id) => { lastThreadIdRef.current = id; }} /></div>
+          <div className="min-h-0 flex-1"><DrawerBody bundle={bundle} loading={loading} loadSeq={loadSeq} studentId={studentId} onActiveThreadChange={(id) => { lastThreadIdRef.current = id; }} /></div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

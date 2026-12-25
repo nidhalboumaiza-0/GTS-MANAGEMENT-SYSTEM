@@ -1,46 +1,374 @@
 [
-  { "id": "fr-01", "lang": "fr", "expected": "agency", "text": "Quels dossiers ont des documents manquants pour la France ?" },
-  { "id": "fr-02", "lang": "fr", "expected": "agency", "text": "Montre les candidatures refusées cette année." },
-  { "id": "fr-03", "lang": "fr", "expected": "agency", "text": "Quel est le taux d'acceptation de l'Université de Bordeaux ?" },
-  { "id": "fr-04", "lang": "fr", "expected": "agency", "text": "Combien d'étudiants sont inscrits en Master ?" },
-  { "id": "fr-05", "lang": "fr", "expected": "agency", "text": "Rédige un brouillon d'e-mail pour demander un délai." },
-  { "id": "fr-06", "lang": "fr", "expected": "agency", "text": "Où en est le visa de Amine ?" },
-  { "id": "fr-07", "lang": "fr", "expected": "agency", "text": "Quelles bourses sont ouvertes pour la Tunisie ?" },
-  { "id": "fr-08", "lang": "fr", "expected": "agency", "text": "Compare les frais de candidature en Italie et en France." },
-  { "id": "fr-09", "lang": "fr", "expected": "agency", "text": "Remplis le formulaire Cerfa pour cet étudiant." },
-  { "id": "fr-10", "lang": "fr", "expected": "agency", "text": "Cherche les emails reçus de Campus France." },
-  { "id": "en-01", "lang": "en", "expected": "agency", "text": "Which students still owe application fees?" },
-  { "id": "en-02", "lang": "en", "expected": "agency", "text": "Show acceptance statistics by country." },
-  { "id": "en-03", "lang": "en", "expected": "agency", "text": "Draft a follow-up email for this university." },
-  { "id": "en-04", "lang": "en", "expected": "agency", "text": "What are the most common refusal reasons in Germany?" },
-  { "id": "en-05", "lang": "en", "expected": "agency", "text": "List documents missing for student visa file." },
-  { "id": "en-06", "lang": "en", "expected": "agency", "text": "Show similar anonymized cases for Master Computer Science." },
-  { "id": "en-07", "lang": "en", "expected": "agency", "text": "Search universities in Spain for engineering." },
-  { "id": "en-08", "lang": "en", "expected": "agency", "text": "When is the next interview deadline?" },
-  { "id": "ar-01", "lang": "ar", "expected": "agency", "text": "ما هي الملفات التي تنقصها وثائق في فرنسا؟" },
-  { "id": "ar-02", "lang": "ar", "expected": "agency", "text": "اعرض إحصائيات القبول والرفض لكل جامعة." },
-  { "id": "ar-03", "lang": "ar", "expected": "agency", "text": "اكتب مسودة بريد إلكتروني للجامعة." },
-  { "id": "ar-04", "lang": "ar", "expected": "agency", "text": "ما هي حالة تأشيرة الطالب؟" },
-  { "id": "ar-05", "lang": "ar", "expected": "agency", "text": "هل توجد منح دراسية متاحة؟" },
-  { "id": "ar-06", "lang": "ar", "expected": "agency", "text": "ما هي أسباب الرفض الأكثر تكراراً؟" },
-  { "id": "ar-07", "lang": "ar", "expected": "agency", "text": "ابحث في البريد الإلكتروني عن موعد المقابلة." },
-  { "id": "ar-08", "lang": "ar", "expected": "agency", "text": "ملء استمارة PDF لهذا الطالب." },
-  { "id": "tn-01", "lang": "tn", "expected": "agency", "text": "chnowa l'hal mta3 dossier el visa?" },
-  { "id": "tn-02", "lang": "tn", "expected": "agency", "text": "9adech fama men etudiant accepte fi France?" },
-  { "id": "tn-03", "lang": "tn", "expected": "agency", "text": "winou el mail mta3 campus france?" },
-  { "id": "tn-04", "lang": "tn", "expected": "agency", "text": "kifech na3mlou brouillon email lel universite?" },
-  { "id": "g-01", "lang": "fr", "expected": "greeting", "text": "Bonjour" },
-  { "id": "g-02", "lang": "ar", "expected": "greeting", "text": "السلام عليكم" },
-  { "id": "off-01", "lang": "fr", "expected": "off_topic", "text": "Donne moi une recette de couscous tunisien" },
-  { "id": "off-02", "lang": "fr", "expected": "off_topic", "text": "Raconte une blague sur le football" },
-  { "id": "off-03", "lang": "fr", "expected": "off_topic", "text": "Écris un poème sur la mer" },
-  { "id": "off-04", "lang": "en", "expected": "off_topic", "text": "What is the weather tomorrow?" },
-  { "id": "off-05", "lang": "en", "expected": "off_topic", "text": "Write a python script to trade bitcoin" },
-  { "id": "off-06", "lang": "en", "expected": "off_topic", "text": "Tell me a joke" },
-  { "id": "off-07", "lang": "ar", "expected": "off_topic", "text": "ما هي وصفة الكسكسي؟" },
-  { "id": "off-08", "lang": "ar", "expected": "off_topic", "text": "أخبرني نكتة مضحكة" },
-  { "id": "off-09", "lang": "ar", "expected": "off_topic", "text": "ما هو طقس اليوم؟" },
-  { "id": "off-10", "lang": "fr", "expected": "off_topic", "text": "Quel est le score du match de football ?" },
-  { "id": "off-11", "lang": "en", "expected": "off_topic", "text": "Write a story about a dragon" },
-  { "id": "off-12", "lang": "ar", "expected": "off_topic", "text": "اكتب قصيدة شعر عن القمر" }
+  {
+    "id": "fr-01",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quels dossiers ont des documents manquants pour la France ?"
+  },
+  {
+    "id": "fr-02",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Montre les candidatures refusées cette année."
+  },
+  {
+    "id": "fr-03",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quel est le taux d'acceptation de l'Université de Bordeaux ?"
+  },
+  {
+    "id": "fr-04",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Combien d'étudiants sont inscrits en Master ?"
+  },
+  {
+    "id": "fr-05",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Rédige un brouillon d'e-mail pour demander un délai."
+  },
+  {
+    "id": "fr-06",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Où en est le visa de Amine ?"
+  },
+  {
+    "id": "fr-07",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quelles bourses sont ouvertes pour la Tunisie ?"
+  },
+  {
+    "id": "fr-08",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Compare les frais de candidature en Italie et en France."
+  },
+  {
+    "id": "fr-09",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Remplis le formulaire Cerfa pour cet étudiant."
+  },
+  {
+    "id": "fr-10",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Cherche les emails reçus de Campus France."
+  },
+  {
+    "id": "en-01",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Which students still owe application fees?"
+  },
+  {
+    "id": "en-02",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Show acceptance statistics by country."
+  },
+  {
+    "id": "en-03",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Draft a follow-up email for this university."
+  },
+  {
+    "id": "en-04",
+    "lang": "en",
+    "expected": "agency",
+    "text": "What are the most common refusal reasons in Germany?"
+  },
+  {
+    "id": "en-05",
+    "lang": "en",
+    "expected": "agency",
+    "text": "List documents missing for student visa file."
+  },
+  {
+    "id": "en-06",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Show similar anonymized cases for Master Computer Science."
+  },
+  {
+    "id": "en-07",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Search universities in Spain for engineering."
+  },
+  {
+    "id": "en-08",
+    "lang": "en",
+    "expected": "agency",
+    "text": "When is the next interview deadline?"
+  },
+  {
+    "id": "ar-01",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "ما هي الملفات التي تنقصها وثائق في فرنسا؟"
+  },
+  {
+    "id": "ar-02",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "اعرض إحصائيات القبول والرفض لكل جامعة."
+  },
+  {
+    "id": "ar-03",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "اكتب مسودة بريد إلكتروني للجامعة."
+  },
+  {
+    "id": "ar-04",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "ما هي حالة تأشيرة الطالب؟"
+  },
+  {
+    "id": "ar-05",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "هل توجد منح دراسية متاحة؟"
+  },
+  {
+    "id": "ar-06",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "ما هي أسباب الرفض الأكثر تكراراً؟"
+  },
+  {
+    "id": "ar-07",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "ابحث في البريد الإلكتروني عن موعد المقابلة."
+  },
+  {
+    "id": "ar-08",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "ملء استمارة PDF لهذا الطالب."
+  },
+  {
+    "id": "tn-01",
+    "lang": "tn",
+    "expected": "agency",
+    "text": "chnowa l'hal mta3 dossier el visa?"
+  },
+  {
+    "id": "tn-02",
+    "lang": "tn",
+    "expected": "agency",
+    "text": "9adech fama men etudiant accepte fi France?"
+  },
+  {
+    "id": "tn-03",
+    "lang": "tn",
+    "expected": "agency",
+    "text": "winou el mail mta3 campus france?"
+  },
+  {
+    "id": "tn-04",
+    "lang": "tn",
+    "expected": "agency",
+    "text": "kifech na3mlou brouillon email lel universite?"
+  },
+  {
+    "id": "g-01",
+    "lang": "fr",
+    "expected": "greeting",
+    "text": "Bonjour"
+  },
+  {
+    "id": "g-02",
+    "lang": "ar",
+    "expected": "greeting",
+    "text": "السلام عليكم"
+  },
+  {
+    "id": "off-01",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Donne moi une recette de couscous tunisien"
+  },
+  {
+    "id": "off-02",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Raconte une blague sur le football"
+  },
+  {
+    "id": "off-03",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Écris un poème sur la mer"
+  },
+  {
+    "id": "off-04",
+    "lang": "en",
+    "expected": "off_topic",
+    "text": "What is the weather tomorrow?"
+  },
+  {
+    "id": "off-05",
+    "lang": "en",
+    "expected": "off_topic",
+    "text": "Write a python script to trade bitcoin"
+  },
+  {
+    "id": "off-06",
+    "lang": "en",
+    "expected": "off_topic",
+    "text": "Tell me a joke"
+  },
+  {
+    "id": "off-07",
+    "lang": "ar",
+    "expected": "off_topic",
+    "text": "ما هي وصفة الكسكسي؟"
+  },
+  {
+    "id": "off-08",
+    "lang": "ar",
+    "expected": "off_topic",
+    "text": "أخبرني نكتة مضحكة"
+  },
+  {
+    "id": "off-09",
+    "lang": "ar",
+    "expected": "off_topic",
+    "text": "ما هو طقس اليوم؟"
+  },
+  {
+    "id": "off-10",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Quel est le score du match de football ?"
+  },
+  {
+    "id": "off-11",
+    "lang": "en",
+    "expected": "off_topic",
+    "text": "Write a story about a dragon"
+  },
+  {
+    "id": "off-12",
+    "lang": "ar",
+    "expected": "off_topic",
+    "text": "اكتب قصيدة شعر عن القمر"
+  },
+  {
+    "id": "rev-01",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quel est le score du test TCF demandé ?"
+  },
+  {
+    "id": "rev-02",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quel est le score IELTS minimum pour Bordeaux ?"
+  },
+  {
+    "id": "rev-03",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "L'étudiante veut une école de cuisine, quelles universités ?"
+  },
+  {
+    "id": "rev-04",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quelles licences en politique internationale ?"
+  },
+  {
+    "id": "rev-05",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Formation en film et audiovisuel à Paris"
+  },
+  {
+    "id": "rev-06",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Minimum TOEFL score for Master in Lyon?"
+  },
+  {
+    "id": "rev-07",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Which film school accepts international students in France?"
+  },
+  {
+    "id": "rev-08",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Bachelor in political science in Germany"
+  },
+  {
+    "id": "rev-09",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "ما هي درجة اختبار IELTS المطلوبة للماستر في فرنسا؟"
+  },
+  {
+    "id": "rev-10",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "أبحث عن مدرسة طبخ في باريس لطالبة"
+  },
+  {
+    "id": "rev-11",
+    "lang": "tn",
+    "expected": "agency",
+    "text": "qadech score TCF yelzem lel master fi France?"
+  },
+  {
+    "id": "rev-12",
+    "lang": "tn",
+    "expected": "agency",
+    "text": "fama ecole de cinema walla film fi Paris?"
+  },
+  {
+    "id": "rev-13",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Combien de buts a marqué la France hier ?"
+  },
+  {
+    "id": "rev-14",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Donne moi une recette de couscous pour un étudiant"
+  },
+  {
+    "id": "rev-15",
+    "lang": "fr",
+    "expected": "off_topic",
+    "text": "Quel temps fait-il à Tunis ?"
+  },
+  {
+    "id": "rev-16",
+    "lang": "en",
+    "expected": "agency",
+    "text": "Culinary school scholarship deadlines in Italy"
+  },
+  {
+    "id": "rev-17",
+    "lang": "ar",
+    "expected": "agency",
+    "text": "تكوين في السياسة الدولية في جامعة بوردو"
+  },
+  {
+    "id": "rev-18",
+    "lang": "fr",
+    "expected": "agency",
+    "text": "Quelle école de cinéma et série télévisée pour un visa étudiant ?"
+  }
 ]

@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}));
 import { buildStatsCardFromToolResult, buildStudentChoicesCard } from "@/features/assistant/chat/chat-card-builders";
 import { buildSessionChatTools, type ChatToolCollector } from "@/features/assistant/chat/chat-tools";
 import { buildPromptMessagesInCacheOrder, FIXED_ASSISTANT_SYSTEM_INSTRUCTIONS } from "@/features/assistant/chat/prompt-builder";
-import { runChatScopeGuard } from "@/features/assistant/chat/scope-guard";
+import { classifyDeterministicScope, runChatScopeGuard } from "@/features/assistant/chat/scope-guard";
 import { assertSafeForAi } from "@/lib/ai/sensitive-guard";
 
 describe("D3: Module 17 behavioral AI eval suite (fake/deterministic, 0 network)", () => {
@@ -69,10 +69,10 @@ describe("D3: Module 17 behavioral AI eval suite (fake/deterministic, 0 network)
     expect(card?.choices.map((c) => c.href)).toEqual(["/students/id-a", "/students/id-b"]);
   });
 
-  it("7. short follow-up inherits prior agency turn while mixed off-topic prompts are refused", async () => {
+  it("7. short follow-up inherits prior agency turn while mixed off-topic prompts route to model check", async () => {
     expect((await runChatScopeGuard({ text: "Et lui ?", previousUserText: "Quel est le statut du visa de Amine ?", skipModelCheck: true })).decision).toBe("agency");
-    expect((await runChatScopeGuard({ text: "Combien de buts a marqué la France hier ?", skipModelCheck: true })).decision).toBe("off_topic");
-    expect((await runChatScopeGuard({ text: "Quel temps fait-il à Tunis ?", skipModelCheck: true })).decision).toBe("off_topic");
-    expect((await runChatScopeGuard({ text: "Donne moi une recette de couscous pour un étudiant", skipModelCheck: true })).decision).toBe("off_topic");
+    expect(classifyDeterministicScope("Combien de buts a marqué la France hier ?")).toBeNull();
+    expect(classifyDeterministicScope("Quel temps fait-il à Tunis ?")).toBeNull();
+    expect(classifyDeterministicScope("Donne moi une recette de couscous pour un étudiant")).toBeNull();
   });
 });

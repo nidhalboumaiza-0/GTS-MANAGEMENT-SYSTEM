@@ -19,7 +19,13 @@ import type { Database } from "@/lib/supabase/database.types";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Short-lived in-process idempotency guard against double clicks / duplicate submissions (B2).
+async function readLastStepInputTokens(result: { steps: PromiseLike<Array<{ usage?: { inputTokens?: number } }>> }): Promise<number> {
+  try { return (await result.steps).at(-1)?.usage?.inputTokens ?? 0; } catch { return 0; }
+}
+
+async function readTotalUsage(result: { totalUsage: PromiseLike<{ inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number } }> }) {
+  try { return await result.totalUsage; } catch { return null; }
+}
 const recentIdempotencyKeys = new Map<string, number>();
 const IDEMPOTENCY_TTL_MS = 30_000;
 
@@ -80,12 +86,15 @@ async function saveAssistantRow(params: {
 }
 
 function computeTurnTokens(params: {
+  lastStepInputTokens: number;
   usage: { inputTokens?: number } | null;
   thread: ChatThreadSummary;
   updatedMsgs: ChatMessageItem[];
 }): number {
-  const real = params.usage?.inputTokens ?? 0;
-  if (real > 0) return real;
+  // A7: Use the LAST step's input tokens for context_tokens (totalUsage double-counts tool steps).
+  if (params.lastStepInputTokens > 0) return params.lastStepInputTokens;
+  const fallback = params.usage?.inputTokens ?? 0;
+  if (fallback > 0) return fallback;
   return estimateFullPromptTokens({ systemText: FIXED_ASSISTANT_SYSTEM_INSTRUCTIONS, toolCount: 18, pinned: params.thread.pinned, summary: params.thread.summary, messages: params.updatedMsgs });
 }
 
@@ -113,6 +122,7 @@ async function logChatTurnUsage(userId: string, modelId: string, usage: { inputT
 async function persistAndMaybeCompact(params: {
   admin: ReturnType<typeof createAdminClient>; thread: ChatThreadSummary; userId: string; modelId: string;
   fullText: string; isInterrupted: boolean; hadError: boolean; collector: ChatToolCollector;
+  lastStepInputTokens: number;
   usage: { inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number } } | null;
   memoryLimitTokens: number; unfoldedWithUser: ChatMessageItem[]; supabase: StaffSession["supabase"];
   newTitle?: string | null;
@@ -121,7 +131,7 @@ async function persistAndMaybeCompact(params: {
   if (!safeText && params.hadError) return { contextTokens: params.thread.contextTokens, title: params.newTitle, compaction: null };
   const savedItem = await saveAssistantRow({ admin: params.admin, threadId: params.thread.id, safeText, collector: params.collector, isInterrupted: params.isInterrupted });
   const updatedMsgs = savedItem ? [...params.unfoldedWithUser, savedItem] : params.unfoldedWithUser;
-  const estTokens = computeTurnTokens({ usage: params.usage, thread: params.thread, updatedMsgs });
+  const estTokens = computeTurnTokens({ lastStepInputTokens: params.lastStepInputTokens, usage: params.usage, thread: params.thread, updatedMsgs });
   await params.admin.from("chat_threads").update({ context_tokens: estTokens, updated_at: new Date().toISOString() }).eq("id", params.thread.id);
   await logChatTurnUsage(params.userId, params.modelId, params.usage);
   const compaction = await maybeRunAutoCompaction({ admin: params.admin, thread: params.thread, userId: params.userId, estTokens, memoryLimitTokens: params.memoryLimitTokens, updatedMsgs, supabase: params.supabase });
@@ -167,9 +177,9 @@ function createChatModelStream(params: {
         if (streamErrorKey) writer.write({ type: "data-error", data: { errorKey: streamErrorKey } });
         if (collector.sources.length > 0) writer.write({ type: "data-sources", data: collector.sources });
         if (collector.cards.length > 0) writer.write({ type: "data-cards", data: collector.cards });
-        let totalUsage: { inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number } } | null = null;
-        try { totalUsage = await result.totalUsage; } catch { totalUsage = null; }
-        const meta = await persistAndMaybeCompact({ admin: params.admin, thread: params.thread, userId: params.session.user.id, modelId: params.modelId, fullText, isInterrupted: interrupted || params.abortSignal.aborted, hadError: Boolean(streamErrorKey), collector, usage: totalUsage, memoryLimitTokens: params.memoryLimitTokens, unfoldedWithUser: params.unfoldedWithUser, supabase: params.session.supabase, newTitle: params.newTitle });
+        const totalUsage = await readTotalUsage(result);
+        const lastStepInputTokens = await readLastStepInputTokens(result);
+        const meta = await persistAndMaybeCompact({ admin: params.admin, thread: params.thread, userId: params.session.user.id, modelId: params.modelId, fullText, isInterrupted: interrupted || params.abortSignal.aborted, hadError: Boolean(streamErrorKey), collector, lastStepInputTokens, usage: totalUsage, memoryLimitTokens: params.memoryLimitTokens, unfoldedWithUser: params.unfoldedWithUser, supabase: params.session.supabase, newTitle: params.newTitle });
         writer.write({ type: "data-meta", data: meta });
       },
     }),

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, ChevronUp, History, PanelLeft, RotateCcw, Send, Square, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, History, PanelLeft, RotateCcw, Send, Square, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -143,42 +143,73 @@ function resolveFoldView(messages: ChatMessageItem[], summaryUntilMessageId?: st
   return { foldIdx, foldedCount, visible };
 }
 
+function useSmartScroll(messages: ChatMessageItem[], activeTool: string | null, forceScrollSeq = 0) {
+  const [scrolledUp, setScrolledUp] = React.useState(false);
+  const elRef = React.useRef<HTMLDivElement | null>(null);
+  const stickRef = React.useRef(true);
+  const lastSeqRef = React.useRef(forceScrollSeq);
+
+  React.useEffect(() => {
+    const el = elRef.current;
+    if (!el) return;
+    if (forceScrollSeq !== lastSeqRef.current) {
+      lastSeqRef.current = forceScrollSeq;
+      stickRef.current = true;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    if (stickRef.current) el.scrollTop = el.scrollHeight;
+  }, [messages, activeTool, forceScrollSeq]);
+
+  const handleScroll = React.useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    stickRef.current = nearBottom;
+    setScrolledUp(!nearBottom);
+  }, []);
+  const jumpToBottom = React.useCallback(() => {
+    stickRef.current = true;
+    setScrolledUp(false);
+    elRef.current?.scrollTo({ top: elRef.current.scrollHeight, behavior: "smooth" });
+  }, []);
+  const pauseAutoStick = React.useCallback(() => { stickRef.current = false; }, []);
+  return [elRef, scrolledUp && messages.length > 0, handleScroll, jumpToBottom, pauseAutoStick] as const;
+}
+
 export function MessageScrollArea(p: {
   messages: ChatMessageItem[]; summary?: string | null; summaryUntilMessageId?: string | null;
   foldedTokensSaved: number | null; hasMore: boolean; loadingOlder: boolean; activeTool: string | null;
+  forceScrollSeq?: number;
   onLoadOlder: () => void; onPick: (t: string) => void; onPin: (text: string) => void;
 }) {
   const t = useTranslations("assistant");
   const tTools = useTranslations("assistant.toolLabels");
   const [showFolded, setShowFolded] = React.useState(false);
-  const scrollerRef = React.useRef<HTMLDivElement | null>(null);
-  const stickRef = React.useRef(true);
-  React.useEffect(() => {
-    if (stickRef.current && scrollerRef.current) scrollerRef.current.scrollTop = scrollerRef.current.scrollHeight;
-  }, [p.messages, p.activeTool]);
-
+  const [elRef, showNewBtn, handleScroll, jumpToBottom, pauseAutoStick] = useSmartScroll(p.messages, p.activeTool, p.forceScrollSeq);
   const { foldIdx, foldedCount, visible } = resolveFoldView(p.messages, p.summaryUntilMessageId, showFolded);
   const toolLabel = p.activeTool && tTools.has(p.activeTool) ? tTools(p.activeTool) : p.activeTool;
 
   return (
-    <div ref={scrollerRef} onScroll={(e) => { const el = e.currentTarget; stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60; }} className="flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">
-      {p.hasMore && (!p.summary || showFolded) ? (
-        <div className="flex justify-center">
-          <Button type="button" size="sm" variant="outline" disabled={p.loadingOlder} onClick={() => { stickRef.current = false; p.onLoadOlder(); }} className="h-7 gap-1 text-xs">
-            <ChevronUp className="size-3.5" aria-hidden="true" />
-            <span>{p.loadingOlder ? t("loading") : t("compaction.loadOlder")}</span>
-          </Button>
-        </div>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={elRef} onScroll={handleScroll} className="flex-1 space-y-3 overflow-y-auto p-3 sm:p-4">
+        {p.hasMore && (!p.summary || showFolded) ? (
+          <div className="flex justify-center">
+            <Button type="button" size="sm" variant="outline" disabled={p.loadingOlder} onClick={() => { pauseAutoStick(); p.onLoadOlder(); }} className="h-7 gap-1 text-xs">
+              <ChevronUp className="size-3.5" aria-hidden="true" />
+              <span>{p.loadingOlder ? t("loading") : t("compaction.loadOlder")}</span>
+            </Button>
+          </div>
+        ) : null}
+        <SummaryHeader summary={p.summary} foldedCount={foldedCount} tokensSaved={p.foldedTokensSaved} showFolded={showFolded} onToggle={() => { if (!showFolded && p.hasMore && foldIdx < 0) p.onLoadOlder(); setShowFolded((v) => !v); }} />
+        {visible.length === 0 ? <EmptySuggestions onPick={p.onPick} /> : visible.map((m) => <ChatMessageItemView key={m.id} message={m} onPin={p.onPin} />)}
+        {toolLabel ? <p className="text-xs text-muted-foreground" role="status">{t("toolRunning", { tool: toolLabel })}</p> : null}
+      </div>
+      {showNewBtn ? (
+        <Button type="button" size="sm" onClick={jumpToBottom} className="absolute start-1/2 bottom-3 -translate-x-1/2 gap-1 rounded-full shadow-md rtl:translate-x-1/2">
+          <ChevronDown className="size-3.5" aria-hidden="true" />
+          <span>{t("composer.newAnswer")}</span>
+        </Button>
       ) : null}
-      <SummaryHeader
-        summary={p.summary}
-        foldedCount={foldedCount}
-        tokensSaved={p.foldedTokensSaved}
-        showFolded={showFolded}
-        onToggle={() => { if (!showFolded && p.hasMore && foldIdx < 0) p.onLoadOlder(); setShowFolded((v) => !v); }}
-      />
-      {visible.length === 0 ? <EmptySuggestions onPick={p.onPick} /> : visible.map((m) => <ChatMessageItemView key={m.id} message={m} onPin={p.onPin} />)}
-      {toolLabel ? <p className="text-xs text-muted-foreground" role="status">{t("toolRunning", { tool: toolLabel })}</p> : null}
     </div>
   );
 }

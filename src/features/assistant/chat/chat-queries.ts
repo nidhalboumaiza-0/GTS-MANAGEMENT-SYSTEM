@@ -99,22 +99,41 @@ export async function listThreadMessagesPaginated(supabase: SupabaseClient<Datab
   return (await listLatestThreadMessages(supabase, threadId, limit)).messages;
 }
 
+const PAGE_SIZE = 500;
+
 /**
- * A1 & A2: Loads EVERY message strictly after `summaryUntilMessageId` in chronological order.
- * Never drops a message not yet covered by the summary.
+ * A1, A2 & A8: Loads EVERY message strictly after `summaryUntilMessageId` in chronological order,
+ * paging in chunks of 500 so Supabase's default 1,000-row cap never drops newest messages.
  */
 export async function listMessagesAfterSummary(
   supabase: SupabaseClient<Database>,
   threadId: string,
   summaryUntilMessageId: string | null,
 ): Promise<ChatMessageItem[]> {
-  let q = supabase.from("chat_messages").select(MSG_COLS).eq("thread_id", threadId).order("created_at", { ascending: true }).order("id", { ascending: true });
+  let cursor: { created_at: string; id: string } | null = null;
   if (summaryUntilMessageId) {
     const { data: anchor } = await supabase.from("chat_messages").select("id, created_at").eq("id", summaryUntilMessageId).maybeSingle();
-    if (anchor) {
-      q = q.or(`created_at.gt.${anchor.created_at},and(created_at.eq.${anchor.created_at},id.gt.${anchor.id})`);
-    }
+    if (anchor) cursor = anchor;
   }
-  const { data } = await q;
-  return (data ?? []).map(mapMessageRow);
+  const all: ChatMessageItem[] = [];
+  while (true) {
+    let q = supabase
+      .from("chat_messages")
+      .select(MSG_COLS)
+      .eq("thread_id", threadId)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(PAGE_SIZE);
+    if (cursor) {
+      q = q.or(`created_at.gt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.gt.${cursor.id})`);
+    }
+    const { data } = await q;
+    const rows = data ?? [];
+    if (rows.length === 0) break;
+    all.push(...rows.map(mapMessageRow));
+    if (rows.length < PAGE_SIZE) break;
+    const last = rows[rows.length - 1];
+    cursor = { created_at: last.created_at, id: last.id };
+  }
+  return all;
 }

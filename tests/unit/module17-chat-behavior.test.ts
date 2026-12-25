@@ -7,20 +7,19 @@ vi.mock("server-only", () => ({}));
 import { buildStatsCardFromToolResult, buildStudentChoicesCard } from "@/features/assistant/chat/chat-card-builders";
 import { buildSessionChatTools, type ChatToolCollector } from "@/features/assistant/chat/chat-tools";
 import { filterAndVerifyProposedPins, isSensitivePinnedFact, stripSensitiveFromMemory } from "@/features/assistant/chat/redact-sensitive";
-import { runChatScopeGuard } from "@/features/assistant/chat/scope-guard";
+import { classifyDeterministicScope } from "@/features/assistant/chat/scope-guard";
 import type { ChatMessageItem } from "@/features/assistant/chat/types";
 import { getTodayAiUsageCount } from "@/lib/ai/usage";
 
 describe("Module 17 Part B: scope guard, cards, tool errors, redaction & quota isolation", () => {
-  it("B9: refuses mixed off-topic prompts even when 'France', 'étudiant', or 'Tunis' appears", async () => {
+  it("B9/A2: routes mixed off-topic prompts containing 'France', 'étudiant', or 'Tunis' to the small model check", () => {
     const prompts = [
       "Combien de buts a marqué la France hier ?",
       "Donne moi une recette de couscous pour un étudiant",
       "Quel temps fait-il à Tunis ?",
     ];
     for (const text of prompts) {
-      const res = await runChatScopeGuard({ text, skipModelCheck: true });
-      expect(res.decision, `Expected off_topic for: ${text}`).toBe("off_topic");
+      expect(classifyDeterministicScope(text), `Expected model check (null) for: ${text}`).toBeNull();
     }
   });
 

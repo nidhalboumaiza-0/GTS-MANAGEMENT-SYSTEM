@@ -2812,7 +2812,8 @@
       "send": "Envoyer",
       "stop": "Arrêter",
       "retry": "Réessayer",
-      "disclaimer": "L’IA peut se tromper. Vérifiez toujours les sources."
+      "disclaimer": "L’IA peut se tromper. Vérifiez toujours les sources.",
+      "newAnswer": "Nouvelle réponse"
     },
     "compaction": {
       "meterLabel": "Mémoire {percent} %",

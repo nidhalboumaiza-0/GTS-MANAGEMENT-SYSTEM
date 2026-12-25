@@ -2812,7 +2812,8 @@
       "send": "Send",
       "stop": "Stop",
       "retry": "Retry",
-      "disclaimer": "AI can make mistakes. Always check the sources."
+      "disclaimer": "AI can make mistakes. Always check the sources.",
+      "newAnswer": "New answer"
     },
     "compaction": {
       "meterLabel": "Memory {percent}%",

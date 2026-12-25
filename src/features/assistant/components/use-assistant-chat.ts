@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/toast";
 import type { AppLocale } from "@/i18n/routing";
 import {
-  compactThreadNowAction, createChatThreadAction, loadOlderMessagesAction, updatePinnedFactsAction,
+  compactThreadNowAction, createChatThreadAction, getThreadMessagesAction, loadOlderMessagesAction, updatePinnedFactsAction,
 } from "../chat/chat-actions";
 import type { ChatMessageItem, ChatSourceLink, ChatStructuredCard, ChatThreadSummary, PinnedFact } from "../chat/types";
 import { consumeChatUiStream, type StreamMetaEvent } from "./chat-stream-helper";
@@ -41,7 +41,8 @@ async function runChatTurnFetch(p: {
   setActiveTool: React.Dispatch<React.SetStateAction<string | null>>;
   setErrorKey: React.Dispatch<React.SetStateAction<string | null>>;
   onMeta: (meta: StreamMetaEvent) => void;
-}) {
+}): Promise<{ needsReload: boolean }> {
+  let sawError = false;
   try {
     const res = await fetch("/api/assistant/chat", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -52,19 +53,22 @@ async function runChatTurnFetch(p: {
       const j = (await res.json().catch(() => ({}))) as { errorKey?: string };
       p.setErrorKey(j.errorKey ?? "genericError");
       p.setMessages((prev) => prev.filter((m) => m.id !== p.asstId));
-      return;
+      return { needsReload: false };
     }
     await consumeChatUiStream(res, {
       onTextDelta: (delta) => p.setMessages((prev) => prev.map((m) => (m.id === p.asstId ? { ...m, content: m.content + delta } : m))),
       onToolStatus: (toolName, status) => p.setActiveTool(status === "running" ? toolName : null),
       onSources: (sources: ChatSourceLink[]) => p.setMessages((prev) => prev.map((m) => (m.id === p.asstId ? { ...m, sources } : m))),
       onCards: (cards: ChatStructuredCard[]) => p.setMessages((prev) => prev.map((m) => (m.id === p.asstId ? { ...m, cardData: cards } : m))),
-      onError: (errKey) => { p.setErrorKey(errKey); p.setMessages((prev) => prev.filter((m) => m.id !== p.asstId || m.content.trim().length > 0)); },
+      onError: (errKey) => { sawError = true; p.setErrorKey(errKey); p.setMessages((prev) => prev.filter((m) => m.id !== p.asstId || m.content.trim().length > 0)); },
       onMeta: p.onMeta,
     });
+    return { needsReload: sawError || p.ctrl.signal.aborted };
   } catch {
-    if (p.ctrl.signal.aborted) p.setMessages((prev) => prev.map((m) => (m.id === p.asstId ? { ...m, isInterrupted: true } : m)));
-    else { p.setErrorKey("genericError"); p.setMessages((prev) => prev.filter((m) => m.id !== p.asstId || m.content.trim().length > 0)); }
+    if (p.ctrl.signal.aborted) { p.setMessages((prev) => prev.map((m) => (m.id === p.asstId ? { ...m, isInterrupted: true } : m))); return { needsReload: true }; }
+    p.setErrorKey("genericError");
+    p.setMessages((prev) => prev.filter((m) => m.id !== p.asstId || m.content.trim().length > 0));
+    return { needsReload: true };
   }
 }
 
@@ -83,11 +87,12 @@ function useChatCoreState(p: AssistantPanelProps) {
   const [justFolded, setJustFolded] = React.useState(false);
   const [errorKey, setErrorKey] = React.useState<string | null>(null);
   const [mobileListOpen, setMobileListOpen] = React.useState(false);
+  const [forceScrollSeq, setForceScrollSeq] = React.useState(0);
   const abortRef = React.useRef<AbortController | null>(null);
   const setActiveId = React.useCallback((id: string | null) => { setActiveIdRaw(id); p.onActiveThreadChange?.(id); }, [p]);
   const setAbortCtrl = React.useCallback((ctrl: AbortController | null) => { abortRef.current = ctrl; }, []);
   const stopStream = React.useCallback(() => { abortRef.current?.abort(); }, []);
-  return { threads, setThreads, activeId, setActiveId, messages, setMessages, hasMore, setHasMore, loadingOlder, setLoadingOlder, foldedTokensSaved, setFoldedTokensSaved, search, setSearch, input, setInput, streaming, setStreaming, activeTool, setActiveTool, compacting, setCompacting, justFolded, setJustFolded, errorKey, setErrorKey, mobileListOpen, setMobileListOpen, setAbortCtrl, stopStream };
+  return { threads, setThreads, activeId, setActiveId, messages, setMessages, hasMore, setHasMore, loadingOlder, setLoadingOlder, foldedTokensSaved, setFoldedTokensSaved, search, setSearch, input, setInput, streaming, setStreaming, activeTool, setActiveTool, compacting, setCompacting, justFolded, setJustFolded, errorKey, setErrorKey, mobileListOpen, setMobileListOpen, forceScrollSeq, setForceScrollSeq, setAbortCtrl, stopStream };
 }
 
 function makeIdempotencyKey() {
@@ -117,14 +122,20 @@ export function useAssistantChatState(p: AssistantPanelProps) {
     if (!r.thread) { s.setErrorKey(r.errorKey ?? "genericError"); return null; }
     s.setThreads((prev) => [r.thread!, ...prev]); s.setActiveId(r.thread.id); return r.thread.id;
   };
+  const reloadThread = async (tid: string) => {
+    const r = await getThreadMessagesAction({ threadId: tid, locale });
+    if (r.messages) { s.setMessages(r.messages); s.setHasMore(Boolean(r.hasMore)); }
+    if (r.thread) s.setThreads((prev) => prev.map((th) => (th.id === tid ? r.thread! : th)));
+  };
   const sendText = async (rawText: string, opts?: { retry?: boolean }) => {
     const text = rawText.trim(); if (!text || s.streaming) return;
     s.setErrorKey(null); s.setStreaming(true); if (!opts?.retry) s.setInput("");
     const tid = await ensureThread(); if (!tid) return s.setStreaming(false);
-    const asstId = `tmp-a-${Date.now()}`; s.setMessages((prev) => [...prev, ...makeTurnPair(tid, asstId, text, Boolean(opts?.retry))]);
+    const asstId = `tmp-a-${Date.now()}`; s.setMessages((prev) => [...prev, ...makeTurnPair(tid, asstId, text, Boolean(opts?.retry))]); s.setForceScrollSeq((n) => n + 1);
     const ctrl = new AbortController(); s.setAbortCtrl(ctrl);
-    await runChatTurnFetch({ tid, text, locale, retry: Boolean(opts?.retry), idempotencyKey: makeIdempotencyKey(), asstId, ctrl, setMessages: s.setMessages, setActiveTool: s.setActiveTool, setErrorKey: s.setErrorKey, onMeta: (m) => applyCompactionFeedback(tid, m, s, toast, t) });
+    const outcome = await runChatTurnFetch({ tid, text, locale, retry: Boolean(opts?.retry), idempotencyKey: makeIdempotencyKey(), asstId, ctrl, setMessages: s.setMessages, setActiveTool: s.setActiveTool, setErrorKey: s.setErrorKey, onMeta: (m) => applyCompactionFeedback(tid, m, s, toast, t) });
     s.setAbortCtrl(null); s.setActiveTool(null); s.setStreaming(false);
+    if (outcome.needsReload) setTimeout(() => { void reloadThread(tid); }, 450);
   };
   const handleCompact = async () => {
     if (!s.activeId) return; s.setCompacting(true);
