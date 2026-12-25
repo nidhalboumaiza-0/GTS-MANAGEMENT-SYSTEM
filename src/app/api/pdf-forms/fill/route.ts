@@ -16,6 +16,14 @@ const fillRequestSchema = z.object({
 
 export const dynamic = "force-dynamic";
 
+function encodeSummaryHeader(payload: Record<string, unknown>): string {
+  return Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+}
+
+/**
+ * B2: Returns filled PDFs as raw binary streams (no +33% base64 JSON inflation),
+ * carrying summary metadata in the X-Pdf-Fill-Summary base64url header.
+ */
 export async function POST(request: Request) {
   try {
     const body = fillRequestSchema.safeParse(await request.json());
@@ -34,19 +42,8 @@ export async function POST(request: Request) {
       saveToStudentFile: d.mode === "save",
     });
 
-    if (d.mode === "download") {
-      const safeName = res.templateName.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 80) || "form";
-      return new NextResponse(Buffer.from(res.pdfBytes), {
-        headers: {
-          "Content-Type": "application/pdf",
-          "Content-Disposition": `attachment; filename="${safeName}.pdf"`,
-          "X-Content-Type-Options": "nosniff",
-          "Cache-Control": "no-store",
-        },
-      });
-    }
-
-    return NextResponse.json({
+    const safeName = res.templateName.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(0, 80) || "form";
+    const summaryHeader = encodeSummaryHeader({
       templateId: res.templateId,
       templateName: res.templateName,
       filledCount: res.filledCount,
@@ -56,8 +53,17 @@ export async function POST(request: Request) {
       studentToComplete: res.studentToComplete,
       warnings: res.warnings,
       savedFormId: res.savedFormId ?? null,
-      pdfBase64: Buffer.from(res.pdfBytes).toString("base64"),
-    }, { headers: { "Cache-Control": "no-store" } });
+    });
+
+    return new NextResponse(Buffer.from(res.pdfBytes), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `${d.mode === "download" ? "attachment" : "inline"}; filename="${safeName}.pdf"`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+        "X-Pdf-Fill-Summary": summaryHeader,
+      },
+    });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Fill failed";
     const status = msg.includes("Forbidden") ? 403 : 500;

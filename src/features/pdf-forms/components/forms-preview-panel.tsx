@@ -10,7 +10,7 @@ import type { PdfFillMissingItem, PdfFillWarning } from "../types";
 import { GivenAnswersSection, type AnswerMeta } from "./given-answers-section";
 
 export interface FormsPreviewState {
-  pdfBase64: string;
+  pdfBlobUrl: string;
   filledCount: number;
   totalQuestions: number;
   answeredCount: number;
@@ -29,17 +29,11 @@ export function formatMissingQuestionTitle(m: { questionNumber: string | null; l
   return `${qNum} · ${lbl}`;
 }
 
-function base64ToPdfBlobUrl(base64: string): string {
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-}
-
-function usePdfBlobUrl(pdfBase64: string): string {
-  const url = React.useMemo(() => base64ToPdfBlobUrl(pdfBase64), [pdfBase64]);
-  React.useEffect(() => () => { URL.revokeObjectURL(url); }, [url]);
-  return url;
+function usePdfBlobUrl(pdfBlobUrl: string): string {
+  React.useEffect(() => () => {
+    if (pdfBlobUrl.startsWith("blob:")) URL.revokeObjectURL(pdfBlobUrl);
+  }, [pdfBlobUrl]);
+  return pdfBlobUrl;
 }
 
 function groupByPage(items: PdfFillMissingItem[]): Array<[number, PdfFillMissingItem[]]> {
@@ -135,7 +129,7 @@ export function FormsPreviewPanel(p: {
   onOverride: (k: string, v: string, meta?: AnswerMeta) => void; onRemoveOverride: (k: string) => void; onToggleSaveKey: (k: string, v: boolean) => void;
 }) {
   const t = useTranslations("pdfForms.workspace");
-  const blobUrl = usePdfBlobUrl(p.preview.pdfBase64);
+  const blobUrl = usePdfBlobUrl(p.preview.pdfBlobUrl);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">

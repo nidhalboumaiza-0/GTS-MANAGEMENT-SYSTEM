@@ -11,6 +11,7 @@ import { FormField, Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { createClient } from "@/lib/supabase/client";
 import { saveStudentIdentityAction } from "../actions";
 import { pickDefaultApplicationId } from "../application-picker";
 import { applyVerifiedPresetAction } from "../preset-actions";
@@ -86,10 +87,32 @@ function SelectedTemplateHeader(p: { tpl: PdfFormTemplateSummary; showEditor: bo
 }
 
 async function uploadBlankTemplate(file: File, name: string, countryId: string) {
-  const fd = new FormData(); fd.append("file", file); fd.append("name", name.trim() || file.name.replace(/\.pdf$/i, ""));
-  if (countryId) fd.append("countryId", countryId);
-  const res = await fetch("/api/pdf-forms/upload", { method: "POST", body: fd });
+  const ticketRes = await fetch("/api/pdf-forms/upload-url", { method: "POST" });
+  if (!ticketRes.ok) return { ok: false, data: await ticketRes.json().catch(() => ({ errorKey: "uploadFailed" })) };
+  const ticket = (await ticketRes.json()) as { storagePath: string; token: string };
+  const { error: putErr } = await createClient().storage
+    .from("pdf-templates")
+    .uploadToSignedUrl(ticket.storagePath, ticket.token, file, { contentType: "application/pdf" });
+  if (putErr) return { ok: false, data: { errorKey: "uploadFailed" } };
+  const res = await fetch("/api/pdf-forms/upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      storagePath: ticket.storagePath,
+      name: name.trim() || file.name.replace(/\.pdf$/i, ""),
+      countryId: countryId || null,
+    }),
+  });
   return { ok: res.ok, data: await res.json() };
+}
+
+function decodeSummaryHeader(raw: string | null): Omit<FormsPreviewState, "pdfBlobUrl"> {
+  if (!raw) throw new Error("Missing fill summary header");
+  const normalized = raw.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+  const bin = atob(padded);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes)) as Omit<FormsPreviewState, "pdfBlobUrl">;
 }
 
 async function downloadPdfBlob(res: Response, name: string) {
@@ -116,6 +139,11 @@ function TemplateWorkspaceCard(p: { tpl: PdfFormTemplateSummary; showEditor: boo
 async function postFillRequest(studentId: string, templateId: string, applicationId: string, overrides: Record<string, string>, mode: "preview" | "download" | "save") {
   const res = await fetch("/api/pdf-forms/fill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ studentId, templateId, applicationId: applicationId || null, overrides, mode }) });
   return res;
+}
+
+async function readPreviewResponse(res: Response): Promise<FormsPreviewState> {
+  const summary = decodeSummaryHeader(res.headers.get("X-Pdf-Fill-Summary"));
+  return { ...summary, pdfBlobUrl: URL.createObjectURL(await res.blob()) };
 }
 
 function useAnswerOverrides() {
@@ -171,7 +199,7 @@ function useFormsWorkspace(p: { studentId: string; countryId: string; canEdit: b
     setBusy(null);
     if (!res.ok) return toast({ title: t("fillError"), tone: "danger" });
     if (mode === "download") return downloadPdfBlob(res, selectedTpl.name);
-    setPreview(await res.json());
+    setPreview(await readPreviewResponse(res));
     if (mode === "save") { toast({ title: t("savedToFileToast"), tone: "success" }); router.refresh(); }
   };
   return { locale, router, templates, setTemplates, selectedTpl, selectedTplId, setSelectedTplId, selectedAppId, setSelectedAppId, uploadName, setUploadName, busy, showEditor, setShowEditor, confirmPreset, setConfirmPreset, preview, setPreview, prefillWarning, handleUpload, handleApplyPreset, runFill, ...ans };

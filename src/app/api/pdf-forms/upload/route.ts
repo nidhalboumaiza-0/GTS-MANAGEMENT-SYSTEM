@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { mapEmptyPdfFormWithAi } from "@/features/pdf-forms/form-mapper";
 import { inspectUploadedPdf, type InspectedPdfResult } from "@/features/pdf-forms/pdf-inspect";
 import { getVerifiedPresetByHash } from "@/features/pdf-forms/presets/cerfa-14571-06";
@@ -38,11 +39,19 @@ async function runInitialMapping(params: { session: StaffSession; bytes: Uint8Ar
   }
 }
 
-async function storeAndMapTemplate(params: { session: StaffSession; bytes: Uint8Array; inspected: InspectedPdfResult; safeName: string; countryId: string | null }) {
+const signedUploadConfirmSchema = z.object({
+  storagePath: z.string().regex(/^pdf-templates\/[0-9a-f-]{36}\.pdf$/i),
+  name: z.string().max(200).optional(),
+  countryId: z.string().uuid().nullable().optional(),
+});
+
+async function storeAndMapTemplate(params: { session: StaffSession; bytes: Uint8Array; inspected: InspectedPdfResult; safeName: string; countryId: string | null; existingStoragePath?: string }) {
   const { session, bytes, inspected } = params;
-  const storagePath = `pdf-templates/${crypto.randomUUID()}.pdf`;
-  const { error: upErr } = await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).upload(storagePath, bytes, { contentType: "application/pdf", upsert: false });
-  if (upErr) return NextResponse.json({ errorKey: "uploadFailed" }, { status: 500 });
+  const storagePath = params.existingStoragePath ?? `pdf-templates/${crypto.randomUUID()}.pdf`;
+  if (!params.existingStoragePath) {
+    const { error: upErr } = await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).upload(storagePath, bytes, { contentType: "application/pdf", upsert: false });
+    if (upErr) return NextResponse.json({ errorKey: "uploadFailed" }, { status: 500 });
+  }
 
   const mapped = await runInitialMapping({ session, bytes, inspected });
   const { data: created, error: insErr } = await session.supabase.from("pdf_form_templates").insert({
@@ -99,9 +108,38 @@ function resolveTemplateName(raw: FormDataEntryValue | null, fileName: string): 
   return (String(raw ?? "").trim() || fileName.replace(/\.pdf$/i, "") || "Formulaire PDF").slice(0, 200);
 }
 
+async function handleSignedUploadConfirm(session: StaffSession, request: Request) {
+  const parsed = signedUploadConfirmSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ errorKey: "notPdf" }, { status: 400 });
+  const { storagePath, name, countryId } = parsed.data;
+  const { data: blob, error: dlErr } = await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).download(storagePath);
+  if (dlErr || !blob) return NextResponse.json({ errorKey: "uploadFailed" }, { status: 400 });
+
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const inspected = await inspectUploadedPdf(bytes);
+  if (!inspected.ok) {
+    await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).remove([storagePath]);
+    return NextResponse.json({ errorKey: inspected.errorKey, message: inspected.message }, { status: 400 });
+  }
+  const existingRes = await handleExistingHash(session, inspected);
+  if (existingRes) {
+    await session.supabase.storage.from(PDF_TEMPLATES_BUCKET).remove([storagePath]);
+    return existingRes;
+  }
+  return storeAndMapTemplate({
+    session, bytes, inspected,
+    safeName: resolveTemplateName(name ?? null, "Formulaire PDF.pdf"),
+    countryId: countryId ?? null,
+    existingStoragePath: storagePath,
+  });
+}
+
 export async function POST(request: Request) {
   try {
     const session = await requireUser({ locale: "fr", mode: "action" });
+    const ct = request.headers.get("content-type") ?? "";
+    if (ct.includes("application/json")) return await handleSignedUploadConfirm(session, request);
+
     const formData = await request.formData();
     const file = formData.get("file");
     if (!(file instanceof File)) return NextResponse.json({ errorKey: "notPdf" }, { status: 400 });
