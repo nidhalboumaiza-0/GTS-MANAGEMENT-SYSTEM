@@ -1831,6 +1831,48 @@
         "notFound": "Suggestion not found.",
         "actionFailed": "Could not apply this decision."
       }
+    },
+    "aiCatalog": {
+      "aiBadge": "AI",
+      "fillFromTextTitle": "Fill from text",
+      "fillFromTextHint": "Paste text copied from an official university page (30,000 chars max). AI prepares a draft — nothing is saved before you click Save.",
+      "pastePlaceholder": "Paste program overview, fees, language requirement, and how to apply here…",
+      "extractButton": "Extract draft",
+      "extracting": "Extracting…",
+      "draftReviewHeading": "Review proposed fields (existing values stay kept by default):",
+      "oldValueLabel": "Current",
+      "newValueLabel": "Proposed",
+      "useNewValue": "Use proposed",
+      "unknownFieldsNote": "Field(s) not in the managed list (not created silently): {fields}",
+      "duplicateWarningTitle": "A similar university already exists in the catalog:",
+      "dupReasons": {
+        "same_domain": "same domain",
+        "similar_name": "similar name"
+      },
+      "openExisting": "Open it",
+      "addAnyway": "Add anyway",
+      "translationTitle": "Translated requirements",
+      "translateFr": "Translate to FR",
+      "translateAr": "Translate to AR",
+      "translating": "Translating…",
+      "translationEmptyHint": "Generate a verified translation (amounts, dates, links, and tests kept verbatim).",
+      "translatedAtMeta": "AI-translated on {date}",
+      "outOfDate": "Out of date",
+      "refreshTranslation": "Refresh",
+      "showOriginal": "Show original",
+      "showTranslation": "Show translation",
+      "howToApplyHeading": "How to apply",
+      "languageHeading": "Language requirement",
+      "documentsHeading": "Required documents",
+      "addUniversitySuggestion": "Add this university ({domain})",
+      "dismissDomain": "Dismiss domain",
+      "errors": {
+        "aiNotConfigured": "AI is not configured.",
+        "aiPaused": "AI paused: monthly budget reached.",
+        "aiDailyLimit": "Daily AI limit reached.",
+        "translationFactMismatch": "Translation refused: an amount, date, link, or test name (TCF, IELTS…) was altered.",
+        "actionFailed": "The AI action failed."
+      }
     }
   },
   "applications": {

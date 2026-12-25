@@ -99,6 +99,7 @@ export interface EmailListItem {
   aiChanges?: EmailAiChangeItem[];
   aiAttachmentMeta?: AiAttachmentAuditMetaClient | null;
   extracted?: EmailExtractedFacts | null;
+  suggestedDomain?: string | null;
   studentApplications?: Array<{ id: string; universityName: string; programName: string | null; status: string }>;
 }
 

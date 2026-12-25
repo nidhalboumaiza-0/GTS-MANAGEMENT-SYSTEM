@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField, Input } from "@/components/ui/input";
 import { Link, useRouter } from "@/i18n/navigation";
+import { DomainSuggestionBar } from "@/features/universities";
 import type { DigestEmailItem, DigestFilterParams, DigestStudentGroup, DigestStudentOption } from "../digest-queries";
 import { studentEmailHref } from "../mail-params";
 import type { SyncHealthStatus } from "../sync-status";
@@ -119,8 +120,9 @@ function DigestGroupCard({ group }: { group: DigestStudentGroup }) {
   );
 }
 
-export function DailyDigestView(p: { groups: DigestStudentGroup[]; students: DigestStudentOption[]; totalItems: number; filters: DigestFilterParams; appliedFrom: string; appliedTo: string; isAdmin: boolean; syncStatus: SyncHealthStatus; }) {
+export function DailyDigestView(p: { groups: DigestStudentGroup[]; students: DigestStudentOption[]; domainSuggestions?: Array<{ domain: string; emailId: string }>; totalItems: number; filters: DigestFilterParams; appliedFrom: string; appliedTo: string; isAdmin: boolean; syncStatus: SyncHealthStatus; }) {
   const t = useTranslations("emails.digest");
+  const suggestions = p.domainSuggestions ?? [];
   return (
     <div className="space-y-5">
       {!p.isAdmin ? <SyncStatusBanner status={p.syncStatus} isAdmin={false} /> : null}
@@ -132,6 +134,11 @@ export function DailyDigestView(p: { groups: DigestStudentGroup[]; students: Dig
         <LastRunStatusLine status={p.syncStatus} />
       </div>
       <DigestFiltersBar filters={p.filters} appliedFrom={p.appliedFrom} appliedTo={p.appliedTo} students={p.students} />
+      {suggestions.length > 0 ? (
+        <div className="space-y-2">
+          {suggestions.map((s) => <DomainSuggestionBar key={s.domain} domain={s.domain} emailId={s.emailId} />)}
+        </div>
+      ) : null}
       {p.groups.length === 0 ? <EmptyState icon={<Inbox className="size-6" aria-hidden="true" />} title={t("emptyTitle")} description={t("emptyDescription")} /> : <div className="space-y-4">{p.groups.map((g) => <DigestGroupCard key={g.studentId} group={g} />)}</div>}
     </div>
   );

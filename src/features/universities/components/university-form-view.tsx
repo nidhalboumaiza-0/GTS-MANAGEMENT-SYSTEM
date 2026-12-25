@@ -13,7 +13,8 @@ import { useToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { saveUniversityAction } from "../actions";
-import { TEACHING_LANGUAGES, type TeachingLanguage } from "../importer";
+import { checkUniversityDuplicatesAction } from "../ai-actions";
+import { TEACHING_LANGUAGES } from "../importer";
 import type {
   UniversityCountryOption,
   UniversityDetail,
@@ -21,91 +22,20 @@ import type {
   UniversityKind,
   UniversityLevelOption,
 } from "../types";
-
-function toggleInList<T>(list: T[], val: T): T[] {
-  return list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
-}
-
-function CheckboxPillGrid<T extends string>({
-  title,
-  options,
-  selected,
-  onToggle,
-}: {
-  title: string;
-  options: Array<{ value: T; label: string }>;
-  selected: T[];
-  onToggle: (val: T) => void;
-}) {
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-foreground">{title}</p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((opt) => (
-          <label key={opt.value} className="inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-control border border-border bg-surface px-3 py-1.5 text-sm text-foreground sm:min-h-control-sm">
-            <input type="checkbox" checked={selected.includes(opt.value)} onChange={() => onToggle(opt.value)} className="size-4 accent-primary" />
-            <span>{opt.label}</span>
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-interface FormState {
-  kind: UniversityKind;
-  name: string;
-  countryId: string;
-  city: string;
-  region: string;
-  websiteUrl: string;
-  applicationUrl: string;
-  contactEmail: string;
-  phone: string;
-  offersDoctorate: boolean;
-  teachingLanguages: TeachingLanguage[];
-  levelIds: string[];
-  studyFieldIds: string[];
-  howToApply: string;
-  languageRequirement: string;
-  notes: string;
-}
-
-function strOrEmpty(v: string | null | undefined): string {
-  return v ?? "";
-}
-
-function buildInitialFormState(
-  initial: UniversityDetail | undefined,
-  countries: UniversityCountryOption[],
-  defaultCountryCode: string | undefined,
-): FormState {
-  const defaultCountry = countries.find((c) => c.code === defaultCountryCode)?.id ?? countries[0]?.id ?? "";
-  if (!initial) {
-    return {
-      kind: "university", name: "", countryId: defaultCountry, city: "", region: "",
-      websiteUrl: "", applicationUrl: "", contactEmail: "", phone: "", offersDoctorate: false,
-      teachingLanguages: [], levelIds: [], studyFieldIds: [], howToApply: "", languageRequirement: "", notes: "",
-    };
-  }
-  return {
-    kind: initial.kind, name: initial.name, countryId: initial.countryId,
-    city: strOrEmpty(initial.city), region: strOrEmpty(initial.region),
-    websiteUrl: strOrEmpty(initial.websiteUrl), applicationUrl: strOrEmpty(initial.applicationUrl),
-    contactEmail: strOrEmpty(initial.contactEmail), phone: strOrEmpty(initial.phone),
-    offersDoctorate: initial.offersDoctorate, teachingLanguages: initial.teachingLanguages,
-    levelIds: initial.levels.map((l) => l.id), studyFieldIds: initial.fields.map((f) => f.id),
-    howToApply: strOrEmpty(initial.howToApply), languageRequirement: strOrEmpty(initial.languageRequirement),
-    notes: strOrEmpty(initial.notes),
-  };
-}
+import { DuplicateWarningBanner, FillFromTextPanel } from "./fill-from-text-panel";
+import {
+  buildInitialFormState,
+  CheckboxPillGrid,
+  toggleInList,
+  type UniversityFormState,
+} from "./university-form-helpers";
 
 function UniversityContactFields({
   form,
   onPatch,
 }: {
-  form: FormState;
-  onPatch: (patch: Partial<FormState>) => void;
+  form: UniversityFormState;
+  onPatch: (patch: Partial<UniversityFormState>) => void;
 }) {
   const t = useTranslations("universities");
   return (
@@ -141,7 +71,7 @@ function UniversityContactFields({
 function UniversityIdentityInputs({
   form, countries, onPatch,
 }: {
-  form: FormState; countries: UniversityCountryOption[]; onPatch: (patch: Partial<FormState>) => void;
+  form: UniversityFormState; countries: UniversityCountryOption[]; onPatch: (patch: Partial<UniversityFormState>) => void;
 }) {
   const t = useTranslations("universities");
   return (
@@ -176,7 +106,7 @@ function UniversityIdentityInputs({
   );
 }
 
-function UniversityNotesTextareas({ form, onPatch }: { form: FormState; onPatch: (patch: Partial<FormState>) => void }) {
+function UniversityNotesTextareas({ form, onPatch }: { form: UniversityFormState; onPatch: (patch: Partial<UniversityFormState>) => void }) {
   const t = useTranslations("universities");
   return (
     <div className="space-y-3">
@@ -196,35 +126,61 @@ function UniversityNotesTextareas({ form, onPatch }: { form: FormState; onPatch:
   );
 }
 
-export function UniversityFormView({
-  initial, countries, levels, fields, defaultCountryCode,
-}: {
-  initial?: UniversityDetail; countries: UniversityCountryOption[]; levels: UniversityLevelOption[]; fields: UniversityFieldOption[]; defaultCountryCode?: string;
-}) {
+function useUniversityForm(initial: UniversityDetail | undefined, countries: UniversityCountryOption[], defaultCountryCode?: string, defaultDomain?: string) {
   const t = useTranslations("universities");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
-  const [form, setForm] = React.useState<FormState>(() => buildInitialFormState(initial, countries, defaultCountryCode));
+  const [form, setForm] = React.useState<UniversityFormState>(() => buildInitialFormState(initial, countries, defaultCountryCode, defaultDomain));
   const [pending, setPending] = React.useState(false);
+  const [duplicates, setDuplicates] = React.useState<Array<{ id: string; name: string; reason: "same_domain" | "similar_name" }>>([]);
+  const [allowDup, setAllowDup] = React.useState(false);
 
-  const patch = (next: Partial<FormState>) => setForm((prev) => ({ ...prev, ...next }));
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  const patch = (next: Partial<UniversityFormState>) => { setForm((prev) => ({ ...prev, ...next })); setAllowDup(false); };
+  const persistUniversity = async () => {
     setPending(true);
     const res = await saveUniversityAction({ universityId: initial?.id, ...form, acceptsTunisian: true, locale });
     setPending(false);
     if (!res.ok || !res.universityId) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
     toast({ title: t(initial ? "toasts.updatedTitle" : "toasts.createdTitle"), tone: "success" });
     router.push(`/universities/${res.universityId}`);
-  }
+  };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!allowDup && form.name.trim().length >= 2) {
+      const check = await checkUniversityDuplicatesAction({ name: form.name, countryId: form.countryId || null, websiteUrl: form.websiteUrl || null, contactEmail: form.contactEmail || null, excludeId: initial?.id ?? null, locale });
+      if (check.duplicates.length > 0) { setDuplicates(check.duplicates); return; }
+    }
+    setDuplicates([]);
+    await persistUniversity();
+  };
+  const proceedAnyway = () => { setAllowDup(true); setDuplicates([]); void persistUniversity(); };
+  return { form, pending, duplicates, patch, handleSubmit, proceedAnyway };
+}
+
+export function UniversityFormView({
+  initial, countries, levels, fields, defaultCountryCode, defaultDomain,
+}: {
+  initial?: UniversityDetail; countries: UniversityCountryOption[]; levels: UniversityLevelOption[]; fields: UniversityFieldOption[]; defaultCountryCode?: string; defaultDomain?: string;
+}) {
+  const t = useTranslations("universities");
+  const { form, pending, duplicates, patch, handleSubmit, proceedAnyway } = useUniversityForm(initial, countries, defaultCountryCode, defaultDomain);
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
       <Button asChild variant="ghost" size="sm">
         <Link href={initial ? `/universities/${initial.id}` : "/universities"}><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("actions.backToExplorer")}</span></Link>
       </Button>
+      <FillFromTextPanel
+        currentValues={{ name: form.name, city: form.city, websiteUrl: form.websiteUrl, applicationUrl: form.applicationUrl, howToApply: form.howToApply, languageRequirement: form.languageRequirement }}
+        onApplyField={(key, val) => patch({ [key]: val })}
+        onApplyRelations={(rel) => patch({
+          ...(rel.countryId && !form.countryId ? { countryId: rel.countryId } : {}),
+          levelIds: Array.from(new Set([...form.levelIds, ...rel.levelIds])),
+          studyFieldIds: Array.from(new Set([...form.studyFieldIds, ...rel.studyFieldIds])),
+        })}
+      />
+      <DuplicateWarningBanner duplicates={duplicates} onProceed={proceedAnyway} />
       <Card>
         <CardHeader><CardTitle>{t(initial ? "form.editTitle" : "form.createTitle")}</CardTitle></CardHeader>
         <CardContent className="space-y-4">

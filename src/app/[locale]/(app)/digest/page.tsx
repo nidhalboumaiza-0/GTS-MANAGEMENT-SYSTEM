@@ -35,6 +35,7 @@ export default async function DailyDigestPage({
     <DailyDigestView
       groups={digest.groups}
       students={digest.students}
+      domainSuggestions={digest.domainSuggestions}
       totalItems={digest.totalItems}
       filters={filters}
       appliedFrom={digest.appliedFrom}

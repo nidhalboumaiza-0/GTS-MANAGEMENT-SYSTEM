@@ -134,7 +134,7 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       await expect(page.locator(`tbody img[alt="Seif Photo${runId}"]`).first()).toBeVisible();
 
       // 2. Command Palette: "/" and Ctrl+K shortcuts, Arabic name, phone digits, avatar visible, university & page keyboard navigation
-      await page.locator("h1").click();
+      await page.getByRole("heading", { name: /Étudiants/i, level: 1 }).click();
       await page.keyboard.press("/");
       const paletteInput = page.getByRole("combobox", { name: /Recherche globale/i });
       await expect(paletteInput).toBeFocused();

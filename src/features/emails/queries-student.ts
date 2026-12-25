@@ -1,9 +1,11 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isEligibleOrgDomain } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
 import { emailExtractedSchema } from "./ai/schemas";
+import { loadUniversityDomainSets } from "./domain-sets";
 import {
   asNullableNum,
   asNullableStr,
@@ -155,15 +157,28 @@ async function loadFocusedRow(supabase: Client, studentId: string, emailId: stri
   return (data ?? []) as Array<Record<string, unknown>>;
 }
 
-async function toEmailItems(supabase: Client, rows: Array<Record<string, unknown>>): Promise<EmailListItem[]> {
+async function toEmailItems(supabase: Client, studentId: string, rows: Array<Record<string, unknown>>): Promise<EmailListItem[]> {
   if (rows.length === 0) return [];
   const appIds = [...new Set(rows.map((r) => asNullableStr(r.application_id)).filter((v): v is string => Boolean(v)))];
-  const [uniMap, changesRes] = await Promise.all([
+  const [uniMap, changesRes, domainSets, studentRes] = await Promise.all([
     resolveUniversityNamesByApplication(supabase, appIds),
     supabase.from("email_ai_changes").select("*").in("email_id", rows.map((r) => String(r.id))).order("applied_at", { ascending: false }),
+    loadUniversityDomainSets(supabase),
+    supabase.from("students").select("email, application_email").eq("id", studentId).maybeSingle(),
   ]);
   const changesByEmail = groupEmailChanges(changesRes.data ?? []);
-  return rows.map((r) => mapStudentEmailItem(r, uniMap, changesByEmail));
+  const studentEmails = [studentRes.data?.email, studentRes.data?.application_email];
+  return rows.map((r) => {
+    const item = mapStudentEmailItem(r, uniMap, changesByEmail);
+    const suggestedDomain = isEligibleOrgDomain({
+      senderEmail: item.sender,
+      isRestricted: item.isRestricted,
+      studentEmails,
+      knownDomains: domainSets.knownDomains,
+      dismissedDomains: domainSets.dismissedDomains,
+    });
+    return { ...item, suggestedDomain };
+  });
 }
 
 export interface StudentEmailsParams {
@@ -191,7 +206,7 @@ export async function getStudentEmailsData(
   const rows = (listRes.data ?? []) as unknown as Array<Record<string, unknown>>;
   const isFocusMissing = focusEmailId !== null && !rows.some((r) => r.id === focusEmailId);
   const extraRows = isFocusMissing ? await loadFocusedRow(supabase, studentId, focusEmailId) : [];
-  const items = await toEmailItems(supabase, [...rows, ...extraRows]);
+  const items = await toEmailItems(supabase, studentId, [...rows, ...extraRows]);
 
   return {
     items: items.slice(0, rows.length),

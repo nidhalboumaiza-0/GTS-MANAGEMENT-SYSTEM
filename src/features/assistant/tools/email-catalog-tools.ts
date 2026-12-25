@@ -104,7 +104,7 @@ export async function getReplyTemplatesTool(ctx: AssistantToolContext, input: z.
 export const getUniversityInput = z.object({ universityId: z.string().uuid() });
 
 export async function getUniversityTool(ctx: AssistantToolContext, input: z.infer<typeof getUniversityInput>) {
-  const [uniRes, statsRes, contactsRes] = await Promise.all([
+  const [uniRes, statsRes, contactsRes, transRes] = await Promise.all([
     ctx.supabase
       .from("universities")
       .select("id, name, city, website_url, application_url, how_to_apply, required_documents, language_requirement, teaching_languages, offers_doctorate, default_fee_amount, fee_currency, notes, countries(code, name_fr)")
@@ -120,6 +120,10 @@ export async function getUniversityTool(ctx: AssistantToolContext, input: z.infe
       .eq("is_active", true)
       .order("times_seen", { ascending: false })
       .limit(20),
+    ctx.supabase
+      .from("university_translations")
+      .select("locale, source_hash, how_to_apply, language_requirement, required_documents, translated_at")
+      .eq("university_id", input.universityId),
   ]);
   const firstErr = uniRes.error ?? statsRes.error ?? contactsRes.error;
   if (firstErr) return { error: `get_university failed: ${firstErr.message}` };
@@ -128,6 +132,7 @@ export async function getUniversityTool(ctx: AssistantToolContext, input: z.infe
     found: true,
     university: uniRes.data,
     contacts: contactsRes.data ?? [],
+    translations: transRes.data ?? [],
     agencyStats: statsRes.data ?? { total: 0 },
   };
 }

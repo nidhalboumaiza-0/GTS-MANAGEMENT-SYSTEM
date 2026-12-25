@@ -3,6 +3,14 @@ export { AdminReportsView } from "./components/admin-reports-view";
 export { AdminStudyFieldsView } from "./components/admin-study-fields-view";
 export { CompareUniversitiesView } from "./components/compare-universities-view";
 export { CatalogUpdatesView } from "./components/catalog-updates-view";
+export { DomainSuggestionBar } from "./components/domain-suggestion-bar";
+export {
+  dedupeDomainSuggestions,
+  extractEmailDomain,
+  extractUrlDomain,
+  isEligibleOrgDomain,
+} from "./ai/email-domain-suggestions";
+export { dismissUniversityDomainAction } from "./ai-actions";
 export { CountryExplorerWithScholarships } from "./components/country-explorer-tabs";
 export { CountryExplorerView } from "./components/country-explorer-view";
 export { ExplorerHomeView } from "./components/explorer-home-view";

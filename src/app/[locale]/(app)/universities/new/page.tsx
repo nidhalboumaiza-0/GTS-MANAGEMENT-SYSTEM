@@ -22,7 +22,7 @@ export default async function NewUniversityPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ country?: string }>;
+  searchParams: Promise<{ country?: string; domain?: string; fromEmail?: string }>;
 }) {
   const { locale } = await params;
   const sp = await searchParams;
@@ -33,5 +33,11 @@ export default async function NewUniversityPage({
   await requireUser({ locale: activeLocale });
 
   const options = await getUniversityFormOptions(activeLocale);
-  return <UniversityFormView {...options} defaultCountryCode={sp.country?.toLowerCase()} />;
+  return (
+    <UniversityFormView
+      {...options}
+      defaultCountryCode={sp.country?.toLowerCase()}
+      defaultDomain={sp.domain}
+    />
+  );
 }

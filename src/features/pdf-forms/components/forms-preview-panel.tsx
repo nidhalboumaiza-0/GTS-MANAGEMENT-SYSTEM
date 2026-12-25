@@ -40,6 +40,42 @@ function WarningsList({ warnings }: { warnings: PdfFillWarning[] }) {
   );
 }
 
+function MissingQuestionCard({
+  item: m, canEdit, value, checked, onOverride, onToggleSaveKey,
+}: {
+  item: PdfFillMissingItem; canEdit: boolean; value: string; checked: boolean;
+  onOverride: (k: string, v: string) => void; onToggleSaveKey: (k: string, v: boolean) => void;
+}) {
+  const t = useTranslations("pdfForms.workspace");
+  return (
+    <div className="space-y-1.5 rounded-control border border-warning-border bg-surface p-2">
+      <FormField id={`ov-${m.boxId}`} label={m.questionNumber ? `${m.questionNumber} · ${m.label}` : m.label}>
+        {m.options && m.options.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {m.options.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => onOverride(m.dataKey, opt)}
+                className={value === opt ? "rounded-control border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground" : "rounded-control border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface-subtle"}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <Input id={`ov-${m.boxId}`} type="text" dir={m.inputType === "date" ? "ltr" : undefined} value={value} onChange={(e) => onOverride(m.dataKey, e.target.value)} placeholder={t(m.inputType === "date" ? "dateInputPlaceholder" : "answerInputPlaceholder")} />
+        )}
+      </FormField>
+      {m.reason === "arabic_latin_required" ? <p className="text-xs font-medium text-danger-fg">{t("writeInFrenchLetters")}</p> : null}
+      {m.reason === "ambiguous_choice" ? <p className="text-xs font-medium text-warning-fg">{t("ambiguousChoiceHint")}</p> : null}
+      {canEdit && m.hasDbField && m.saveableKey ? (
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={checked} onChange={(e) => onToggleSaveKey(m.saveableKey!, e.target.checked)} /><span>{t("saveFieldToStudent")}</span></label>
+      ) : <p className="text-xs text-muted-foreground">{t("thisFormOnlyHint")}</p>}
+    </div>
+  );
+}
+
 function MissingQuestionsSection(p: {
   missingFields: PdfFillMissingItem[]; canEdit: boolean; overrides: Record<string, string>;
   saveKeys: Record<string, boolean>; onOverride: (k: string, v: string) => void; onToggleSaveKey: (k: string, v: boolean) => void;
@@ -56,37 +92,15 @@ function MissingQuestionsSection(p: {
           <p className="text-xs font-semibold text-warning-fg">{t("pageHeading", { page: pageIdx + 1 })}</p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {items.map((m) => (
-              <div key={`${m.boxId}-${m.dataKey}`} className="space-y-1.5 rounded-control border border-warning-border bg-surface p-2">
-                <FormField id={`ov-${m.boxId}`} label={m.questionNumber ? `${m.questionNumber} · ${m.label}` : m.label}>
-                  {m.options && m.options.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {m.options.map((opt) => {
-                        const selected = (p.overrides[m.dataKey] ?? "") === opt;
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => p.onOverride(m.dataKey, opt)}
-                            className={selected ? "rounded-control border border-primary bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground" : "rounded-control border border-border-strong bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-surface-subtle"}
-                          >
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <Input id={`ov-${m.boxId}`} type="text" dir={m.inputType === "date" ? "ltr" : undefined} value={p.overrides[m.dataKey] ?? ""} onChange={(e) => p.onOverride(m.dataKey, e.target.value)} placeholder={t(m.inputType === "date" ? "dateInputPlaceholder" : "answerInputPlaceholder")} />
-                  )}
-                </FormField>
-                {m.reason === "arabic_latin_required" ? (
-                  <p className="text-xs font-medium text-danger-fg">{t("writeInFrenchLetters")}</p>
-                ) : m.reason === "ambiguous_choice" ? (
-                  <p className="text-xs font-medium text-warning-fg">{t("ambiguousChoiceHint")}</p>
-                ) : null}
-                {p.canEdit && m.hasDbField && m.saveableKey ? (
-                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={Boolean(p.saveKeys[m.saveableKey])} onChange={(e) => p.onToggleSaveKey(m.saveableKey!, e.target.checked)} /><span>{t("saveFieldToStudent")}</span></label>
-                ) : <p className="text-xs text-muted-foreground">{t("thisFormOnlyHint")}</p>}
-              </div>
+              <MissingQuestionCard
+                key={`${m.boxId}-${m.dataKey}`}
+                item={m}
+                canEdit={p.canEdit}
+                value={p.overrides[m.dataKey] ?? ""}
+                checked={Boolean(m.saveableKey && p.saveKeys[m.saveableKey])}
+                onOverride={p.onOverride}
+                onToggleSaveKey={p.onToggleSaveKey}
+              />
             ))}
           </div>
         </div>

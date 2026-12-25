@@ -269,6 +269,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"dismissed_university_domains": {
+                  Row: {
+                    "dismissed_at": string,"dismissed_by": string | null,"domain": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "dismissed_at"?: string,"dismissed_by"?: string | null,"domain": string
+                  }
+                  Update: {
+                    "dismissed_at"?: string,"dismissed_by"?: string | null,"domain"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dismissed_university_domains_dismissed_by_fkey"
+      columns: ["dismissed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"document_files": {
                   Row: {
                     "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name": string | null,"reused_from_file_id": string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
@@ -1225,6 +1245,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "university_study_fields_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"university_translations": {
+                  Row: {
+                    "how_to_apply": string | null,"id": string,"language_requirement": string | null,"locale": string,"model": string | null,"required_documents": (string)[] | null,"source_hash": string,"translated_at": string,"translated_by": string | null,"university_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "how_to_apply"?: string | null,"id"?: string,"language_requirement"?: string | null,"locale": string,"model"?: string | null,"required_documents"?: (string)[] | null,"source_hash": string,"translated_at"?: string,"translated_by"?: string | null,"university_id": string
+                  }
+                  Update: {
+                    "how_to_apply"?: string | null,"id"?: string,"language_requirement"?: string | null,"locale"?: string,"model"?: string | null,"required_documents"?: (string)[] | null,"source_hash"?: string,"translated_at"?: string,"translated_by"?: string | null,"university_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "university_translations_translated_by_fkey"
+      columns: ["translated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_translations_university_id_fkey"
       columns: ["university_id"]
 isOneToOne: false
       referencedRelation: "universities"

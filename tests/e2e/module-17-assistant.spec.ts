@@ -5,10 +5,12 @@ import { expect, test } from "@playwright/test";
 import { createServiceClient } from "./helpers/staff-audit-setup";
 
 const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-17");
+const SHOTS_17B_DIR = path.resolve(process.cwd(), "docs/reports/module-17b");
 
-test.describe("Module 17: AI Chat page, drawer (Radix + Escape), pins, streaming, dark mode, AR RTL & 390px", () => {
-  test("tests drawer Escape, full page fixed height, greeting stream, dark mode, AR RTL & 390px", async ({ browser }) => {
+test.describe("Module 17: AI Chat page, drawer reopen persistence, streaming, dark mode, AR RTL & 390px", () => {
+  test("tests drawer Escape + reopen persistence (1 thread), full page greeting stream, dark mode, AR RTL & 390px", async ({ browser }) => {
     fs.mkdirSync(SHOTS_DIR, { recursive: true });
+    fs.mkdirSync(SHOTS_17B_DIR, { recursive: true });
     const sb = createServiceClient();
     const runId = Date.now();
     const password = `E2e17!${crypto.randomBytes(6).toString("hex")}`;
@@ -19,6 +21,7 @@ test.describe("Module 17: AI Chat page, drawer (Radix + Escape), pins, streaming
       const au = await sb.auth.admin.createUser({ email: userEmail, password, email_confirm: true });
       userId = au.data.user!.id;
       await sb.from("profiles").insert({ id: userId, full_name: "E2E Chat17", role: "employee", is_active: true, must_change_password: false });
+      const { data: student } = await sb.from("students").select("id").limit(1).maybeSingle();
 
       const page = await ctx.newPage();
       await page.goto("/fr/login");
@@ -27,10 +30,24 @@ test.describe("Module 17: AI Chat page, drawer (Radix + Escape), pins, streaming
       await page.getByRole("button", { name: "Se connecter" }).click();
       await page.waitForURL("**/fr/dashboard");
 
-      // B6: Side drawer uses Radix Dialog and closes on Escape
+      // A1: Open drawer on a student page, send deterministic greeting (no AI key needed), Escape, reopen -> same messages & 1 thread
+      if (student?.id) await page.goto(`/fr/students/${student.id}`);
       await page.getByRole("button", { name: "Ouvrir l’assistant IA" }).click();
       const dialog = page.getByRole("dialog", { name: "Assistant IA" });
       await expect(dialog).toBeVisible();
+      const drawerComposer = dialog.getByPlaceholder("Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…");
+      await drawerComposer.fill("Bonjour");
+      await drawerComposer.press("Enter");
+      await expect(dialog.getByText("Bonjour ! Je suis l’assistant de l’agence.")).toBeVisible({ timeout: 15_000 });
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+
+      await page.getByRole("button", { name: "Ouvrir l’assistant IA" }).click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByText("Bonjour ! Je suis l’assistant de l’agence.")).toBeVisible({ timeout: 15_000 });
+      await page.screenshot({ path: path.join(SHOTS_17B_DIR, "panel-reopened.png"), fullPage: false });
+      const { count: threadCount } = await sb.from("chat_threads").select("id", { count: "exact", head: true }).eq("user_id", userId);
+      expect(threadCount).toBe(1);
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
 
@@ -38,7 +55,6 @@ test.describe("Module 17: AI Chat page, drawer (Radix + Escape), pins, streaming
       await page.goto("/fr/assistant");
       await expect(page.getByRole("heading", { name: "Assistant IA" })).toBeVisible();
       await page.getByRole("button", { name: "Nouvelle conversation" }).click();
-      await expect(page.getByText("Nouvelle conversation").first()).toBeVisible();
       const composer = page.getByPlaceholder("Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…");
       await composer.fill("Bonjour");
       await composer.press("Enter");

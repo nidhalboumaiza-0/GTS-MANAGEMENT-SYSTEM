@@ -1831,6 +1831,48 @@
         "notFound": "الاقتراح غير موجود.",
         "actionFailed": "تعذر تطبيق هذا القرار."
       }
+    },
+    "aiCatalog": {
+      "aiBadge": "ذكاء اصطناعي",
+      "fillFromTextTitle": "ملء من نص",
+      "fillFromTextHint": "الصق النص المنسوخ من صفحة جامعة رسمية (بحد أقصى 30,000 حرف). يُعد الذكاء الاصطناعي مسودة فقط — لا يُحفظ أي شيء قبل الضغط على حفظ.",
+      "pastePlaceholder": "الصق هنا وصف البرنامج والرسوم وشروط اللغة وطريقة التقديم…",
+      "extractButton": "استخراج مسودة",
+      "extracting": "جارٍ الاستخراج…",
+      "draftReviewHeading": "راجع الحقول المقترحة (يتم الاحتفاظ بالقيم الحالية افتراضيًا):",
+      "oldValueLabel": "الحالي",
+      "newValueLabel": "المقترح",
+      "useNewValue": "اعتماد المقترح",
+      "unknownFieldsNote": "تخصصات غير موجودة في القائمة (لم تُنشأ تلقائيًا): {fields}",
+      "duplicateWarningTitle": "توجد جامعة مشابهة بالفعل في الدليل:",
+      "dupReasons": {
+        "same_domain": "نفس النطاق",
+        "similar_name": "اسم مشابه"
+      },
+      "openExisting": "فتحها",
+      "addAnyway": "إضافة على أي حال",
+      "translationTitle": "ترجمة الشروط",
+      "translateFr": "ترجمة للفرنسية",
+      "translateAr": "ترجمة للعربية",
+      "translating": "جارٍ الترجمة…",
+      "translationEmptyHint": "أنشئ ترجمة موثقة (تُحفظ المبالغ والتواريخ والروابط والاختبارات كما هي تمامًا).",
+      "translatedAtMeta": "ترجمة بالذكاء الاصطناعي في {date}",
+      "outOfDate": "تحتاج تحديثًا",
+      "refreshTranslation": "تحديث",
+      "showOriginal": "عرض الأصل",
+      "showTranslation": "عرض الترجمة",
+      "howToApplyHeading": "كيفية التقديم",
+      "languageHeading": "شروط اللغة",
+      "documentsHeading": "الوثائق المطلوبة",
+      "addUniversitySuggestion": "إضافة هذه الجامعة ({domain})",
+      "dismissDomain": "تجاهل هذا النطاق",
+      "errors": {
+        "aiNotConfigured": "الذكاء الاصطناعي غير مهيأ.",
+        "aiPaused": "تم إيقاف الذكاء الاصطناعي مؤقتًا: تم بلوغ الميزانية الشهرية.",
+        "aiDailyLimit": "تم بلوغ الحد اليومي للذكاء الاصطناعي.",
+        "translationFactMismatch": "تم رفض الترجمة: تم تغيير مبلغ أو تاريخ أو رابط أو اسم اختبار (TCF، IELTS…).",
+        "actionFailed": "فشل إجراء الذكاء الاصطناعي."
+      }
     }
   },
   "applications": {

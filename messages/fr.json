@@ -1831,6 +1831,48 @@
         "notFound": "Suggestion introuvable.",
         "actionFailed": "Impossible d'appliquer cette décision."
       }
+    },
+    "aiCatalog": {
+      "aiBadge": "IA",
+      "fillFromTextTitle": "Remplir depuis un texte",
+      "fillFromTextHint": "Collez le texte copié depuis une page officielle d’université (30 000 caractères max). L’IA prépare un brouillon — rien n’est enregistré avant votre clic sur Enregistrer.",
+      "pastePlaceholder": "Collez ici la présentation, les frais, les conditions de langue et la procédure de candidature…",
+      "extractButton": "Extraire un brouillon",
+      "extracting": "Extraction…",
+      "draftReviewHeading": "Vérifiez les champs proposés (vos valeurs existantes sont conservées par défaut) :",
+      "oldValueLabel": "Actuel",
+      "newValueLabel": "Proposé",
+      "useNewValue": "Utiliser la proposition",
+      "unknownFieldsNote": "Domaine(s) absent(s) de la liste gérée (non créés automatiquement) : {fields}",
+      "duplicateWarningTitle": "Une université similaire existe déjà dans le catalogue :",
+      "dupReasons": {
+        "same_domain": "même domaine",
+        "similar_name": "nom similaire"
+      },
+      "openExisting": "L’ouvrir",
+      "addAnyway": "Ajouter quand même",
+      "translationTitle": "Traduction des conditions",
+      "translateFr": "Traduire en FR",
+      "translateAr": "Traduire en AR",
+      "translating": "Traduction en cours…",
+      "translationEmptyHint": "Générez une traduction vérifiée (montants, dates, liens et tests conservés à l’identique).",
+      "translatedAtMeta": "Traduite par IA le {date}",
+      "outOfDate": "Obsolète",
+      "refreshTranslation": "Actualiser",
+      "showOriginal": "Voir l’original",
+      "showTranslation": "Voir la traduction",
+      "howToApplyHeading": "Comment postuler",
+      "languageHeading": "Exigence linguistique",
+      "documentsHeading": "Documents requis",
+      "addUniversitySuggestion": "Ajouter cette université ({domain})",
+      "dismissDomain": "Ignorer ce domaine",
+      "errors": {
+        "aiNotConfigured": "IA non configurée.",
+        "aiPaused": "IA en pause : budget mensuel atteint.",
+        "aiDailyLimit": "Limite quotidienne IA atteinte.",
+        "translationFactMismatch": "Traduction refusée : un montant, une date, un lien ou un test (TCF, IELTS…) a été modifié.",
+        "actionFailed": "L’action IA a échoué."
+      }
     }
   },
   "applications": {

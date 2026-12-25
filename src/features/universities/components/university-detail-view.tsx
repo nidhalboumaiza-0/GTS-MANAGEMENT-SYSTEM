@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   Archive,
   ArrowLeft,
-  ExternalLink,
   GitCompare,
   GitMerge,
   Globe,
@@ -15,7 +14,7 @@ import {
   Pencil,
   Phone,
 } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +30,7 @@ import type { ScholarshipCatalogItem } from "@/features/visa-scholarships";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setUniversityActiveAction } from "../admin-actions";
+import { flattenRequiredDocuments, type UniversityTranslationRecord } from "../ai/schemas";
 import type {
   UniversityContactItem,
   UniversityDetail,
@@ -46,35 +46,8 @@ import {
   ReportOutdatedDialog,
 } from "./university-detail-dialogs";
 import { UniversityDetailTabs } from "./university-detail-tabs";
-
-function ReferenceVerificationBanner({ detail }: { detail: UniversityDetail }) {
-  const t = useTranslations("universities.detail");
-  const format = useFormatter();
-
-  return (
-    <div role="status" className="flex flex-col gap-2 rounded-card border border-warning-border bg-warning-bg p-3.5 text-xs text-warning-fg sm:flex-row sm:items-center sm:justify-between">
-      <div className="space-y-0.5">
-        <p className="font-semibold">{t("referenceWarningTitle")}</p>
-        <p>
-          {t("sourceMeta", {
-            source: detail.source ?? t("manualSource"),
-            date: detail.lastCheckedAt
-              ? format.dateTime(new Date(detail.lastCheckedAt), { dateStyle: "medium", timeZone: "Africa/Tunis" })
-              : t("notSpecified"),
-          })}
-        </p>
-      </div>
-      {detail.websiteUrl ? (
-        <Button asChild variant="outline" size="sm" className="shrink-0 bg-surface text-foreground">
-          <a href={detail.websiteUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
-            <span>{t("confirmOfficialSite")}</span>
-          </a>
-        </Button>
-      ) : null}
-    </div>
-  );
-}
+import { ReferenceVerificationBanner } from "./university-reference-banner";
+import { UniversityTranslationCard } from "./university-translation-card";
 
 function UniversityIdentityCard({ detail }: { detail: UniversityDetail }) {
   const t = useTranslations("universities");
@@ -199,7 +172,7 @@ function UniversityDialogsBundle({
 
 export function UniversityDetailView({
   detail, allLevels, allFields, pickerOptions, agencyHistory, startStudents, scholarships,
-  contacts = [], pendingSuggestionsCount = 0, scholarshipPendingCounts,
+  contacts = [], pendingSuggestionsCount = 0, scholarshipPendingCounts, translations = [],
 }: {
   detail: UniversityDetail; allLevels: UniversityLevelOption[]; allFields: UniversityFieldOption[];
   pickerOptions: UniversityPickerOption[]; agencyHistory: UniversityAgencyHistory; startStudents: StartApplicationStudentOption[];
@@ -207,6 +180,7 @@ export function UniversityDetailView({
   contacts?: UniversityContactItem[];
   pendingSuggestionsCount?: number;
   scholarshipPendingCounts?: Record<string, number>;
+  translations?: UniversityTranslationRecord[];
 }) {
   const t = useTranslations("universities");
   const locale = useLocale() as AppLocale;
@@ -236,6 +210,11 @@ export function UniversityDetailView({
       <UniversityDetailHeaderCard detail={detail} startStudents={startStudents} pendingSuggestionsCount={pendingSuggestionsCount} onOpenReport={() => setDialog("report")} onOpenMerge={() => setDialog("merge")} onOpenToggleActive={() => setDialog("active")} />
       <ReferenceVerificationBanner detail={detail} />
       <UniversityIdentityCard detail={detail} />
+      <UniversityTranslationCard
+        universityId={detail.id}
+        initialTranslations={translations}
+        original={{ howToApply: detail.howToApply, languageRequirement: detail.languageRequirement, requiredDocuments: flattenRequiredDocuments(detail.requiredDocuments) }}
+      />
       <UniversityContactsCard universityId={detail.id} contacts={contacts} isAdmin={detail.isAdmin} />
       <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} scholarships={scholarships} scholarshipPendingCounts={scholarshipPendingCounts} onOpenAddProgram={() => setDialog("program")} />
       <UniversityDialogsBundle detail={detail} dialog={dialog} allLevels={allLevels} allFields={allFields} pickerOptions={pickerOptions} pending={pending} onOpenChange={setDialog} onToggleActive={() => void handleToggleActive()} />

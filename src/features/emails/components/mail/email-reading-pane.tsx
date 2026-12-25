@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowLeft, Check, CircleHelp, Mail, MailOpen, School } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { DomainSuggestionBar } from "@/features/universities";
 import { Link } from "@/i18n/navigation";
 import type { EmailListItem } from "../../types";
 import { ImportanceBadge } from "../importance-badge";
@@ -103,6 +104,7 @@ function PaneHeader({ email, isRead, headingRef, onSetRead }: Omit<EmailReadingP
       </div>
       <SenderBlock email={email} />
       <ContextLine email={email} isRead={isRead} />
+      {email.suggestedDomain ? <DomainSuggestionBar domain={email.suggestedDomain} emailId={email.id} /> : null}
       {email.reviewStatus === "to_check" ? <ToCheckNotice /> : null}
     </div>
   );

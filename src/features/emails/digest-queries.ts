@@ -1,7 +1,9 @@
 import "server-only";
+import { dedupeDomainSuggestions, isEligibleOrgDomain } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import { maskIbansInText } from "./ai/sender-class";
+import { loadUniversityDomainSets } from "./domain-sets";
 import type { AiAttachmentAuditMetaClient } from "./types";
 
 export interface DigestFilterParams { from?: string; to?: string; studentId?: string; category?: string; urgentOnly?: boolean; }
@@ -92,7 +94,7 @@ export async function getDailyDigestData(locale: AppLocale, filters: DigestFilte
   const fromIso = filters.from ? `${filters.from}T00:00:00.000Z` : new Date(Date.now() - 86_400_000).toISOString();
   let query = session.supabase
     .from("emails")
-    .select("id, student_id, subject, sender, received_at, category, urgency, importance, importance_reason, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to)")
+    .select("id, student_id, subject, sender, received_at, category, urgency, importance, importance_reason, deadline, summary, body_text, review_status, ai_attachment_meta, students!inner(id, first_name, last_name, assigned_to, email, application_email)")
     .eq("is_restricted", false).not("student_id", "is", null).gte("received_at", fromIso)
     .order("received_at", { ascending: false }).limit(200);
   if (!isAdmin) query = query.eq("students.assigned_to", session.user.id);
@@ -101,9 +103,25 @@ export async function getDailyDigestData(locale: AppLocale, filters: DigestFilte
   if (filters.category) query = query.eq("category", filters.category);
   if (filters.urgentOnly) query = query.eq("urgency", "high");
 
-  const { data } = await query;
+  const [{ data }, domainSets] = await Promise.all([
+    query,
+    loadUniversityDomainSets(session.supabase),
+  ]);
   const rows = (data ?? []) as Array<Record<string, unknown>>;
   const changeCounts = await fetchAutoAppliedCounts(session.supabase, rows.map((r) => String(r.id)));
   const { groups, students } = buildDigestGroups(rows, changeCounts, session.user.id);
-  return { groups, students, isAdmin, totalItems: rows.length, appliedFrom: filters.from ?? fromIso.slice(0, 10), appliedTo: filters.to ?? "" };
+  const domainSuggestions = dedupeDomainSuggestions(
+    rows.filter((r) => {
+      const stu = r.students as { email?: string | null; application_email?: string | null } | null;
+      return isEligibleOrgDomain({
+        senderEmail: optStr(r.sender),
+        studentEmails: [stu?.email, stu?.application_email],
+        knownDomains: domainSets.knownDomains,
+        dismissedDomains: domainSets.dismissedDomains,
+      }) !== null;
+    }).map((r) => ({ id: String(r.id), sender: optStr(r.sender), isRestricted: false })),
+    domainSets.knownDomains,
+    domainSets.dismissedDomains,
+  ).map((d) => ({ domain: d.domain, emailId: d.email.id }));
+  return { groups, students, domainSuggestions, isAdmin, totalItems: rows.length, appliedFrom: filters.from ?? fromIso.slice(0, 10), appliedTo: filters.to ?? "" };
 }

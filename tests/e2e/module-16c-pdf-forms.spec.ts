@@ -47,6 +47,8 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       await pageUi.locator("#id-birth-place").fill("Tunis");
       await pageUi.locator("#id-consent").fill("2026-12-24");
       await pageUi.getByRole("button", { name: "Enregistrer" }).click();
+      await expect(pageUi.locator("#id-birth-place")).toBeHidden();
+      await expect(pageUi.getByText("Tunis")).toBeVisible();
       await pageUi.reload();
       await expect(pageUi.getByText("Consentement IA")).toBeVisible();
       await expect(pageUi.getByText("Tunis")).toBeVisible();
@@ -63,7 +65,7 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       // A8: An empty/failed mapping is not marked "reused" until saved as ready.
       await pageUi.getByRole("button", { name: "Modifier le mappage" }).click();
       await pageUi.getByRole("button", { name: "Enregistrer le mappage" }).click();
-      await expect(pageUi.getByText("Mappage enregistré.")).toBeVisible();
+      await expect(pageUi.getByText("Mappage enregistré.", { exact: true })).toBeVisible();
 
       // Second upload of identical bytes reuses existing READY template (0 AI calls)
       await pageUi.locator("input[type='file'][accept='application/pdf']").setInputFiles({ name: `e2e-dup-${runId}.pdf`, mimeType: "application/pdf", buffer: pdfBuffer });
