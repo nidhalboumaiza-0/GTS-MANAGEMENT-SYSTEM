@@ -19,18 +19,21 @@
 - [ ] Désactiver l'inscription publique (*Authentication → Sign In / Providers → Allow new users to sign up = OFF*).
 - [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
 - [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push`) — la configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
-- [ ] Vérifier que le premier compte administrateur est créé sans erreur `permission denied` (`scripts/create-admin.ts`).
+- [ ] **ATTENTION** : `supabase link` pointe maintenant vers la **PRODUCTION** sur ce PC. Reliez immédiatement le projet de développement (`supabase link --project-ref qefnicuuhtnakbuiujuq`) et vérifiez avec `supabase migration list`, sinon les migrations du prochain module partiront en production.
 - [ ] Vérifier que les buckets `student-files` et `pdf-templates` sont **privés** (`public = false`).
 - [ ] Importer le catalogue des universités (`scripts/import-universities.ts`). Le script affiche l'hôte Supabase cible et demande confirmation (ajouter `--yes` en non-interactif).
 - [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`). Le script affiche l'hôte Supabase cible et demande confirmation.
 - [ ] Créer le premier compte administrateur avec `scripts/create-admin.ts` (`npx tsx scripts/create-admin.ts --email "dir@agence.tn" --name "Nom"`).
+- [ ] Vérifier que le premier compte administrateur est créé sans erreur `permission denied`.
 - [ ] **Important (terminal local)** : les scripts lisent les variables déjà présentes dans le terminal **avant** `.env.local`. Pour cibler la production depuis votre PC sans modifier `.env.local`, définissez `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SECRET_KEY` dans la session terminal courante (PowerShell : `$env:NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`; Bash : `export NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`) et vérifiez bien l'hôte affiché avant de répondre `y`.
+- [ ] **Fermer le terminal** juste après les imports et la création du premier administrateur, pour que l'adresse et la clé secrète de production n'y restent pas.
 - [ ] Ne charger **aucune** fausse donnée (`fake-data.ts` interdit en production).
 
 ## 4. Clés IA officielles (retirer le proxy de test)
 - [ ] Créer une clé API officielle **Anthropic** et définir une limite mensuelle (ex. **$10**) dans la console Anthropic.
 - [ ] Créer une clé API **Groq** dédiée à la dictée vocale (`whisper-large-v3-turbo`) avec une limite de dépense.
 - [ ] Renseigner `ANTHROPIC_API_KEY`, `AI_FAST_MODEL`, `AI_STRONG_MODEL`, `GROQ_API_KEY`, `GROQ_STT_MODEL` dans Vercel (Production).
+- [ ] Renseigner `AI_ALLOW_IDENTITY_DOCUMENTS=true` dans Vercel (Production) : sans cette valeur `true`, l'IA ne peut pas lire les passeports pour pré-remplir les formulaires. À activer **uniquement** avec la clé officielle Anthropic, et **uniquement** pour les étudiants dont la date de consentement écrit est enregistrée.
 - [ ] Vérifier que `ANTHROPIC_BASE_URL` est **vide / supprimé** en production (l'app refusera de démarrer si ce n'est pas `https://api.anthropic.com`).
 - [ ] Révoquer / supprimer la clé temporaire **OpenRouter** de test.
 

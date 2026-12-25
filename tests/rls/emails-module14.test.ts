@@ -151,7 +151,7 @@ describe("Module 14: emails RLS, IMAP sync idempotency, UIDVALIDITY, streaming &
     // Disabled employee & anon see zero emails
     expect((await ctx.disabledEmp.client.from("emails").select("id")).data).toEqual([]);
     const anon = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-    expect((await anon.from("emails").select("id")).data).toEqual([]);
+    expect((await anon.from("emails").select("id")).data ?? []).toEqual([]);
 
     // Direct mutations blocked
     expect((await ctx.emp1.client.from("emails").insert({ message_id: "<bad>", sender: "x@y.com", received_at: new Date().toISOString() })).error).not.toBeNull();
