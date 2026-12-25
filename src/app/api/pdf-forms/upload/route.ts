@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { mapEmptyPdfFormWithAi } from "@/features/pdf-forms/form-mapper";
 import { inspectUploadedPdf, type InspectedPdfResult } from "@/features/pdf-forms/pdf-inspect";
+import { getVerifiedPresetByHash } from "@/features/pdf-forms/presets/cerfa-14571-06";
 import type { MappingStatus } from "@/features/pdf-forms/types";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
@@ -12,11 +13,17 @@ export const dynamic = "force-dynamic";
 
 async function runInitialMapping(params: { session: StaffSession; bytes: Uint8Array; inspected: InspectedPdfResult }) {
   const { session, bytes, inspected } = params;
+  const preset = getVerifiedPresetByHash(inspected.fileHash);
+  if (preset) {
+    // B2: Verified official preset recognised by SHA-256 — ready immediately with ZERO AI call.
+    return { mapping: preset.mapping, aiModel: "verified-preset", aiMappedAt: null, mappingStatus: "ready" as MappingStatus, mappingError: null, presetRecognised: true };
+  }
   if (inspected.looksPrefilled) {
     return {
       mapping: inspected.fields, aiModel: null, aiMappedAt: null,
       mappingStatus: "to_check" as MappingStatus,
       mappingError: `Prefilled PDF detected (${inspected.prefillReasons.join(", ")}). Not sent to AI.`,
+      presetRecognised: false,
     };
   }
   try {
@@ -25,9 +32,9 @@ async function runInitialMapping(params: { session: StaffSession; bytes: Uint8Ar
       scannedPages: inspected.scannedPages, pageTexts: inspected.pageTexts, pdfBytes: bytes,
       supabase: session.supabase, userId: session.user.id,
     });
-    return { mapping: mapped.mapping, aiModel: mapped.modelId, aiMappedAt: new Date().toISOString(), mappingStatus: mapped.mappingStatus, mappingError: null };
+    return { mapping: mapped.mapping, aiModel: mapped.modelId, aiMappedAt: new Date().toISOString(), mappingStatus: mapped.mappingStatus, mappingError: null, presetRecognised: false };
   } catch (err) {
-    return { mapping: inspected.fields, aiModel: null, aiMappedAt: null, mappingStatus: "failed" as MappingStatus, mappingError: (err instanceof Error ? err.message : "AI mapping skipped").slice(0, 300) };
+    return { mapping: inspected.fields, aiModel: null, aiMappedAt: null, mappingStatus: "failed" as MappingStatus, mappingError: (err instanceof Error ? err.message : "AI mapping skipped").slice(0, 300), presetRecognised: false };
   }
 }
 
@@ -50,9 +57,9 @@ async function storeAndMapTemplate(params: { session: StaffSession; bytes: Uint8
 
   await session.supabase.rpc("log_activity", {
     p_action: "pdf_form_uploaded", p_entity: "pdf_form_templates", p_entity_id: created.id,
-    p_details: { form_type: inspected.formType, page_count: inspected.pageCount, mapping_status: mapped.mappingStatus, prefilled: inspected.looksPrefilled },
+    p_details: { form_type: inspected.formType, page_count: inspected.pageCount, mapping_status: mapped.mappingStatus, preset: mapped.presetRecognised, prefilled: inspected.looksPrefilled },
   });
-  return NextResponse.json({ template: created, reused: false, looksPrefilled: inspected.looksPrefilled, scannedPages: inspected.scannedPages });
+  return NextResponse.json({ template: created, reused: false, presetRecognised: mapped.presetRecognised, looksPrefilled: inspected.looksPrefilled, scannedPages: inspected.scannedPages });
 }
 
 async function handleExistingHash(session: StaffSession, inspected: InspectedPdfResult) {
@@ -64,12 +71,21 @@ async function handleExistingHash(session: StaffSession, inspected: InspectedPdf
   if (!existing.is_active) {
     await session.supabase.from("pdf_form_templates").update({ is_active: true }).eq("id", existing.id).select("id").maybeSingle();
   }
+  const preset = getVerifiedPresetByHash(inspected.fileHash);
+  if (preset && !existing.mapping_edited_by_human) {
+    // B2: Replace old unedited AI mapping with verified official preset automatically.
+    const { data: updated } = await session.supabase.from("pdf_form_templates").update({
+      mapping: preset.mapping as unknown as Database["public"]["Tables"]["pdf_form_templates"]["Update"]["mapping"],
+      mapping_status: "ready", mapping_error: null, ai_model: "verified-preset",
+    }).eq("id", existing.id).select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash").single();
+    return NextResponse.json({ template: updated ?? existing, reused: true, presetRecognised: true, presetReplaced: true, looksPrefilled: false, scannedPages: inspected.scannedPages });
+  }
   const hasMapping = Array.isArray(existing.mapping) && existing.mapping.length > 0;
   return NextResponse.json({
-    template: existing,
-    reused: hasMapping && existing.mapping_status !== "failed",
-    looksPrefilled: inspected.looksPrefilled,
-    scannedPages: inspected.scannedPages,
+    template: existing, reused: hasMapping && existing.mapping_status !== "failed",
+    presetRecognised: Boolean(preset && !existing.mapping_edited_by_human),
+    presetAvailable: Boolean(preset && existing.mapping_edited_by_human),
+    looksPrefilled: inspected.looksPrefilled, scannedPages: inspected.scannedPages,
   });
 }
 

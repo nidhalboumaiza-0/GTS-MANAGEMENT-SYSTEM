@@ -3103,7 +3103,15 @@
       "agency_city": "Agency city",
       "manual_student_signature": "Signature (student)",
       "manual_signing_date": "Signing date (student)",
-      "manual_student_declaration": "Declaration (student)"
+      "manual_student_declaration": "Declaration (student)",
+      "student_previous_last_names": "2. Previous family name(s)",
+      "identity_birth_nationality": "Nationality at birth (if different)",
+      "identity_residence_permit_issue_date": "Residence permit issue date",
+      "identity_residence_permit_expiry": "Residence permit expiry date",
+      "stay_means_of_support": "Means of support in France",
+      "stay_family_details": "Family members in France",
+      "stay_previous_stay_details": "Previous stay dates and reasons",
+      "stay_previous_stay_addresses": "Previous stay addresses"
     },
     "editor": {
       "prevPage": "Prev",
@@ -3235,7 +3243,10 @@
         "damagedPdf": "Damaged PDF.",
         "uploadFailed": "Upload failed.",
         "saveFailed": "Save failed."
-      }
+      },
+      "officialFormRecognised": "Official form recognised, 32 questions ready.",
+      "writeInFrenchLetters": "Write it in French letters.",
+      "ambiguousChoiceHint": "Multiple boxes matched: choose one option."
     }
   }
 }

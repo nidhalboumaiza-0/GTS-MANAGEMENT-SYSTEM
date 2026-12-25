@@ -1,9 +1,10 @@
 import "server-only";
 import {
+  buildLineBandAreas,
   CHECKBOX_GLYPH_RE,
   deduplicateOverlappingAreas,
   findNearbyLabel,
-  isReservedLabel,
+  isReservedGeometry,
   mergeSameLineTextItems,
   type ExtractedPdfTextItem,
 } from "./pdf-candidate-labels";
@@ -35,7 +36,7 @@ function parseGlyphCheckboxes(items: ExtractedPdfTextItem[], pageIdx: number, co
     const side = Math.max(0.012, Math.min(0.024, Math.max(it.width, it.height)));
     const nearbyLabel = findNearbyLabel(items, it.x, it.y, side, side, "checkbox");
     counter.n += 1;
-    out.push({ id: `p${pageIdx}-c${counter.n}`, page: pageIdx, kind: "checkbox", x: clamp01(it.x), y: clamp01(it.y), width: side, height: side, nearbyLabel, reserved: isReservedLabel(nearbyLabel) });
+    out.push({ id: `p${pageIdx}-c${counter.n}`, page: pageIdx, kind: "checkbox", x: clamp01(it.x), y: clamp01(it.y), width: side, height: side, nearbyLabel, reserved: isReservedGeometry(pageIdx, it.x, it.y, side, nearbyLabel) });
   }
   return out;
 }
@@ -45,31 +46,32 @@ function makeAreaFromRect(rect: { x: number; y: number; width: number; height: n
   const padTop = topText.length > 0 ? Math.max(...topText.map((t) => t.y + t.height - rect.y)) + 0.003 : 0.003;
   const label = (topText.map((t) => t.str).join(" ").trim() || findNearbyLabel(items, rect.x, rect.y, rect.width, rect.height, "area")).slice(0, 140);
   counter.n += 1;
-  return { id: `p${pageIdx}-a${counter.n}`, page: pageIdx, kind: "area", x: clamp01(rect.x + 0.003), y: clamp01(rect.y + padTop), width: clamp01(Math.max(0.02, rect.width - 0.006)), height: Math.max(0.012, rect.height - padTop - 0.002), nearbyLabel: label, reserved: isReservedLabel(label) };
+  return { id: `p${pageIdx}-a${counter.n}`, page: pageIdx, kind: "area", x: clamp01(rect.x + 0.003), y: clamp01(rect.y + padTop), width: clamp01(Math.max(0.02, rect.width - 0.006)), height: Math.max(0.012, rect.height - padTop - 0.002), nearbyLabel: label, reserved: isReservedGeometry(pageIdx, rect.x, rect.y, rect.width, label) };
 }
 
 const isSquareShape = (wPt: number, hPt: number) => wPt >= 6 && wPt <= 18 && hPt >= 6 && hPt <= 18 && wPt / hPt >= 0.7 && wPt / hPt <= 1.4;
-// C1: Allow tall multi-line cells (up to 260 pt, e.g. Cerfa 14571 Q22 and Q24 at ~181 pt) while still skipping outer page frames.
 const isAreaShape = (wPt: number, hPt: number, pw: number) => wPt >= 28 && wPt < pw * 0.92 && hPt >= 12 && hPt < 260 && !(wPt > pw * 0.85 && hPt > 220);
 
-function buildBoxCandidate(rect: { x: number; y: number; width: number; height: number }, wPt: number, hPt: number, pw: number, pageIdx: number, items: ExtractedPdfTextItem[], counter: { n: number }): PdfCandidateZone | null {
+function buildBoxCandidate(rect: { x: number; y: number; width: number; height: number }, wPt: number, hPt: number, pw: number, pageIdx: number, items: ExtractedPdfTextItem[], counter: { n: number }, hLines: Array<{ x: number; y: number; width: number }>): PdfCandidateZone | null {
   if (isSquareShape(wPt, hPt)) {
     const label = findNearbyLabel(items, rect.x, rect.y, rect.width, rect.height, "checkbox");
     counter.n += 1;
-    return { id: `p${pageIdx}-c${counter.n}`, page: pageIdx, kind: "checkbox", ...rect, nearbyLabel: label, reserved: isReservedLabel(label) };
+    return { id: `p${pageIdx}-c${counter.n}`, page: pageIdx, kind: "checkbox", ...rect, nearbyLabel: label, reserved: isReservedGeometry(pageIdx, rect.x, rect.y, rect.width, label) };
   }
   if (isAreaShape(wPt, hPt, pw)) return makeAreaFromRect(rect, pageIdx, items, counter);
   if (wPt >= 30 && hPt <= 2.5) {
+    hLines.push({ x: rect.x, y: rect.y, width: rect.width });
     const areaY = clamp01(rect.y - 0.018);
     const label = findNearbyLabel(items, rect.x, areaY, rect.width, 0.018, "area");
     counter.n += 1;
-    return { id: `p${pageIdx}-a${counter.n}`, page: pageIdx, kind: "area", x: rect.x, y: areaY, width: rect.width, height: 0.018, nearbyLabel: label, reserved: isReservedLabel(label) };
+    return { id: `p${pageIdx}-a${counter.n}`, page: pageIdx, kind: "area", x: rect.x, y: areaY, width: rect.width, height: 0.018, nearbyLabel: label, reserved: isReservedGeometry(pageIdx, rect.x, areaY, rect.width, label) };
   }
   return null;
 }
 
 function parseOpPathShapes(params: { ops: { fnArray: number[]; argsArray: unknown[] }; constructPathOp: number; clipOps: Set<number>; pw: number; ph: number; pageIdx: number; items: ExtractedPdfTextItem[]; counter: { n: number } }): PdfCandidateZone[] {
   const out: PdfCandidateZone[] = [];
+  const hLines: Array<{ x: number; y: number; width: number }> = [];
   const seen = new Set<string>();
   for (let i = 0; i < params.ops.fnArray.length; i += 1) {
     if (params.ops.fnArray[i] !== params.constructPathOp) continue;
@@ -77,11 +79,12 @@ function parseOpPathShapes(params: { ops: { fnArray: number[]; argsArray: unknow
     const bb = args?.[2];
     if (!bb || params.clipOps.has(args?.[0])) continue;
     const rect = toTopLeftRect([bb[0], bb[1], bb[2], bb[3]], params.pw, params.ph);
-    const key = `${Math.round(rect.x * 200)}:${Math.round(rect.y * 200)}:${Math.round(rect.width * 100)}`;
+    const key = `${Math.round(rect.x * 200)}:${Math.round(rect.y * 200)}:${Math.round(rect.width * 100)}:${Math.round(rect.height * 100)}`;
     if (seen.has(key)) continue;
-    const cand = buildBoxCandidate(rect, bb[2] - bb[0], bb[3] - bb[1], params.pw, params.pageIdx, params.items, params.counter);
+    const cand = buildBoxCandidate(rect, bb[2] - bb[0], bb[3] - bb[1], params.pw, params.pageIdx, params.items, params.counter, hLines);
     if (cand) { seen.add(key); out.push(cand); }
   }
+  out.push(...buildLineBandAreas(hLines, params.pageIdx, params.items, params.counter));
   return out;
 }
 

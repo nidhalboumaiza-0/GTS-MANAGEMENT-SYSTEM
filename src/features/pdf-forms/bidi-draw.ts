@@ -164,7 +164,7 @@ export function drawBidiTextInBox(params: {
 }): { fontSize: number; overflowed: boolean; drawn: boolean } {
   const cleaned = params.text.trim();
   if (!cleaned) return { fontSize: params.preferredFontSize ?? 10, overflowed: false, drawn: false };
-  const baseSize = params.preferredFontSize ?? Math.min(10.5, Math.max(MIN_PDF_FONT_SIZE, params.height * 0.62));
+  const baseSize = params.preferredFontSize ?? (params.multiline ? 9 : Math.min(9, Math.max(MIN_PDF_FONT_SIZE, params.height * 0.62)));
   const layout = computeLineLayout({
     text: cleaned, fonts: params.fonts, usableW: Math.max(4, params.width - 3),
     usableH: Math.max(6, params.height - 2), preferredSize: baseSize, multiline: params.multiline,
@@ -172,8 +172,11 @@ export function drawBidiTextInBox(params: {
   if (!layout.fits) return { fontSize: layout.size, overflowed: true, drawn: false };
 
   const hasArabic = containsArabicText(cleaned);
+  // B7: Wrapped/multi-line text starts at the TOP of its box instead of floating in the middle.
   const blockH = layout.lines.length * layout.lineHeight;
-  let baselineY = params.y + Math.max(1.5, (params.height + blockH) / 2 - layout.size * 0.92);
+  let baselineY = params.multiline && layout.lines.length > 1
+    ? params.y + params.height - layout.size - 1.5
+    : params.y + Math.max(1.5, (params.height + blockH) / 2 - layout.size * 0.92);
   for (const line of layout.lines) {
     drawSingleLineRuns({ page: params.page, line, fonts: params.fonts, boxX: params.x, boxW: params.width, baselineY, size: layout.size, align: params.align, hasArabic });
     baselineY -= layout.lineHeight;

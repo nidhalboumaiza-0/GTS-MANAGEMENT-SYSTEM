@@ -111,6 +111,8 @@ export interface PdfFormFieldBox {
   studentToComplete?: boolean;
   /** Optional question number extracted from label (e.g. "Q12"). */
   questionNumber?: string | null;
+  /** B6: When true (e.g. French visa form), refuse Arabic text and ask staff to write in Latin letters. */
+  latinOnly?: boolean;
 }
 
 export interface PdfFormTemplateSummary {
@@ -198,6 +200,7 @@ export interface PdfFillMissingItem {
   inputType: "text" | "date" | "choice";
   questionNumber: string | null;
   options?: string[];
+  reason?: "missing" | "arabic_latin_required" | "ambiguous_choice";
 }
 
 export interface PdfFillOutcome {

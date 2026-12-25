@@ -3103,7 +3103,15 @@
       "agency_city": "Ville de l’agence",
       "manual_student_signature": "Signature (étudiant)",
       "manual_signing_date": "Date de signature (étudiant)",
-      "manual_student_declaration": "Déclaration sur l’honneur (étudiant)"
+      "manual_student_declaration": "Déclaration sur l’honneur (étudiant)",
+      "student_previous_last_names": "2. Nom(s) de famille antérieur(s)",
+      "identity_birth_nationality": "Nationalité à la naissance si différente",
+      "identity_residence_permit_issue_date": "Date de délivrance du titre de séjour",
+      "identity_residence_permit_expiry": "Date d’expiration du titre de séjour",
+      "stay_means_of_support": "Moyens d’existence en France",
+      "stay_family_details": "Membres de la famille en France",
+      "stay_previous_stay_details": "Dates et motifs des séjours précédents",
+      "stay_previous_stay_addresses": "Adresses des séjours précédents"
     },
     "editor": {
       "prevPage": "Préc.",
@@ -3235,7 +3243,10 @@
         "damagedPdf": "PDF endommagé.",
         "uploadFailed": "Échec de l’importation.",
         "saveFailed": "Échec de l’enregistrement."
-      }
+      },
+      "officialFormRecognised": "Formulaire officiel reconnu, 32 questions prêtes.",
+      "writeInFrenchLetters": "Écrivez-le en lettres françaises.",
+      "ambiguousChoiceHint": "Plusieurs cases correspondent : choisissez une seule option."
     }
   }
 }

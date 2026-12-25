@@ -119,7 +119,7 @@ export function StudentFormsWorkspace(p: { student: { id: string; fullName: stri
     setBusy(null); e.target.value = "";
     if (!ok) return toast({ title: t(`uploadErrors.${data.errorKey ?? "uploadFailed"}`), tone: "danger" });
     if (data.looksPrefilled) setPrefillWarning(true);
-    toast({ title: t(data.reused ? "reusedTemplateToast" : "uploadedTemplateToast"), tone: "success" }); setUploadName(""); router.refresh();
+    toast({ title: data.presetRecognised ? t("officialFormRecognised") : t(data.reused ? "reusedTemplateToast" : "uploadedTemplateToast"), tone: "success" }); setUploadName(""); router.refresh();
     const tpl = makeTemplateSummary(data, p.student.countryId, file.size);
     setTemplates((prev) => (prev.some((x) => x.id === tpl.id) ? prev : [tpl, ...prev])); setSelectedTplId(tpl.id);
   }

@@ -78,6 +78,11 @@ function MissingQuestionsSection(p: {
                     <Input id={`ov-${m.boxId}`} type="text" dir={m.inputType === "date" ? "ltr" : undefined} value={p.overrides[m.dataKey] ?? ""} onChange={(e) => p.onOverride(m.dataKey, e.target.value)} placeholder={t(m.inputType === "date" ? "dateInputPlaceholder" : "answerInputPlaceholder")} />
                   )}
                 </FormField>
+                {m.reason === "arabic_latin_required" ? (
+                  <p className="text-xs font-medium text-danger-fg">{t("writeInFrenchLetters")}</p>
+                ) : m.reason === "ambiguous_choice" ? (
+                  <p className="text-xs font-medium text-warning-fg">{t("ambiguousChoiceHint")}</p>
+                ) : null}
                 {p.canEdit && m.hasDbField && m.saveableKey ? (
                   <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><input type="checkbox" checked={Boolean(p.saveKeys[m.saveableKey])} onChange={(e) => p.onToggleSaveKey(m.saveableKey!, e.target.checked)} /><span>{t("saveFieldToStudent")}</span></label>
                 ) : <p className="text-xs text-muted-foreground">{t("thisFormOnlyHint")}</p>}

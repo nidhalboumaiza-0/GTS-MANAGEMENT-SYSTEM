@@ -3103,7 +3103,15 @@
       "agency_city": "مدينة الوكالة",
       "manual_student_signature": "التوقيع (الطالب)",
       "manual_signing_date": "تاريخ التوقيع (الطالب)",
-      "manual_student_declaration": "التصريح بالشرف (الطالب)"
+      "manual_student_declaration": "التصريح بالشرف (الطالب)",
+      "student_previous_last_names": "2. اللقب العائلي السابق",
+      "identity_birth_nationality": "الجنسية عند الولادة إن كانت مختلفة",
+      "identity_residence_permit_issue_date": "تاريخ إصدار بطاقة الإقامة",
+      "identity_residence_permit_expiry": "تاريخ انتهاء بطاقة الإقامة",
+      "stay_means_of_support": "وسائل العيش في فرنسا",
+      "stay_family_details": "أفراد العائلة في فرنسا",
+      "stay_previous_stay_details": "تواريخ وأسباب الإقامات السابقة",
+      "stay_previous_stay_addresses": "عناوين الإقامات السابقة"
     },
     "editor": {
       "prevPage": "السابق",
@@ -3235,7 +3243,10 @@
         "damagedPdf": "ملف PDF تالف.",
         "uploadFailed": "فشل الرفع.",
         "saveFailed": "فشل الحفظ."
-      }
+      },
+      "officialFormRecognised": "تم التعرّف على الاستمارة الرسمية، 32 سؤالاً جاهزاً.",
+      "writeInFrenchLetters": "اكتبها بالأحرف الفرنسية.",
+      "ambiguousChoiceHint": "تطابق أكثر من خيار: اختر إجابة واحدة."
     }
   }
 }
