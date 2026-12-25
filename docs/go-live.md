@@ -1,0 +1,62 @@
+# Checklist de mise en production (`docs/go-live.md`)
+
+> Un seul geste par case. À cocher dans l'ordre le jour de la mise en production. **Ne rien déployer ni acheter avant d'avoir validé chaque point.**
+
+## 1. Rendre le dépôt privé et protéger la facturation Vercel
+- [ ] Passer le dépôt GitHub `GTS-MANAGEMENT-SYSTEM` en **Private**.
+- [ ] Dans Vercel → *Team Settings → Billing / Members*, désactiver **"Automatically add private repository committers as Developers"** (chaque siège coûte **$20 / mois**).
+- [ ] Vérifier qu'un seul siège payant (le vôtre) est actif sur Vercel.
+
+## 2. Vérifier et activer les services payants (prix relus le 2026-12-25)
+- [ ] Relire les tarifs officiels le jour J avant de payer.
+- [ ] **Supabase Pro** : à partir de **$25 / mois** (inclut $10 de crédit compute Micro, ~8 Go DB, 100 Go Storage, sauvegardes DB quotidiennes 7 jours — **sans les fichiers Storage**).
+- [ ] **Vercel Pro** : **$20 / mois** pour 1 siège (inclut $20 de crédit d'usage, 1 To egress, Schedules avec fuseau horaire `Africa/Tunis`).
+- [ ] **Budget IA Anthropic** : **$10 / mois** (plafond dans l'application + limite mensuelle chez Anthropic).
+- [ ] **Total estimé** : environ **$55 / mois HT** (hors éventuelle sauvegarde Storage externe ~$0–$0.50/mois).
+
+## 3. Créer le projet Supabase de production (UE, zéro fausse donnée)
+- [ ] Créer un nouveau projet Supabase en région **EU (`eu-west-1` Dublin)**.
+- [ ] Désactiver l'inscription publique (*Authentication → Sign In / Providers → Allow new users to sign up = OFF*).
+- [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
+- [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push`) — la configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
+- [ ] Vérifier que les buckets `student-files` et `pdf-templates` sont **privés** (`public = false`).
+- [ ] Importer le catalogue des universités (`scripts/import-universities.ts`).
+- [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`).
+- [ ] Créer le premier compte administrateur avec `scripts/create-first-admin.ts`.
+- [ ] Ne charger **aucune** fausse donnée (`fake-data.ts` interdit en production).
+
+## 4. Clés IA officielles (retirer le proxy de test)
+- [ ] Créer une clé API officielle **Anthropic** et définir une limite mensuelle (ex. **$10**) dans la console Anthropic.
+- [ ] Créer une clé API **Groq** dédiée à la dictée vocale (`whisper-large-v3-turbo`) avec une limite de dépense.
+- [ ] Renseigner `ANTHROPIC_API_KEY`, `AI_FAST_MODEL`, `AI_STRONG_MODEL`, `GROQ_API_KEY`, `GROQ_STT_MODEL` dans Vercel (Production).
+- [ ] Vérifier que `ANTHROPIC_BASE_URL` est **vide / supprimé** en production (l'app refusera de démarrer si ce n'est pas `https://api.anthropic.com`).
+- [ ] Révoquer / supprimer la clé temporaire **OpenRouter** de test.
+
+## 5. Secrets de production et sauvegarde de la clé de chiffrement
+- [ ] Générer un nouveau `CRON_SECRET` aléatoire d'au moins **32 caractères** (`openssl rand -hex 32`).
+- [ ] Renseigner `INBOX_EMAIL` et `INBOX_APP_PASSWORD` (mot de passe d'application Gmail, accès lecture seule).
+- [ ] Générer une **NOUVELLE** clé `CREDENTIALS_ENCRYPTION_KEY` (32 octets en base64 : `openssl rand -base64 32`).
+- [ ] Conserver une copie hors ligne / coffre-fort (gestionnaire de mots de passe) de `CREDENTIALS_ENCRYPTION_KEY` : **sans elle, les mots de passe des e-mails de candidature enregistrés sont définitivement perdus**.
+- [ ] Renseigner `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (projet production, jamais le projet dev `qefnicuuhtnakbuiujuq`).
+
+## 6. Domaine, première connexion et vérification (5 min)
+- [ ] Connecter le domaine de l'agence sur Vercel (HTTPS automatique).
+- [ ] Déclencher le premier déploiement Production et vérifier qu'il démarre sans erreur d'environnement.
+- [ ] Se connecter avec le compte administrateur et changer le mot de passe initial.
+- [ ] Vérifier rapidement chaque écran : **Tableau de bord**, **Statistiques**, **Étudiants**, une fiche étudiant (upload, photo, onglet Candidatures, Visa, Bourses, Emails, Formulaires PDF), **Universités**, **Digest**, **E-mails à vérifier**, **Mises à jour du catalogue**, **Assistant**, **`/config/ai-usage`**, **`/config/health`**.
+- [ ] Vérifier les **Schedules** dans le dashboard Vercel (`email-sync`, `email-sync-20h`, `reminders-and-digest`, `email-retention-dry-run`).
+
+## 7. Tester la restauration sur un projet de test
+- [ ] Suivre `docs/restore.md` pour restaurer une sauvegarde DB + fichiers Storage sur un projet Supabase de test.
+- [ ] Vérifier l'ouverture d'un passeport, d'un formulaire PDF et l'affichage d'un mot de passe d'e-mail de candidature.
+- [ ] Supprimer le projet de test une fois la vérification validée.
+
+## 8. Avant le premier vrai étudiant (conformité & consentement)
+- [ ] Faire signer le **consentement écrit** de chaque étudiant (stockage des pièces, lecture IA des e-mails et du passeport, traitement par des prestataires américains : Anthropic, Groq, Supabase, Vercel).
+- [ ] Faire valider la question **INPDP** (loi tunisienne sur la protection des données personnelles et transfert hors Tunisie) par un avocat.
+- [ ] Vérifier avec l'équipe que la règle **aucun relevé bancaire lu par l'IA** est comprise.
+
+## 9. Test de la dictée vocale sur vrais téléphones
+- [ ] Exécuter les 10 phrases de `docs/voice-test.md` sur un **iPhone (Safari)**.
+- [ ] Exécuter les 10 phrases de `docs/voice-test.md` sur un **téléphone Android (Chrome)**.
+- [ ] Remplir le tableau de résultats dans `docs/voice-test.md` et décider si `whisper-large-v3-turbo` suffit ou s'il faut passer à `whisper-large-v3`.
