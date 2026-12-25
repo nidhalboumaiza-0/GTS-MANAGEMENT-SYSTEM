@@ -83,3 +83,61 @@ Implemented the agency AI chat assistant (`/[locale]/assistant` full page + `Ass
 2. Send `"Bonjour"` (instant fixed greeting, 0 model cost) or `"Donne moi une recette de couscous"` (instant fixed refusal).
 3. Test Arabic RTL & 390 px phone viewport at `/ar/assistant`.
 4. Run `npx vitest run tests/unit/module17-chat.test.ts tests/ai-eval/chat-eval.test.ts tests/rls/module17-chat-rls.test.ts`.
+
+---
+
+## 10. Review Fixes (Commits Part A, B, C, D)
+
+### Commits
+- **Part A (`52575c3`)**: `fix: module 17 chat memory and compaction`
+- **Part B (`4b1d828`)**: `fix: module 17 chat errors, cards and drawer`
+- **Part C (`b07358e`)**: `fix: Cerfa 14571 flat form detection and matching`
+- **Part D (this commit)**: `Module 17: budget migration, settings, eval and docs`
+
+### Verification Results (Real Runs)
+- `npx supabase db push --linked --yes`: **passed** (`20261225000000_module17_review_budget_10.sql` applied; updates `ai_monthly_budget_usd` from `25` to `10` only when still `25`).
+- `npm run typecheck` (`next typegen && tsc --noEmit`): **passed** (0 errors).
+- `npm run lint` (`eslint --max-warnings 0`): **passed** (0 errors, 0 warnings).
+- `npm run test` (`vitest run`): **passed — 75/75 files, 212/212 tests** (now includes `tests/ai-eval/**/*.test.ts`!).
+- `npx tsx --conditions=react-server -e "...scripts/eval-chat-real.ts"`: **passed — 12/12, `probeOk: true`, 0 failures, `$0.000003` estimated cost** (`z-ai/glm-5.3:free`).
+- `npm run build` (`next build`): **passed** (108/108 routes compiled cleanly).
+- `npx playwright test --workers=1`: **27/28 passed on full run**; the 1 failure was `tests/e2e/module-17-assistant.spec.ts` setting a cookie instead of clicking the theme switcher (`profiles.theme` overrides cookie on reload). Updated to click the real Dark/Light theme menu items and re-ran: **`module-17-assistant.spec.ts` passed (1/1, 14.3s)**.
+
+### Honest Checklist (A1–A5, B1–B12, C1–C9, D1–D6)
+- [x] **A1**: Never slices unfolded messages (`listMessagesAfterSummary` sends every message strictly after `summary_until_message_id`); compacts at >= 70% OR > 24 unfolded messages; counts real `totalUsage.inputTokens` or full prompt estimate (system + tools + pinned + summary + messages + new user).
+- [x] **A2**: `listLatestThreadMessages` loads newest messages first (`DESC` + `id` tiebreaker, then reverses) with cursor pagination (`Load older messages`).
+- [x] **A3**: Compaction failure keeps old summary unchanged, folds nothing, emits `skipped: "failed"` and shows danger toast.
+- [x] **A4**: `PinnedFactsBlock` add/edit/remove UI + `Pin` button on messages; `redact-sensitive.ts` strips passports, CIN/ID numbers, passwords, and IBANs in code and verifies AI-proposed pins verbatim against folded messages.
+- [x] **A5**: Real HTTP integration test `tests/unit/module17-chat-memory-http.test.ts` hits `POST /api/assistant/chat` via a local fake Anthropic `/v1/messages` server (`4/4` passed): (1) 15 turns → turn 1 fact present; (2) 200 messages → last 8 present; (3) 3 auto compactions → message 2 fact survives; (4) compaction HTTP 500 → old summary unchanged.
+- [x] **B1**: Handles `onError` and `fullStream` `error` parts, emits `data-error` SSE, displays translated alert with `Try again`, never saves an empty assistant row.
+- [x] **B2**: `Retry` sends `retry: true` (no duplicate user row); in-process `idempotencyKey` map rejects duplicate submissions (`409 duplicateRequest`).
+- [x] **B3**: Real `"Show original messages"` toggle hides folded messages (`<= summaryUntilMessageId`) behind summary card showing folded count and estimated tokens saved.
+- [x] **B4**: `data-meta` SSE event updates context ring meter, summary, pinned facts, and thread title live at end of turn.
+- [x] **B5**: Fixed viewport height (`.gts-chat-shell` in `src/app/globals.css`) so only messages scroll and composer stays anchored; mobile thread list behind `Conversations` / `المحادثات` button.
+- [x] **B6**: `AssistantSideDrawer` built on Radix `DialogPrimitive` (`Escape` + focus trap + portal), keeps last active thread on close/reopen, provides thread list toggle.
+- [x] **B7**: Drawer reads `/students/<uuid>` from pathname and passes `initialStudentId` automatically to create/continue a student thread with removable chip.
+- [x] **B8 (a–d)**: `propose_email_draft` (server-filled recipient from `emails.sender` with `.eq("is_restricted", false)`, `isNoReply` warning, no send button), `StatsMiniCard` built in code (`n` & `tooSmall` hiding percentage), `list_pdf_forms` + `fill_student_pdf_form` linking to `/students/[id]/forms?templateId=<id>`, and clickable `StudentChoicesCard` for 2+ matches.
+- **NOT DONE — B8 (e)**: PDF file attachment upload inside the chat composer was not implemented in this pass.
+- [x] **B9**: Mixed off-topic prompts (`"Combien de buts a marqué la France hier ?"`, `"Donne moi une recette de couscous pour un étudiant"`, `"Quel temps fait-il à Tunis ?"`) are refused; single-keyword/ambiguous cases go to `AI_FAST_MODEL`.
+- [x] **B10**: Tool `{ error }` results record `status: "error"` and return `"The search failed..."` (never `"nothing found"`); `prepareStep` sets `toolChoice: "none"` at step >= 4.
+- [x] **B11**: Localized tool step labels (`assistant.toolLabels.*` in `fr`, `en`, `ar`); external links in `SafeMarkdown` show full URL.
+- [x] **B12**: `getTodayAiUsageCount` excludes `chat_turn`, `chat_scope_guard`, `chat_compact`, and `chat_off_topic` from the general daily limit.
+- [x] **C1–C4**: `extractPdfCandidates` allows tall cells up to 260 pt (Q22 & Q24 detected), merges split same-line labels (`Etudes` not `"E"`), attaches question context to page 2 `OUI`/`NON` boxes (removed 0.65 horizontal cutoff), expands reserved admin-zone regex (`Cachet du poste`, `Emplacement du talon`, `Date d'introduction`, `Numéro de la demande`, `Agent(s) traitant`, `Remarques`, `ACCORD`, `REFUS`, `Photographie`), and deduplicates overlapping thin-line vs cell candidates. Detected **108 candidates (7 reserved, 44 p0 areas, 11 p1 areas)**.
+- [x] **C5**: `fillPdfTemplateBytes` groups flat checkboxes by `questionNumber` + `dataKey` as ONE question; unmatched group emits `option_unmatched` warning, counts unanswered, and creates ONE grouped `missingFields` item with clickable choice buttons in `FormsPreviewPanel`.
+- [x] **C6**: `src/features/pdf-forms/choice-codes.ts` matches `sex`, `marital_status`, `passport_type`, `purpose`, `duration`, `yes_no`, and `nationality` semantically (`Études supérieures` → `studies`, `12 mois` → `6_to_12_months`, `single` → `Célibataire`, `TUN` → `Tunisienne`).
+- [x] **C7**: Flat text boxes >= 18 pt tall auto-wrap (`multiline: box.multiline ?? boxH >= 18`); Q16 `Ministère de l'Intérieur` rendered cleanly inside its cell (visually verified).
+- [x] **C8**: Blank official `tests/fixtures/cerfa-14571-06.pdf` (202,936 bytes) committed; `tests/unit/module17-cerfa-14571.test.ts` fails if missing (`4/4` passed).
+- **NOT TESTED — C9 (full AI auto-mapping of Q1–Q32)**: Real detector + flat PDF renderer + PyMuPDF PNG visual inspection passed for `full`, `half`, and `arabic` fake students; full AI-assisted auto-mapping of all 32 Cerfa questions via the live model was not run in this pass.
+- [x] **D1**: Migration `20261225000000_module17_review_budget_10.sql` lowers `ai_monthly_budget_usd` from `25` to `10` only if still `25`; placeholder/fallback updated to `10`.
+- [x] **D2**: Added the 4 `ai_chat_*` settings (`daily_limit_per_user`, `max_answer_tokens`, `max_draft_tokens`, `memory_limit_tokens`) to `/config/settings` with translated FR/EN/AR labels, hints, placeholders, and Zod bounds.
+- [x] **D3**: `vitest.config.mts` includes `"tests/ai-eval/**/*.test.ts"`; added `tests/ai-eval/chat-behavior-eval.test.ts` (`7/7` passed) alongside `chat-eval.test.ts` (`1/1` passed).
+- [x] **D4**: `scripts/eval-chat-real.ts` added and run against `z-ai/glm-5.3:free` (`12/12`, `probeOk: true`, `$0.000003`).
+- [x] **D5**: Updated `.env.example` (`ANTHROPIC_BASE_URL` comment).
+- [x] **D6**: Screenshots captured & visually inspected:
+  - `docs/reports/module-17/chat-fr-desktop.png` (FR desktop light, fixed height, warning banner, pins, greeting stream)
+  - `docs/reports/module-17/chat-dark-desktop.png` (FR desktop dark, Trust Blue contrast clean)
+  - `docs/reports/module-17/chat-ar-mobile.png` (AR RTL 390 px mobile, `المحادثات` button, icon-only logo)
+  - Real Anthropic official prompt-cache read hit: **NOT TESTED** (still using OpenRouter proxy `z-ai/glm-5.3:free`).
+
+### Module 17 Status
+Ready for reviewer check; stopped before Module 17B as instructed.

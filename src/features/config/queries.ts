@@ -184,7 +184,23 @@ export async function getAgencySettings(
     ),
     aiMonthlyBudgetUsd: parseFloatSetting(
       map.get("ai_monthly_budget_usd"),
-      25,
+      10,
+    ),
+    aiChatDailyLimitPerUser: parseIntSetting(
+      map.get("ai_chat_daily_limit_per_user"),
+      60,
+    ),
+    aiChatMaxAnswerTokens: parseIntSetting(
+      map.get("ai_chat_max_answer_tokens"),
+      800,
+    ),
+    aiChatMaxDraftTokens: parseIntSetting(
+      map.get("ai_chat_max_draft_tokens"),
+      1500,
+    ),
+    aiChatMemoryLimitTokens: parseIntSetting(
+      map.get("ai_chat_memory_limit_tokens"),
+      30000,
     ),
     catalogWebsiteCheckEnabled: map.get("catalog_website_check_enabled") === true,
   };

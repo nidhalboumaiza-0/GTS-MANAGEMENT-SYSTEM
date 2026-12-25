@@ -1,9 +1,14 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { createServiceClient } from "./helpers/staff-audit-setup";
 
-test.describe("Module 17: AI Chat page, drawer, greeting stream, thread lifecycle, AR RTL & 390px", () => {
-  test("creates conversation, streams fixed greeting, reloads, deletes, checks AR RTL & mobile", async ({ browser }) => {
+const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-17");
+
+test.describe("Module 17: AI Chat page, drawer (Radix + Escape), pins, streaming, dark mode, AR RTL & 390px", () => {
+  test("tests drawer Escape, full page fixed height, greeting stream, dark mode, AR RTL & 390px", async ({ browser }) => {
+    fs.mkdirSync(SHOTS_DIR, { recursive: true });
     const sb = createServiceClient();
     const runId = Date.now();
     const password = `E2e17!${crypto.randomBytes(6).toString("hex")}`;
@@ -22,22 +27,40 @@ test.describe("Module 17: AI Chat page, drawer, greeting stream, thread lifecycl
       await page.getByRole("button", { name: "Se connecter" }).click();
       await page.waitForURL("**/fr/dashboard");
 
-      // Side drawer button present on dashboard
+      // B6: Side drawer uses Radix Dialog and closes on Escape
       await page.getByRole("button", { name: "Ouvrir l’assistant IA" }).click();
-      await expect(page.getByRole("dialog", { name: "Assistant IA" })).toBeVisible();
-      await page.getByRole("button", { name: "Fermer" }).click();
+      const dialog = page.getByRole("dialog", { name: "Assistant IA" });
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
 
-      // Full /assistant page
+      // Full /assistant page (FR desktop light)
       await page.goto("/fr/assistant");
       await expect(page.getByRole("heading", { name: "Assistant IA" })).toBeVisible();
       await page.getByRole("button", { name: "Nouvelle conversation" }).click();
       await expect(page.getByText("Nouvelle conversation").first()).toBeVisible();
+      const composer = page.getByPlaceholder("Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…");
+      await composer.fill("Bonjour");
+      await composer.press("Enter");
+      await expect(page.getByText("Bonjour ! Je suis l’assistant de l’agence.")).toBeVisible({ timeout: 15_000 });
+      await page.screenshot({ path: path.join(SHOTS_DIR, "chat-fr-desktop.png"), fullPage: false });
+
+      // Dark mode screenshot via real theme switcher
+      await page.getByRole("button", { name: /Thème/i }).click();
+      await page.getByRole("menuitemradio", { name: /Sombre/i }).click();
+      await expect(page.locator("html")).toHaveClass(/dark/);
+      await page.screenshot({ path: path.join(SHOTS_DIR, "chat-dark-desktop.png"), fullPage: false });
 
       // Arabic RTL + 390px phone viewport
+      await page.getByRole("button", { name: /Thème/i }).click();
+      await page.getByRole("menuitemradio", { name: /Clair/i }).click();
+      await expect(page.locator("html")).not.toHaveClass(/dark/);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/ar/assistant");
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       await expect(page.getByRole("heading", { name: "المساعد الذكي" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "المحادثات" })).toBeVisible();
+      await page.screenshot({ path: path.join(SHOTS_DIR, "chat-ar-mobile.png"), fullPage: false });
     } finally {
       await ctx.close();
       if (userId) {

@@ -85,6 +85,10 @@ export interface AgencySettings {
   emailRetentionMonths: number;
   aiDailyLimitPerUser: number;
   aiMonthlyBudgetUsd: number;
+  aiChatDailyLimitPerUser: number;
+  aiChatMaxAnswerTokens: number;
+  aiChatMaxDraftTokens: number;
+  aiChatMemoryLimitTokens: number;
   catalogWebsiteCheckEnabled: boolean;
 }
 

@@ -987,7 +987,16 @@
       },
       "summaryLanguagePlaceholder": "Choisir une langue...",
       "catalogWebsiteCheckLabel": "Vérification automatique des sites catalogue",
-      "catalogWebsiteCheckHint": "Réglage uniquement (vérification automatique activée dans un module ultérieur)."
+      "catalogWebsiteCheckHint": "Réglage uniquement (vérification automatique activée dans un module ultérieur).",
+      "aiChatSectionTitle": "Limites du chat IA",
+      "aiChatDailyLimitLabel": "Limite quotidienne du chat (par utilisateur)",
+      "aiChatDailyLimitHint": "Nombre maximal de messages envoyés au chat IA par utilisateur et par jour.",
+      "aiChatMaxAnswerTokensLabel": "Taille maximale d’une réponse",
+      "aiChatMaxAnswerTokensHint": "Nombre maximal de jetons pour une réponse standard (200 à 4 000).",
+      "aiChatMaxDraftTokensLabel": "Taille maximale d’un brouillon d’e-mail",
+      "aiChatMaxDraftTokensHint": "Nombre maximal de jetons pour un brouillon d’e-mail (300 à 6 000).",
+      "aiChatMemoryLimitTokensLabel": "Budget mémoire de la conversation",
+      "aiChatMemoryLimitTokensHint": "Seuil de jetons avant compactage automatique de la conversation (8 000 à 120 000)."
     }
   },
   "students": {

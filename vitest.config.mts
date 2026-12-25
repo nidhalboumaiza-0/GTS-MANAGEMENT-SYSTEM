@@ -7,7 +7,7 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 30_000,
-    include: ["tests/unit/**/*.test.ts", "tests/rls/**/*.test.ts"],
+    include: ["tests/unit/**/*.test.ts", "tests/rls/**/*.test.ts", "tests/ai-eval/**/*.test.ts"],
   },
   resolve: {
     alias: {

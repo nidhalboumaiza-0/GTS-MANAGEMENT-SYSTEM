@@ -90,6 +90,10 @@ export const updateSettingsSchema = z.object({
   emailRetentionMonths: z.coerce.number().int().min(1).max(120),
   aiDailyLimitPerUser: z.coerce.number().int().min(1).max(1000),
   aiMonthlyBudgetUsd: z.coerce.number().min(0).max(10000),
+  aiChatDailyLimitPerUser: z.coerce.number().int().min(1).max(500),
+  aiChatMaxAnswerTokens: z.coerce.number().int().min(200).max(4000),
+  aiChatMaxDraftTokens: z.coerce.number().int().min(300).max(6000),
+  aiChatMemoryLimitTokens: z.coerce.number().int().min(8000).max(120000),
   catalogWebsiteCheckEnabled: z.boolean().default(false),
   locale: localeSchema,
 });

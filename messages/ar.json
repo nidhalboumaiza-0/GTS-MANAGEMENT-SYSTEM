@@ -987,7 +987,16 @@
       },
       "summaryLanguagePlaceholder": "اختر لغة...",
       "catalogWebsiteCheckLabel": "التحقق التلقائي من مواقع الدليل",
-      "catalogWebsiteCheckHint": "إعداد فقط (سيتم تفعيل التحقق التلقائي من المواقع في وحدة لاحقة)."
+      "catalogWebsiteCheckHint": "إعداد فقط (سيتم تفعيل التحقق التلقائي من المواقع في وحدة لاحقة).",
+      "aiChatSectionTitle": "حدود محادثة الذكاء الاصطناعي",
+      "aiChatDailyLimitLabel": "الحد اليومي للمحادثة (لكل مستخدم)",
+      "aiChatDailyLimitHint": "الحد الأقصى لعدد رسائل المحادثة التي يمكن لكل مستخدم إرسالها يوميًا.",
+      "aiChatMaxAnswerTokensLabel": "الحد الأقصى لرموز الإجابة",
+      "aiChatMaxAnswerTokensHint": "الحد الأقصى للرموز في الإجابة العادية (200 إلى 4,000).",
+      "aiChatMaxDraftTokensLabel": "الحد الأقصى لرموز مسودة البريد",
+      "aiChatMaxDraftTokensHint": "الحد الأقصى للرموز عند كتابة مسودة بريد إلكتروني (300 إلى 6,000).",
+      "aiChatMemoryLimitTokensLabel": "سعة ذاكرة المحادثة (بالرموز)",
+      "aiChatMemoryLimitTokensHint": "عتبة الرموز قبل الضغط التلقائي للمحادثة (8,000 إلى 120,000)."
     }
   },
   "students": {

@@ -95,6 +95,10 @@ export async function updateAgencySettingsAction(
     emailRetentionMonths,
     aiDailyLimitPerUser,
     aiMonthlyBudgetUsd,
+    aiChatDailyLimitPerUser,
+    aiChatMaxAnswerTokens,
+    aiChatMaxDraftTokens,
+    aiChatMemoryLimitTokens,
     catalogWebsiteCheckEnabled,
     locale,
   } = parsed.data;
@@ -107,6 +111,10 @@ export async function updateAgencySettingsAction(
     { key: "email_retention_months", value: emailRetentionMonths, updated_at: now },
     { key: "ai_daily_limit_per_user", value: aiDailyLimitPerUser, updated_at: now },
     { key: "ai_monthly_budget_usd", value: aiMonthlyBudgetUsd, updated_at: now },
+    { key: "ai_chat_daily_limit_per_user", value: aiChatDailyLimitPerUser, updated_at: now },
+    { key: "ai_chat_max_answer_tokens", value: aiChatMaxAnswerTokens, updated_at: now },
+    { key: "ai_chat_max_draft_tokens", value: aiChatMaxDraftTokens, updated_at: now },
+    { key: "ai_chat_memory_limit_tokens", value: aiChatMemoryLimitTokens, updated_at: now },
     { key: "catalog_website_check_enabled", value: catalogWebsiteCheckEnabled, updated_at: now },
   ];
 

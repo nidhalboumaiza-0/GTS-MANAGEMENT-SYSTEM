@@ -987,7 +987,16 @@
       },
       "summaryLanguagePlaceholder": "Select a language...",
       "catalogWebsiteCheckLabel": "Automatic catalog website check",
-      "catalogWebsiteCheckHint": "Setting only (automatic website verification will be implemented in a later module)."
+      "catalogWebsiteCheckHint": "Setting only (automatic website verification will be implemented in a later module).",
+      "aiChatSectionTitle": "AI chat limits",
+      "aiChatDailyLimitLabel": "Daily chat limit (per user)",
+      "aiChatDailyLimitHint": "Maximum chat messages each user can send per day.",
+      "aiChatMaxAnswerTokensLabel": "Max answer tokens",
+      "aiChatMaxAnswerTokensHint": "Maximum output tokens for a standard chat reply (200 to 4,000).",
+      "aiChatMaxDraftTokensLabel": "Max email draft tokens",
+      "aiChatMaxDraftTokensHint": "Maximum output tokens when drafting an email (300 to 6,000).",
+      "aiChatMemoryLimitTokensLabel": "Conversation memory limit (tokens)",
+      "aiChatMemoryLimitTokensHint": "Token threshold before automatic conversation compaction (8,000 to 120,000)."
     }
   },
   "students": {
