@@ -19,15 +19,20 @@
 - [ ] Créer un nouveau projet Supabase en région **EU (`eu-west-1` Dublin)**.
 - [ ] Désactiver l'inscription publique (*Authentication → Sign In / Providers → Allow new users to sign up = OFF*).
 - [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
-- [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push --remote`) — sans `--remote`, la CLI Supabase touche une base **locale**. Toujours lire la ligne **`Target:`** affichée avant de confirmer. La configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
-- [ ] **ATTENTION** : `supabase link` pointe maintenant vers la **PRODUCTION** sur ce PC. Reliez immédiatement le projet de développement (`supabase link --project-ref qefnicuuhtnakbuiujuq`) et vérifiez avec `supabase migration list --remote` (en lisant la ligne **`Target:`**), sinon les migrations du prochain module partiront en production.
+- [ ] **Ne jamais lancer `supabase link` avec le projet de production.** Ce PC reste relié au projet de développement (`qefnicuuhtnakbuiujuq`).
+- [ ] Dans le projet de production sur le site Supabase : cliquer sur **"Connect"**, puis choisir **"Session pooler" (port 5432)**. Copier l'adresse et y mettre le mot de passe de la base. Les caractères spéciaux du mot de passe doivent être encodés en `%XX` : le plus simple est de choisir un long mot de passe avec uniquement des lettres et des chiffres.
+- [ ] Dans PowerShell : `$env:PROD_DB_URL = Read-Host "Adresse de la base de production"`, puis coller l'adresse. Elle n'est pas enregistrée dans l'historique des commandes. Ne l'écrire dans aucun fichier.
+- [ ] Lancer `npx --no-install supabase db push --dry-run "--remote=$env:PROD_DB_URL"` : la commande doit lister **TOUTES** les migrations (**57** aujourd'hui). Si elle n'en liste aucune ou seulement quelques-unes, ce n'est pas la bonne base : **ARRÊTER**.
+- [ ] Lancer la même commande sans `--dry-run` : `npx --no-install supabase db push "--remote=$env:PROD_DB_URL"`. Les données de configuration initiale sont incluses, sans `seed.sql` (migration `20261218010050`).
+- [ ] Lancer `npx --no-install supabase migration list "--remote=$env:PROD_DB_URL"` : rien ne doit manquer.
+- [ ] Lancer `npx --no-install supabase migration list --remote` (sans l'adresse) : la ligne **`Target:`** doit toujours afficher le projet de développement **`qefnicuuhtnakbuiujuq`**. Attention : le mot `production` peut apparaître à côté, donc se fier **uniquement** au code du projet.
 - [ ] Vérifier que les buckets `student-files` et `pdf-templates` sont **privés** (`public = false`).
 - [ ] **Important (terminal local)** : les scripts lisent les variables déjà présentes dans le terminal **avant** `.env.local`. Pour cibler la production depuis votre PC sans modifier `.env.local`, définissez `NEXT_PUBLIC_SUPABASE_URL` et `SUPABASE_SECRET_KEY` dans la session terminal courante (PowerShell : `$env:NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`; Bash : `export NEXT_PUBLIC_SUPABASE_URL="https://<prod-ref>.supabase.co"`) et vérifiez bien l'hôte affiché avant de répondre `y`.
 - [ ] Importer le catalogue des universités (`scripts/import-universities.ts`). Le script affiche l'hôte Supabase cible et demande confirmation (ajouter `--yes` en non-interactif).
 - [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`). Le script affiche l'hôte Supabase cible et demande confirmation.
 - [ ] Créer le premier compte administrateur avec `scripts/create-admin.ts` (`npx tsx scripts/create-admin.ts --email "dir@agence.tn" --name "Nom"`).
 - [ ] Vérifier que le premier compte administrateur est créé sans erreur `permission denied`.
-- [ ] **Fermer le terminal** juste après les imports et la création du premier administrateur, pour que l'adresse et la clé secrète de production n'y restent pas.
+- [ ] **Fermer le terminal** juste après les imports et la création du premier administrateur, pour que `PROD_DB_URL`, l'adresse et la clé secrète de production n'y restent pas.
 - [ ] Ne charger **aucune** fausse donnée (`fake-data.ts` interdit en production).
 
 ## 4. Clés IA officielles (retirer le proxy de test)
