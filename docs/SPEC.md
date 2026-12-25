@@ -848,7 +848,7 @@ Task: speak to the assistant.
 - Record button (MediaRecorder) with clear recording state, cancel, maximum 60 seconds. Support the formats of Chrome (webm) and Safari (mp4).
 - Route /api/transcribe sends the audio to Groq with GROQ_STT_MODEL. Check the current model and limits.
 - The transcript goes into the input box for the user to correct, then send. Never send automatically.
-- Do not store audio. Handle refused microphone permission.
+- Do not store audio. Handle refused microphone permission. `Permissions-Policy` allows `microphone=(self)`. `POST /api/transcribe` enforces active staff, same origin, 3 MB max, magic-byte audio check (`webm`, `mp4`, `ogg`, `wav`, `flac`), 60s max, `Cache-Control: no-store`. Voice cost is tracked in `ai_usage` with the 10-second minimum against the monthly AI budget and an independent daily limit (`ai_voice_daily_limit_per_user`).
 Done when: it works on Android, iPhone and desktop; 10 Tunisian dialect sentences with names are tested and the accuracy is written down.
 ```
 

@@ -125,6 +125,6 @@ describe("Module 17 Part B: scope guard, cards, tool errors, redaction & quota i
     } as unknown as SupabaseClient<Database>;
     const count = await getTodayAiUsageCount(fakeDb, "u-1");
     expect(count).toBe(3);
-    expect(seenFilter).toBe("feature:in:(chat_turn,chat_scope_guard,chat_compact,chat_off_topic)");
+    expect(seenFilter).toBe("feature:in:(chat_turn,chat_scope_guard,chat_compact,chat_off_topic,voice_transcribe)");
   });
 });

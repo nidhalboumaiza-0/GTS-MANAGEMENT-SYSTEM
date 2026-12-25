@@ -6,13 +6,13 @@ import { createServiceClient } from "./helpers/staff-audit-setup";
 
 const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-18");
 
-test.describe("Module 18: Voice input UI, recording, Escape cancel, insert without auto-send, and screenshots", () => {
-  test.use({
-    launchOptions: {
-      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
-    },
-  });
+test.use({
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+});
 
+test.describe("Module 18: Voice input UI, recording, Escape cancel, insert without auto-send, and screenshots", () => {
   test("renders voice button, records with fake mic, handles Escape without closing drawer, inserts text without sending", async ({ browser }) => {
     fs.mkdirSync(SHOTS_DIR, { recursive: true });
     const sb = createServiceClient();

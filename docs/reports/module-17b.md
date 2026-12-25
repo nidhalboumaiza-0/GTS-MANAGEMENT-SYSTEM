@@ -64,10 +64,11 @@ Three separate commits on `master` (from `ed4ffac`):
 - [x] **B9**: All 3 rendered pages visually verified (`cerfa-page-1.png`, `cerfa-page-2.png`, `cerfa-page-3.png`: `filled=32 answered=32/32 missing=0 warnings=0`).
 
 ### Part C — Module 17B Catalog AI
-- [x] **C1**: `"Fill from text"` panel (`AI_STRONG_MODEL`, `<untrusted_page_text>`, 30,000-char limit, diff with old/new/quote keeping existing values by default, `unknownFields` note, nothing saved until Save). Tested in `module17b-catalog-ai.test.ts` & `module-17b-catalog-ai.spec.ts`.
-- [x] **C2**: Duplicate check before save (`same_domain` / `similar_name`) with `"Open existing"` and `"Add anyway"`.
-- [x] **C3**: Unknown eligible organisation domain suggestions (`dedupeDomainSuggestions`, excludes personal mail / `.tn` / student emails / known / dismissed) wired on `/digest` and student email reading pane (`DomainSuggestionBar`), `"Dismiss"` persists in `dismissed_university_domains`, `"Add this university"` prefills `https://<domain>` on `/universities/new?domain=<d>&fromEmail=<id>`.
-- [x] **C4–C5**: Cached FR/AR translation card (`source_hash` staleness badge, `verifyTranslationPreservesFacts` checking URLs, amounts, dates, and test tokens, `"Show original"` toggle). Proven by `module17b-catalog-ai.test.ts` & `module17b-catalog-ai-rls.test.ts`.
+- **C1**: `"Fill from text"` panel (`AI_STRONG_MODEL`, `<untrusted_page_text>`, 30,000-char limit, diff with old/new/quote keeping existing values by default, `unknownFields` note, nothing saved until Save). *(Corrected in Module 18 review: `b14c905` discarded extracted fee/documents/programs on save and skipped quote verification; fixed in `d5bee32`.)*
+- [x] **C2**: Duplicate check before save (`same_domain` / `similar_name`) with `"Open existing"` and `"Add anyway"`. *(Corrected in Module 18 review: banner was out of sight above form; moved beside Save button with focus in `d5bee32`.)*
+- **C3**: Unknown eligible organisation domain suggestions (`dedupeDomainSuggestions`, wired on `/digest` and student email reading pane, `"Dismiss"` persists, `?domain=` prefills). *(Corrected in Module 18 review: `b14c905` still suggested visa centres/embassies/social/personal country TLDs/subdomains and ignored `?fromEmail=`; fixed in `d5bee32`.)*
+- **C4–C5**: Cached FR/AR translation card (`source_hash` staleness badge, `"Show original"` toggle). *(Corrected in Module 18 review: `b14c905` translation guard missed written dates, `€75`/`euros`, scores like `6.5`, document counts, and misflagged lowercase `act`; fixed with strict bidirectional checks in `d5bee32`.)*
+- **A1 / A5 (from Module 17B review)**: *(Corrected in Module 18 review: `data:` preview URL was blocked by CSP and `handleExistingHash` returned old DB rows when RLS blocked update; fixed in `0e6e190` with `blob:` URL + `"Open in a new tab"` and server-enforced verified preset filling.)*
 - [x] **C6**: `getUniversityTool` returns `translations`.
 - [x] **Dropped item**: PDF file upload inside chat composer (old B8 e) — **dropped by the reviewer**.
 - **NOT TESTED**: Real-model 62-question eval (`scripts/eval-chat-real.ts` stalled on free OpenRouter proxy after 180s).
