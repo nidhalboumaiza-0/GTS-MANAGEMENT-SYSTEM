@@ -75,6 +75,7 @@ async function runJsonModeWithZod<TSchema extends z.ZodType>(
     .filter(Boolean)
     .join("\n\n");
 
+  const caps = getModelCapabilities(params.modelId);
   const result = await generateText({
     model: params.model,
     ...buildModelPromptMessages({
@@ -82,7 +83,7 @@ async function runJsonModeWithZod<TSchema extends z.ZodType>(
       prompt: params.prompt,
       messages: params.messages,
     }),
-    temperature: params.temperature ?? 0,
+    ...(caps.supportsTemperature ? { temperature: params.temperature ?? 0 } : {}),
     maxRetries: 0,
   });
 
@@ -120,7 +121,7 @@ export async function executeStructuredCall<TSchema extends z.ZodType>(
             model: params.model,
             ...buildModelPromptMessages(params),
             output: Output.object({ schema: params.schema }),
-            temperature: params.temperature ?? 0,
+            ...(caps.supportsTemperature ? { temperature: params.temperature ?? 0 } : {}),
             maxRetries: 0,
           }),
         params.retryPolicy,

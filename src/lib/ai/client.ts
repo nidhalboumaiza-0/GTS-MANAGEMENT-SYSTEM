@@ -13,6 +13,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import type { Database } from "@/lib/supabase/database.types";
+import { getModelCapabilities } from "./capabilities";
 import {
   getAiModelId,
   getAnthropicApiKey,
@@ -160,6 +161,7 @@ export async function generateAiText(opts: GenerateAiTextOptions) {
   const { model, modelId } = resolveLanguageModel(opts.role ?? "fast", opts.modelOverride, opts.env);
   await runQuotas(opts);
 
+  const caps = getModelCapabilities(modelId);
   const maxSteps = Math.min(5, Math.max(1, opts.maxSteps ?? 1));
   const result = await runQueuedWithBackoff(
     () =>
@@ -168,7 +170,7 @@ export async function generateAiText(opts: GenerateAiTextOptions) {
         ...buildModelPromptMessages(opts),
         tools: opts.tools,
         stopWhen: stepCountIs(maxSteps),
-        temperature: opts.temperature,
+        ...(caps.supportsTemperature && opts.temperature !== undefined ? { temperature: opts.temperature } : {}),
         maxRetries: 0,
       }),
     opts.retryPolicy,

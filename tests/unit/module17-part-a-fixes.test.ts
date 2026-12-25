@@ -9,6 +9,7 @@ import { buildCompactionBatches } from "@/features/assistant/chat/compaction";
 import { isSensitivePinnedFact, stripSensitiveFromMemory } from "@/features/assistant/chat/redact-sensitive";
 import { classifyDeterministicScope, runChatScopeGuard } from "@/features/assistant/chat/scope-guard";
 import type { ChatMessageItem } from "@/features/assistant/chat/types";
+import { getModelCapabilities } from "@/lib/ai/capabilities";
 
 describe("Part A review fixes (A2, A3, A4, A8)", () => {
   it("A2: never refuses study-abroad sentences containing score/cuisine/politique/film; routes mixed sentences to model", async () => {
@@ -69,11 +70,19 @@ describe("Part A review fixes (A2, A3, A4, A8)", () => {
       { name: "FR CIN est", input: "son CIN est 09876543", mustRemove: ["09876543"] },
       { name: "FR CIN c'est le", input: "mon CIN c'est le 09876543", mustRemove: ["09876543"] },
       { name: "FR N° passeport", input: "N° passeport : 12345678", mustRemove: ["12345678"] },
+      { name: "FR n° de passeport", input: "n° de passeport 12345678", mustRemove: ["12345678"] },
+      { name: "FR son passeport est le", input: "son passeport est le 12345678", mustRemove: ["12345678"] },
+      { name: "FR mot de passe est", input: "mot de passe est Abc12345", mustRemove: ["Abc12345"] },
       { name: "IBAN with spaces", input: "IBAN TN59 1000 6035 1835 9847 8831", mustRemove: ["8831", "TN59"] },
+      { name: "IBAN without spaces", input: "TN5910006035183598478831", mustRemove: ["8831", "TN59"] },
+      { name: "IBAN FR valid mod 97", input: "FR76 3000 6000 0112 3456 7890 189", mustRemove: ["FR76", "0189"] },
       { name: "RIB digits", input: "RIB 10006035183598478831", mustRemove: ["10006035183598478831"] },
       { name: "EN CIN is", input: "Her national ID is 11223344", mustRemove: ["11223344"] },
       { name: "AR CIN", input: "بطاقة التعريف هو 09876543", mustRemove: ["09876543"] },
       { name: "Campus France ref", input: "Campus France TN2612345", mustKeep: ["TN2612345"] },
+      { name: "Campus France followed by words", input: "Campus France TN2612345 pour Nour Demo Ben Ali", mustKeep: ["Campus France TN2612345 pour Nour Demo Ben Ali"] },
+      { name: "dossier ref followed by words", input: "dossier TN2612345 refusé le 12/03/2027", mustKeep: ["dossier TN2612345 refusé le 12/03/2027"] },
+      { name: "ref non-IBAN spaced", input: "réf AB12 3456 7890 12", mustKeep: ["réf AB12 3456 7890 12"] },
       { name: "medecin word", input: "medecin Dupont", mustKeep: ["medecin Dupont"] },
       { name: "vaccin word", input: "vaccin obligatoire", mustKeep: ["vaccin obligatoire"] },
       { name: "passport expiry", input: "passport valid until 2031", mustKeep: ["passport valid until 2031"] },
@@ -84,6 +93,20 @@ describe("Part A review fixes (A2, A3, A4, A8)", () => {
       for (const secret of c.mustRemove ?? []) expect(out, `${c.name}: should remove ${secret}`).not.toContain(secret);
       for (const keep of c.mustKeep ?? []) expect(out, `${c.name}: should keep ${keep}`).toContain(keep);
     }
+
+    // B3: Full compaction batch keeps Campus France reference mid-sentence.
+    const msg: ChatMessageItem = {
+      id: "m-cf", threadId: "t1", role: "user",
+      content: "Le dossier Campus France TN2612345 pour Nour Demo Ben Ali a été validé hier.",
+      toolCalls: [], sources: [], cardData: null, isInterrupted: false, createdAt: new Date().toISOString(),
+    };
+    const [batch] = buildCompactionBatches([msg]);
+    expect(stripSensitiveFromMemory(batch[0])).toContain("Campus France TN2612345 pour Nour Demo Ben Ali");
+
+    // B4: Claude models do not support temperature.
+    expect(getModelCapabilities("claude-haiku-5-5").supportsTemperature).toBe(false);
+    expect(getModelCapabilities("claude-sonnet-5-5").supportsTemperature).toBe(false);
+    expect(getModelCapabilities("claude-sonnet-4-5-20250929").supportsTemperature).toBe(false);
 
     expect(isSensitivePinnedFact({ label: "Médecin", value: "Dr Dupont à Tunis" })).toBe(false);
     expect(isSensitivePinnedFact({ label: "Distribution", value: "Cours de distribution" })).toBe(false);
