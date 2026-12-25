@@ -19,9 +19,13 @@ export { getStartApplicationStudents, getUniversityAgencyHistory } from "./explo
 
 const uuidSchema = z.string().uuid();
 const HAVE_DOC_STATUSES = new Set(["received", "to_translate", "translated", "validated"]);
-type AppRow = Database["public"]["Tables"]["applications"]["Row"];
-type FeeRow = Database["public"]["Tables"]["application_fees"]["Row"];
-type AppDocRow = Database["public"]["Tables"]["application_documents"]["Row"];
+const APP_COLUMNS = "id, student_id, university_id, program_id, platform_id, applied_on, is_free, expected_fee_amount, expected_fee_currency, status, note";
+const FEE_COLUMNS = "id, application_id, student_id, amount, currency, paid_on, paid_by, receipt_path, recorded_by, created_at";
+const APP_DOC_COLUMNS = "application_id, document_type_id, sent_on";
+const PAYMENT_COLUMNS = "id, student_id, amount, currency, received_on, note, recorded_by, created_at";
+type AppRow = Pick<Database["public"]["Tables"]["applications"]["Row"], "id" | "student_id" | "university_id" | "program_id" | "platform_id" | "applied_on" | "is_free" | "expected_fee_amount" | "expected_fee_currency" | "status" | "note">;
+type FeeRow = Pick<Database["public"]["Tables"]["application_fees"]["Row"], "id" | "application_id" | "student_id" | "amount" | "currency" | "paid_on" | "paid_by" | "receipt_path" | "recorded_by" | "created_at">;
+type AppDocRow = Pick<Database["public"]["Tables"]["application_documents"]["Row"], "application_id" | "document_type_id" | "sent_on">;
 
 async function fetchRefs(supabase: StaffSession["supabase"], locale: AppLocale) {
   const col = localeNameCol(locale);
@@ -130,7 +134,7 @@ async function hydrateStudentApps(supabase: StaffSession["supabase"], appRows: A
   const progIds = [...new Set(appRows.map((a) => a.program_id).filter((x): x is string => Boolean(x)))];
 
   const [appDocsRes, appUnivsRes, appProgsRes] = await Promise.all([
-    appIds.length > 0 ? supabase.from("application_documents").select("*").in("application_id", appIds) : Promise.resolve({ data: [] }),
+    appIds.length > 0 ? supabase.from("application_documents").select(APP_DOC_COLUMNS).in("application_id", appIds) : Promise.resolve({ data: [] }),
     univIds.length > 0 ? supabase.from("universities").select("id, name, country_id, website_url, application_url").in("id", univIds) : Promise.resolve({ data: [] }),
     progIds.length > 0 ? supabase.from("university_programs").select("id, name").in("id", progIds) : Promise.resolve({ data: [] }),
   ]);
@@ -156,9 +160,9 @@ export async function getStudentApplicationsData(
   const refs = await fetchRefs(session.supabase, locale);
 
   const [appsRes, feesRes, paymentsRes, studentDocsRes, platforms, preCountry] = await Promise.all([
-    session.supabase.from("applications").select("*").eq("student_id", studentId).order("applied_on", { ascending: false }).order("created_at", { ascending: false }),
-    session.supabase.from("application_fees").select("*").eq("student_id", studentId).order("paid_on", { ascending: false }),
-    session.supabase.from("student_payments").select("*").eq("student_id", studentId).order("received_on", { ascending: false }).order("created_at", { ascending: false }),
+    session.supabase.from("applications").select(APP_COLUMNS).eq("student_id", studentId).order("applied_on", { ascending: false }).order("created_at", { ascending: false }),
+    session.supabase.from("application_fees").select(FEE_COLUMNS).eq("student_id", studentId).order("paid_on", { ascending: false }),
+    session.supabase.from("student_payments").select(PAYMENT_COLUMNS).eq("student_id", studentId).order("received_on", { ascending: false }).order("created_at", { ascending: false }),
     session.supabase.from("student_documents").select("document_type_id, status").eq("student_id", studentId),
     fetchPlatforms(session.supabase, refs.countryCodeById),
     fetchPreselectedCountryId(session.supabase, preselectedUniversityId),

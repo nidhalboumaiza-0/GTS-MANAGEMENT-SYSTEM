@@ -39,7 +39,7 @@ async function claimPendingSuggestion(
     .update({ status: "accepted", decided_by: session.user.id, decided_at: new Date().toISOString() })
     .eq("id", suggestionId)
     .in("status", ["pending", "conflict"])
-    .select("*")
+    .select("id, entity_type, entity_id, field, old_value, new_value, source_email_ids")
     .maybeSingle();
 
   if (!claimed) return { errorKey: "alreadyHandled" as const };

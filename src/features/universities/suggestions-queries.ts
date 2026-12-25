@@ -141,7 +141,7 @@ export async function getCatalogUpdatesList(
   const safePage = Math.max(1, page);
   const from = (safePage - 1) * PAGE_SIZE;
 
-  let query = session.supabase.from("catalog_suggestions").select("*", { count: "exact" }).order("created_at", { ascending: false }).range(from, from + PAGE_SIZE - 1);
+  let query = session.supabase.from("catalog_suggestions").select("id, entity_type, entity_id, field, old_value, new_value, status, times_seen, source_email_ids, decided_by, decided_at, created_at", { count: "exact" }).order("created_at", { ascending: false }).range(from, from + PAGE_SIZE - 1);
   if (statusFilter === "open") query = query.in("status", ["pending", "conflict"]);
   else if (statusFilter !== "all") query = query.eq("status", statusFilter);
 

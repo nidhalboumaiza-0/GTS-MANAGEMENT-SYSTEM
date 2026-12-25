@@ -3,10 +3,11 @@ import type { AppLocale } from "@/i18n/routing";
 import { isIdentityAiEnabled } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
+import { STUDENT_IDENTITY_COLUMNS } from "./identity-columns";
 import { getVerifiedPresetByHash } from "./presets/cerfa-14571-06";
 import type { MappingStatus, PdfFormFieldBox, PdfFormTemplateSummary, StudentIdentityRecord } from "./types";
 
-function mapIdentity(row: Database["public"]["Tables"]["student_identity"]["Row"] | null): StudentIdentityRecord | null {
+function mapIdentity(row: Omit<Database["public"]["Tables"]["student_identity"]["Row"], "created_at" | "updated_at"> | null): StudentIdentityRecord | null {
   if (!row) return null;
   return {
     studentId: row.student_id, birthDate: row.birth_date, birthPlace: row.birth_place,
@@ -22,7 +23,7 @@ function mapIdentity(row: Database["public"]["Tables"]["student_identity"]["Row"
 
 export async function getStudentIdentityData(locale: AppLocale, studentId: string): Promise<{ identity: StudentIdentityRecord | null; identityAiEnabled: boolean }> {
   const session = await requireUser({ locale });
-  const { data } = await session.supabase.from("student_identity").select("*").eq("student_id", studentId).maybeSingle();
+  const { data } = await session.supabase.from("student_identity").select(STUDENT_IDENTITY_COLUMNS).eq("student_id", studentId).maybeSingle();
   return { identity: mapIdentity(data), identityAiEnabled: isIdentityAiEnabled() };
 }
 
@@ -97,7 +98,7 @@ export async function getStudentFormsPageBundle(locale: AppLocale, studentId: st
       .eq("student_id", studentId)
       .order("applied_on", { ascending: false }),
     session.supabase.rpc("can_edit_student", { target_student_id: studentId }),
-    session.supabase.from("student_identity").select("*").eq("student_id", studentId).maybeSingle(),
+    session.supabase.from("student_identity").select(STUDENT_IDENTITY_COLUMNS).eq("student_id", studentId).maybeSingle(),
   ]);
   if (!stuRes.data) return null;
   return {

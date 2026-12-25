@@ -4,12 +4,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { STUDENT_FILES_BUCKET } from "@/lib/supabase/storage";
 import { fillPdfTemplateBytes } from "./fill-pdf";
+import { STUDENT_IDENTITY_COLUMNS } from "./identity-columns";
 import { getVerifiedPresetByHash } from "./presets/cerfa-14571-06";
 import type { PdfFillContext, PdfFillOutcome, PdfFormFieldBox, StudentIdentityRecord } from "./types";
 
 const PDF_TEMPLATES_BUCKET = "pdf-templates";
 
-function mapIdentityRow(row: Database["public"]["Tables"]["student_identity"]["Row"] | null): StudentIdentityRecord | null {
+function mapIdentityRow(row: Omit<Database["public"]["Tables"]["student_identity"]["Row"], "created_at" | "updated_at"> | null): StudentIdentityRecord | null {
   if (!row) return null;
   return {
     studentId: row.student_id, birthDate: row.birth_date, birthPlace: row.birth_place,
@@ -67,7 +68,7 @@ async function loadAppContext(supabase: SupabaseClient<Database>, studentId: str
 async function loadFillContext(supabase: SupabaseClient<Database>, studentId: string, applicationId: string | null | undefined, overrides?: Record<string, string>): Promise<PdfFillContext> {
   const [stuRes, idRes, appCtx, agency] = await Promise.all([
     supabase.from("students").select("id, first_name, last_name, name_ar, email, application_email, phone, address, passport_number, passport_expiry, countries(code, name_fr), levels(name_fr), study_fields(name_fr)").eq("id", studentId).single(),
-    supabase.from("student_identity").select("*").eq("student_id", studentId).maybeSingle(),
+    supabase.from("student_identity").select(STUDENT_IDENTITY_COLUMNS).eq("student_id", studentId).maybeSingle(),
     loadAppContext(supabase, studentId, applicationId),
     loadAgencyContext(supabase),
   ]);

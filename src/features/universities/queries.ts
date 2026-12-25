@@ -31,7 +31,7 @@ async function hydrateDetailPrograms(
 ): Promise<UniversityProgramItem[]> {
   const { data } = await supabase
     .from("university_programs")
-    .select("*")
+    .select("id, university_id, name, study_field_id, level_id, teaching_language, is_free, fee_amount, fee_currency, url, notes, is_active")
     .eq("university_id", universityId)
     .order("name", { ascending: true });
 
@@ -63,7 +63,7 @@ export async function getUniversityDetail(
   const refs = await fetchCatalogReferences(session.supabase, locale);
 
   const [univRes, uLevelsRes, uFieldsRes, favRes, programs, reportsRes] = await Promise.all([
-    session.supabase.from("universities").select("*").eq("id", universityId).maybeSingle(),
+    session.supabase.from("universities").select("id, kind, source_key, name, country_id, city, region, website_url, application_url, contact_email, phone, accepts_tunisian, how_to_apply, language_requirement, teaching_languages, offers_doctorate, doctorate_how_to_apply, doctorate_language_requirement, required_documents, source, last_checked_at, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active").eq("id", universityId).maybeSingle(),
     session.supabase.from("university_levels").select("level_id").eq("university_id", universityId),
     session.supabase.from("university_study_fields").select("study_field_id, source_label").eq("university_id", universityId),
     session.supabase.from("university_favourites").select("university_id").eq("university_id", universityId).eq("user_id", session.user.id).maybeSingle(),

@@ -142,8 +142,15 @@ export async function getStudentsList(
   };
 }
 
+const STUDENT_DETAIL_COLUMNS =
+  "id, first_name, last_name, name_ar, phone, email, application_email, address, passport_number, passport_expiry, photo_path, country_id, level_id, desired_study_field_id, status, registered_on, note, assigned_to, created_by, created_at, updated_at";
+type StudentDetailRow = Pick<
+  Database["public"]["Tables"]["students"]["Row"],
+  "id" | "first_name" | "last_name" | "name_ar" | "phone" | "email" | "application_email" | "address" | "passport_number" | "passport_expiry" | "photo_path" | "country_id" | "level_id" | "desired_study_field_id" | "status" | "registered_on" | "note" | "assigned_to" | "created_by" | "created_at" | "updated_at"
+>;
+
 function assembleStudentDetail(
-  s: StudentRow,
+  s: StudentDetailRow,
   maps: ListMaps,
   meta: { warningMonths: number; userId: string; isAdmin: boolean; photoUrl: string | null; hasIdPhotoImage: boolean },
 ): StudentDetail {
@@ -190,7 +197,7 @@ async function checkStudentHasIdPhotoImage(
 
 async function enrichStudentDetail(
   supabase: StaffSession["supabase"],
-  student: StudentRow,
+  student: StudentDetailRow,
   refBundle: Awaited<ReturnType<typeof fetchListReferenceBundle>>,
   studyFields: Array<{ id: string; name_fr: string; name_en: string; name_ar: string }>,
   opts: { col: "name_fr" | "name_en" | "name_ar"; userId: string; isAdmin: boolean; hasIdPhotoImage: boolean },
@@ -217,7 +224,7 @@ export async function getStudentDetail(locale: AppLocale, studentId: string): Pr
   const isAdmin = session.profile.role === "admin";
   const col = localeNameCol(locale);
   const [studentRes, refBundle, studyFieldRes, hasIdPhotoImage] = await Promise.all([
-    session.supabase.from("students").select("*").eq("id", studentId).maybeSingle(),
+    session.supabase.from("students").select(STUDENT_DETAIL_COLUMNS).eq("id", studentId).maybeSingle(),
     fetchListReferenceBundle(session.supabase),
     session.supabase.from("study_fields").select("id, name_fr, name_en, name_ar"),
     checkStudentHasIdPhotoImage(session.supabase, studentId),

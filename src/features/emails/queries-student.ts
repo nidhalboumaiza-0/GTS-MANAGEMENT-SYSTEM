@@ -150,7 +150,7 @@ async function toEmailItems(supabase: Client, studentId: string, rows: Array<Rec
   const appIds = [...new Set(rows.map((r) => asNullableStr(r.application_id)).filter((v): v is string => Boolean(v)))];
   const [uniMap, changesRes, domainSets, studentRes] = await Promise.all([
     resolveUniversityNamesByApplication(supabase, appIds),
-    supabase.from("email_ai_changes").select("*").in("email_id", rows.map((r) => String(r.id))).order("applied_at", { ascending: false }),
+    supabase.from("email_ai_changes").select("id, email_id, student_id, entity, entity_id, field, before_value, after_value, confidence, model, applied_by, applied_by_user_id, applied_at, undone_by, undone_at, created_at").in("email_id", rows.map((r) => String(r.id))).order("applied_at", { ascending: false }),
     loadUniversityDomainSets(supabase),
     supabase.from("students").select("email, application_email").eq("id", studentId).maybeSingle(),
   ]);

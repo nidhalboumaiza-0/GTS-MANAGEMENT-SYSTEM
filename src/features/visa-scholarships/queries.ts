@@ -84,6 +84,12 @@ function splitStudentFileRecords(opts: {
   return { visaFiles, scholarshipFiles };
 }
 
+const STUDENT_FILE_COLUMNS = "id, student_id, kind, country_id, visa_type_id, visa_type, scholarship_id, status, created_at";
+const SCHOLARSHIP_COLUMNS = "id, name, provider, country_id, country_label, university_id, university_name_raw, levels, fields, study_field_ids, is_all_fields, is_mesrs, amount_text, duration_text, deadline_text, url, eligibility_for_tunisians, how_to_apply, notes, source, source_urls, last_checked_at, is_active, raw_required_documents";
+const VISA_TYPE_COLUMNS = "id, country_id, visa_type, visa_name, docs_source_visa_type_id, visa_fee, other_fees, processing_time, financial_requirement, where_to_apply, how_to_apply, after_arrival, notes, source, source_urls, last_checked_at, raw_required_documents";
+const VISA_REQ_COLUMNS = "id, visa_type_id, document_type_id, needs_translation, legalisation_or_apostille, applies_to, source_label, notes";
+const SCH_REQ_COLUMNS = "id, scholarship_id, document_type_id, needs_translation, legalisation_or_apostille, applies_to, source_label, notes";
+
 export async function getStudentFilesBundle(
   locale: AppLocale,
   studentId: string,
@@ -94,10 +100,10 @@ export async function getStudentFilesBundle(
 
   const [refs, filesRes, visasRes, schRes, schReqsRes] = await Promise.all([
     fetchCommonRefs(session.supabase),
-    session.supabase.from("student_files").select("*").eq("student_id", studentId).neq("kind", "application").order("created_at"),
+    session.supabase.from("student_files").select(STUDENT_FILE_COLUMNS).eq("student_id", studentId).neq("kind", "application").order("created_at"),
     session.supabase.from("visa_types").select("id, country_id, visa_type, visa_name, docs_source_visa_type_id").eq("is_active", true).order("visa_type"),
-    session.supabase.from("scholarships").select("*").eq("is_active", true).order("is_mesrs", { ascending: false }).order("name"),
-    session.supabase.from("scholarship_requirements").select("*"),
+    session.supabase.from("scholarships").select(SCHOLARSHIP_COLUMNS).eq("is_active", true).order("is_mesrs", { ascending: false }).order("name"),
+    session.supabase.from("scholarship_requirements").select(SCH_REQ_COLUMNS),
   ]);
 
   const col = localeNameCol(locale);
@@ -138,8 +144,8 @@ export async function getCountryVisaGuides(
 
   const country = { id: countryRow.id, code: countryRow.code, name: countryRow[col] };
   const [visasRes, reqsRes] = await Promise.all([
-    session.supabase.from("visa_types").select("*").eq("country_id", country.id).eq("is_active", true).order("visa_type"),
-    session.supabase.from("visa_requirements").select("*").eq("country_id", country.id),
+    session.supabase.from("visa_types").select(VISA_TYPE_COLUMNS).eq("country_id", country.id).eq("is_active", true).order("visa_type"),
+    session.supabase.from("visa_requirements").select(VISA_REQ_COLUMNS).eq("country_id", country.id),
   ]);
 
   const docTypeMap = new Map(refs.docTypes.map((d) => [d.id, d]));
@@ -170,8 +176,8 @@ export async function getExplorerScholarships(
   const session = await requireUser({ locale });
   const [refs, schRes, reqsRes] = await Promise.all([
     fetchCommonRefs(session.supabase),
-    session.supabase.from("scholarships").select("*").order("is_mesrs", { ascending: false }).order("name"),
-    session.supabase.from("scholarship_requirements").select("*"),
+    session.supabase.from("scholarships").select(SCHOLARSHIP_COLUMNS).order("is_mesrs", { ascending: false }).order("name"),
+    session.supabase.from("scholarship_requirements").select(SCH_REQ_COLUMNS),
   ]);
 
   const col = localeNameCol(locale);

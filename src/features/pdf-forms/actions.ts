@@ -7,12 +7,13 @@ import { isIdentityAiSwitchEnabled, isOfficialAnthropicBaseUrl } from "@/lib/ai"
 import type { Database } from "@/lib/supabase/database.types";
 import { STUDENT_FILES_BUCKET } from "@/lib/supabase/storage";
 import { mapEmptyPdfFormWithAi } from "./form-mapper";
+import { STUDENT_IDENTITY_COLUMNS } from "./identity-columns";
 import { readPassportOrIdWithAi, type PassportReadResult } from "./identity-reader";
 import { inspectUploadedPdf } from "./pdf-inspect";
 import { confirmPassportIdentitySchema, pdfFieldMappingBoxSchema, studentIdentityInputSchema } from "./schemas";
 import type { MappingStatus, PdfFormFieldBox, StudentIdentityRecord } from "./types";
 
-type IdentityRow = Database["public"]["Tables"]["student_identity"]["Row"];
+type IdentityRow = Omit<Database["public"]["Tables"]["student_identity"]["Row"], "created_at" | "updated_at">;
 type IdentityUpdate = Database["public"]["Tables"]["student_identity"]["Update"];
 
 const READABLE_ID_CODES = new Set(["passport", "id_card", "cin", "national_id"]);
@@ -108,7 +109,7 @@ export async function readPassportDocumentAction(raw: unknown): Promise<{ errorK
 
   const [stuRes, idRes] = await Promise.all([
     session.supabase.from("students").select("first_name, last_name, passport_number, passport_expiry").eq("id", checked.studentId).single(),
-    session.supabase.from("student_identity").select("*").eq("student_id", checked.studentId).maybeSingle(),
+    session.supabase.from("student_identity").select(STUDENT_IDENTITY_COLUMNS).eq("student_id", checked.studentId).maybeSingle(),
   ]);
   const identity = mapDbIdentity(idRes.data);
   if (!stuRes.data) return { errorKey: "notFound" };

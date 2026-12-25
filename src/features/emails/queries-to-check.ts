@@ -151,7 +151,7 @@ export async function getEmailsToCheckData(locale: AppLocale, page = 1): Promise
 }
 
 function mapAiChangeRow(
-  c: Database["public"]["Tables"]["email_ai_changes"]["Row"],
+  c: Pick<Database["public"]["Tables"]["email_ai_changes"]["Row"], "id" | "email_id" | "student_id" | "entity" | "entity_id" | "field" | "before_value" | "after_value" | "confidence" | "model" | "applied_by" | "applied_at" | "undone_by" | "undone_at">,
   nameMap: Map<string, string>,
 ): EmailAiChangeItem {
   return {
@@ -180,7 +180,7 @@ export async function getStudentTasksAndAiChanges(
 
   const [tasksRes, changesRes, profilesRes, visaRes] = await Promise.all([
     session.supabase.from("student_tasks").select("id, student_id, application_id, source_email_id, task_type, title, due_date, created_by_ai, created_by, done_at, done_by, created_at").eq("student_id", studentId).order("done_at", { ascending: true, nullsFirst: true }).order("due_date", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }),
-    session.supabase.from("email_ai_changes").select("*").eq("student_id", studentId).order("applied_at", { ascending: false }).limit(20),
+    session.supabase.from("email_ai_changes").select("id, email_id, student_id, entity, entity_id, field, before_value, after_value, confidence, model, applied_by, applied_at, undone_by, undone_at").eq("student_id", studentId).order("applied_at", { ascending: false }).limit(20),
     session.supabase.from("profiles").select("id, full_name"),
     session.supabase.from("student_files").select("ai_status_note").eq("student_id", studentId).eq("kind", "visa").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
