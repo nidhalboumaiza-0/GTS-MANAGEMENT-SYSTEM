@@ -30,6 +30,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["imapflow", "mailparser", "pdfjs-dist"],
+  // B3: Ensure runtime fs.readFileSync assets are bundled into Vercel serverless functions.
+  outputFileTracingIncludes: {
+    "/*": ["./src/styles/tokens.css", "./src/assets/fonts/*.ttf"],
+    "/api/pdf-forms/**": ["./src/assets/fonts/*.ttf"],
+  },
   experimental: {
     authInterrupts: true,
   },
