@@ -24,11 +24,11 @@ import {
   type AiModelRole,
 } from "./env";
 import { AiNotConfiguredError } from "./errors";
-import { estimateAiCostUsd, extractTokenUsageBreakdown, type TokenUsageBreakdown } from "./pricing";
+import { estimateAiCostUsd, estimateSttCostUsd, extractTokenUsageBreakdown, type TokenUsageBreakdown } from "./pricing";
 import { runQueuedWithBackoff, type RetryPolicyOptions } from "./rate-limit";
 import { assertSafeForAi, type AiDocumentMetadata } from "./sensitive-guard";
 import { buildModelPromptMessages, executeStructuredCall } from "./structured";
-import { checkDailyAiQuota, checkMonthlyAiBudget, recordAiUsage } from "./usage";
+import { checkDailyAiQuota, checkDailyVoiceQuota, checkMonthlyAiBudget, recordAiUsage } from "./usage";
 
 export interface AiCommonOptions {
   feature: string;
@@ -70,6 +70,7 @@ export interface TranscribeAiAudioOptions {
   feature: string;
   audio: Uint8Array | Buffer;
   mediaType: string;
+  durationSeconds?: number;
   language?: string;
   supabase?: SupabaseClient<Database>;
   userId?: string | null;
@@ -218,22 +219,23 @@ export async function generateAiStructured<TSchema extends z.ZodType>(
   };
 }
 
+async function recordSttUsage(opts: TranscribeAiAudioOptions, modelId: string, duration?: number) {
+  const sttCost = estimateSttCostUsd({ model: modelId, durationSeconds: duration ?? opts.durationSeconds });
+  if ((opts.supabase && opts.userId) || (opts.recordSystemUsage === true && opts.userId === null)) {
+    await recordAiUsage({ userId: opts.userId ?? null, feature: opts.feature, model: modelId, inputTokens: sttCost.billedSeconds, outputTokens: 0, cachedTokens: 0, costUsd: sttCost.costUsd });
+  }
+  return sttCost;
+}
+
 export async function transcribeAiAudio(opts: TranscribeAiAudioOptions) {
   assertSafeForAi({ data: { feature: opts.feature, mediaType: opts.mediaType } });
   const { model, modelId } = resolveTranscriptionModel(opts.modelOverride, opts.env);
-  await runQuotas(opts);
-
+  if (opts.supabase && !opts.skipBudgetCheck) await checkMonthlyAiBudget(opts.supabase);
+  if (opts.supabase && opts.userId && !opts.skipQuotaCheck) await checkDailyVoiceQuota(opts.supabase, opts.userId);
   const result = await runQueuedWithBackoff(
-    () =>
-      transcribe({
-        model,
-        audio: opts.audio,
-        maxRetries: 0,
-        providerOptions: opts.language ? { groq: { language: opts.language } } : undefined,
-      }),
+    () => transcribe({ model, audio: opts.audio, maxRetries: 0, providerOptions: opts.language ? { groq: { language: opts.language } } : undefined }),
     opts.retryPolicy,
   );
-  const zeroUsage = extractTokenUsageBreakdown(null);
-  await trackUsage({ ...opts, modelId, usage: zeroUsage });
-  return { text: result.text, language: result.language, durationInSeconds: result.durationInSeconds, modelId };
+  const sttCost = await recordSttUsage(opts, modelId, result.durationInSeconds);
+  return { text: result.text, language: result.language, durationInSeconds: result.durationInSeconds ?? opts.durationSeconds ?? 0, billedSeconds: sttCost.billedSeconds, costUsd: sttCost.costUsd, modelId };
 }

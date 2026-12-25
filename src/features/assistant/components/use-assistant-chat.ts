@@ -13,7 +13,7 @@ import { consumeChatUiStream, type StreamMetaEvent } from "./chat-stream-helper"
 export interface AssistantPanelProps {
   initialThreads: ChatThreadSummary[]; initialMessages: ChatMessageItem[]; initialHasMore?: boolean;
   initialThreadId: string | null; initialStudentId?: string | null;
-  memoryLimitTokens: number; aiConfigured: boolean; isTestAiProxy: boolean;
+  memoryLimitTokens: number; aiConfigured: boolean; sttConfigured?: boolean; isTestAiProxy: boolean;
   chatPausedBudget?: boolean; compactLayout?: boolean;
   onActiveThreadChange?: (threadId: string | null) => void;
 }

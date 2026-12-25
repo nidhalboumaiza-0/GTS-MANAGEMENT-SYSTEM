@@ -18,6 +18,7 @@ interface DrawerBundle {
   initialThreadId: string | null;
   memoryLimitTokens: number;
   aiConfigured: boolean;
+  sttConfigured: boolean;
   isTestAiProxy: boolean;
   chatPausedBudget: boolean;
 }
@@ -54,6 +55,7 @@ function DrawerBody({
       initialStudentId={studentId}
       memoryLimitTokens={bundle.memoryLimitTokens}
       aiConfigured={bundle.aiConfigured}
+      sttConfigured={bundle.sttConfigured}
       isTestAiProxy={bundle.isTestAiProxy}
       chatPausedBudget={bundle.chatPausedBudget}
       compactLayout
@@ -72,7 +74,7 @@ async function fetchDrawerBundle(locale: AppLocale, lastThreadId: string | null,
   if (!res?.ok) return null;
   const data = (await res.json()) as {
     threads?: ChatThreadSummary[]; settings?: { memoryLimitTokens?: number };
-    aiConfigured?: boolean; isTestAiProxy?: boolean; budget?: { isChatPaused90?: boolean };
+    aiConfigured?: boolean; sttConfigured?: boolean; isTestAiProxy?: boolean; budget?: { isChatPaused90?: boolean };
   };
   const threads = data.threads ?? [];
   const chosenId = pickDrawerThreadId(threads, lastThreadId, studentId);
@@ -80,6 +82,7 @@ async function fetchDrawerBundle(locale: AppLocale, lastThreadId: string | null,
   return {
     threads, initialMessages: page?.messages ?? [], initialHasMore: Boolean(page?.hasMore), initialThreadId: chosenId,
     memoryLimitTokens: data.settings?.memoryLimitTokens ?? 30_000, aiConfigured: Boolean(data.aiConfigured),
+    sttConfigured: Boolean(data.sttConfigured),
     isTestAiProxy: Boolean(data.isTestAiProxy), chatPausedBudget: Boolean(data.budget?.isChatPaused90),
   };
 }

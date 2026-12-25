@@ -8,6 +8,7 @@ import { estimateAiCostUsd } from "./pricing";
 export const DEFAULT_AI_DAILY_LIMIT = 50;
 export const DEFAULT_AI_MONTHLY_BUDGET_USD = 10;
 export const DEFAULT_AI_CHAT_DAILY_LIMIT = 60;
+export const DEFAULT_AI_VOICE_DAILY_LIMIT = 40;
 export const DEFAULT_AI_CHAT_MAX_ANSWER_TOKENS = 800;
 export const DEFAULT_AI_CHAT_MAX_DRAFT_TOKENS = 1500;
 export const DEFAULT_AI_CHAT_MEMORY_LIMIT_TOKENS = 30_000;
@@ -117,9 +118,30 @@ export async function getTodayAiUsageCount(supabase: SupabaseClient<Database>, u
     .from("ai_usage")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
-    .not("feature", "in", "(chat_turn,chat_scope_guard,chat_compact,chat_off_topic)")
+    .not("feature", "in", "(chat_turn,chat_scope_guard,chat_compact,chat_off_topic,voice_transcribe)")
     .gte("created_at", getTunisDayStartIso(now));
   return error ? 0 : (count ?? 0);
+}
+
+export async function getVoiceDailyLimit(supabase: SupabaseClient<Database>): Promise<number> {
+  const { data } = await supabase.from("app_settings").select("value").eq("key", "ai_voice_daily_limit_per_user").maybeSingle();
+  return parseIntSetting(data?.value, DEFAULT_AI_VOICE_DAILY_LIMIT, 1, 1000);
+}
+
+export async function getTodayVoiceUsageCount(supabase: SupabaseClient<Database>, userId: string, now: Date = new Date()): Promise<number> {
+  const { count, error } = await supabase
+    .from("ai_usage")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("feature", "voice_transcribe")
+    .gte("created_at", getTunisDayStartIso(now));
+  return error ? 0 : (count ?? 0);
+}
+
+export async function checkDailyVoiceQuota(supabase: SupabaseClient<Database>, userId: string, now: Date = new Date()): Promise<{ used: number; limit: number }> {
+  const [limit, used] = await Promise.all([getVoiceDailyLimit(supabase), getTodayVoiceUsageCount(supabase, userId, now)]);
+  if (used >= limit) throw new AiDailyLimitError(used, limit);
+  return { used, limit };
 }
 
 export async function getTodayChatUsageCount(supabase: SupabaseClient<Database>, userId: string, now: Date = new Date()): Promise<number> {

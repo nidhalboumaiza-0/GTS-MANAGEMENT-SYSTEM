@@ -3006,6 +3006,39 @@
       "list_pdf_forms": "Listing PDF forms",
       "propose_email_draft": "Preparing email draft",
       "fill_student_pdf_form": "Pre-filling PDF form"
+    },
+    "voice": {
+      "record": "Speak",
+      "recordTooltip": "Record a voice message (60 s max)",
+      "notConfiguredShort": "Voice not configured",
+      "askingPermission": "Permission…",
+      "transcribing": "Transcribing…",
+      "stop": "Stop",
+      "cancel": "Cancel",
+      "languageLabel": "Dictation language",
+      "browserUnsupported": "Voice dictation is not supported in this browser.",
+      "verifyNote": "Verify names, dates, and amounts before sending.",
+      "langs": {
+        "auto": "Automatic",
+        "fr": "Français",
+        "ar": "العربية (تونسي)",
+        "en": "English"
+      },
+      "errors": {
+        "permission_denied": "Microphone denied. Allow it in your browser site settings (lock icon in the address bar).",
+        "no_microphone": "No microphone detected.",
+        "mic_in_use": "Microphone is currently used by another app.",
+        "empty_audio": "Nothing heard. Try speaking closer to the microphone.",
+        "too_long": "Recording is too long (60 seconds max).",
+        "too_large": "Audio file is too large (3 MB max).",
+        "unsupported_format": "Unsupported audio format.",
+        "network_error": "Network lost during transcription.",
+        "not_configured": "Voice transcription not configured (missing GROQ_API_KEY).",
+        "daily_limit": "Daily voice dictation limit reached.",
+        "budget_paused": "AI paused: monthly budget reached.",
+        "forbidden": "Access denied.",
+        "generic_error": "Transcription failed."
+      }
     }
   },
   "pdfForms": {

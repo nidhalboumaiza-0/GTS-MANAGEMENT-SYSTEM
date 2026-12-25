@@ -133,3 +133,21 @@ export function estimateAiCostUsd(params: {
 
   return Number(usd.toFixed(6));
 }
+
+/**
+ * D7: Groq Whisper pricing checked 2026-12-25:
+ * - whisper-large-v3-turbo: $0.04 / hour (10s minimum)
+ * - whisper-large-v3:       $0.111 / hour (10s minimum)
+ */
+export function estimateSttCostUsd(params: { model: string; durationSeconds?: number | null }): {
+  billedSeconds: number;
+  costUsd: number;
+} {
+  const lower = params.model.trim().toLowerCase().replace(/^fake\//, "");
+  const rawSec = typeof params.durationSeconds === "number" && Number.isFinite(params.durationSeconds) && params.durationSeconds > 0
+    ? params.durationSeconds
+    : 10;
+  const billedSeconds = Math.max(10, Math.ceil(rawSec));
+  const perHour = lower.includes("turbo") ? 0.04 : lower.includes("whisper") ? 0.111 : 0.04;
+  return { billedSeconds, costUsd: Number(((billedSeconds / 3600) * perHour).toFixed(6)) };
+}

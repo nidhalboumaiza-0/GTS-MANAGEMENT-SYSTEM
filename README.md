@@ -156,7 +156,7 @@ Checked against the official [Anthropic Claude API pricing](https://claude.com/p
 | `AI_FAST_MODEL` | Claude Haiku 5.5 (`claude-haiku-5-5`, ≤ 100K) | $0.10 | $0.50 | $0.125 | $0.01 | Tool use, native structured output, PDF & image input, prompt caching |
 | `AI_FAST_MODEL` (> 100K) | Claude Haiku 5.5 (`claude-haiku-5-5`, > 100K) | $0.50 | $2.50 | $0.625 | $0.05 | Same as above |
 | `AI_STRONG_MODEL` | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2.00 | $10.00 | $2.50 | $0.10 | Tool use, native structured output, PDF & image input, prompt caching |
-| `GROQ_STT_MODEL` (Groq voice only) | `whisper-large-v3-turbo` | Audio STT only | Audio STT only | N/A | N/A | 10 RPM, 100 RPD, 1,800 ASH (30 min/hr), 7,200 ASD (2 hr/day) |
+| `GROQ_STT_MODEL` (Groq voice only) | `whisper-large-v3-turbo` (`$0.04/hr`), `whisper-large-v3` (`$0.111/hr`) | $0.04 / hr (10 s min) | N/A | N/A | N/A | Checked **2026-12-25** on `console.groq.com`: max 100 MB (app caps at 3 MB / 60 s), `webm`/`mp4`/`m4a`/`ogg`/`wav`/`flac`, 99+ languages. **Data retention:** Groq does not retain audio/text for inference by default and never trains on customer data; up to 30-day diagnostic log exception for reliability/abuse unless **Zero Data Retention (ZDR)** is toggled on in the Groq Console. |
 
 Notes:
 - Previous generation rates (`claude-haiku-4-5`: $1 / $5 / $0.10 cache read; `claude-sonnet-4-5`: $3 / $15 / $0.30 cache read) remain supported in `src/lib/ai/pricing.ts` if selected by env var.

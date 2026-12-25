@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AssistantChatPanel } from "@/features/assistant";
 import { listLatestThreadMessages, listUserChatThreads } from "@/features/assistant/chat/chat-queries";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { getAiChatSettings, getAiMonthlyBudgetStatus, isAiConfigured, isOfficialAnthropicBaseUrl } from "@/lib/ai";
+import { getAiChatSettings, getAiMonthlyBudgetStatus, isAiConfigured, isOfficialAnthropicBaseUrl, isSttConfigured } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -40,6 +40,7 @@ export default async function AssistantPage({ params }: { params: Promise<{ loca
         initialThreadId={initialThreadId}
         memoryLimitTokens={settings.memoryLimitTokens}
         aiConfigured={isAiConfigured()}
+        sttConfigured={isSttConfigured()}
         isTestAiProxy={!isOfficialAnthropicBaseUrl()}
         chatPausedBudget={budget.isChatPaused90}
       />

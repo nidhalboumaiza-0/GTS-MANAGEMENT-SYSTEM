@@ -3006,6 +3006,39 @@
       "list_pdf_forms": "Liste des formulaires PDF",
       "propose_email_draft": "Préparation du brouillon d’e-mail",
       "fill_student_pdf_form": "Pré-remplissage du formulaire PDF"
+    },
+    "voice": {
+      "record": "Dicter",
+      "recordTooltip": "Enregistrer un message vocal (60 s max)",
+      "notConfiguredShort": "Voix non configurée",
+      "askingPermission": "Autorisation…",
+      "transcribing": "Transcription…",
+      "stop": "Arrêter",
+      "cancel": "Annuler",
+      "languageLabel": "Langue de dictée",
+      "browserUnsupported": "La dictée vocale n’est pas prise en charge par ce navigateur.",
+      "verifyNote": "Vérifiez les noms, dates et montants avant d’envoyer.",
+      "langs": {
+        "auto": "Automatique",
+        "fr": "Français",
+        "ar": "العربية (تونسي)",
+        "en": "English"
+      },
+      "errors": {
+        "permission_denied": "Microphone refusé. Autorisez-le dans les paramètres du navigateur (icône cadenas dans la barre d’adresse).",
+        "no_microphone": "Aucun microphone détecté.",
+        "mic_in_use": "Microphone déjà utilisé par une autre application.",
+        "empty_audio": "Aucun son détecté. Réessayez en parlant plus près du micro.",
+        "too_long": "Enregistrement trop long (60 secondes maximum).",
+        "too_large": "Fichier audio trop volumineux (3 Mo maximum).",
+        "unsupported_format": "Format audio non pris en charge.",
+        "network_error": "Connexion interrompue pendant la transcription.",
+        "not_configured": "Transcription vocale non configurée (GROQ_API_KEY manquant).",
+        "daily_limit": "Limite quotidienne de dictée atteinte.",
+        "budget_paused": "IA en pause : budget mensuel atteint.",
+        "forbidden": "Accès refusé.",
+        "generic_error": "La transcription a échoué."
+      }
     }
   },
   "pdfForms": {

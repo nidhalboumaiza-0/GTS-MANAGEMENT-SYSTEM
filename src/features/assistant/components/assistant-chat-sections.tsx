@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { ChatMessageItem, ChatThreadSummary } from "../chat/types";
 import { ChatMessageItemView } from "./chat-message-item";
 import { ContextRingMeter } from "./context-ring-meter";
+import { VoiceInputButton } from "./voice-input-button";
 
 export function EmptySuggestions({ onPick }: { onPick: (text: string) => void }) {
   const t = useTranslations("assistant.suggestions");
@@ -48,33 +49,56 @@ export function ChatStatusBanners(p: {
   );
 }
 
+function insertAtCursor(current: string, insertion: string, start: number | null, end: number | null): string {
+  const s = start ?? current.length;
+  const e = end ?? current.length;
+  const before = current.slice(0, s);
+  const after = current.slice(e);
+  const sepBefore = before.length > 0 && !/\s$/.test(before) ? " " : "";
+  const sepAfter = after.length > 0 && !/^\s/.test(after) ? " " : "";
+  return `${before}${sepBefore}${insertion}${sepAfter}${after}`;
+}
+
 export function ChatComposerBar(p: {
-  input: string; streaming: boolean; disabled: boolean; lastUserPrompt: string | null;
+  input: string; streaming: boolean; disabled: boolean; sttConfigured?: boolean; lastUserPrompt: string | null;
   usedTokens: number; limitTokens: number; compacting: boolean; justFolded: boolean;
   onChange: (v: string) => void; onSend: () => void; onStop: () => void; onRetry: () => void; onCompact: () => void;
 }) {
   const t = useTranslations("assistant.composer");
-  function handleKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+  const tv = useTranslations("assistant.voice");
+  const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
+  const [dictated, setDictated] = React.useState(false);
+
+  const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      if (!p.streaming && p.input.trim()) p.onSend();
+      if (!p.streaming && p.input.trim()) { setDictated(false); p.onSend(); }
     }
-  }
+  };
+  const handleTranscript = (text: string) => {
+    const el = textareaRef.current;
+    p.onChange(insertAtCursor(p.input, text, el?.selectionStart ?? null, el?.selectionEnd ?? null));
+    setDictated(true);
+    el?.focus();
+  };
+
   return (
     <div className="space-y-2 border-t border-border bg-surface p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ContextRingMeter usedTokens={p.usedTokens} limitTokens={p.limitTokens} compacting={p.compacting} justFolded={p.justFolded} disabled={p.streaming} onCompact={p.onCompact} />
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {p.lastUserPrompt && !p.streaming ? <Button type="button" size="sm" variant="ghost" onClick={p.onRetry}><RotateCcw className="size-3.5" aria-hidden="true" /><span>{t("retry")}</span></Button> : null}
           <span className="hidden text-xs text-muted-foreground sm:inline">{t("disclaimer")}</span>
         </div>
       </div>
+      <VoiceInputButton sttConfigured={Boolean(p.sttConfigured)} disabled={p.streaming || p.disabled} onTranscript={handleTranscript} />
+      {dictated ? <p className="text-xs text-warning-fg">{tv("verifyNote")}</p> : null}
       <div className="flex items-end gap-2">
-        <textarea dir="auto" rows={2} value={p.input} onChange={(e) => p.onChange(e.target.value)} onKeyDown={handleKey} placeholder={t("placeholder")} aria-label={t("placeholder")} disabled={p.disabled} className="min-h-touch flex-1 resize-none rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        <textarea ref={textareaRef} dir="auto" rows={2} value={p.input} onChange={(e) => p.onChange(e.target.value)} onKeyDown={handleKey} placeholder={t("placeholder")} aria-label={t("placeholder")} disabled={p.disabled} className="min-h-touch flex-1 resize-none rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         {p.streaming ? (
           <Button type="button" variant="destructive" onClick={p.onStop} aria-label={t("stop")}><Square className="size-4" aria-hidden="true" /><span>{t("stop")}</span></Button>
         ) : (
-          <Button type="button" disabled={p.disabled || !p.input.trim()} onClick={p.onSend} aria-label={t("send")}><Send className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("send")}</span></Button>
+          <Button type="button" disabled={p.disabled || !p.input.trim()} onClick={() => { setDictated(false); p.onSend(); }} aria-label={t("send")}><Send className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("send")}</span></Button>
         )}
       </div>
     </div>

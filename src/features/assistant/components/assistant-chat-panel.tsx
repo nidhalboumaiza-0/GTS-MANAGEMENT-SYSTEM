@@ -68,7 +68,7 @@ export function AssistantChatPanel(p: AssistantPanelProps) {
         <PinnedFactsBlock pinned={d.activeThread?.pinned ?? []} onUpdate={st.handleUpdatePins} />
         <ChatStatusBanners isTestAiProxy={p.isTestAiProxy} aiConfigured={p.aiConfigured} chatPausedBudget={p.chatPausedBudget} errorKey={st.errorKey} onRetryError={d.retryLast} />
         <MessageScrollArea messages={st.messages} summary={d.activeThread?.summary} summaryUntilMessageId={d.activeThread?.summaryUntilMessageId} foldedTokensSaved={st.foldedTokensSaved} hasMore={st.hasMore} loadingOlder={st.loadingOlder} activeTool={st.activeTool} forceScrollSeq={st.forceScrollSeq} onLoadOlder={st.handleLoadOlder} onPick={(text) => st.sendText(text)} onPin={st.handlePinFromMessage} />
-        <ChatComposerBar input={st.input} streaming={st.streaming} disabled={d.disabled} lastUserPrompt={d.lastPrompt} usedTokens={d.activeThread?.contextTokens ?? 0} limitTokens={p.memoryLimitTokens} compacting={st.compacting} justFolded={st.justFolded} onChange={st.setInput} onSend={() => st.sendText(st.input)} onStop={st.stopStream} onRetry={() => d.lastPrompt && st.sendText(d.lastPrompt, { retry: true })} onCompact={st.handleCompact} />
+        <ChatComposerBar input={st.input} streaming={st.streaming} disabled={d.disabled} sttConfigured={Boolean(p.sttConfigured)} lastUserPrompt={d.lastPrompt} usedTokens={d.activeThread?.contextTokens ?? 0} limitTokens={p.memoryLimitTokens} compacting={st.compacting} justFolded={st.justFolded} onChange={st.setInput} onSend={() => st.sendText(st.input)} onStop={st.stopStream} onRetry={() => d.lastPrompt && st.sendText(d.lastPrompt, { retry: true })} onCompact={st.handleCompact} />
       </div>
     </div>
   );
