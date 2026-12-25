@@ -65,26 +65,32 @@ async function storeAndMapTemplate(params: { session: StaffSession; bytes: Uint8
 async function handleExistingHash(session: StaffSession, inspected: InspectedPdfResult) {
   const { data: existing } = await session.supabase
     .from("pdf_form_templates")
-    .select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash, is_active")
+    .select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash, is_active, created_by")
     .eq("file_hash", inspected.fileHash).maybeSingle();
   if (!existing) return null;
   if (!existing.is_active) {
     await session.supabase.from("pdf_form_templates").update({ is_active: true }).eq("id", existing.id).select("id").maybeSingle();
   }
+  const canReplacePreset = session.profile.role === "admin" || existing.created_by === session.user.id;
   const preset = getVerifiedPresetByHash(inspected.fileHash);
   if (preset && !existing.mapping_edited_by_human) {
-    // B2: Replace old unedited AI mapping with verified official preset automatically.
+    // A5: Only report presetReplaced=true when DB row was actually updated (RLS permits owner/admin only).
     const { data: updated } = await session.supabase.from("pdf_form_templates").update({
       mapping: preset.mapping as unknown as Database["public"]["Tables"]["pdf_form_templates"]["Update"]["mapping"],
       mapping_status: "ready", mapping_error: null, ai_model: "verified-preset",
-    }).eq("id", existing.id).select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash").single();
-    return NextResponse.json({ template: updated ?? existing, reused: true, presetRecognised: true, presetReplaced: true, looksPrefilled: false, scannedPages: inspected.scannedPages });
+    }).eq("id", existing.id).select("id, name, form_type, page_count, mapping, mapping_status, mapping_error, mapping_edited_by_human, file_hash").maybeSingle();
+    const effective = updated ?? { ...existing, mapping: preset.mapping, mapping_status: "ready" as MappingStatus, mapping_error: null };
+    return NextResponse.json({
+      template: effective, reused: true, presetRecognised: true, presetReplaced: Boolean(updated),
+      dbUpdateBlocked: !updated, canReplacePreset, looksPrefilled: false, scannedPages: inspected.scannedPages,
+    });
   }
   const hasMapping = Array.isArray(existing.mapping) && existing.mapping.length > 0;
   return NextResponse.json({
     template: existing, reused: hasMapping && existing.mapping_status !== "failed",
     presetRecognised: Boolean(preset && !existing.mapping_edited_by_human),
     presetAvailable: Boolean(preset && existing.mapping_edited_by_human),
+    canReplacePreset,
     looksPrefilled: inspected.looksPrefilled, scannedPages: inspected.scannedPages,
   });
 }

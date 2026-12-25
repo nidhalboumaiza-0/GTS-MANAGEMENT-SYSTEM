@@ -3288,7 +3288,16 @@
       },
       "officialFormRecognised": "Official form recognised, 32 questions ready.",
       "writeInFrenchLetters": "Write it in French letters.",
-      "ambiguousChoiceHint": "Multiple boxes matched: choose one option."
+      "ambiguousChoiceHint": "Multiple boxes matched: choose one option.",
+      "openPreviewNewTab": "Open in a new tab",
+      "loadingPreview": "Loading preview…",
+      "givenAnswersTitle": "Answers provided ({count})",
+      "removeAnswer": "Remove this answer",
+      "chooseAppBeforeQ24": "Choose an application before filling question 24.",
+      "officialFormReadOnlyToast": "Official form recognised: filled with the verified mapping (only the creator or an admin can update the saved template).",
+      "useVerifiedMapping": "Use the verified mapping",
+      "useVerifiedMappingConfirm": "Your manual changes on this template will be replaced by the verified official mapping.",
+      "presetOwnerOrAdminOnly": "A verified official mapping exists. Only the template creator or an admin can replace the manual mapping."
     }
   }
 }

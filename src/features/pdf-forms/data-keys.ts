@@ -30,6 +30,7 @@ export const FIXED_PDF_DATA_KEYS = [
   "identity.national_id_number",
   "identity.passport_issue_date",
   "identity.passport_issuing_authority",
+  "identity.lives_abroad",
   "identity.residence_permit",
   "identity.residence_permit_issue_date",
   "identity.residence_permit_expiry",

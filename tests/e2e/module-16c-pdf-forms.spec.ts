@@ -35,6 +35,12 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       studentId = stu!.id;
 
       const pageUi = await ctx.newPage();
+      const cspErrors: string[] = [];
+      pageUi.on("console", (msg) => {
+        if (msg.type() === "error" && /content security policy|csp|frame-src|violates/i.test(msg.text())) {
+          cspErrors.push(msg.text());
+        }
+      });
       await pageUi.goto("/fr/login");
       await pageUi.getByLabel("Adresse e-mail").fill(adminEmail);
       await pageUi.getByLabel("Mot de passe").fill(password);
@@ -72,7 +78,13 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       await expect(pageUi.getByText("Formulaire déjà connu").first()).toBeVisible();
 
       await pageUi.getByRole("button", { name: "Aperçu" }).click();
-      await expect(pageUi.locator("iframe[title='Aperçu PDF rempli']")).toBeVisible();
+      const previewFrame = pageUi.locator("iframe[title='Aperçu PDF rempli']");
+      await expect(previewFrame).toBeVisible();
+      // A1: Must use blob: URL (never data:), with zero CSP errors in console, and offer Open in new tab.
+      const frameSrc = await previewFrame.getAttribute("src");
+      expect(frameSrc?.startsWith("blob:")).toBe(true);
+      await expect(pageUi.getByRole("link", { name: "Ouvrir dans un nouvel onglet" })).toBeVisible();
+      expect(cspErrors).toHaveLength(0);
 
       // Arabic RTL + 390px phone viewport
       await pageUi.setViewportSize({ width: 390, height: 844 });

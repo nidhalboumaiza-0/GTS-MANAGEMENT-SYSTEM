@@ -12,6 +12,7 @@ import {
   resolvePdfDataValue,
 } from "./data-keys";
 import { doesCheckboxValueMatch, fillAcroChoiceField, fillAcroTextField } from "./fill-text";
+import { CERFA_HAND_ONLY_ITEMS } from "./presets/cerfa-14571-06";
 import type { PdfFillContext, PdfFillMissingItem, PdfFillOutcome, PdfFillWarning, PdfFormFieldBox } from "./types";
 
 function extractQuestionNumber(label: string): string | null {
@@ -25,10 +26,19 @@ function getInputKind(box: PdfFormFieldBox): "text" | "date" | "choice" {
   return "text";
 }
 
-function buildMissingItem(box: PdfFormFieldBox, opts?: { options?: string[]; reason?: PdfFillMissingItem["reason"] }): PdfFillMissingItem {
+function resolveMissingLabel(box: PdfFormFieldBox, isGroup: boolean): string {
+  if (box.questionLabel?.trim()) return box.questionLabel.trim();
+  const qNum = box.questionNumber ?? extractQuestionNumber(box.label);
+  if (isGroup && box.matchValue && box.label.trim().toLowerCase() === box.matchValue.trim().toLowerCase()) {
+    return qNum ? `Question ${qNum.replace(/^Q/i, "")}` : (box.dataKey ?? box.fieldName);
+  }
+  return box.label || box.fieldName;
+}
+
+function buildMissingItem(box: PdfFormFieldBox, opts?: { options?: string[]; reason?: PdfFillMissingItem["reason"]; isGroup?: boolean }): PdfFillMissingItem {
   const key = box.dataKey ?? `unmapped:${box.id}`;
   return {
-    dataKey: key, label: box.label || box.fieldName, fieldName: box.fieldName, boxId: box.id, page: box.page,
+    dataKey: key, label: resolveMissingLabel(box, Boolean(opts?.isGroup)), fieldName: box.fieldName, boxId: box.id, page: box.page,
     hasDbField: Boolean(box.dataKey && IDENTITY_SAVEABLE_KEYS.has(box.dataKey)),
     saveableKey: box.dataKey && IDENTITY_SAVEABLE_KEYS.has(box.dataKey) ? box.dataKey : null,
     inputType: getInputKind(box),
@@ -36,6 +46,21 @@ function buildMissingItem(box: PdfFormFieldBox, opts?: { options?: string[]; rea
     options: opts?.options ?? box.options,
     reason: opts?.reason ?? "missing",
   };
+}
+
+function parseQuestionSortKey(m: PdfFillMissingItem): [number, number, string] {
+  const q = m.questionNumber ?? "";
+  const match = /^Q(\d+)([a-z]*)$/i.exec(q);
+  if (match) return [m.page, Number(match[1]), match[2].toLowerCase()];
+  return [m.page, 999, m.label.toLowerCase()];
+}
+
+function sortMissingInPaperOrder(items: PdfFillMissingItem[]): PdfFillMissingItem[] {
+  return [...items].sort((a, b) => {
+    const [ap, an, al] = parseQuestionSortKey(a);
+    const [bp, bn, bl] = parseQuestionSortKey(b);
+    return ap !== bp ? ap - bp : an !== bn ? an - bn : al.localeCompare(bl);
+  });
 }
 
 function isStudentAdult(ctx: PdfFillContext): boolean {
@@ -111,12 +136,12 @@ function applyCheckboxGroup(params: {
   const first = params.boxes[0];
   const raw = resolvePdfDataValue(params.context, first.dataKey!);
   const options = Array.from(new Set(params.boxes.map((b) => b.matchValue || b.label || b.fieldName).filter(Boolean)));
-  if (!raw) { params.missingFields.push(buildMissingItem(first, { options })); return { filled: 0, answered: false }; }
+  if (!raw) { params.missingFields.push(buildMissingItem(first, { options, isGroup: true })); return { filled: 0, answered: false }; }
   // B5: A single-choice question NEVER gets two X. If >= 2 boxes match, tick NONE and ask staff.
   const matched = params.boxes.filter((b) => doesCheckboxValueMatch(raw, b));
   if (matched.length !== 1) {
     params.warnings.push({ fieldName: first.fieldName, boxId: first.id, label: first.label, reason: "option_unmatched", attemptedValue: raw });
-    params.missingFields.push(buildMissingItem(first, { options, reason: matched.length > 1 ? "ambiguous_choice" : "missing" }));
+    params.missingFields.push(buildMissingItem(first, { options, reason: matched.length > 1 ? "ambiguous_choice" : "missing", isGroup: true }));
     return { filled: 0, answered: false };
   }
   const ok = fillFlatBox(params.pages, matched[0], raw, raw, params.fonts, params.warnings);
@@ -163,6 +188,16 @@ function groupCheckboxKey(box: PdfFormFieldBox, form: PDFForm | null): string | 
   return `${box.questionNumber ?? extractQuestionNumber(box.label) ?? `p${box.page}`}::${box.dataKey}`;
 }
 
+function appendCerfaExtras(mapping: PdfFormFieldBox[], ctx: PdfFillContext, missingFields: PdfFillMissingItem[], studentToComplete: string[]) {
+  const hasResidence = mapping.some((b) => b.dataKey && RESIDENCE_KEYS.has(b.dataKey));
+  if (hasResidence && !resolvePdfDataValue(ctx, "identity.lives_abroad")) {
+    missingFields.push({ dataKey: "identity.lives_abroad", label: "Réside dans un pays autre que celui de sa nationalité ?", fieldName: "lives_abroad", boxId: "virtual-q20-lives-abroad", page: 0, hasDbField: false, saveableKey: null, inputType: "choice", questionNumber: "Q20", options: ["OUI", "NON"], reason: "missing" });
+  }
+  if (mapping.some((b) => b.id.startsWith("cerfa-"))) {
+    for (const item of CERFA_HAND_ONLY_ITEMS) if (!studentToComplete.includes(item)) studentToComplete.push(item);
+  }
+}
+
 export async function fillPdfTemplateBytes(params: {
   templateBytes: Uint8Array; formType: "fillable" | "flat";
   mapping: PdfFormFieldBox[]; context: PdfFillContext;
@@ -192,5 +227,6 @@ export async function fillPdfTemplateBytes(params: {
     totalQuestions += 1;
     if (gr.answered) answeredCount += 1;
   }
-  return { pdfBytes: await doc.save(), missingFields, studentToComplete, warnings, filledCount, totalQuestions, answeredCount };
+  appendCerfaExtras(params.mapping, params.context, missingFields, studentToComplete);
+  return { pdfBytes: await doc.save(), missingFields: sortMissingInPaperOrder(missingFields), studentToComplete, warnings, filledCount, totalQuestions, answeredCount };
 }

@@ -3288,7 +3288,16 @@
       },
       "officialFormRecognised": "تم التعرّف على الاستمارة الرسمية، 32 سؤالاً جاهزاً.",
       "writeInFrenchLetters": "اكتبها بالأحرف الفرنسية.",
-      "ambiguousChoiceHint": "تطابق أكثر من خيار: اختر إجابة واحدة."
+      "ambiguousChoiceHint": "تطابق أكثر من خيار: اختر إجابة واحدة.",
+      "openPreviewNewTab": "فتح في علامة تبويب جديدة",
+      "loadingPreview": "جارٍ تحميل المعاينة…",
+      "givenAnswersTitle": "الإجابات المقدمة ({count})",
+      "removeAnswer": "إزالة هذه الإجابة",
+      "chooseAppBeforeQ24": "اختر طلب ترشح قبل ملء السؤال 24.",
+      "officialFormReadOnlyToast": "تم التعرف على النموذج الرسمي: تمت التعبئة بالمخطط الموثق (يمكن فقط للمنشئ أو المدير تحديث القالب المحفوظ).",
+      "useVerifiedMapping": "استخدام المخطط الموثق",
+      "useVerifiedMappingConfirm": "سيتم استبدال تعديلاتك اليدوية على هذا القالب بالمخطط الرسمي الموثق.",
+      "presetOwnerOrAdminOnly": "يوجد مخطط رسمي موثق. يمكن فقط لمنشئ القالب أو المدير استبدال المخطط اليدوي."
     }
   }
 }

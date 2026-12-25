@@ -3288,7 +3288,16 @@
       },
       "officialFormRecognised": "Formulaire officiel reconnu, 32 questions prêtes.",
       "writeInFrenchLetters": "Écrivez-le en lettres françaises.",
-      "ambiguousChoiceHint": "Plusieurs cases correspondent : choisissez une seule option."
+      "ambiguousChoiceHint": "Plusieurs cases correspondent : choisissez une seule option.",
+      "openPreviewNewTab": "Ouvrir dans un nouvel onglet",
+      "loadingPreview": "Chargement de l’aperçu…",
+      "givenAnswersTitle": "Réponses données ({count})",
+      "removeAnswer": "Retirer cette réponse",
+      "chooseAppBeforeQ24": "Choisissez une candidature avant de remplir la question 24.",
+      "officialFormReadOnlyToast": "Formulaire officiel reconnu : rempli avec le mappage vérifié (seul le créateur ou un administrateur peut mettre à jour le modèle enregistré).",
+      "useVerifiedMapping": "Utiliser le mappage vérifié",
+      "useVerifiedMappingConfirm": "Vos modifications manuelles sur ce modèle seront remplacées par le mappage officiel vérifié.",
+      "presetOwnerOrAdminOnly": "Un mappage officiel vérifié existe. Seul le créateur du modèle ou un administrateur peut remplacer le mappage manuel."
     }
   }
 }

@@ -9,6 +9,7 @@ import { doesSemanticChoiceMatch, parseDurationMonths } from "@/features/pdf-for
 import { fillPdfTemplateBytes } from "@/features/pdf-forms/fill-pdf";
 import { extractPdfCandidates } from "@/features/pdf-forms/pdf-candidates";
 import { CERFA_14571_06_MAPPING, CERFA_14571_06_SHA256, getVerifiedPresetByHash } from "@/features/pdf-forms/presets/cerfa-14571-06";
+import { formatMissingQuestionTitle } from "@/features/pdf-forms/components/forms-preview-panel";
 import type { PdfFillContext } from "@/features/pdf-forms/types";
 
 const FIXTURE = path.resolve(process.cwd(), "tests/fixtures/cerfa-14571-06.pdf");
@@ -124,5 +125,51 @@ describe("Part B: Cerfa 14571*06 preset, rules B2-B8 & detector Q22", () => {
     // Q23 checkbox labels: "Etablissement familial" must appear at most once (not on "Activité professionnelle")
     const ef = res.candidates.filter((c) => c.page === 0 && c.kind === "checkbox" && /etablissement familial/i.test(c.nearbyLabel));
     expect(ef.length).toBeLessThanOrEqual(1);
+  });
+
+  it("A2 & A8: questionLabel never uses an option, removes doubled numbers, sorts paper order, and asks Q20 when lives_abroad=OUI", async () => {
+    const bytes = new Uint8Array(fs.readFileSync(FIXTURE));
+    const empty = await fillPdfTemplateBytes({
+      templateBytes: bytes, formType: "flat", mapping: CERFA_14571_06_MAPPING,
+      context: makeCtx({ identity: { sex: null, maritalStatus: null } }),
+    });
+    const q8 = empty.missingFields.find((m) => m.questionNumber === "Q8");
+    const q9 = empty.missingFields.find((m) => m.questionNumber === "Q9");
+    const q29b = empty.missingFields.find((m) => m.questionNumber === "Q29b");
+    const q30a = empty.missingFields.find((m) => m.questionNumber === "Q30a");
+    const q31a = empty.missingFields.find((m) => m.questionNumber === "Q31a");
+    const q32a = empty.missingFields.find((m) => m.questionNumber === "Q32a");
+    expect(q8?.label).toBe("Sexe");
+    expect(q9?.label).toBe("État civil");
+    expect(q29b?.label).toMatch(/bourse/i);
+    expect(q30a?.label).toMatch(/pris\(e\) en charge/i);
+    expect(q31a?.label).toMatch(/membres de votre famille/i);
+    expect(q32a?.label).toMatch(/trois mois/i);
+    expect(formatMissingQuestionTitle({ questionNumber: "Q4", label: "4. Date de naissance" })).toBe("4. Date de naissance");
+    expect(formatMissingQuestionTitle({ questionNumber: "Q8", label: "Sexe" })).toBe("Q8 · Sexe");
+    // Paper order: Q8 before Q9 before Q20 (lives_abroad)
+    const idx8 = empty.missingFields.findIndex((m) => m.questionNumber === "Q8");
+    const idx9 = empty.missingFields.findIndex((m) => m.questionNumber === "Q9");
+    const idx20 = empty.missingFields.findIndex((m) => m.dataKey === "identity.lives_abroad");
+    expect(idx8).toBeGreaterThanOrEqual(0);
+    expect(idx8).toBeLessThan(idx9);
+    expect(idx9).toBeLessThan(idx20);
+    // Hand-only items always listed
+    expect(empty.studentToComplete.join(" ")).toMatch(/Photo d'identité/i);
+    expect(empty.studentToComplete.join(" ")).toMatch(/signature/i);
+    expect(empty.studentToComplete.join(" ")).toMatch(/Question 28/i);
+    expect(empty.studentToComplete.join(" ")).toMatch(/Question 20/i);
+
+    // When lives_abroad=OUI, Q20a/b/c are asked; when NON, skipped
+    const abroadYes = await fillPdfTemplateBytes({
+      templateBytes: bytes, formType: "flat", mapping: CERFA_14571_06_MAPPING,
+      context: makeCtx({ overrides: { "identity.lives_abroad": "OUI" } }),
+    });
+    expect(abroadYes.missingFields.map((m) => m.dataKey)).toContain("identity.residence_permit");
+    const abroadNo = await fillPdfTemplateBytes({
+      templateBytes: bytes, formType: "flat", mapping: CERFA_14571_06_MAPPING,
+      context: makeCtx({ overrides: { "identity.lives_abroad": "NON" } }),
+    });
+    expect(abroadNo.missingFields.map((m) => m.dataKey)).not.toContain("identity.residence_permit");
   });
 });

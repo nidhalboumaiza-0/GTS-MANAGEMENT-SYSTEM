@@ -91,6 +91,26 @@ const ROWS: PresetRow[] = [
   ["Q32c", "tx", 2, 0.079, 0.622, 0.85, 0.08, "stay.previous_stay_addresses", "32. Adresses des séjours", "wrap"],
 ];
 
+/** A2: Full printed question titles for checkbox groups so staff never see an option ("OUI") as title. */
+const QUESTION_LABELS: Record<string, string> = {
+  Q8: "Sexe",
+  Q9: "État civil",
+  Q12: "Type du document de voyage",
+  Q23: "Motif du visa",
+  Q27: "Durée prévue du séjour en France",
+  Q29b: "Serez-vous titulaire d'une bourse ?",
+  Q30a: "Serez-vous pris(e) en charge par une ou plusieurs personnes en France ?",
+  Q31a: "Des membres de votre famille résident-ils en France ?",
+  Q32a: "Avez-vous déjà résidé plus de trois mois consécutifs en France ?",
+};
+
+export const CERFA_HAND_ONLY_ITEMS: string[] = [
+  "Photo d'identité",
+  "Date et signature",
+  "Question 28 (membres de la famille qui voyagent avec l'étudiant)",
+  "Question 20 (si l'étudiant réside hors de son pays de nationalité)",
+];
+
 export const CERFA_14571_06_MAPPING: PdfFormFieldBox[] = ROWS.map(([q, kind, page, x, y, width, height, dataKey, label, opts], idx) => ({
   id: `cerfa-${idx + 1}-${q.toLowerCase()}`,
   fieldName: `cerfa_${q.toLowerCase()}_${idx + 1}`,
@@ -103,6 +123,7 @@ export const CERFA_14571_06_MAPPING: PdfFormFieldBox[] = ROWS.map(([q, kind, pag
   height,
   dataKey,
   questionNumber: q,
+  questionLabel: QUESTION_LABELS[q] ?? null,
   matchValue: kind === "cb" ? label : null,
   uppercase: opts === "UPPER",
   dateFormat: opts === "date" ? "DD/MM/YYYY" : null,

@@ -111,6 +111,8 @@ export interface PdfFormFieldBox {
   studentToComplete?: boolean;
   /** Optional question number extracted from label (e.g. "Q12"). */
   questionNumber?: string | null;
+  /** Optional full printed question title for checkbox/radio groups (never an option text). */
+  questionLabel?: string | null;
   /** B6: When true (e.g. French visa form), refuse Arabic text and ask staff to write in Latin letters. */
   latinOnly?: boolean;
 }
@@ -132,6 +134,8 @@ export interface PdfFormTemplateSummary {
   aiMappedAt: string | null;
   isActive: boolean;
   createdAt: string;
+  canReplacePreset?: boolean;
+  presetAvailable?: boolean;
 }
 
 export interface PdfFillContext {

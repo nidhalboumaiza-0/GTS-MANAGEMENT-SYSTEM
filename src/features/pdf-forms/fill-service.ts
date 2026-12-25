@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { STUDENT_FILES_BUCKET } from "@/lib/supabase/storage";
 import { fillPdfTemplateBytes } from "./fill-pdf";
+import { getVerifiedPresetByHash } from "./presets/cerfa-14571-06";
 import type { PdfFillContext, PdfFillOutcome, PdfFormFieldBox, StudentIdentityRecord } from "./types";
 
 const PDF_TEMPLATES_BUCKET = "pdf-templates";
@@ -106,12 +107,22 @@ async function persistFilledPdf(params: { supabase: SupabaseClient<Database>; ac
   return { savedFormId: savedRow.id, savedPath: storagePath };
 }
 
+function resolveEffectiveMapping(tpl: { file_hash: string; form_type: string; mapping: unknown; mapping_edited_by_human: boolean }, override?: PdfFormFieldBox[]) {
+  const preset = !tpl.mapping_edited_by_human ? getVerifiedPresetByHash(tpl.file_hash) : null;
+  const mapping = override ?? preset?.mapping ?? (Array.isArray(tpl.mapping) ? (tpl.mapping as unknown as PdfFormFieldBox[]) : []);
+  const formType: "fillable" | "flat" = preset ? "flat" : (tpl.form_type as "fillable" | "flat");
+  return { mapping, formType };
+}
+
 export async function fillStudentPdfForm(params: {
   supabase: SupabaseClient<Database>; actorUserId: string; studentId: string; templateId: string;
   applicationId?: string | null; overrides?: Record<string, string>; mappingOverride?: PdfFormFieldBox[]; saveToStudentFile?: boolean;
 }): Promise<FillStudentFormResult> {
   const { supabase } = params;
-  const { data: tpl, error: tplErr } = await supabase.from("pdf_form_templates").select("id, name, storage_path, form_type, mapping").eq("id", params.templateId).single();
+  const { data: tpl, error: tplErr } = await supabase
+    .from("pdf_form_templates")
+    .select("id, name, storage_path, form_type, file_hash, mapping, mapping_edited_by_human")
+    .eq("id", params.templateId).single();
   if (tplErr || !tpl) throw new Error("Form template not found");
   if (params.saveToStudentFile) {
     const { data: canEdit } = await supabase.rpc("can_edit_student", { target_student_id: params.studentId });
@@ -119,8 +130,9 @@ export async function fillStudentPdfForm(params: {
   }
   const [blobRes, context] = await Promise.all([supabase.storage.from(PDF_TEMPLATES_BUCKET).download(tpl.storage_path), loadFillContext(supabase, params.studentId, params.applicationId, params.overrides)]);
   if (blobRes.error || !blobRes.data) throw new Error("Failed downloading form template");
-  const mapping = params.mappingOverride ?? (Array.isArray(tpl.mapping) ? (tpl.mapping as unknown as PdfFormFieldBox[]) : []);
-  const outcome = await fillPdfTemplateBytes({ templateBytes: new Uint8Array(await blobRes.data.arrayBuffer()), formType: tpl.form_type as "fillable" | "flat", mapping, context });
+  // A5: Always fill unedited official presets with verified coordinates even if RLS blocked updating an older row.
+  const { mapping, formType } = resolveEffectiveMapping(tpl, params.mappingOverride);
+  const outcome = await fillPdfTemplateBytes({ templateBytes: new Uint8Array(await blobRes.data.arrayBuffer()), formType, mapping, context });
   await supabase.rpc("log_activity", { p_action: "pdf_form_filled", p_entity: "pdf_form_templates", p_entity_id: tpl.id, p_student_id: params.studentId, p_details: { form_name: tpl.name, filled_count: outcome.filledCount, missing_count: outcome.missingFields.length } });
   if (!params.saveToStudentFile) return { ...outcome, templateId: tpl.id, templateName: tpl.name };
   const saved = await persistFilledPdf({ supabase, actorUserId: params.actorUserId, studentId: params.studentId, templateId: tpl.id, templateName: tpl.name, applicationId: params.applicationId, pdfBytes: outcome.pdfBytes });
