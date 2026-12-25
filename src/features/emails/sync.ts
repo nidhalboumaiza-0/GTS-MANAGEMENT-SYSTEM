@@ -5,7 +5,10 @@ import type { Database, Json } from "@/lib/supabase/database.types";
 import { ImapFlowInboxClient, readInboxCredentials, type EmailInboxClient, type ImapMailboxHandle, type ImapMessagePayload } from "./imap-client";
 import { matchEmailToStudent, type MatchApplicationRecord, type MatchStudentRecord, type MatchUniversityDomainRecord } from "./matching";
 import { parseRawEmail } from "./parser";
+import { readRetentionMonthsSetting, runEmailRetentionJob } from "./retention";
 import type { InboxConfigStatus } from "./types";
+
+export { readRetentionMonthsSetting };
 
 const DEFAULT_RETENTION_MONTHS = 12;
 const DEFAULT_BATCH_SIZE = 20;
@@ -24,29 +27,10 @@ export function getInboxConfigStatus(
   return { configured: creds !== null, inboxEmailMasked: creds ? maskEmailAddress(creds.email) : null, retentionMonths };
 }
 
-export async function readRetentionMonthsSetting(admin: SupabaseClient<Database>): Promise<number> {
-  const { data } = await admin.from("app_settings").select("value").eq("key", "email_retention_months").maybeSingle();
-  const raw = data?.value;
-  if (typeof raw === "number" && Number.isInteger(raw) && raw >= 1) return raw;
-  if (typeof raw === "string") {
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isInteger(parsed) && parsed >= 1) return parsed;
-  }
-  return DEFAULT_RETENTION_MONTHS;
-}
-
 export async function pruneExpiredEmailBodies(admin: SupabaseClient<Database>, now: Date = new Date()): Promise<number> {
-  const months = await readRetentionMonthsSetting(admin);
-  const cutoff = new Date(now.getTime());
-  cutoff.setUTCMonth(cutoff.getUTCMonth() - months);
-  const { data, error } = await admin
-    .from("emails")
-    .update({ body_text: null, body_pruned_at: now.toISOString() })
-    .not("body_text", "is", null)
-    .lt("received_at", cutoff.toISOString())
-    .select("id");
-  if (error) throw new Error(`Failed pruning expired email text: ${error.message}`);
-  return data?.length ?? 0;
+  // B4: Never prune emails linked to a student decision.
+  const res = await runEmailRetentionJob({ admin, now, dryRun: false });
+  return res.prunedCount;
 }
 
 interface LookupCache {

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["dub1"],
+  "schedules": {
+    "email-sync": {
+      "path": "/api/jobs/sync",
+      "schedule": "*/15 7-19 * * *",
+      "timezone": "Africa/Tunis",
+      "requestMethod": "GET"
+    },
+    "email-sync-20h": {
+      "path": "/api/jobs/sync",
+      "schedule": "0 20 * * *",
+      "timezone": "Africa/Tunis",
+      "requestMethod": "GET"
+    },
+    "reminders-and-digest": {
+      "path": "/api/jobs/reminders",
+      "schedule": "50 7 * * *",
+      "timezone": "Africa/Tunis",
+      "requestMethod": "GET"
+    },
+    "email-retention-dry-run": {
+      "path": "/api/jobs/retention?dryRun=1",
+      "schedule": "0 2 * * *",
+      "timezone": "Africa/Tunis",
+      "requestMethod": "GET"
+    }
+  }
+}

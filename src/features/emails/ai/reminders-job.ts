@@ -30,11 +30,17 @@ function addDaysToYmd(ymd: string, days: number): string {
   return base.toISOString().slice(0, 10);
 }
 
-function getTunisHour(date: Date): number {
-  return Number.parseInt(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Tunis", hour: "2-digit", hour12: false }).format(date),
-    10,
-  );
+function isDigestWindowOpen(date: Date): boolean {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Tunis",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const hour = Number.parseInt(parts.find((p) => p.type === "hour")?.value ?? "0", 10);
+  const minute = Number.parseInt(parts.find((p) => p.type === "minute")?.value ?? "0", 10);
+  // B4: Ready before 08:00 Tunis when scheduled at 07:50 Africa/Tunis.
+  return hour >= 8 || (hour === 7 && minute >= 45);
 }
 
 function pickDueReminderKind(
@@ -119,7 +125,7 @@ async function processDeadlineReminders(
 }
 
 async function processDailyDigest(admin: SupabaseClient<Database>, now: Date, forceDigest: boolean): Promise<number> {
-  if (!forceDigest && getTunisHour(now) < 8) return 0;
+  if (!forceDigest && !isDigestWindowOpen(now)) return 0;
 
   const todayTunis = formatTunisDate(now);
   const sinceIso = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
