@@ -29,7 +29,8 @@
     "emailsTitle": "GTS Management — E-mails",
     "inboxSyncTitle": "GTS Management — Boîte e-mail",
     "emailsToCheckTitle": "GTS Management — E-mails à vérifier",
-    "catalogUpdatesTitle": "Mises à jour du catalogue"
+    "catalogUpdatesTitle": "Mises à jour du catalogue",
+    "systemHealthTitle": "Santé du système"
   },
   "auth": {
     "logout": "Se déconnecter",
@@ -237,7 +238,8 @@
       "catalogUpdatesTooltip": "Mises à jour du catalogue",
       "digest": "Résumé quotidien",
       "replyTemplates": "Modèles de réponse",
-      "assistant": "Assistant IA"
+      "assistant": "Assistant IA",
+      "systemHealth": "Santé du système"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -762,7 +764,8 @@
       "settings": "Paramètres",
       "studyFields": "Domaines d'études",
       "inbox": "Boîte e-mail",
-      "aiUsage": "Consommation IA"
+      "aiUsage": "Consommation IA",
+      "health": "Santé du système"
     },
     "statuses": {
       "active": "Actif",
@@ -997,6 +1000,31 @@
       "aiChatMaxDraftTokensHint": "Nombre maximal de jetons pour un brouillon d’e-mail (300 à 6 000).",
       "aiChatMemoryLimitTokensLabel": "Budget mémoire de la conversation",
       "aiChatMemoryLimitTokensHint": "Seuil de jetons avant compactage automatique de la conversation (8 000 à 120 000)."
+    },
+    "health": {
+      "heading": "Santé du système",
+      "subtitle": "Suivi technique sans données personnelles ni secrets.",
+      "lastSyncTitle": "Dernière synchronisation",
+      "lastDigestTitle": "Dernier résumé quotidien",
+      "aiBudgetTitle": "Budget IA du mois",
+      "voiceTitle": "Dictée vocale",
+      "voiceMinutes": "{minutes} min",
+      "voiceSubtitle": "Minutes facturées ce mois-ci",
+      "storageTitle": "Stockage enregistré (base)",
+      "storageTotal": "Total estimé",
+      "storageDocuments": "Documents étudiants",
+      "storageTemplates": "Modèles PDF",
+      "recentErrorsTitle": "Dernières erreurs de tâches",
+      "noErrors": "Aucune erreur récente enregistrée.",
+      "never": "Jamais",
+      "noDigestYet": "Aucun résumé envoyé",
+      "digestRecipients": "{count} destinataire(s)",
+      "syncCounts": "{fetched} récupérés · {matched} associés · {failed} échecs",
+      "aiBudgetPercent": "{percent} % utilisé ({month})",
+      "statusCompleted": "Terminé",
+      "statusNotConfigured": "Non configuré",
+      "statusRunning": "En cours",
+      "statusFailed": "Échec"
     }
   },
   "students": {

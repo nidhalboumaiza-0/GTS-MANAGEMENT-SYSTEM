@@ -29,7 +29,8 @@
     "emailsTitle": "GTS Management — رسائل البريد الإلكتروني",
     "inboxSyncTitle": "GTS Management — مزامنة البريد",
     "emailsToCheckTitle": "GTS Management — رسائل للمراجعة",
-    "catalogUpdatesTitle": "تحديثات الدليل"
+    "catalogUpdatesTitle": "تحديثات الدليل",
+    "systemHealthTitle": "صحة النظام"
   },
   "auth": {
     "logout": "تسجيل الخروج",
@@ -237,7 +238,8 @@
       "catalogUpdatesTooltip": "تحديثات الدليل",
       "digest": "الملخص اليومي",
       "replyTemplates": "قوالب الرد",
-      "assistant": "المساعد الذكي"
+      "assistant": "المساعد الذكي",
+      "systemHealth": "صحة النظام"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -762,7 +764,8 @@
       "settings": "الإعدادات",
       "studyFields": "مجالات الدراسة",
       "inbox": "مزامنة البريد",
-      "aiUsage": "استهلاك الذكاء الاصطناعي"
+      "aiUsage": "استهلاك الذكاء الاصطناعي",
+      "health": "صحة النظام"
     },
     "statuses": {
       "active": "نشط",
@@ -997,6 +1000,31 @@
       "aiChatMaxDraftTokensHint": "الحد الأقصى للرموز عند كتابة مسودة بريد إلكتروني (300 إلى 6,000).",
       "aiChatMemoryLimitTokensLabel": "سعة ذاكرة المحادثة (بالرموز)",
       "aiChatMemoryLimitTokensHint": "عتبة الرموز قبل الضغط التلقائي للمحادثة (8,000 إلى 120,000)."
+    },
+    "health": {
+      "heading": "صحة النظام",
+      "subtitle": "حالة التشغيل دون بيانات شخصية أو أسرار.",
+      "lastSyncTitle": "آخر مزامنة",
+      "lastDigestTitle": "آخر ملخص يومي",
+      "aiBudgetTitle": "ميزانية الذكاء الاصطناعي للشهر",
+      "voiceTitle": "الإملاء الصوتي",
+      "voiceMinutes": "{minutes} دق",
+      "voiceSubtitle": "الدقائق المفوترة هذا الشهر",
+      "storageTitle": "التخزين المسجل (القاعدة)",
+      "storageTotal": "الإجمالي التقديري",
+      "storageDocuments": "وثائق الطلاب",
+      "storageTemplates": "نماذج PDF",
+      "recentErrorsTitle": "آخر أخطاء المهام",
+      "noErrors": "لا توجد أخطاء حديثة مسجلة.",
+      "never": "أبدا",
+      "noDigestYet": "لم يُرسل ملخص بعد",
+      "digestRecipients": "{count} مستلم",
+      "syncCounts": "{fetched} مستلمة · {matched} مطابقة · {failed} فاشلة",
+      "aiBudgetPercent": "{percent}% مستخدم ({month})",
+      "statusCompleted": "مكتمل",
+      "statusNotConfigured": "غير مُعدّ",
+      "statusRunning": "قيد التشغيل",
+      "statusFailed": "فشل"
     }
   },
   "students": {

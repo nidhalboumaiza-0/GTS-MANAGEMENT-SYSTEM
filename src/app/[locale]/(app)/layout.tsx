@@ -43,6 +43,7 @@ function buildNavItems(
       { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true },
       { key: "replyTemplates", href: "/config/reply-templates", icon: "replyTemplates", subItem: true },
       { key: "aiUsage", href: "/config/ai-usage", icon: "aiUsage", subItem: true },
+      { key: "systemHealth", href: "/config/health", icon: "systemHealth", subItem: true },
     );
   }
   return navItems;

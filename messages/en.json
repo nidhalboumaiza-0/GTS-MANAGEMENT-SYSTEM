@@ -29,7 +29,8 @@
     "emailsTitle": "GTS Management — Emails",
     "inboxSyncTitle": "GTS Management — Inbox sync",
     "emailsToCheckTitle": "GTS Management — Emails to check",
-    "catalogUpdatesTitle": "Catalog updates"
+    "catalogUpdatesTitle": "Catalog updates",
+    "systemHealthTitle": "System health"
   },
   "auth": {
     "logout": "Sign out",
@@ -237,7 +238,8 @@
       "catalogUpdatesTooltip": "Catalog updates",
       "digest": "Daily digest",
       "replyTemplates": "Reply templates",
-      "assistant": "AI Assistant"
+      "assistant": "AI Assistant",
+      "systemHealth": "System health"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -762,7 +764,8 @@
       "settings": "Settings",
       "studyFields": "Study fields",
       "inbox": "Inbox sync",
-      "aiUsage": "AI usage"
+      "aiUsage": "AI usage",
+      "health": "System health"
     },
     "statuses": {
       "active": "Active",
@@ -997,6 +1000,31 @@
       "aiChatMaxDraftTokensHint": "Maximum output tokens when drafting an email (300 to 6,000).",
       "aiChatMemoryLimitTokensLabel": "Conversation memory limit (tokens)",
       "aiChatMemoryLimitTokensHint": "Token threshold before automatic conversation compaction (8,000 to 120,000)."
+    },
+    "health": {
+      "heading": "System health",
+      "subtitle": "Operational status with no personal data or secrets.",
+      "lastSyncTitle": "Last sync",
+      "lastDigestTitle": "Last daily digest",
+      "aiBudgetTitle": "Monthly AI budget",
+      "voiceTitle": "Voice dictation",
+      "voiceMinutes": "{minutes} min",
+      "voiceSubtitle": "Billed minutes this month",
+      "storageTitle": "Recorded storage (DB)",
+      "storageTotal": "Estimated total",
+      "storageDocuments": "Student documents",
+      "storageTemplates": "PDF templates",
+      "recentErrorsTitle": "Recent job errors",
+      "noErrors": "No recent job errors recorded.",
+      "never": "Never",
+      "noDigestYet": "No digest sent yet",
+      "digestRecipients": "{count} recipient(s)",
+      "syncCounts": "{fetched} fetched · {matched} matched · {failed} failed",
+      "aiBudgetPercent": "{percent}% used ({month})",
+      "statusCompleted": "Completed",
+      "statusNotConfigured": "Not configured",
+      "statusRunning": "Running",
+      "statusFailed": "Failed"
     }
   },
   "students": {

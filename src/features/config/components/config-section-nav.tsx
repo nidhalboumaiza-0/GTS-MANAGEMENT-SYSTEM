@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Globe,
   GraduationCap,
+  HeartPulse,
   Inbox,
   SlidersHorizontal,
   FileText,
@@ -23,6 +24,7 @@ const CONFIG_TABS = [
   { key: "settings", href: "/config/settings", icon: SlidersHorizontal },
   { key: "inbox", href: "/config/inbox", icon: Inbox },
   { key: "aiUsage", href: "/config/ai-usage", icon: Activity },
+  { key: "health", href: "/config/health", icon: HeartPulse },
 ] as const;
 
 export function ConfigSectionNav() {

@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   FileText,
+  HeartPulse,
   Inbox,
   LayoutDashboard,
   Mail,
@@ -22,9 +23,9 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage" | "assistant";
+  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage" | "systemHealth" | "assistant";
   href: string;
-  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage" | "assistant";
+  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage" | "systemHealth" | "assistant";
   active?: boolean;
   subItem?: boolean;
   badge?: number;
@@ -45,22 +46,20 @@ const iconMap = {
   statistics: BarChart3,
   config: Settings,
   aiUsage: Activity,
+  systemHealth: HeartPulse,
   assistant: MessageSquare,
 };
+
+const CONFIG_SUB_PATHS = ["/config/ai-usage", "/config/inbox", "/config/reply-templates", "/config/health"];
 
 function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.active !== undefined) return item.active;
   if (item.href === "/students") {
     return pathname === "/students" || (pathname.startsWith("/students/") && !pathname.startsWith("/students/registrations"));
   }
-  if (item.href === "/emails") {
-    return pathname === "/emails";
-  }
+  if (item.href === "/emails") return pathname === "/emails";
   if (item.href === "/config") {
-    return (
-      pathname === "/config" ||
-      (pathname.startsWith("/config/") && !pathname.startsWith("/config/ai-usage") && !pathname.startsWith("/config/inbox") && !pathname.startsWith("/config/reply-templates"))
-    );
+    return pathname === "/config" || (pathname.startsWith("/config/") && !CONFIG_SUB_PATHS.some((p) => pathname.startsWith(p)));
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
