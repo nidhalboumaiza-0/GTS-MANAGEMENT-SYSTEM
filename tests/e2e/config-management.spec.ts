@@ -72,10 +72,10 @@ test.describe("Module 6: agency configuration & country flags", () => {
       await empPage.waitForURL("**/fr/dashboard");
 
       await empPage.goto("/fr/config");
-      await expect(empPage.getByText(/Accès refusé/i)).toBeVisible();
+      await expect(empPage.getByText(/Accès refusé/i).filter({ visible: true })).toBeVisible();
 
       await empPage.goto("/fr/nonexistent-route-module6");
-      await expect(empPage.getByText(/Page introuvable/i)).toBeVisible();
+      await expect(empPage.getByText(/Page introuvable/i).filter({ visible: true })).toBeVisible();
 
       // 2. Admin signs in and manages countries
       const page = await adminContext.newPage();
@@ -104,7 +104,7 @@ test.describe("Module 6: agency configuration & country flags", () => {
 
       // Verify English locale renders localized names + flags
       await page.goto("/en/config/countries");
-      await expect(page.getByText("Germany").first()).toBeVisible();
+      await expect(page.getByText("Germany").filter({ visible: true }).first()).toBeVisible();
       await expect(page.locator('table [data-slot="country-flag"][data-country-code="de"] svg').first()).toBeVisible();
 
       // Verify Arabic RTL + 360px mobile layout on /ar/config/countries
@@ -120,11 +120,11 @@ test.describe("Module 6: agency configuration & country flags", () => {
       // Verify levels, requirements matrix, and settings tabs in desktop French
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto("/fr/config/levels");
-      await expect(page.getByText("Ingénieur").first()).toBeVisible();
-      await expect(page.getByText("Doctorat").first()).toBeVisible();
+      await expect(page.getByText("Ingénieur").filter({ visible: true }).first()).toBeVisible();
+      await expect(page.getByText("Doctorat").filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/fr/config/requirements");
-      await expect(page.locator("#main-content").getByText(/dossier\(s\) ouvert\(s\) seront mis à jour/i).first()).toBeVisible();
+      await expect(page.locator("#main-content").getByText(/dossier\(s\) ouvert\(s\) seront mis à jour/i).filter({ visible: true }).first()).toBeVisible();
       await page.getByRole("button", { name: /Copier les exigences/i }).click();
       await expect(page.getByRole("dialog", { name: /Copier les exigences/i })).toBeVisible();
 

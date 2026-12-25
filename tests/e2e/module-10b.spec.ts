@@ -127,7 +127,7 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       const cropDialog = page.getByRole("dialog");
       await expect(cropDialog.getByRole("heading", { name: /Recadrer la photo/i })).toBeVisible();
       await cropDialog.getByRole("button", { name: /Enregistrer la photo/i }).click();
-      await expect(page.getByText(/Photo de profil enregistrée/i).first()).toBeVisible();
+      await expect(page.getByText(/Photo de profil enregistrée/i).filter({ visible: true }).first()).toBeVisible();
       await expect(page.locator(`img[alt="Seif Photo${runId}"]`).first()).toBeVisible();
 
       await page.goto("/fr/students");
@@ -140,11 +140,11 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       await expect(paletteInput).toBeFocused();
       await paletteInput.fill("سيف الدين");
       const listbox = page.getByRole("listbox", { name: /Recherche globale/i });
-      await expect(listbox.getByText(`Seif Photo${runId}`).first()).toBeVisible();
+      await expect(listbox.getByText(`Seif Photo${runId}`).filter({ visible: true }).first()).toBeVisible();
       await expect(listbox.locator(`img[alt="Seif Photo${runId}"]`).first()).toBeVisible();
 
       await paletteInput.fill(phoneDigits);
-      await expect(listbox.getByText(`Seif Photo${runId}`).first()).toBeVisible();
+      await expect(listbox.getByText(`Seif Photo${runId}`).filter({ visible: true }).first()).toBeVisible();
 
       await page.keyboard.press("Escape");
       await expect(paletteInput).toHaveCount(0);
@@ -153,7 +153,7 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       await expect(paletteInput).toBeFocused();
       if (univRes.data?.name) {
         await paletteInput.fill(univRes.data.name.slice(0, 10));
-        await expect(listbox.getByText(univRes.data.name).first()).toBeVisible();
+        await expect(listbox.getByText(univRes.data.name).filter({ visible: true }).first()).toBeVisible();
         await page.keyboard.press("Enter");
         await page.waitForURL(`**/fr/universities/${univRes.data.id}`);
       }
@@ -161,7 +161,7 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       // Open page via Ctrl+K keyboard
       await page.keyboard.press("Control+k");
       await page.getByRole("combobox", { name: /Recherche globale/i }).fill("Statistiques");
-      await expect(page.getByRole("listbox", { name: /Recherche globale/i }).getByText("Statistiques").first()).toBeVisible();
+      await expect(page.getByRole("listbox", { name: /Recherche globale/i }).getByText("Statistiques").filter({ visible: true }).first()).toBeVisible();
       await page.keyboard.press("Enter");
       await page.waitForURL("**/fr/statistics");
 
@@ -172,7 +172,7 @@ test.describe("Module 10B: student photo, visual dashboard, statistics, command 
       await expect(frLink).toBeVisible();
       await frLink.click();
       await page.waitForURL("**/fr/students?country=fr");
-      await expect(page.getByText(`Seif Photo${runId}`).first()).toBeVisible();
+      await expect(page.getByText(`Seif Photo${runId}`).filter({ visible: true }).first()).toBeVisible();
 
       // 4. Statistics: period preset, compare switch, funnel click -> matching list
       await page.goto("/fr/statistics");

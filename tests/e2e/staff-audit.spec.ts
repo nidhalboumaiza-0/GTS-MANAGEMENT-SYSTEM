@@ -106,7 +106,7 @@ test.describe("Module 5: staff management & audit trail", () => {
 
     await expect(empPage.getByRole("link", { name: "Staff" })).toHaveCount(0);
     await empPage.goto("/en/staff");
-    await expect(empPage.getByText("Access denied")).toBeVisible();
+    await expect(empPage.getByText("Access denied").filter({ visible: true })).toBeVisible();
     await expect(empPage.getByRole("heading", { name: "Staff" })).toHaveCount(0);
     await empPage.goto("/en");
 
@@ -124,10 +124,10 @@ test.describe("Module 5: staff management & audit trail", () => {
       .filter({ hasText: "Validated" })
       .first();
     await expect(docStatusCard).toBeVisible();
-    await expect(docStatusCard.getByText("Received")).toBeVisible();
-    await expect(docStatusCard.getByText("Validated")).toBeVisible();
-    await expect(adminPage.getByText("••••11").first()).toBeVisible();
-    await expect(adminPage.getByText("••••99").first()).toBeVisible();
+    await expect(docStatusCard.getByText("Received").filter({ visible: true })).toBeVisible();
+    await expect(docStatusCard.getByText("Validated").filter({ visible: true })).toBeVisible();
+    await expect(adminPage.getByText("••••11").filter({ visible: true }).first()).toBeVisible();
+    await expect(adminPage.getByText("••••99").filter({ visible: true }).first()).toBeVisible();
 
     const bodyText = await adminPage.locator("body").innerText();
     expect(bodyText).not.toContain("PASSPORT_E2E_1111");
@@ -144,7 +144,7 @@ test.describe("Module 5: staff management & audit trail", () => {
     await adminPage.setViewportSize({ width: 360, height: 800 });
     await adminPage.goto(`/ar/staff/${createdEmpId}?tab=history`);
     await expect(adminPage.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(adminPage.getByText("جواز السفر").first()).toBeVisible();
+    await expect(adminPage.getByText("جواز السفر").filter({ visible: true }).first()).toBeVisible();
     const overflow = await adminPage.evaluate(
       () =>
         document.documentElement.scrollWidth >
@@ -155,13 +155,13 @@ test.describe("Module 5: staff management & audit trail", () => {
     await adminPage.setViewportSize({ width: 1280, height: 800 });
     await adminPage.goto("/en/staff");
     await adminPage.getByRole("button", { name: `Disable ${empName}` }).first().click();
-    await expect(adminPage.getByText(/currently has 1 assigned student/i)).toBeVisible();
+    await expect(adminPage.getByText(/currently has 1 assigned student/i).filter({ visible: true })).toBeVisible();
     await adminPage.getByRole("combobox", { name: /Reassign students to/i }).click();
     await adminPage.getByRole("option", { name: "E2E Director" }).click();
     await adminPage.getByRole("button", { name: "Reassign and disable" }).click();
     await expect(adminPage.getByRole("dialog")).toHaveCount(0);
     await expect(
-      adminPage.locator("tr, article, li, div").filter({ hasText: empName }).getByText("Disabled", { exact: true }).first(),
+      adminPage.locator("tr, article, li, div").filter({ hasText: empName }).getByText("Disabled", { exact: true }).filter({ visible: true }).first(),
     ).toBeVisible();
 
     const { data: reassigned } = await adminService

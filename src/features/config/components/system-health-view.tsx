@@ -106,14 +106,17 @@ function JobErrorsCard({ errors }: { errors: SystemHealthData["recentErrors"] })
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="size-4 text-success-fg" aria-hidden="true" /><span>{t("noErrors")}</span></p>
         ) : (
           <ul className="divide-y divide-border">
-            {errors.map((err) => (
-              <li key={err.id} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2"><StatusToneBadge status={err.status} /><span className="text-xs tabular-nums text-muted-foreground">{format.dateTime(new Date(err.startedAt), { dateStyle: "short", timeStyle: "short" })}</span></div>
-                  <p className="break-words text-sm text-foreground" dir="ltr">{err.message}</p>
-                </div>
-              </li>
-            ))}
+            {errors.map((err) => {
+              const localized = err.messageKey ? t(`errorMessages.${err.messageKey}`) : err.message;
+              return (
+                <li key={err.id} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2"><StatusToneBadge status={err.status} /><span className="text-xs tabular-nums text-muted-foreground">{format.dateTime(new Date(err.startedAt), { dateStyle: "short", timeStyle: "short" })}</span></div>
+                    <p className="break-words text-sm text-foreground" dir={err.messageKey ? undefined : "ltr"}>{localized}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </CardContent>

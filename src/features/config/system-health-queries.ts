@@ -9,6 +9,7 @@ export interface SystemHealthErrorEntry {
   startedAt: string;
   status: string;
   message: string;
+  messageKey?: "inboxNotConfigured" | "runTimedOut" | null;
 }
 
 export interface SystemHealthData {
@@ -26,6 +27,20 @@ export interface SystemHealthData {
     orphanTemplatesCount: number;
     orphanTemplatesBytes: number;
   };
+}
+
+const TIME_BUDGET_PAUSE_NOTE = "Paused at time budget; next run resumes";
+
+/** Excludes completed time-budget pauses because pausing and resuming on the next run is not an error. */
+export function filterHealthErrors<T extends { status: string; error: string | null }>(rows: T[]): T[] {
+  return rows.filter((r) => !(r.status === "completed" && r.error === TIME_BUDGET_PAUSE_NOTE));
+}
+
+export function mapHealthErrorKey(raw: string | null | undefined): "inboxNotConfigured" | "runTimedOut" | null {
+  if (!raw) return null;
+  if (raw === "Inbox not configured") return "inboxNotConfigured";
+  if (raw.startsWith("Run timed out")) return "runTimedOut";
+  return null;
 }
 
 /** Strips emails, tokens, passport-like IDs, and long numeric sequences so zero PII appears in health errors. */
@@ -115,7 +130,7 @@ export async function getSystemHealthData(locale: AppLocale): Promise<SystemHeal
   const { month, startIso, endIso } = getCurrentMonthBounds();
   const [lastSyncRes, errRunsRes, digestRes, spendRpcRes, totals, orphans] = await Promise.all([
     sb.from("sync_runs").select("status, started_at, finished_at, fetched, matched, failed, pruned").order("started_at", { ascending: false }).limit(1).maybeSingle(),
-    sb.from("sync_runs").select("id, started_at, status, error").not("error", "is", null).order("started_at", { ascending: false }).limit(10),
+    sb.from("sync_runs").select("id, started_at, status, error").not("error", "is", null).neq("error", TIME_BUDGET_PAUSE_NOTE).order("started_at", { ascending: false }).limit(10),
     sb.from("notifications").select("created_at").eq("type", "daily_digest").order("created_at", { ascending: false }).limit(50),
     sb.rpc("get_ai_monthly_spend_summary"),
     fetchTotalsFromSql(sb, startIso, endIso),
@@ -127,7 +142,10 @@ export async function getSystemHealthData(locale: AppLocale): Promise<SystemHeal
   return {
     lastSync: summarizeLastSync(lastSyncRes.data),
     lastDigest: summarizeLastDigest(digestRes.data),
-    recentErrors: (errRunsRes.data ?? []).map((r) => ({ id: r.id, source: "sync_runs" as const, startedAt: r.started_at, status: r.status, message: sanitizeHealthErrorMessage(r.error) })),
+    recentErrors: filterHealthErrors(errRunsRes.data ?? []).map((r) => ({
+      id: r.id, source: "sync_runs" as const, startedAt: r.started_at, status: r.status,
+      message: sanitizeHealthErrorMessage(r.error), messageKey: mapHealthErrorKey(r.error),
+    })),
     aiBudget: { month, spendUsd, budgetUsd, percent: Math.min(999, Math.round((spendUsd / budgetUsd) * 100)) },
     voiceMinutesThisMonth: Math.round((totals.voice_seconds / 60) * 10) / 10,
     storage: {

@@ -133,17 +133,52 @@ function buildFallbackMessageId(parsed: ParsedMail, sender: string, receivedAt: 
   return `<generated-${Buffer.from(seed).toString("base64url").slice(0, 48)}@gts.local>`;
 }
 
+const MIN_VALID_EMAIL_MS = Date.UTC(1990, 0, 1);
+const MAX_FUTURE_EMAIL_SKEW_MS = 2 * 86_400_000;
+
+function toValidEmailDate(candidate: Date | string | null | undefined, nowMs: number): Date | null {
+  if (!candidate) return null;
+  const ms = candidate instanceof Date ? candidate.getTime() : Date.parse(candidate);
+  if (!Number.isFinite(ms)) return null;
+  if (ms < MIN_VALID_EMAIL_MS || ms > nowMs + MAX_FUTURE_EMAIL_SKEW_MS) return null;
+  return new Date(ms);
+}
+
+/**
+ * Resolves a safe email timestamp: prefers the header Date when valid (1990..now+2d),
+ * otherwise falls back to IMAP internalDate, otherwise now.
+ */
+export function resolveSafeEmailDate(params: {
+  headerDate?: Date | string | null;
+  internalDate?: Date | string | null;
+  now?: Date;
+}): string {
+  const now = params.now ?? new Date();
+  const nowMs = now.getTime();
+  return (
+    toValidEmailDate(params.headerDate, nowMs) ??
+    toValidEmailDate(params.internalDate, nowMs) ??
+    now
+  ).toISOString();
+}
+
 export async function parseRawEmail(params: {
   raw: Buffer | string;
   bodyStructure?: MessageStructureObject;
   agencyInboxEmail?: string | null;
+  internalDate?: Date | string | null;
+  now?: Date;
 }): Promise<ParsedEmailPayload> {
   const parsed = await simpleParser(params.raw);
   const fromAddr = parsed.from?.value?.[0];
   const sender = (fromAddr?.address ?? "").trim().toLowerCase() || "unknown@invalid";
   const senderName = fromAddr?.name?.trim() || null;
   const subject = (parsed.subject ?? "").trim();
-  const receivedAt = (parsed.date ?? new Date()).toISOString();
+  const receivedAt = resolveSafeEmailDate({
+    headerDate: parsed.date,
+    internalDate: params.internalDate,
+    now: params.now,
+  });
   const bodyText = sanitizeEmailPlainText(parsed.text ?? "");
   const headerCandidates = FORWARDING_HEADER_ORDER.map((header) => ({
     header,

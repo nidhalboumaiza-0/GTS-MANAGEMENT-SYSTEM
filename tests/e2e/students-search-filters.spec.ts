@@ -99,23 +99,23 @@ test.describe("Module 9: search, combined filters, monthly groups, and top-bar g
       await page.waitForURL(/level=master/);
 
       await expect(page.getByRole("heading", { name: /janvier 2027/i })).toBeVisible();
-      await expect(page.getByText(`Seïf Mod9${runId}`).first()).toBeVisible();
+      await expect(page.getByText(`Seïf Mod9${runId}`).filter({ visible: true }).first()).toBeVisible();
       await expect(page.getByText(`Camille Distract${runId}`)).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Retirer le filtre Pays/i })).toBeVisible();
 
       // Reload preserves filters and list
       await page.reload();
       await expect(page).toHaveURL(/country=ch.*year=2027.*month=1.*level=master/);
-      await expect(page.getByText(`Seïf Mod9${runId}`).first()).toBeVisible();
+      await expect(page.getByText(`Seïf Mod9${runId}`).filter({ visible: true }).first()).toBeVisible();
       await expect(page.getByText(`Camille Distract${runId}`)).toHaveCount(0);
 
       // Clear all filters restores other months/countries
       await page.getByRole("link", { name: /Tout effacer/i }).first().click();
       await page.waitForURL(/\/fr\/students$/);
-      await expect(page.getByText(`Camille Distract${runId}`).first()).toBeVisible();
+      await expect(page.getByText(`Camille Distract${runId}`).filter({ visible: true }).first()).toBeVisible();
 
       // Test "/" global search shortcut + sei / سيف / seïf / phone digits / passport masked
-      await page.locator("h1").click();
+      await page.locator("h1").filter({ visible: true }).click();
       await page.keyboard.press("/");
       const globalSearch = page.getByRole("combobox", { name: /Recherche globale/i });
       await expect(globalSearch).toBeFocused();
@@ -123,12 +123,12 @@ test.describe("Module 9: search, combined filters, monthly groups, and top-bar g
       const listbox = page.getByRole("listbox", { name: /Recherche globale/i });
       for (const q of ["sei", "سيف", "seïf", phoneDigitsQuery]) {
         await globalSearch.fill(q);
-        await expect(listbox.getByText(`Seïf Mod9${runId}`).first()).toBeVisible({ timeout: 8000 });
+        await expect(listbox.getByText(`Seïf Mod9${runId}`).filter({ visible: true }).first()).toBeVisible({ timeout: 8000 });
       }
 
       await globalSearch.fill(fullPassport);
-      await expect(listbox.getByText(`Seïf Mod9${runId}`).first()).toBeVisible({ timeout: 8000 });
-      await expect(listbox.getByText(`••••${suffix.slice(-2)}`)).toBeVisible();
+      await expect(listbox.getByText(`Seïf Mod9${runId}`).filter({ visible: true }).first()).toBeVisible({ timeout: 8000 });
+      await expect(listbox.getByText(`••••${suffix.slice(-2)}`).filter({ visible: true })).toBeVisible();
       await expect(listbox.getByText(fullPassport)).toHaveCount(0);
     } finally {
       await ctx.close();

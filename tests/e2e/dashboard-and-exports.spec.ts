@@ -114,7 +114,7 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
 
       await openCard.click();
       await adminPage.waitForURL("**/fr/students?status=open");
-      await expect(adminPage.getByText(`${dashboardOpenCount} étudiant(s)`, { exact: true })).toBeVisible();
+      await expect(adminPage.getByText(`${dashboardOpenCount} étudiant(s)`, { exact: true }).filter({ visible: true })).toBeVisible();
 
       // 2. Admin downloads filtered students CSV with Arabic preserved and passport masked
       const [download] = await Promise.all([
@@ -131,7 +131,7 @@ test.describe("Module 10: admin/employee dashboard, count parity, and CSV export
       // 3. Admin views /fr/activity and sees export logged + downloads activity CSV
       await adminPage.goto("/fr/activity");
       await expect(adminPage.getByRole("heading", { name: "Journal d'activité" })).toBeVisible();
-      await expect(adminPage.getByText("Export", { exact: false }).first()).toBeVisible();
+      await expect(adminPage.getByText("Export", { exact: false }).filter({ visible: true }).first()).toBeVisible();
 
       const [actDownload] = await Promise.all([
         adminPage.waitForEvent("download"),

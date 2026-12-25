@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAdmin: vi.fn() }));
 
-import { sanitizeHealthErrorMessage } from "@/features/config/system-health-queries";
+import { filterHealthErrors, mapHealthErrorKey, sanitizeHealthErrorMessage } from "@/features/config/system-health-queries";
 
 describe("B7: system health error sanitization", () => {
   it("strips emails, bearer tokens, passport-like IDs and long numeric sequences", () => {
@@ -17,5 +17,18 @@ describe("B7: system health error sanitization", () => {
     expect(clean).toContain("Bearer [redacted]");
     expect(clean).toContain("[id]");
     expect(clean).toContain("[num]");
+  });
+
+  it("Point 4: excludes completed time-budget pauses and maps known technical errors to i18n keys", () => {
+    const filtered = filterHealthErrors([
+      { id: "1", status: "completed", error: "Paused at time budget; next run resumes" },
+      { id: "2", status: "not_configured", error: "Inbox not configured" },
+      { id: "3", status: "failed", error: "Run timed out (stale > 15 min)" },
+      { id: "4", status: "failed", error: "Connection reset" },
+    ]);
+    expect(filtered.map((r) => r.id)).toEqual(["2", "3", "4"]);
+    expect(mapHealthErrorKey("Inbox not configured")).toBe("inboxNotConfigured");
+    expect(mapHealthErrorKey("Run timed out (stale > 15 min)")).toBe("runTimedOut");
+    expect(mapHealthErrorKey("Connection reset")).toBeNull();
   });
 });

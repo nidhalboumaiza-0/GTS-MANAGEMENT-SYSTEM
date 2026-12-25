@@ -77,6 +77,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Uploads go from the browser with signed upload URLs, never through a Server Action.
 - Deleting a student also deletes its Storage objects through the Storage API.
 - Every schema change is a migration file. Never edit a database by hand. Never reset a remote database.
+- Every new table: RLS, policies and explicit GRANT in the same migration. Every new function: explicit GRANT.
 - Never log passwords, keys, passport numbers, document contents or email contents.
 - `.env*` files are never committed; keep `.env.example` with empty values. Read secrets from `.env.local` only; never print, copy or log their values.
 - Development database: the Supabase cloud project `qefnicuuhtnakbuiujuq` (development only, fake data). Apply migrations with the Supabase CLI (`supabase link`, then `supabase db push`) and generate types from it. Never run a reset or a destructive command against it without asking me.

@@ -117,12 +117,12 @@ test.describe("Module 10C: dark mode, persistence, RTL & visual screenshots", ()
       await assertNoHardCodedLightBackground(sysPage, "statistics (fr dark)");
       await sysPage.screenshot({ path: path.join(SHOTS_DIR, "statistics-dark.png") });
 
-      await sysPage.locator("h1").click();
+      await sysPage.locator("h1").filter({ visible: true }).click();
       await sysPage.keyboard.press("/");
       const combobox = sysPage.getByRole("combobox", { name: /Recherche globale/i });
       await expect(combobox).toBeFocused();
       await combobox.fill(`Theme${runId}`);
-      await expect(sysPage.getByRole("listbox", { name: /Recherche globale/i }).getByText(`Theme${runId}`).first()).toBeVisible();
+      await expect(sysPage.getByRole("listbox", { name: /Recherche globale/i }).getByText(`Theme${runId}`).filter({ visible: true }).first()).toBeVisible();
       await assertNoHardCodedLightBackground(sysPage, "command palette (fr dark)");
       await sysPage.screenshot({ path: path.join(SHOTS_DIR, "palette-dark.png") });
       await sysPage.keyboard.press("Escape");

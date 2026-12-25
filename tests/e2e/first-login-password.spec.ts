@@ -82,8 +82,8 @@ test.describe("First-login password change for script-created admin", () => {
     await page.waitForURL("**/fr/change-password");
 
     // Password rules are visible before typing
-    await expect(page.getByText("Règles du mot de passe")).toBeVisible();
-    await expect(page.getByText("De 8 à 128 caractères.")).toBeVisible();
+    await expect(page.getByText("Règles du mot de passe").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("De 8 à 128 caractères.").filter({ visible: true })).toBeVisible();
 
     // Submitting the same temporary password displays the specific error
     await page.getByLabel("Nouveau mot de passe").fill(tempPassword);
@@ -94,7 +94,7 @@ test.describe("First-login password change for script-created admin", () => {
     await expect(
       page.getByText(
         "Le nouveau mot de passe doit être différent de votre mot de passe actuel.",
-      ),
+      ).filter({ visible: true }),
     ).toBeVisible();
 
     // Submitting a valid new password lands on the home page

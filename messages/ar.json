@@ -1027,7 +1027,11 @@
       "statusCompleted": "مكتمل",
       "statusNotConfigured": "غير مُعدّ",
       "statusRunning": "قيد التشغيل",
-      "statusFailed": "فشل"
+      "statusFailed": "فشل",
+      "errorMessages": {
+        "inboxNotConfigured": "صندوق البريد غير مُعدّ",
+        "runTimedOut": "انتهت مهلة التشغيل"
+      }
     }
   },
   "students": {

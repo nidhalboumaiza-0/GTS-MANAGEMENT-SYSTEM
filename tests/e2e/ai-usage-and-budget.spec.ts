@@ -75,7 +75,7 @@ test.describe("Module 13B: Claude AI usage & monthly budget", () => {
       await empPage.waitForURL("**/fr/dashboard");
 
       await empPage.goto("/fr/config/ai-usage");
-      await expect(empPage.getByText(/Accès refusé/i)).toBeVisible();
+      await expect(empPage.getByText(/Accès refusé/i).filter({ visible: true })).toBeVisible();
 
       // 2. Admin edits monthly budget in /fr/config/settings
       const adminPage = await adminContext.newPage();
@@ -90,7 +90,7 @@ test.describe("Module 13B: Claude AI usage & monthly budget", () => {
       await expect(budgetInput).toBeVisible();
       await budgetInput.fill("10");
       await adminPage.getByRole("button", { name: /Enregistrer/i }).click();
-      await expect(adminPage.getByText("Paramètres enregistrés", { exact: true })).toBeVisible();
+      await expect(adminPage.getByText("Paramètres enregistrés", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // 3. Empty state on a month with no AI calls
       await adminPage.goto("/fr/config/ai-usage?month=2024-01");
@@ -116,12 +116,12 @@ test.describe("Module 13B: Claude AI usage & monthly budget", () => {
       if (u1?.id) createdUsageIds.push(u1.id);
 
       await adminPage.goto("/fr/config/ai-usage");
-      await expect(adminPage.getByText("IA en pause : budget mensuel atteint").first()).toBeVisible();
-      await expect(adminPage.getByText("claude-sonnet-5-5").first()).toBeVisible();
-      await expect(adminPage.getByText("AI Budget Emp E2E").first()).toBeVisible();
+      await expect(adminPage.getByText("IA en pause : budget mensuel atteint").filter({ visible: true }).first()).toBeVisible();
+      await expect(adminPage.getByText("claude-sonnet-5-5").filter({ visible: true }).first()).toBeVisible();
+      await expect(adminPage.getByText("AI Budget Emp E2E").filter({ visible: true }).first()).toBeVisible();
 
       await adminPage.goto("/en/config/ai-usage");
-      await expect(adminPage.getByText("AI paused: monthly budget reached").first()).toBeVisible();
+      await expect(adminPage.getByText("AI paused: monthly budget reached").filter({ visible: true }).first()).toBeVisible();
 
       await adminPage.goto("/ar/config/ai-usage");
       await expect(adminPage.locator("html")).toHaveAttribute("dir", "rtl");
@@ -132,7 +132,7 @@ test.describe("Module 13B: Claude AI usage & monthly budget", () => {
       await adminPage.getByRole("button", { name: /Reprendre/i }).first().click();
       await adminPage.locator("#resume-budget-input").fill("30");
       await adminPage.getByRole("button", { name: /Augmenter et reprendre/i }).click();
-      await expect(adminPage.getByText("Budget augmenté : le service IA a repris.", { exact: true })).toBeVisible();
+      await expect(adminPage.getByText("Budget augmenté : le service IA a repris.", { exact: true }).filter({ visible: true })).toBeVisible();
       await expect(adminPage.getByText("IA en pause : budget mensuel atteint")).toHaveCount(0);
 
       const { data: resumedLog } = await adminService

@@ -92,17 +92,17 @@ test.describe("Module 8C: applications and fees", () => {
       await dialog.locator("#app-university").click();
       await page.getByPlaceholder(/Taper le nom de l'université/i).fill(targetUniv!.name);
       await page.keyboard.press("Enter");
-      await expect(dialog.getByText(new RegExp(`Aperçu catalogue — ${targetUniv!.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`))).toBeVisible();
+      await expect(dialog.getByText(new RegExp(`Aperçu catalogue — ${targetUniv!.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)).filter({ visible: true })).toBeVisible();
 
       // Click 3: save application
       await dialog.getByRole("button", { name: /Enregistrer la candidature/i }).click();
-      await expect(page.getByText("Candidature enregistrée", { exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText("Candidature enregistrée", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
       await expect(page.getByRole("tab", { name: /Candidatures \(1\)/i })).toBeVisible({ timeout: 30_000 });
 
       // Change status from the list
       await page.getByRole("combobox", { name: new RegExp(`Statut de la candidature pour ${targetUniv!.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }).click();
       await page.getByRole("option", { name: "Soumise" }).click();
-      await expect(page.getByText("Statut mis à jour", { exact: true })).toBeVisible();
+      await expect(page.getByText("Statut mis à jour", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // Edit documents sent after creation (1 click to save)
       await page.getByRole("button", { name: /^\d+ documents? \(modifier\)/i }).click();
@@ -110,7 +110,7 @@ test.describe("Module 8C: applications and fees", () => {
       await expect(editDocsDialog).toBeVisible();
       await editDocsDialog.locator('input[type="checkbox"]').first().click();
       await editDocsDialog.getByRole("button", { name: "Enregistrer", exact: true }).click();
-      await expect(page.getByText("Documents envoyés mis à jour", { exact: true })).toBeVisible();
+      await expect(page.getByText("Documents envoyés mis à jour", { exact: true }).filter({ visible: true })).toBeVisible();
       await expect(page.getByRole("button", { name: /^1 document \(modifier\)/i })).toBeVisible();
 
       // Mark fee paid by the agency with a receipt
@@ -123,9 +123,9 @@ test.describe("Module 8C: applications and fees", () => {
         buffer: TINY_PDF_BYTES,
       });
       await feeDialog.getByRole("button", { name: /Confirmer le paiement/i }).click();
-      await expect(page.getByText("Frais payé enregistré", { exact: true })).toBeVisible({ timeout: 35_000 });
+      await expect(page.getByText("Frais payé enregistré", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 35_000 });
       await expect(page.getByRole("button", { name: "Reçu", exact: true })).toBeVisible({ timeout: 30_000 });
-      await expect(page.getByText(/75,00\s*€/).first()).toBeVisible();
+      await expect(page.getByText(/75,00\s*€/).filter({ visible: true }).first()).toBeVisible();
 
       // Record partial student payment (prefilled with 75.00, change to 25.00 -> balance 50.00)
       await page.getByRole("button", { name: /Enregistrer un paiement de l'étudiant/i }).click();
@@ -133,17 +133,17 @@ test.describe("Module 8C: applications and fees", () => {
       await expect(payDialog.getByLabel(/Montant reçu/i)).toHaveValue("75.00");
       await payDialog.getByLabel(/Montant reçu/i).fill("25.00");
       await payDialog.getByRole("button", { name: /Enregistrer le paiement/i }).click();
-      await expect(page.getByText("Paiement étudiant enregistré", { exact: true })).toBeVisible();
+      await expect(page.getByText("Paiement étudiant enregistré", { exact: true }).filter({ visible: true })).toBeVisible();
 
-      await expect(page.getByText(/25,00\s*€/).first()).toBeVisible();
-      await expect(page.getByText(/50,00\s*€/).first()).toBeVisible();
+      await expect(page.getByText(/25,00\s*€/).filter({ visible: true }).first()).toBeVisible();
+      await expect(page.getByText(/50,00\s*€/).filter({ visible: true }).first()).toBeVisible();
 
       // Record remaining 50.00 -> settled
       await page.getByRole("button", { name: /Enregistrer un paiement de l'étudiant/i }).click();
       const payDialog2 = page.getByRole("dialog");
       await expect(payDialog2.getByLabel(/Montant reçu/i)).toHaveValue("50.00");
       await payDialog2.getByRole("button", { name: /Enregistrer le paiement/i }).click();
-      await expect(page.getByText("Soldé", { exact: true })).toBeVisible();
+      await expect(page.getByText("Soldé", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // Create an application with a new university inline
       const inlineUnivName = `Inline E2E Univ ${runId}`;
@@ -154,7 +154,7 @@ test.describe("Module 8C: applications and fees", () => {
       await inlineDialog.locator("#inline-univ-name").fill(inlineUnivName);
       await inlineDialog.locator("#inline-univ-city").fill("Lyon");
       await inlineDialog.getByRole("button", { name: "Créer et sélectionner", exact: true }).click();
-      await expect(appDialog2.getByText(new RegExp(`Aperçu catalogue — ${inlineUnivName}`))).toBeVisible();
+      await expect(appDialog2.getByText(new RegExp(`Aperçu catalogue — ${inlineUnivName}`)).filter({ visible: true })).toBeVisible();
       await appDialog2.getByRole("button", { name: /Enregistrer la candidature/i }).click();
       await expect(page.getByRole("link", { name: inlineUnivName }).first()).toBeVisible();
     } finally {

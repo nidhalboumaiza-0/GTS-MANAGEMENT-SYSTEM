@@ -7,6 +7,7 @@ export interface ImapMessagePayload {
   uid: number;
   source: Buffer;
   bodyStructure?: MessageStructureObject;
+  internalDate?: Date | string | null;
 }
 
 export interface ImapAttachmentDownload {
@@ -55,8 +56,11 @@ function buildImapMailboxHandle(client: ImapFlow): ImapMailboxHandle {
     async fetchMessagesByUids(uids: number[]) {
       if (uids.length === 0) return [];
       const rows: ImapMessagePayload[] = [];
-      for await (const msg of client.fetch(uids, { uid: true, bodyStructure: true, source: true }, { uid: true })) {
-        if (msg.source) rows.push({ uid: msg.uid, source: msg.source, bodyStructure: msg.bodyStructure });
+      for await (const msg of client.fetch(uids, { uid: true, bodyStructure: true, source: true, internalDate: true }, { uid: true })) {
+        if (msg.source) {
+          const rawInternal = msg.internalDate instanceof Date || typeof msg.internalDate === "string" ? msg.internalDate : null;
+          rows.push({ uid: msg.uid, source: msg.source, bodyStructure: msg.bodyStructure, internalDate: rawInternal });
+        }
       }
       return rows.sort((a, b) => a.uid - b.uid);
     },
@@ -155,6 +159,7 @@ export class InMemoryInboxClient implements EmailInboxClient {
           .map((m) => ({
             uid: m.uid,
             source: Buffer.isBuffer(m.raw) ? m.raw : Buffer.from(m.raw, "utf-8"),
+            internalDate: m.receivedAt ?? null,
           })),
       downloadPart: async (uid: number, part: string) => {
         const msg = sorted.find((m) => m.uid === uid);

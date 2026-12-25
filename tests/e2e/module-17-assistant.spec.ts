@@ -38,13 +38,13 @@ test.describe("Module 17: AI Chat page, drawer reopen persistence, streaming, da
       const drawerComposer = dialog.getByPlaceholder("Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…");
       await drawerComposer.fill("Bonjour");
       await drawerComposer.press("Enter");
-      await expect(dialog.getByText("Bonjour ! Je suis l’assistant de l’agence.")).toBeVisible({ timeout: 15_000 });
+      await expect(dialog.getByText("Bonjour ! Je suis l’assistant de l’agence.").filter({ visible: true })).toBeVisible({ timeout: 15_000 });
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
 
       await page.getByRole("button", { name: "Ouvrir l’assistant IA" }).click();
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByText("Bonjour ! Je suis l’assistant de l’agence.")).toBeVisible({ timeout: 15_000 });
+      await expect(dialog.getByText("Bonjour ! Je suis l’assistant de l’agence.").filter({ visible: true })).toBeVisible({ timeout: 15_000 });
       await page.screenshot({ path: path.join(SHOTS_17B_DIR, "panel-reopened.png"), fullPage: false });
       const { count: threadCount } = await sb.from("chat_threads").select("id", { count: "exact", head: true }).eq("user_id", userId);
       expect(threadCount).toBe(1);
@@ -58,7 +58,7 @@ test.describe("Module 17: AI Chat page, drawer reopen persistence, streaming, da
       const composer = page.getByPlaceholder("Posez une question (Entrée pour envoyer, Maj+Entrée pour une ligne)…");
       await composer.fill("Bonjour");
       await composer.press("Enter");
-      await expect(page.getByText("Bonjour ! Je suis l’assistant de l’agence.")).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText("Bonjour ! Je suis l’assistant de l’agence.").filter({ visible: true })).toBeVisible({ timeout: 15_000 });
       await page.screenshot({ path: path.join(SHOTS_DIR, "chat-fr-desktop.png"), fullPage: false });
 
       // Dark mode screenshot via real theme switcher

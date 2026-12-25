@@ -62,14 +62,14 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
 
       // 1. Open Student File & upload Passport once inside Application file
       await page.goto(`/en/students/${student!.id}`);
-      await expect(page.getByText("0/4").first()).toBeVisible();
+      await expect(page.getByText("0/4").filter({ visible: true }).first()).toBeVisible();
       const passportCard = page.getByTestId("checklist-doc-passport");
       await passportCard.locator('input[type="file"]').first().setInputFiles({
         name: "passport.pdf",
         mimeType: "application/pdf",
         buffer: TINY_PDF_BYTES,
       });
-      await expect(passportCard.getByText("Received").first()).toBeVisible({ timeout: 30_000 });
+      await expect(passportCard.getByText("Received").filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
 
       // 2. Switch to Visa tab & create France Long-stay Visa file, then reuse Passport in 1 click
       await page.getByRole("tab", { name: /Visa/i }).click();
@@ -78,7 +78,7 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
       const visaSection = page.getByTestId("visa-file-long_stay_student");
       await expect(visaSection).toBeVisible({ timeout: 30_000 });
       await visaSection.getByTestId("reuse-doc-passport").click();
-      await expect(visaSection.getByTestId("checklist-doc-passport").getByText("Reused")).toBeVisible({
+      await expect(visaSection.getByTestId("checklist-doc-passport").getByText("Reused").filter({ visible: true })).toBeVisible({
         timeout: 30_000,
       });
 
@@ -92,17 +92,17 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
       const schSection = page.getByTestId(`scholarship-file-${eiffel!.id}`);
       await expect(schSection).toBeVisible({ timeout: 30_000 });
       await schSection.getByTestId("reuse-doc-passport").click();
-      await expect(schSection.getByTestId("checklist-doc-passport").getByText("Reused")).toBeVisible({
+      await expect(schSection.getByTestId("checklist-doc-passport").getByText("Reused").filter({ visible: true })).toBeVisible({
         timeout: 30_000,
       });
 
       // 4. Verify Explorer Visa Guide & Country Scholarships tab
       await page.goto("/en/universities/country/fr/visa");
-      await expect(page.locator("#main-content").getByText(/Deadlines and amounts change every year/i).first()).toBeVisible();
-      await expect(page.getByText("Long-stay student visa").first()).toBeVisible();
+      await expect(page.locator("#main-content").getByText(/Deadlines and amounts change every year/i).filter({ visible: true }).first()).toBeVisible();
+      await expect(page.getByText("Long-stay student visa").filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/en/universities/country/fr?tab=scholarships");
-      await expect(page.getByText(/France Excellence Eiffel/i).first()).toBeVisible();
+      await expect(page.getByText(/France Excellence Eiffel/i).filter({ visible: true }).first()).toBeVisible();
     } finally {
       await context.close();
       await adminService.from("students").delete().eq("id", student!.id);

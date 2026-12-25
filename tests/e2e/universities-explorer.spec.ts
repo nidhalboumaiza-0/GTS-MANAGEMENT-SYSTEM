@@ -56,7 +56,7 @@ test.describe("Module 8B: University Explorer", () => {
       await page.getByRole("combobox", { name: /Domaine d'études/i }).click();
       await page.getByRole("option", { name: /Informatique/i }).first().click();
       await page.waitForURL(/field=computer_science/);
-      await expect(page.getByText(/établissement\(s\)/i)).toBeVisible();
+      await expect(page.getByText(/établissement\(s\)/i).filter({ visible: true })).toBeVisible();
 
       // 3. Select 2 universities for comparison and compare side by side
       const compareButtons = page.getByRole("button", { name: "Comparer" });
@@ -69,7 +69,7 @@ test.describe("Module 8B: University Explorer", () => {
       // 4. Open first university, favourite it, check Favourites page, and submit a report
       await page.locator('table th a[href*="/universities/"]').first().click();
       await page.waitForURL(/\/fr\/universities\/[0-9a-f-]+$/);
-      await expect(page.getByText(/vérifiez toujours sur le site officiel/i)).toBeVisible();
+      await expect(page.getByText(/vérifiez toujours sur le site officiel/i).filter({ visible: true })).toBeVisible();
 
       await page.getByRole("button", { name: /Ajouter .* aux favoris/i }).click();
       await expect(page.getByRole("button", { name: /Retirer .* des favoris/i })).toBeVisible();
@@ -77,14 +77,14 @@ test.describe("Module 8B: University Explorer", () => {
       await page.getByRole("button", { name: /Signaler une info obsolète/i }).click();
       await page.getByLabel(/Détails du signalement/i).fill(`Check deadline E2E ${runId}`);
       await page.getByRole("button", { name: /Envoyer le signalement/i }).click();
-      await expect(page.getByText("Signalement envoyé", { exact: true })).toBeVisible();
+      await expect(page.getByText("Signalement envoyé", { exact: true }).filter({ visible: true })).toBeVisible();
 
       await page.goto("/fr/universities/favourites");
       await expect(page.locator('a[href*="/universities/"]').first()).toBeVisible();
 
       // 5. Employee cannot access admin import or reports pages
       await page.goto("/fr/universities/import");
-      await expect(page.getByText(/Accès refusé/i)).toBeVisible();
+      await expect(page.getByText(/Accès refusé/i).filter({ visible: true })).toBeVisible();
     } finally {
       await adminService.from("university_reports").delete().eq("reported_by", empId);
       await adminService.from("university_favourites").delete().eq("user_id", empId);

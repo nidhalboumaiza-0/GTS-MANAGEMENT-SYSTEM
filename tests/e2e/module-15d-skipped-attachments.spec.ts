@@ -79,20 +79,20 @@ test.describe("Module 15D: visible skipped attachments badge", () => {
       await page.waitForURL("**/fr/dashboard");
 
       await page.goto(`/fr/students/${studentId}?tab=emails`);
-      await expect(page.getByText("Non lue par l’IA : document financier ou d’identité").first()).toBeVisible();
+      await expect(page.getByText("Non lue par l’IA : document financier ou d’identité").filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/fr/emails/to-check");
-      await expect(page.getByText(`Facture M15D ${runId}`)).toBeVisible();
-      await expect(page.getByText(/1 pièce jointe non lue par l’IA/).first()).toBeVisible();
+      await expect(page.getByText(`Facture M15D ${runId}`).filter({ visible: true })).toBeVisible();
+      await expect(page.getByText(/1 pièce jointe non lue par l’IA/).filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/fr/digest");
-      await expect(page.getByText(`Facture M15D ${runId}`)).toBeVisible();
-      await expect(page.getByText(/1 pièce jointe non lue par l’IA/).first()).toBeVisible();
+      await expect(page.getByText(`Facture M15D ${runId}`).filter({ visible: true })).toBeVisible();
+      await expect(page.getByText(/1 pièce jointe non lue par l’IA/).filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/ar/digest");
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-      await expect(page.getByText(/مرفق واحد لم يقرأه الذكاء الاصطناعي/).first()).toBeVisible();
-      await expect(page.getByText(/مستند مالي أو هوية/).first()).toBeVisible();
+      await expect(page.getByText(/مرفق واحد لم يقرأه الذكاء الاصطناعي/).filter({ visible: true }).first()).toBeVisible();
+      await expect(page.getByText(/مستند مالي أو هوية/).filter({ visible: true }).first()).toBeVisible();
     } finally {
       await ctx.close();
       if (emailId) await sb.from("emails").delete().eq("id", emailId);

@@ -127,18 +127,18 @@ test.describe("Module 14: email inbox sync, student Emails tab, and admin queues
       await empPage.waitForURL("**/fr/dashboard");
 
       await empPage.goto("/fr/emails");
-      await expect(empPage.getByText(/Accès refusé/i)).toBeVisible();
+      await expect(empPage.getByText(/Accès refusé/i).filter({ visible: true })).toBeVisible();
       await empPage.goto("/fr/config/inbox");
-      await expect(empPage.getByText(/Accès refusé/i)).toBeVisible();
+      await expect(empPage.getByText(/Accès refusé/i).filter({ visible: true })).toBeVisible();
 
       await empPage.goto(`/fr/students/${studentId}?tab=emails`);
       const emailPane = empPage.locator("[data-slot='email-pane']:visible");
       await expect(emailPane.getByRole("heading", { name: `Convocation entretien ${runId}` })).toBeVisible();
-      await expect(emailPane.getByText("convocation.pdf")).toBeVisible();
-      await expect(empPage.getByText("1 non lu", { exact: true }).first()).toBeVisible();
+      await expect(emailPane.getByText("convocation.pdf").filter({ visible: true })).toBeVisible();
+      await expect(empPage.getByText("1 non lu", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
       await emailPane.getByRole("button", { name: "Marquer comme lu", exact: true }).click();
-      await expect(empPage.getByText("Tout lu", { exact: true })).toBeVisible();
+      await expect(empPage.getByText("Tout lu", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // 3. Admin checks /config/inbox ("Inbox not configured") + triggers sync
       const adminPage = await adminContext.newPage();
@@ -149,13 +149,13 @@ test.describe("Module 14: email inbox sync, student Emails tab, and admin queues
       await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto("/fr/config/inbox");
-      await expect(adminPage.locator("#main-content").getByText(/Boîte non configurée/i).first()).toBeVisible();
+      await expect(adminPage.locator("#main-content").getByText(/Boîte non configurée/i).filter({ visible: true }).first()).toBeVisible();
       await adminPage.getByRole("button", { name: /Synchroniser maintenant/i }).click();
-      await expect(adminPage.getByText("Non configurée").first()).toBeVisible();
+      await expect(adminPage.getByText("Non configurée").filter({ visible: true }).first()).toBeVisible();
 
       // 4. Admin opens /emails -> inspects restricted code, assigns unmatched email to student
       await adminPage.goto("/fr/emails?tab=restricted");
-      await expect(adminPage.getByText(`992817-${runId}`)).toBeVisible();
+      await expect(adminPage.getByText(`992817-${runId}`).filter({ visible: true })).toBeVisible();
 
       await adminPage.goto("/ar/emails");
       await expect(adminPage.locator("html")).toHaveAttribute("dir", "rtl");
@@ -169,10 +169,10 @@ test.describe("Module 14: email inbox sync, student Emails tab, and admin queues
       const targetRow = adminPage.getByRole("dialog").getByRole("listitem").filter({ hasText: `Nour ${studentLast}` });
       await expect(targetRow).toBeVisible();
       await targetRow.getByRole("button", { name: /^Assigner$/i }).click();
-      await expect(adminPage.getByText("E-mail assigné au dossier de l'étudiant.", { exact: true })).toBeVisible();
+      await expect(adminPage.getByText("E-mail assigné au dossier de l'étudiant.", { exact: true }).filter({ visible: true })).toBeVisible();
 
       await empPage.goto(`/fr/students/${studentId}?tab=emails`);
-      await expect(empPage.locator("[data-slot='email-list']:visible").getByText(`Dossier à vérifier ${runId}`)).toBeVisible();
+      await expect(empPage.locator("[data-slot='email-list']:visible").getByText(`Dossier à vérifier ${runId}`).filter({ visible: true })).toBeVisible();
     } finally {
       await empContext.close();
       await adminContext.close();

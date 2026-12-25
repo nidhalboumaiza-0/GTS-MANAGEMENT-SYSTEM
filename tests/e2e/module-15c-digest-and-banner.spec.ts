@@ -81,9 +81,9 @@ test.describe("Module 15C: corrections, daily digest & failed sync banner", () =
 
       // Daily digest page shows grouped item + original text toggle + RTL Arabic
       await page.goto("/fr/digest");
-      await expect(page.getByText(`Admission M15C ${runId}`)).toBeVisible();
+      await expect(page.getByText(`Admission M15C ${runId}`).filter({ visible: true })).toBeVisible();
       await page.getByRole("button", { name: "Afficher le texte original" }).first().click();
-      await expect(page.getByText("Texte original confidentiel de test.")).toBeVisible();
+      await expect(page.getByText("Texte original confidentiel de test.").filter({ visible: true })).toBeVisible();
 
       await page.goto("/ar/digest");
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

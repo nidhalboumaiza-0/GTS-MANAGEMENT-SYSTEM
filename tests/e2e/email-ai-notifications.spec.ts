@@ -176,7 +176,7 @@ test.describe("Module 15: email AI auto-update undo, Emails to check Accept, and
       const bellButton = page.getByRole("button", { name: /Notifications \(1 non lues\)/i });
       await expect(bellButton).toBeVisible();
       await bellButton.click();
-      await expect(page.getByText(`Mise à jour automatique par IA : Amira ${studentLast}`)).toBeVisible();
+      await expect(page.getByText(`Mise à jour automatique par IA : Amira ${studentLast}`).filter({ visible: true })).toBeVisible();
       await page.getByRole("button", { name: /Tout marquer lu/i }).click();
       await expect(page.getByRole("button", { name: /Notifications \(0 non lues\)/i })).toBeVisible();
 
@@ -184,19 +184,19 @@ test.describe("Module 15: email AI auto-update undo, Emails to check Accept, and
       await page.locator("[data-slot='email-list']:visible").getByRole("button", { name: `Décision favorable ${runId}` }).click();
       const emailPane = page.locator("[data-slot='email-pane']:visible");
       await expect(emailPane.getByRole("heading", { name: `Décision favorable ${runId}` })).toBeVisible();
-      await expect(emailPane.getByText("Candidature passée de « Soumise » à « Acceptée »")).toBeVisible();
-      await expect(emailPane.getByText("Fait par l’IA").first()).toBeVisible();
+      await expect(emailPane.getByText("Candidature passée de « Soumise » à « Acceptée »").filter({ visible: true })).toBeVisible();
+      await expect(emailPane.getByText("Fait par l’IA").filter({ visible: true }).first()).toBeVisible();
       await emailPane.getByRole("button", { name: /Annuler/i }).click();
-      await expect(page.getByText("Modification annulée et état précédent restauré.", { exact: true })).toBeVisible();
+      await expect(page.getByText("Modification annulée et état précédent restauré.", { exact: true }).filter({ visible: true })).toBeVisible();
 
       await page.goto(`/fr/students/${studentId}?tab=applications`);
-      await expect(page.getByText("Soumise", { exact: true }).first()).toBeVisible();
+      await expect(page.getByText("Soumise", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/fr/emails/to-check");
       const checkCard = page.locator("[data-slot='card']", { hasText: `Pièce complémentaire ${runId}` }).first();
       await expect(checkCard).toBeVisible();
       await checkCard.getByRole("button", { name: /Accepter/i }).click();
-      await expect(page.getByText("Actions appliquées au dossier.", { exact: true })).toBeVisible();
+      await expect(page.getByText("Actions appliquées au dossier.", { exact: true }).filter({ visible: true })).toBeVisible();
 
       await page.goto(`/fr/students/${studentId}`);
       await expect(page.getByRole("button", { name: `Envoyer attestation B2 (${runId})` })).toBeVisible();

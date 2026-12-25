@@ -1027,7 +1027,11 @@
       "statusCompleted": "Completed",
       "statusNotConfigured": "Not configured",
       "statusRunning": "Running",
-      "statusFailed": "Failed"
+      "statusFailed": "Failed",
+      "errorMessages": {
+        "inboxNotConfigured": "Inbox not configured",
+        "runTimedOut": "Run timed out"
+      }
     }
   },
   "students": {

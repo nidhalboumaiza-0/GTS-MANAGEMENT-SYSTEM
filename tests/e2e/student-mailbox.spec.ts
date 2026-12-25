@@ -101,12 +101,12 @@ async function slowActions(page: Page, outcome: "continue" | "abort", delayMs: n
 }
 
 test("marking as read shows at once on a slow connection, is sent once and survives a reload", async ({ page }) => {
-  await expect(page.getByText("23 non lus", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("23 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   const sent = await slowActions(page, "continue", 3000);
 
   await pane(page).getByRole("button", { name: "Marquer comme lu", exact: true }).click();
-  await expect(page.getByText("22 non lus", { exact: true }).first()).toBeVisible({ timeout: 800 });
-  await expect(pane(page).getByText("Lu", { exact: true })).toBeVisible({ timeout: 800 });
+  await expect(page.getByText("22 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 800 });
+  await expect(pane(page).getByText("Lu", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 800 });
 
   // A second click while the first is being saved must not send the opposite change.
   await pane(page).getByRole("button", { name: "Marquer comme non lu", exact: true }).click();
@@ -114,23 +114,23 @@ test("marking as read shows at once on a slow connection, is sent once and survi
   expect(sent.count).toBe(1);
 
   await page.reload();
-  await expect(page.getByText("22 non lus", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("22 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await expect(pane(page).getByRole("button", { name: "Marquer comme non lu", exact: true })).toBeVisible();
 });
 
 test("a failed save puts the email back to unread and says so", async ({ page }) => {
   await slowActions(page, "abort", 500);
   await pane(page).getByRole("button", { name: "Marquer comme lu", exact: true }).click();
-  await expect(page.getByText("22 non lus", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Le changement n’a pas été enregistré.", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("23 non lus", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("22 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Le changement n’a pas été enregistré.", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("23 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test("mark all as read covers the other pages and can be undone", async ({ page }) => {
   await page.getByRole("button", { name: "Tout marquer comme lu" }).click();
-  await expect(page.getByText("Tout lu", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tout lu", { exact: true }).filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Annuler", exact: true }).click();
-  await expect(page.getByText("23 non lus", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("23 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await expect.poll(async () => {
     const { count } = await sb.from("email_reads").select("id", { count: "exact", head: true }).in("email_id", emailIds);
     return count;
@@ -152,11 +152,11 @@ test("filters, pages, links and tabs work from the URL", async ({ page }) => {
   await page.getByRole("link", { name: "Voir l’e-mail source" }).click();
   await expect(page.getByRole("tab", { name: /E-mails/ })).toHaveAttribute("data-state", "active");
   await expect(pane(page).getByRole("heading", { name: subjectOf(22) })).toBeVisible();
-  await expect(pane(page).getByText("Réponse attendue avant le 10 mars 2027.")).toBeVisible();
-  await expect(pane(page).getByText("Texte du message 22, le 2027-03-10.")).toBeVisible();
+  await expect(pane(page).getByText("Réponse attendue avant le 10 mars 2027.").filter({ visible: true })).toBeVisible();
+  await expect(pane(page).getByText("Texte du message 22, le 2027-03-10.").filter({ visible: true })).toBeVisible();
 
   // Opened on purpose and kept on screen: it becomes read without a click.
-  await expect(page.getByText("22 non lus", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("22 non lus", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test("on a phone the email replaces the list and Back returns to it", async ({ page }) => {

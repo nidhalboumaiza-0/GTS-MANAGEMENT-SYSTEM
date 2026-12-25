@@ -104,7 +104,7 @@ test.describe("A14: Extract university draft via fake local Anthropic server, re
       expect(createdUniId).toBeTruthy();
 
       // Verify fee is displayed in Fiche établissement
-      await expect(page.getByText(/120,00\s*€|120\.00/)).toBeVisible();
+      await expect(page.getByText(/120,00\s*€|120\.00/).filter({ visible: true })).toBeVisible();
 
       // Verify saved DB rows
       const { data: uniRow } = await sb.from("universities").select("default_fee_amount, fee_currency, required_documents").eq("id", createdUniId!).single();

@@ -1027,7 +1027,11 @@
       "statusCompleted": "Terminé",
       "statusNotConfigured": "Non configuré",
       "statusRunning": "En cours",
-      "statusFailed": "Échec"
+      "statusFailed": "Échec",
+      "errorMessages": {
+        "inboxNotConfigured": "Boîte e-mail non configurée",
+        "runTimedOut": "Exécution interrompue (délai dépassé)"
+      }
     }
   },
   "students": {

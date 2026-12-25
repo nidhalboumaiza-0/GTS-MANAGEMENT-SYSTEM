@@ -127,9 +127,9 @@ test.describe("Module 11: student application email password E2E", () => {
 
       await adminPage.goto(`/fr/students/${student!.id}?tab=history`);
       const historyPanel = adminPage.locator("#main-content [role='tabpanel']:visible").first();
-      await expect(historyPanel.getByText(/a défini le mot de passe e-mail de candidature/i)).toBeVisible();
-      await expect(historyPanel.getByText(/a consulté le mot de passe e-mail de candidature/i).first()).toBeVisible();
-      await expect(historyPanel.getByText(/a modifié le mot de passe e-mail de candidature/i)).toBeVisible();
+      await expect(historyPanel.getByText(/a défini le mot de passe e-mail de candidature/i).filter({ visible: true })).toBeVisible();
+      await expect(historyPanel.getByText(/a consulté le mot de passe e-mail de candidature/i).filter({ visible: true }).first()).toBeVisible();
+      await expect(historyPanel.getByText(/a modifié le mot de passe e-mail de candidature/i).filter({ visible: true })).toBeVisible();
 
       const historyText = await historyPanel.innerText();
       expect(historyText).not.toContain(appSecret1);

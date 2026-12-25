@@ -36,7 +36,7 @@ test.describe("Module 17B: Catalog AI draft panel, domain prefill, and translati
       // New university form prefilled via ?domain= (C3) with Fill from text panel (FR desktop light)
       await page.goto("/fr/universities/new?domain=example-uni.eu");
       const main = page.locator("#main-content");
-      await expect(main.getByText("Remplir depuis un texte")).toBeVisible();
+      await expect(main.getByText("Remplir depuis un texte").filter({ visible: true })).toBeVisible();
       await expect(main.locator('input[type="url"]').first()).toHaveValue("https://example-uni.eu");
       await page.screenshot({ path: path.join(SHOTS_DIR, "fill-from-text-fr-desktop.png"), fullPage: false });
 
@@ -52,7 +52,7 @@ test.describe("Module 17B: Catalog AI draft panel, domain prefill, and translati
       await expect(page.locator("html")).not.toHaveClass(/dark/);
       if (uni?.id) {
         await page.goto(`/fr/universities/${uni.id}`);
-        const card = page.locator("#main-content").getByText("Traduction des conditions").first();
+        const card = page.locator("#main-content").getByText("Traduction des conditions").filter({ visible: true }).first();
         await expect(card).toBeVisible();
         await card.scrollIntoViewIfNeeded();
         await page.screenshot({ path: path.join(SHOTS_DIR, "translation-card.png"), fullPage: false });
@@ -62,7 +62,7 @@ test.describe("Module 17B: Catalog AI draft panel, domain prefill, and translati
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/ar/universities/new?domain=example-uni.eu");
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-      await expect(page.locator("#main-content").getByText("ملء من نص")).toBeVisible();
+      await expect(page.locator("#main-content").getByText("ملء من نص").filter({ visible: true })).toBeVisible();
       await page.screenshot({ path: path.join(SHOTS_DIR, "fill-from-text-ar-mobile.png"), fullPage: false });
     } finally {
       await ctx.close();

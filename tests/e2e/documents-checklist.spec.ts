@@ -78,7 +78,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       await page.waitForURL("**/fr/dashboard");
 
       await page.goto(`/fr/students/${studentId}`);
-      await expect(page.getByText("0/4").first()).toBeVisible();
+      await expect(page.getByText("0/4").filter({ visible: true }).first()).toBeVisible();
 
       const passportCard = page.getByTestId("checklist-doc-passport");
       const passportPicker = passportCard.locator('input[type="file"]').first();
@@ -94,7 +94,7 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         buffer: Buffer.from("fake-heic"),
       });
       await expect(
-        passportCard.getByText(/Les photos HEIC ne sont pas prises en charge ici/i),
+        passportCard.getByText(/Les photos HEIC ne sont pas prises en charge ici/i).filter({ visible: true }),
       ).toBeVisible();
 
       // Upload PDF + PNG together on phone viewport -> becomes Reçu automatically
@@ -103,16 +103,16 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         { name: "passport-photo.png", mimeType: "image/png", buffer: TINY_PNG_BYTES },
       ]);
 
-      await expect(passportCard.getByText("Fichiers originaux (2)")).toBeVisible({ timeout: 30_000 });
-      await expect(passportCard.getByText("passport.pdf", { exact: true })).toBeVisible();
-      await expect(passportCard.getByText("passport-photo.png", { exact: true })).toBeVisible();
-      await expect(passportCard.getByText("Reçu", { exact: true })).toBeVisible();
+      await expect(passportCard.getByText("Fichiers originaux (2)").filter({ visible: true })).toBeVisible({ timeout: 30_000 });
+      await expect(passportCard.getByText("passport.pdf", { exact: true }).filter({ visible: true })).toBeVisible();
+      await expect(passportCard.getByText("passport-photo.png", { exact: true }).filter({ visible: true })).toBeVisible();
+      await expect(passportCard.getByText("Reçu", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // Preview signed URL opens dialog cleanly & Download uses the saved upload filename
       await passportCard.getByRole("button", { name: "Aperçu" }).first().click();
       const previewDialog = page.getByRole("dialog");
       await expect(previewDialog).toBeVisible();
-      await expect(previewDialog.getByText("passport.pdf")).toBeVisible();
+      await expect(previewDialog.getByText("passport.pdf").filter({ visible: true })).toBeVisible();
       await previewDialog.getByRole("button", { name: "Fermer" }).last().click();
 
       const downloadPromise = page.waitForEvent("download");
@@ -138,11 +138,11 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         });
         await expect(card.getByRole("button", { name: "Valider" })).toBeVisible({ timeout: 30_000 });
         await card.getByRole("button", { name: "Valider" }).click();
-        await expect(card.getByText("Validé", { exact: true })).toBeVisible({ timeout: 20_000 });
+        await expect(card.getByText("Validé", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
       }
 
       await passportCard.getByRole("button", { name: "Valider" }).click();
-      await expect(passportCard.getByText("Validé", { exact: true })).toBeVisible({ timeout: 20_000 });
+      await expect(passportCard.getByText("Validé", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
 
       // Master doc requiring translation: upload original -> mark À traduire -> upload translation -> validate
       const licenceCard = page.getByTestId("checklist-doc-licence_diploma");
@@ -160,24 +160,24 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
         mimeType: "application/pdf",
         buffer: TINY_PDF_BYTES,
       });
-      await expect(licenceCard.getByText("Traduit", { exact: true })).toBeVisible({ timeout: 20_000 });
+      await expect(licenceCard.getByText("Traduit", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 20_000 });
       await licenceCard.getByRole("button", { name: "Valider" }).click();
 
-      await expect(page.getByText("4/4").first()).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByText("Complet", { exact: true }).first()).toBeVisible();
+      await expect(page.getByText("4/4").filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText("Complet", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
       // Reject a validated document -> requires reason, reopens completed file
       await passportCard.getByRole("button", { name: "Refuser" }).click();
       const rejectDialog = page.getByRole("dialog");
       await rejectDialog.getByRole("button", { name: /Confirmer le refus/i }).click();
-      await expect(rejectDialog.getByText(/Le motif de refus est obligatoire/i)).toBeVisible();
+      await expect(rejectDialog.getByText(/Le motif de refus est obligatoire/i).filter({ visible: true })).toBeVisible();
 
       await rejectDialog.getByRole("textbox").fill("Scan flou");
       await rejectDialog.getByRole("button", { name: /Confirmer le refus/i }).click();
 
-      await expect(passportCard.getByText("Rejeté", { exact: true })).toBeVisible({ timeout: 30_000 });
-      await expect(passportCard.getByText(/Scan flou/i)).toBeVisible();
-      await expect(page.getByText("Ouvert", { exact: true }).first()).toBeVisible();
+      await expect(passportCard.getByText("Rejeté", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
+      await expect(passportCard.getByText(/Scan flou/i).filter({ visible: true })).toBeVisible();
+      await expect(page.getByText("Ouvert", { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
       // Admin checks student History tab sees file upload, view, and status transitions
       const adminPage = await adminCtx.newPage();
@@ -188,10 +188,10 @@ test.describe("Module 8: documents checklist, upload, preview, validate, and rej
       await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/students/${studentId}?tab=history`);
-      await expect(adminPage.getByText(/a téléversé un fichier/i).first()).toBeVisible();
-      await expect(adminPage.getByText(/a consulté le fichier/i).first()).toBeVisible();
-      await expect(adminPage.getByText(/a téléchargé le fichier/i).first()).toBeVisible();
-      await expect(adminPage.getByText(/a modifié Passeport/i).first()).toBeVisible();
+      await expect(adminPage.getByText(/a téléversé un fichier/i).filter({ visible: true }).first()).toBeVisible();
+      await expect(adminPage.getByText(/a consulté le fichier/i).filter({ visible: true }).first()).toBeVisible();
+      await expect(adminPage.getByText(/a téléchargé le fichier/i).filter({ visible: true }).first()).toBeVisible();
+      await expect(adminPage.getByText(/a modifié Passeport/i).filter({ visible: true }).first()).toBeVisible();
     } finally {
       const { data: files } = await adminService
         .from("document_files")

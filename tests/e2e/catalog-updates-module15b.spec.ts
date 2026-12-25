@@ -126,24 +126,24 @@ test.describe("Module 15B: AI university contacts + Undo and Catalog updates Acc
       await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/universities/${uniId}`);
-      await expect(adminPage.getByText(contactEmail)).toBeVisible();
-      await expect(adminPage.getByText("International Admissions")).toBeVisible();
+      await expect(adminPage.getByText(contactEmail).filter({ visible: true })).toBeVisible();
+      await expect(adminPage.getByText("International Admissions").filter({ visible: true })).toBeVisible();
 
       const contactSection = adminPage.locator("div.rounded-card").filter({ hasText: contactEmail }).first();
       await contactSection.getByRole("button", { name: "Annuler" }).click();
-      await expect(adminPage.getByText("Ajout IA annulé.", { exact: true })).toBeVisible();
+      await expect(adminPage.getByText("Ajout IA annulé.", { exact: true }).filter({ visible: true })).toBeVisible();
       await expect(adminPage.getByText(contactEmail)).toHaveCount(0);
 
       // 2. Navigate to /fr/catalog/updates, accept fee suggestion, check updated program fee on university page
       await adminPage.goto("/fr/catalog/updates");
-      await expect(adminPage.getByText(`${uniName} — Programme IA ${runId}`)).toBeVisible();
+      await expect(adminPage.getByText(`${uniName} — Programme IA ${runId}`).filter({ visible: true })).toBeVisible();
       const card = adminPage.locator('[data-slot="card"]').filter({ hasText: `Programme IA ${runId}` }).first();
       await card.getByRole("button", { name: "Accepter" }).click();
-      await expect(adminPage.getByText("Mise à jour appliquée au catalogue.", { exact: true })).toBeVisible();
+      await expect(adminPage.getByText("Mise à jour appliquée au catalogue.", { exact: true }).filter({ visible: true })).toBeVisible();
 
       await adminPage.goto(`/fr/universities/${uniId}`);
       await adminPage.getByRole("tab", { name: /Programmes/i }).click();
-      await expect(adminPage.getByText(/150,00/)).toBeVisible();
+      await expect(adminPage.getByText(/150,00/).filter({ visible: true })).toBeVisible();
 
       // 3. Employee sees /catalog/updates read-only (no Accept button) & /ar/catalog/updates works cleanly in RTL
       const empPage = await empCtx.newPage();

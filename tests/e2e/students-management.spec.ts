@@ -91,16 +91,16 @@ test.describe("Module 7: student management", () => {
       const student1Id = page1.url().split("/").pop() ?? "";
       createdStudentIds.push(student1Id);
 
-      await expect(page1.getByText(/Passeport expire dans moins de 6 mois/i)).toBeVisible();
+      await expect(page1.getByText(/Passeport expire dans moins de 6 mois/i).filter({ visible: true })).toBeVisible();
       await expect(page1.getByRole("heading", { name: "Diplôme de Licence" })).toBeVisible();
 
       // Verify in "Mes étudiants" and filtered by sidebar country France
       await page1.goto("/fr/students?tab=mine");
-      await expect(page1.getByText(`Nour M7${runId}`).first()).toBeVisible();
+      await expect(page1.getByText(`Nour M7${runId}`).filter({ visible: true }).first()).toBeVisible();
 
       await page1.locator("aside").getByRole("link", { name: "France" }).click();
       await page1.waitForURL("**/fr/students?country=fr");
-      await expect(page1.getByText(`Nour M7${runId}`).first()).toBeVisible();
+      await expect(page1.getByText(`Nour M7${runId}`).filter({ visible: true }).first()).toBeVisible();
 
       // Duplicate warning check for same passport number
       await page1.goto("/fr/students/new");
@@ -109,7 +109,7 @@ test.describe("Module 7: student management", () => {
       await page1.getByLabel(/Numéro de passeport/i).fill(passportNo);
       await page1.getByRole("button", { name: "Enregistrer", exact: true }).click();
       await expect(page1.locator('[data-slot="duplicate-warning"]')).toBeVisible();
-      await expect(page1.getByText(/Même numéro de passeport/i)).toBeVisible();
+      await expect(page1.getByText(/Même numéro de passeport/i).filter({ visible: true })).toBeVisible();
 
       // 2. Employee 2 sees student in All as read-only and is denied on /edit
       const page2 = await emp2Ctx.newPage();
@@ -121,12 +121,12 @@ test.describe("Module 7: student management", () => {
 
       await page2.goto(`/fr/students/${student1Id}`);
       await expect(
-        page2.locator("#main-content").getByText(/Lecture seule : ce dossier est assigné à un autre employé/i),
+        page2.locator("#main-content").getByText(/Lecture seule : ce dossier est assigné à un autre employé/i).filter({ visible: true }),
       ).toBeVisible();
       await expect(page2.getByRole("link", { name: "Modifier" })).toHaveCount(0);
 
       await page2.goto(`/fr/students/${student1Id}/edit`);
-      await expect(page2.getByText(/Accès refusé/i)).toBeVisible();
+      await expect(page2.getByText(/Accès refusé/i).filter({ visible: true })).toBeVisible();
 
       // 3. Admin views History tab and deletes permanently with typed confirmation
       const adminPage = await adminCtx.newPage();
@@ -137,7 +137,7 @@ test.describe("Module 7: student management", () => {
       await adminPage.waitForURL("**/fr/dashboard");
 
       await adminPage.goto(`/fr/students/${student1Id}?tab=history`);
-      await expect(adminPage.getByText(/a inscrit/i).first()).toBeVisible();
+      await expect(adminPage.getByText(/a inscrit/i).filter({ visible: true }).first()).toBeVisible();
 
       await adminPage.getByRole("button", { name: /Supprimer définitivement/i }).click();
       const delDialog = adminPage.getByRole("dialog");

@@ -48,22 +48,22 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       await pageUi.waitForURL("**/fr/dashboard");
 
       await pageUi.goto(`/fr/students/${studentId}`);
-      await expect(pageUi.getByText("Identité", { exact: true })).toBeVisible();
+      await expect(pageUi.getByText("Identité", { exact: true }).filter({ visible: true })).toBeVisible();
       await pageUi.getByRole("button", { name: "Modifier" }).first().click();
       await pageUi.locator("#id-birth-place").fill("Tunis");
       await pageUi.locator("#id-consent").fill("2026-12-24");
       await pageUi.getByRole("button", { name: "Enregistrer" }).click();
       await expect(pageUi.locator("#id-birth-place")).toBeHidden();
-      await expect(pageUi.getByText("Tunis")).toBeVisible();
+      await expect(pageUi.getByText("Tunis").filter({ visible: true })).toBeVisible();
       await pageUi.reload();
-      await expect(pageUi.getByText("Consentement IA")).toBeVisible();
-      await expect(pageUi.getByText("Tunis")).toBeVisible();
+      await expect(pageUi.getByText("Consentement IA").filter({ visible: true })).toBeVisible();
+      await expect(pageUi.getByText("Tunis").filter({ visible: true })).toBeVisible();
 
       await pageUi.getByRole("link", { name: "Remplir un formulaire" }).click();
       await pageUi.waitForURL(`**/fr/students/${studentId}/forms`);
       await pageUi.locator("#pdf-tpl-name").fill(`E2E Form ${runId}`);
       await pageUi.locator("input[type='file'][accept='application/pdf']").setInputFiles({ name: `e2e-${runId}.pdf`, mimeType: "application/pdf", buffer: pdfBuffer });
-      await expect(pageUi.getByText("Formulaire importé.", { exact: true })).toBeVisible();
+      await expect(pageUi.getByText("Formulaire importé.", { exact: true }).filter({ visible: true })).toBeVisible();
 
       const { data: tplRow } = await sb.from("pdf_form_templates").select("id, storage_path").eq("file_hash", fileHash).single();
       if (tplRow) tplIds.push(tplRow.id);
@@ -71,11 +71,11 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       // A8: An empty/failed mapping is not marked "reused" until saved as ready.
       await pageUi.getByRole("button", { name: "Modifier le mappage" }).click();
       await pageUi.getByRole("button", { name: "Enregistrer le mappage" }).click();
-      await expect(pageUi.getByText("Mappage enregistré.", { exact: true })).toBeVisible();
+      await expect(pageUi.getByText("Mappage enregistré.", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // Second upload of identical bytes reuses existing READY template (0 AI calls)
       await pageUi.locator("input[type='file'][accept='application/pdf']").setInputFiles({ name: `e2e-dup-${runId}.pdf`, mimeType: "application/pdf", buffer: pdfBuffer });
-      await expect(pageUi.getByText("Formulaire déjà connu").first()).toBeVisible();
+      await expect(pageUi.getByText("Formulaire déjà connu").filter({ visible: true }).first()).toBeVisible();
 
       await pageUi.getByRole("button", { name: "Aperçu" }).click();
       const previewFrame = pageUi.locator("iframe[title='Aperçu PDF rempli']");

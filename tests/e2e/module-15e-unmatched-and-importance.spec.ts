@@ -84,7 +84,7 @@ test.describe("Module 15E: unmatched AI candidates and importance badge", () => 
 
       await page.goto("/fr/emails?tab=unmatched");
       const card = page.locator('[data-slot="card"]').filter({ hasText: `RDV Visa M15E ${runId}` }).first();
-      await expect(card.getByText("Même passeport")).toBeVisible();
+      await expect(card.getByText("Même passeport").filter({ visible: true })).toBeVisible();
       await card.getByRole("button", { name: "Lier à cet étudiant" }).click();
 
       await expect.poll(async () => {
@@ -94,7 +94,7 @@ test.describe("Module 15E: unmatched AI candidates and importance badge", () => 
 
       await page.goto(`/fr/students/${studentId}?tab=emails`);
       await expect(page.getByRole("heading", { name: `RDV Visa M15E ${runId}` })).toBeVisible();
-      await expect(page.getByText("Importance 5/5").first()).toBeVisible();
+      await expect(page.getByText("Importance 5/5").filter({ visible: true }).first()).toBeVisible();
     } finally {
       await ctx.close();
       if (emailId) await sb.from("emails").delete().eq("id", emailId);

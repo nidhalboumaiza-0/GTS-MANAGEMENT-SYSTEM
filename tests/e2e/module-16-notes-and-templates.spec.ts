@@ -88,15 +88,15 @@ test.describe("Module 16: student notes card & reply templates", () => {
       await page.goto(`/fr/students/${studentId}`);
       // A12: Scope to visible tabpanel so streaming/hydration duplicates never trip strict mode.
       const panel = page.getByRole("tabpanel");
-      await expect(panel.getByText(`Action IA ${runId}`)).toBeVisible();
-      await expect(panel.getByText("E-mail source #1")).toBeVisible();
+      await expect(panel.getByText(`Action IA ${runId}`).filter({ visible: true })).toBeVisible();
+      await expect(panel.getByText("E-mail source #1").filter({ visible: true })).toBeVisible();
 
       // Edit the AI note -> becomes human-edited -> survives Rebuild
       const noteRow = panel.getByRole("listitem").filter({ hasText: `Action IA ${runId}` });
       await noteRow.getByRole("button", { name: "Modifier" }).click();
       await page.locator("#note-text").fill(`Action éditée ${runId}`);
       await page.getByRole("button", { name: "Enregistrer" }).click();
-      await expect(page.getByText(`Action éditée ${runId}`)).toBeVisible();
+      await expect(page.getByText(`Action éditée ${runId}`).filter({ visible: true })).toBeVisible();
 
       await page.getByRole("button", { name: "Reconstruire" }).click();
       const confirmDialog = page.getByRole("alertdialog");
@@ -104,13 +104,13 @@ test.describe("Module 16: student notes card & reply templates", () => {
       await confirmDialog.getByRole("button", { name: "Reconstruire" }).click();
       await expect(confirmDialog).toBeHidden();
       await page.reload();
-      await expect(page.getByText(`Action éditée ${runId}`)).toBeVisible();
-      await expect(page.getByText("Humain")).toBeVisible();
+      await expect(page.getByText(`Action éditée ${runId}`).filter({ visible: true })).toBeVisible();
+      await expect(page.getByText("Humain").filter({ visible: true })).toBeVisible();
 
       await page.getByRole("button", { name: "Ajouter une note" }).click();
       await page.locator("#note-text").fill(`Note humaine ${runId}`);
       await page.getByRole("button", { name: "Enregistrer" }).click();
-      await expect(page.getByText(`Note humaine ${runId}`)).toBeVisible();
+      await expect(page.getByText(`Note humaine ${runId}`).filter({ visible: true })).toBeVisible();
 
       await page.goto("/fr/config/reply-templates");
       await page.getByRole("button", { name: "Nouveau modèle" }).click();
@@ -118,7 +118,7 @@ test.describe("Module 16: student notes card & reply templates", () => {
       await page.locator("#tpl-subject").fill("Relance dossier");
       await page.locator("#tpl-body").fill("Bonjour, merci de nous confirmer la réception.");
       await page.getByRole("button", { name: "Enregistrer" }).click();
-      await expect(page.getByText(tplName)).toBeVisible();
+      await expect(page.getByText(tplName).filter({ visible: true })).toBeVisible();
     } finally {
       await ctx.close();
       await sb.from("reply_templates").delete().eq("name", tplName);

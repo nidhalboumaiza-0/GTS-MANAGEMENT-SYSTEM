@@ -19,6 +19,7 @@
 - [ ] Désactiver l'inscription publique (*Authentication → Sign In / Providers → Allow new users to sign up = OFF*).
 - [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
 - [ ] Lier ce projet localement puis pousser **toutes** les migrations dans l'ordre (`supabase db push`) — la configuration initiale est incluse sans `seed.sql` (migration `20261218010050`).
+- [ ] Vérifier que le premier compte administrateur est créé sans erreur `permission denied` (`scripts/create-admin.ts`).
 - [ ] Vérifier que les buckets `student-files` et `pdf-templates` sont **privés** (`public = false`).
 - [ ] Importer le catalogue des universités (`scripts/import-universities.ts`). Le script affiche l'hôte Supabase cible et demande confirmation (ajouter `--yes` en non-interactif).
 - [ ] Importer le catalogue visa et bourses (`scripts/import-visa-scholarships.ts`). Le script affiche l'hôte Supabase cible et demande confirmation.
