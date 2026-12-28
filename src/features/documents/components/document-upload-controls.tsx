@@ -39,7 +39,7 @@ function HiddenUploadInputs({ specs, disabled, onUpload }: { specs: UploadInputS
           capture={spec.capture}
           disabled={disabled}
           aria-label={spec.ariaLabel}
-          className="sr-only"
+          className="hidden"
           onChange={(e) => {
             onUpload(e.target.files, spec.kind);
             e.target.value = "";

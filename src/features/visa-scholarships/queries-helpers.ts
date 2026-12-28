@@ -1,4 +1,4 @@
-import type { StudentFileKind, StudentFileStatus } from "@/features/documents";
+import { resolveDocumentDisplayName, type StudentFileKind, type StudentFileStatus } from "@/features/documents";
 import type { AppLocale } from "@/i18n/routing";
 import type {
   RawDocumentSpec,
@@ -48,15 +48,23 @@ export interface RawReqJoinRow {
 
 const optText = (v: unknown): string | null => (typeof v === "string" ? v : null);
 
+function colToLocale(col: "name_fr" | "name_en" | "name_ar"): AppLocale {
+  return col === "name_fr" ? "fr" : col === "name_ar" ? "ar" : "en";
+}
+
 export function mapReqRowToSummary(
   row: RawReqJoinRow,
   docTypeMap: ReadonlyMap<string, RawRefDocType>,
   col: "name_fr" | "name_en" | "name_ar",
+  countryCode?: string | null,
 ): RequirementDocSummary {
   const dt = docTypeMap.get(row.document_type_id);
+  const code = dt?.code ?? "";
+  const rawName = dt?.[col] ?? row.source_label ?? "";
   return {
-    id: row.id, documentTypeId: row.document_type_id, documentCode: dt?.code ?? "",
-    documentName: dt?.[col] ?? row.source_label ?? "", needsTranslation: row.needs_translation,
+    id: row.id, documentTypeId: row.document_type_id, documentCode: code,
+    documentName: resolveDocumentDisplayName(code, rawName, colToLocale(col), countryCode),
+    needsTranslation: row.needs_translation,
     legalisationOrApostille: row.legalisation_or_apostille, appliesTo: row.applies_to,
     sourceLabel: row.source_label, notes: row.notes,
   };
@@ -89,7 +97,7 @@ export function mapScholarshipRow(opts: {
     howToApply: optText(s.how_to_apply), notes: optText(s.notes), source: optText(s.source),
     sourceUrls: parseStringArray(s.source_urls), lastCheckedAt: optText(s.last_checked_at),
     isActive: Boolean(s.is_active),
-    requirements: opts.reqs.map((r) => mapReqRowToSummary(r, opts.docTypeMap, col)),
+    requirements: opts.reqs.map((r) => mapReqRowToSummary(r, opts.docTypeMap, col, country?.code)),
     rawRequiredDocuments: parseRawDocSpecs(s.raw_required_documents),
   };
 }
@@ -137,7 +145,7 @@ export function mapVisaGuideRow(opts: {
     howToApply: pick("how_to_apply"), afterArrival: pick("after_arrival"),
     notes: optText(v.notes), source: optText(v.source),
     sourceUrls: parseStringArray(v.source_urls), lastCheckedAt: optText(v.last_checked_at),
-    requirements: opts.reqs.map((r) => mapReqRowToSummary(r, opts.docTypeMap, opts.col)),
+    requirements: opts.reqs.map((r) => mapReqRowToSummary(r, opts.docTypeMap, opts.col, country.code)),
     rawRequiredDocuments: parseRawDocSpecs(rawDocs),
   };
 }

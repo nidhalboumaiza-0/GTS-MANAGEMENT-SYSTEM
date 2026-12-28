@@ -54,10 +54,10 @@ function CredentialRows(p: {
   const isRevealed = p.revealedPassword !== null;
   return (
     <div className="divide-y divide-border">
-      <div className="flex items-center justify-between gap-2 py-2">
+      <div className="flex items-start justify-between gap-2 py-2">
         <div className="min-w-0 space-y-0.5">
           <p className="text-xs font-medium text-muted-foreground">{t("fields.email")}</p>
-          <p dir="ltr" className="truncate text-sm font-medium text-foreground">{p.email}</p>
+          <p dir="ltr" className="wrap-anywhere text-sm font-medium text-foreground">{p.email}</p>
         </div>
         <CopyButton copied={p.copiedField === "email"} ariaLabel={t("actions.copyEmail")} onClick={p.onCopyEmail} />
       </div>

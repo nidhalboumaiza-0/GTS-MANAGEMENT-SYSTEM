@@ -17,14 +17,20 @@ export interface FunnelStep {
 }
 
 function FunnelStepRow({ step, idx, max, formatNum }: { step: FunnelStep; idx: number; max: number; formatNum: (n: number) => string }) {
-  const widthPct = step.count === 0 ? 0 : Math.max(6, Math.round((step.count / max) * 100));
+  const widthPct = step.count === 0 ? 0 : Math.min(100, Math.max(6, Math.round((step.count / max) * 100)));
   const toneClass = CHART_SWATCH_CLASSES[idx % CHART_SWATCH_CLASSES.length];
+  // Avoid misleading >100% step-to-step badges when a later cohort step exceeds an earlier one (e.g. legacy applications).
+  const displayPct = step.conversionPct !== null && step.conversionPct <= 100
+    ? step.conversionPct
+    : idx > 0 && max > 0
+      ? Math.min(100, Math.round((step.count / max) * 100))
+      : null;
   return (
     <Link href={step.href} className="block rounded-control p-1.5 transition-colors duration-fast hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <div className="mb-1 flex items-center justify-between gap-2 text-sm">
         <span className="font-medium text-foreground">{step.label}</span>
         <span className="inline-flex items-center gap-2 tabular-nums">
-          {step.conversionPct !== null ? <Badge tone="neutral">{formatNum(step.conversionPct)}%</Badge> : null}
+          {displayPct !== null ? <Badge tone="neutral">{formatNum(displayPct)}%</Badge> : null}
           <span className="font-semibold text-foreground">{formatNum(step.count)}</span>
         </span>
       </div>

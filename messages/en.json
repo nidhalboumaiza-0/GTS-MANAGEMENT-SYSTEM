@@ -254,7 +254,13 @@
     "searchEmpty": "No students found",
     "searchViewAll": "See all results for \"{query}\"",
     "searchClear": "Clear search",
-    "searchShortcutAria": "Keyboard shortcut slash"
+    "searchShortcutAria": "Keyboard shortcut slash",
+    "sections": {
+      "overview": "Overview",
+      "files": "Files",
+      "communications": "Emails & AI",
+      "admin": "Administration"
+    }
   },
   "home": {
     "title": "GTS Management",
@@ -765,7 +771,8 @@
       "studyFields": "Study fields",
       "inbox": "Inbox sync",
       "aiUsage": "AI usage",
-      "health": "System health"
+      "health": "System health",
+      "replyTemplates": "Reply templates"
     },
     "statuses": {
       "active": "Active",
@@ -1001,7 +1008,17 @@
       "aiChatMaxDraftTokensLabel": "Max email draft tokens",
       "aiChatMaxDraftTokensHint": "Maximum output tokens when drafting an email (300 to 6,000).",
       "aiChatMemoryLimitTokensLabel": "Conversation memory limit (tokens)",
-      "aiChatMemoryLimitTokensHint": "Token threshold before automatic conversation compaction (8,000 to 120,000)."
+      "aiChatMemoryLimitTokensHint": "Token threshold before automatic conversation compaction (8,000 to 120,000).",
+      "sections": {
+        "generalTitle": "General & alerts",
+        "generalDesc": "Default summary language and passport expiry warning lead time.",
+        "inboxTitle": "Email inbox",
+        "inboxDesc": "Email text retention period and initial sync lookback window.",
+        "aiBudgetTitle": "AI & monthly budget",
+        "aiBudgetDesc": "Monthly spend cap and daily request limits per employee.",
+        "assistantTitle": "Assistant memory & catalog",
+        "assistantDesc": "Chat assistant limits and automatic official website checks."
+      }
     },
     "health": {
       "heading": "System health",
@@ -1082,7 +1099,7 @@
       "desiredStudyField": "Select a study field (optional)...",
       "firstName": "e.g. Youssef",
       "lastName": "e.g. Ben Ali",
-      "nameAr": "e.g. يوسف بن علي",
+      "nameAr": "مثال: يوسف بن علي",
       "phone": "+216 20 123 456",
       "email": "student@example.com",
       "applicationEmail": "student.apps@example.com",
@@ -1098,7 +1115,17 @@
       "save": "Save student",
       "saveChanges": "Save changes",
       "saveAndAddAnother": "Save and add another",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "sections": {
+        "identityTitle": "Identity & photo",
+        "identityDesc": "Exact name as written on the passport and optional profile photo.",
+        "contactTitle": "Contact details",
+        "contactDesc": "Phone number and email addresses used for follow-up and applications.",
+        "passportTitle": "Passport",
+        "passportDesc": "Used to monitor validity ahead of visa appointments.",
+        "dossierTitle": "File & assignment",
+        "dossierDesc": "Destination, target level, registration date, and assigned staff member."
+      }
     },
     "passportWarning": {
       "expired": "Passport expired",
@@ -1340,7 +1367,10 @@
       "missingSummary": "{count, plural, one {# missing document} other {# missing documents}}",
       "sinceDate": "Since {date}",
       "rejectionReasonLabel": "Rejection reason",
-      "toComplete": "To complete"
+      "toComplete": "To complete",
+      "hideValidated": "Hide ({count})",
+      "showValidated": "Show ({count})",
+      "directApplicationBand": "Direct application — no separate document checklist"
     },
     "badges": {
       "optional": "Optional",
@@ -1939,7 +1969,9 @@
       "heading": "Applications",
       "docsSentCount": "{count, plural, one {# document} other {# documents}}",
       "editDocs": "(edit)",
-      "summaryLabel": "Applications by status"
+      "summaryLabel": "Applications by status",
+      "filterAll": "All",
+      "clearFilter": "Show all applications"
     },
     "empty": {
       "title": "No applications yet",
@@ -1987,7 +2019,15 @@
       "selectLevel": "All levels",
       "selectProgram": "Select a program...",
       "selectPlatform": "Select a platform...",
-      "searchField": "Search study field..."
+      "searchField": "Search study field...",
+      "steps": {
+        "step1Title": "Destination & institution",
+        "step1Desc": "Filter the catalog and pick the target university.",
+        "step2Title": "Program, platform & fees",
+        "step2Desc": "Specify the program, submission channel, and expected fee.",
+        "step3Title": "Documents sent & note",
+        "step3Desc": "Tick the documents included with this submission."
+      }
     },
     "preview": {
       "title": "Catalog preview — {name}",
@@ -2141,7 +2181,12 @@
       "emptyDescription": "Click \"Create visa file\" when the student starts preparing their visa application.",
       "noDocsTitle": "No specific documents listed",
       "noDocsDescription": "Upload supporting files or review the country visa guide.",
-      "countryPlaceholder": "Select a country..."
+      "countryPlaceholder": "Select a country...",
+      "fillPdfForms": "PDF forms",
+      "previewTitle": "Visa file preview",
+      "previewSharedChecklist": "Uses the main consular document checklist for this country.",
+      "previewStandardChecklist": "Automatically generates the consular document checklist to track.",
+      "filesOverviewLabel": "Quick jump to visa files"
     },
     "studentScholarships": {
       "title": "Scholarship files",
@@ -2158,7 +2203,12 @@
       "facts": {
         "deadline": "Deadline",
         "amount": "Amount"
-      }
+      },
+      "filesOverviewLabel": "Quick jump to tracked scholarships",
+      "readMore": "Show more",
+      "readLess": "Show less",
+      "docsRequiredCount": "{count, plural, =0 {No specific documents} one {# required document} other {# required documents}}",
+      "mesrsBadge": "MESRS Tunisia"
     },
     "scholarships": {
       "tabCount": "Scholarships ({count})",
@@ -2423,6 +2473,10 @@
         "budgetMustExceedSpend": "New budget must exceed current month spending.",
         "actionFailed": "Unable to update the AI budget."
       }
+    },
+    "modelLabels": {
+      "fast": "Fast",
+      "strong": "Strong"
     }
   },
   "statistics": {
@@ -2601,7 +2655,7 @@
       "emptyDescription": "Forwarded messages matched to this student will appear here."
     },
     "admin": {
-      "title": "Admin email queues",
+      "title": "Unmatched & restricted emails",
       "subtitle": "Unmatched emails and restricted verification/reset messages visible to admins only.",
       "syncConfigLink": "Inbox sync",
       "tabs": {
@@ -2887,7 +2941,8 @@
       "s1": "Which files have missing or rejected documents?",
       "s2": "Show acceptance statistics by university.",
       "s3": "Draft a follow-up email for an application.",
-      "s4": "Compare the most common refusal reasons."
+      "s4": "Compare the most common refusal reasons.",
+      "greeting": "How can I help you today?"
     },
     "threads": {
       "newConversation": "New conversation",
@@ -2899,7 +2954,11 @@
       "empty": "No conversations yet.",
       "confirmDeleteTitle": "Delete conversation?",
       "confirmDeleteDesc": "\"{title}\" and all its messages will be deleted.",
-      "listButton": "Conversations"
+      "listButton": "Conversations",
+      "groupToday": "Today",
+      "groupLast7Days": "Last 7 days",
+      "groupOlder": "Older",
+      "toggleSidebar": "Toggle conversation history"
     },
     "message": {
       "you": "You",
@@ -2915,7 +2974,8 @@
       "stop": "Stop",
       "retry": "Retry",
       "disclaimer": "AI can make mistakes. Always check the sources.",
-      "newAnswer": "New answer"
+      "newAnswer": "New answer",
+      "placeholderShort": "Ask anything…"
     },
     "compaction": {
       "meterLabel": "Memory {percent}%",
@@ -3093,7 +3153,8 @@
         "budget_paused": "AI paused: monthly budget reached.",
         "forbidden": "Access denied.",
         "generic_error": "Transcription failed."
-      }
+      },
+      "notConfiguredTiny": "Voice off"
     }
   },
   "pdfForms": {

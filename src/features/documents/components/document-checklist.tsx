@@ -8,12 +8,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { groupChecklistItems } from "../schemas";
 import type { ChecklistDocumentItem, OnePerYearTypeOption, StudentFileStatus } from "../types";
-import { ChecklistBand, ChecklistDialogs, ChecklistGroupSection, ChecklistHeader } from "./checklist-sections";
+import { ChecklistBand, ChecklistDialogs, ChecklistGroupSection, ChecklistHeader, ChecklistStepPills } from "./checklist-sections";
 import type { DocumentRowProps } from "./document-row";
 import { useChecklistActions } from "./use-checklist-actions";
 import { useDocumentUpload } from "./use-document-upload";
 
 interface DocumentChecklistProps {
+  id?: string;
   /** Small line above the title, such as the country of a visa. */
   eyebrow?: React.ReactNode;
   title?: string;
@@ -25,6 +26,8 @@ interface DocumentChecklistProps {
   fileStatus?: StudentFileStatus;
   studentFileId?: string;
   onePerYearTypes?: OnePerYearTypeOption[];
+  /** Always offer the "Add year" button even when no yearly transcript is in the list yet. */
+  allowAddYear?: boolean;
   items: ChecklistDocumentItem[];
   canEdit: boolean;
   emptyTitle?: string;
@@ -74,36 +77,45 @@ function ChecklistBody({
   return groupChecklistItems(items).map((group) => <ChecklistGroupSection key={group.status} group={group} rowProps={rowProps} />);
 }
 
+function canShowAddYearButton(props: DocumentChecklistProps): boolean {
+  if (!props.canEdit || !props.studentFileId || !props.onePerYearTypes?.length) return false;
+  if (props.allowAddYear) return true;
+  const yearTypeIds = new Set(props.onePerYearTypes.map((opt) => opt.id));
+  return props.items.some((i) => yearTypeIds.has(i.documentTypeId));
+}
+
 /** One file (application, visa or scholarship): its state, its facts, then its documents by next step. */
 export function DocumentChecklist(props: DocumentChecklistProps) {
   const t = useTranslations("documents");
   const actions = useChecklistActions();
 
+  const groups = React.useMemo(() => groupChecklistItems(props.items), [props.items]);
   const requiredItems = props.items.filter((i) => i.isRequired);
   const validatedCount = requiredItems.filter((i) => i.status === "validated").length;
   const isComplete = requiredItems.length > 0 && validatedCount === requiredItems.length;
+  const showAddYear = canShowAddYearButton(props);
 
   return (
-    <Card className="overflow-hidden">
-      {props.items.length > 0 ? (
-        <ChecklistBand
-          isArchived={props.fileStatus === "archived"}
-          isComplete={isComplete}
-          missingCount={requiredItems.filter((i) => i.status === "missing").length}
-        />
-      ) : null}
+    <Card id={props.id} className="scroll-mt-20 overflow-hidden">
+      <ChecklistBand
+        isArchived={props.fileStatus === "archived"}
+        isComplete={isComplete}
+        hasNoItems={props.items.length === 0}
+        missingCount={requiredItems.filter((i) => i.status === "missing").length}
+      />
       <ChecklistHeader
         eyebrow={props.eyebrow}
         title={props.title}
         description={props.description}
         actions={props.actions}
-        canAddYear={Boolean(props.canEdit && props.studentFileId && props.onePerYearTypes?.length)}
+        canAddYear={showAddYear}
         onOpenAddYear={() => actions.setAddYearOpen(true)}
       >
         {props.facts}
         {requiredItems.length > 0 ? (
           <ProgressBar value={validatedCount} max={requiredItems.length} tone={isComplete ? "success" : "primary"} label={t("checklist.progressLabel")} />
         ) : null}
+        <ChecklistStepPills groups={groups} />
         {props.canEdit && !isComplete && props.items.length > 0 ? (
           <p className="text-xs text-muted-foreground pointer-coarse:hidden">{t("upload.dropHint")}</p>
         ) : null}

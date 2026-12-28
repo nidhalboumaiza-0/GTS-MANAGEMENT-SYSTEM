@@ -37,7 +37,7 @@ function StudentNameCell({
             </Badge>
           ) : null}
         </div>
-        {r.nameAr ? <p className="text-xs text-muted-foreground" dir="rtl">{r.nameAr}</p> : null}
+        {r.nameAr ? <p className="w-fit text-start text-xs text-muted-foreground" dir="rtl">{r.nameAr}</p> : null}
         {r.maskedPassport ? (
           <p className="font-mono text-xs text-muted-foreground" dir="ltr">
             {formatPassport(r.maskedPassport)}
@@ -51,7 +51,7 @@ function StudentNameCell({
 
 function StudentRowActions({ r, viewLabel, editLabel }: { r: StudentListItem; viewLabel: string; editLabel: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex items-center gap-1 whitespace-nowrap">
       <Button asChild variant="outline" size="sm">
         <Link href={`/students/${r.id}`}>
           <Eye className="size-3.5" aria-hidden="true" />
@@ -59,10 +59,10 @@ function StudentRowActions({ r, viewLabel, editLabel }: { r: StudentListItem; vi
         </Link>
       </Button>
       {r.canEdit ? (
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost" size="sm" aria-label={editLabel} title={editLabel} className="px-2">
           <Link href={`/students/${r.id}/edit`}>
             <Pencil className="size-3.5" aria-hidden="true" />
-            <span>{editLabel}</span>
+            <span className="sr-only">{editLabel}</span>
           </Link>
         </Button>
       ) : null}

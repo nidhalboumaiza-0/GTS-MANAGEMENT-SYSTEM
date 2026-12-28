@@ -42,13 +42,13 @@ export function AdminDashboardView({ data }: { data: AdminDashboardData }) {
       </div>
 
       <DashboardKpiStrip totals={data.totals} kpi={data.kpi} isEmployee={false} />
-      <DashboardVisualCharts data={data} />
-      <DashboardFinanceSection owedByCurrency={owed} />
       <DashboardAttentionCard
         needsAttention={data.needs_attention}
         warningMonths={data.warning_months}
         isEmployee={false}
       />
+      <DashboardVisualCharts data={data} />
+      <DashboardFinanceSection owedByCurrency={owed} />
     </div>
   );
 }

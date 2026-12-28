@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, Stamp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CountryLabel } from "@/components/ui/country-flag";
@@ -19,6 +19,35 @@ import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { createVisaFileAction } from "../actions";
 import type { VisaTypeOption } from "../types";
+
+function splitVisaLabel(name: string): { title: string; detail?: string } {
+  const match = /^(.+?)\s*\((.+)\)$/.exec(name);
+  return match?.[1] ? { title: match[1], detail: match[2] } : { title: name };
+}
+
+function ChosenVisaSummary({ visa }: { visa: VisaTypeOption | undefined }) {
+  const t = useTranslations("visaScholarships");
+  if (!visa) return null;
+  const rawLabel = visa.visaName || t(`visaTypes.${visa.visaType}`, { defaultValue: visa.visaType });
+  const { title, detail } = splitVisaLabel(rawLabel);
+
+  return (
+    <div className="space-y-1.5 rounded-card border border-border bg-surface-subtle p-3.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+          <Stamp className="size-3.5 text-primary" aria-hidden="true" />
+          <span>{t("studentVisa.previewTitle")}</span>
+        </span>
+        <CountryLabel code={visa.countryCode} name={visa.countryName} size="sm" />
+      </div>
+      <p className="text-sm font-semibold text-foreground">{title}</p>
+      {detail ? <p className="text-muted-foreground">{detail}</p> : null}
+      <p className="text-muted-foreground">
+        {visa.docsSourceVisaTypeId ? t("studentVisa.previewSharedChecklist") : t("studentVisa.previewStandardChecklist")}
+      </p>
+    </div>
+  );
+}
 
 function VisaFileFormFields(p: {
   countryId: string;
@@ -52,6 +81,7 @@ function VisaFileFormFields(p: {
           </SelectContent>
         </Select>
       </div>
+      <ChosenVisaSummary visa={p.filteredTypes.find((v) => v.id === p.effectiveVisaId)} />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={p.onCancel}>{t("actions.cancel")}</Button>
         <Button type="submit" disabled={p.submitting || !p.effectiveVisaId} data-testid="confirm-create-visa-file">

@@ -76,13 +76,13 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         </TabsTrigger>
         {showHistory ? <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger> : null}
       </TabsList>
-      <TabsContent value="overview" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        <div className="min-w-0 space-y-6 xl:col-span-2">
+      <TabsContent value="overview" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="min-w-0 space-y-6 xl:col-span-7 2xl:col-span-8">
           <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
-          <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
+          <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} allowAddYear canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
           <StudentNotesCard notes={p.notesRecord} canEdit={p.detail.canEdit} />
         </div>
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
           <StudentInfoPanel detail={p.detail} />
           <StudentIdentityCard studentId={p.detail.id} identity={p.identityData.identity} identityAiEnabled={p.identityData.identityAiEnabled} canEdit={p.detail.canEdit} />
           <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />

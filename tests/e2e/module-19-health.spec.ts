@@ -34,7 +34,8 @@ test.describe("B7: Admin System Health page (/config/health)", () => {
       await page.goto("/fr/config/health");
       const main = page.locator("#main-content");
       await expect(main.getByRole("heading", { name: "Santé du système" })).toBeVisible();
-      await expect(main.getByText("Budget IA du mois").filter({ visible: true })).toBeVisible();
+      await expect(main.getByText("Dernière synchronisation").filter({ visible: true })).toBeVisible();
+      await expect(main.getByText("Budget IA du mois")).toHaveCount(0);
       await expect(main.getByText("Stockage enregistré (base)").filter({ visible: true })).toBeVisible();
       await page.screenshot({ path: path.join(SHOTS_DIR, "health-fr-desktop.png"), fullPage: true });
 

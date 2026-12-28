@@ -22,6 +22,7 @@ const uuidSchema = z.string().uuid();
 interface RawStudentFileRow {
   id: string;
   kind: StudentFileKind;
+  country_id: string | null;
 }
 
 async function fetchAllChecklistContext(
@@ -29,7 +30,7 @@ async function fetchAllChecklistContext(
   studentId: string,
 ) {
   return Promise.all([
-    supabase.from("student_files").select("id, kind").eq("student_id", studentId),
+    supabase.from("student_files").select("id, kind, country_id").eq("student_id", studentId),
     supabase
       .from("student_documents")
       .select(
@@ -48,6 +49,8 @@ async function fetchAllChecklistContext(
       .select("id, code, name_fr, name_en, name_ar, sort_order, one_per_year, is_sensitive, is_active")
       .order("sort_order", { ascending: true }),
     supabase.from("profiles").select("id, full_name"),
+    supabase.from("countries").select("id, code"),
+    supabase.from("students").select("country_id").eq("id", studentId).maybeSingle(),
   ]);
 }
 
@@ -57,9 +60,15 @@ function groupDocsAndBuildChecklist(opts: {
   fileRows: RawFileRow[];
   docTypes: RawDocTypeRow[];
   profiles: Array<{ id: string; full_name: string }>;
+  countryCodeById: Map<string, string>;
+  studentCountryCode: string | null;
   col: "name_fr" | "name_en" | "name_ar";
+  locale: AppLocale;
 }) {
   const fileKindById = new Map(opts.studentFiles.map((f) => [f.id, f.kind]));
+  const fileCountryCodeById = new Map(
+    opts.studentFiles.map((f) => [f.id, (f.country_id ? opts.countryCodeById.get(f.country_id) : null) ?? opts.studentCountryCode]),
+  );
   const profileNames = new Map(opts.profiles.map((p) => [p.id, p.full_name]));
   const filesByDoc = groupFilesByDocument(opts.fileRows, profileNames);
   const reuseByType = buildReuseCandidatesByType(opts.allDocs, filesByDoc, fileKindById);
@@ -73,9 +82,32 @@ function groupDocsAndBuildChecklist(opts: {
 
   const itemsByFileId: Record<string, ChecklistDocumentItem[]> = {};
   for (const [fileId, fileDocs] of docsByFile.entries()) {
-    itemsByFileId[fileId] = assembleChecklistItems({ docs: fileDocs, docTypes: opts.docTypes, filesByDoc, reuseByType, col: opts.col });
+    itemsByFileId[fileId] = assembleChecklistItems({
+      docs: fileDocs,
+      docTypes: opts.docTypes,
+      filesByDoc,
+      reuseByType,
+      col: opts.col,
+      locale: opts.locale,
+      countryCode: fileCountryCodeById.get(fileId) ?? opts.studentCountryCode,
+    });
   }
   return itemsByFileId;
+}
+
+function buildCountryCodeMap(
+  countries: Array<{ id: string; code: string }> | null,
+  studentCountryId: string | null | undefined,
+) {
+  const countryCodeById = new Map((countries ?? []).map((c) => [c.id, c.code]));
+  const studentCountryCode = studentCountryId ? (countryCodeById.get(studentCountryId) ?? null) : null;
+  return { countryCodeById, studentCountryCode };
+}
+
+function toOnePerYearOptions(docTypes: RawDocTypeRow[], col: "name_fr" | "name_en" | "name_ar"): OnePerYearTypeOption[] {
+  return docTypes
+    .filter((dt) => dt.is_active && dt.one_per_year)
+    .map((dt) => ({ id: dt.id, code: dt.code, name: dt[col] }));
 }
 
 export async function getStudentChecklistsBundle(
@@ -91,12 +123,12 @@ export async function getStudentChecklistsBundle(
   const session = await requireUser({ locale });
   if (!uuidSchema.safeParse(studentId).success) return empty;
 
-  const [filesMetaRes, docsRes, fileRowsRes, typesRes, profilesRes] =
+  const [filesMetaRes, docsRes, fileRowsRes, typesRes, profilesRes, countriesRes, studentRes] =
     await fetchAllChecklistContext(session.supabase, studentId);
-  if (docsRes.error || !docsRes.data) return empty;
+  if (!docsRes.data) return empty;
 
+  const { countryCodeById, studentCountryCode } = buildCountryCodeMap(countriesRes.data, studentRes.data?.country_id);
   const studentFiles = (filesMetaRes.data ?? []) as RawStudentFileRow[];
-  const applicationFileId = studentFiles.find((f) => f.kind === "application")?.id ?? null;
   const docTypes = (typesRes.data ?? []) as RawDocTypeRow[];
   const col = localeNameCol(locale);
   const itemsByFileId = groupDocsAndBuildChecklist({
@@ -105,18 +137,18 @@ export async function getStudentChecklistsBundle(
     fileRows: (fileRowsRes.data ?? []) as RawFileRow[],
     docTypes,
     profiles: profilesRes.data ?? [],
+    countryCodeById,
+    studentCountryCode,
     col,
+    locale,
   });
-
-  const onePerYearTypes: OnePerYearTypeOption[] = docTypes
-    .filter((dt) => dt.is_active && dt.one_per_year)
-    .map((dt) => ({ id: dt.id, code: dt.code, name: dt[col] }));
+  const applicationFileId = studentFiles.find((f) => f.kind === "application")?.id ?? null;
 
   return {
     applicationFileId,
     applicationItems: applicationFileId ? itemsByFileId[applicationFileId] ?? [] : [],
     itemsByFileId,
-    onePerYearTypes,
+    onePerYearTypes: toOnePerYearOptions(docTypes, col),
   };
 }
 

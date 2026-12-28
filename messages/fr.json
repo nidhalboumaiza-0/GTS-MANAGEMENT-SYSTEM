@@ -254,7 +254,13 @@
     "searchEmpty": "Aucun étudiant trouvé",
     "searchViewAll": "Voir tous les résultats pour « {query} »",
     "searchClear": "Effacer la recherche",
-    "searchShortcutAria": "Raccourci clavier barre oblique"
+    "searchShortcutAria": "Raccourci clavier barre oblique",
+    "sections": {
+      "overview": "Vue d’ensemble",
+      "files": "Dossiers",
+      "communications": "E-mails & IA",
+      "admin": "Administration"
+    }
   },
   "home": {
     "title": "GTS Management",
@@ -765,7 +771,8 @@
       "studyFields": "Domaines d'études",
       "inbox": "Boîte e-mail",
       "aiUsage": "Consommation IA",
-      "health": "Santé du système"
+      "health": "Santé du système",
+      "replyTemplates": "Modèles de réponse"
     },
     "statuses": {
       "active": "Actif",
@@ -1001,7 +1008,17 @@
       "aiChatMaxDraftTokensLabel": "Taille maximale d’un brouillon d’e-mail",
       "aiChatMaxDraftTokensHint": "Nombre maximal de jetons pour un brouillon d’e-mail (300 à 6 000).",
       "aiChatMemoryLimitTokensLabel": "Budget mémoire de la conversation",
-      "aiChatMemoryLimitTokensHint": "Seuil de jetons avant compactage automatique de la conversation (8 000 à 120 000)."
+      "aiChatMemoryLimitTokensHint": "Seuil de jetons avant compactage automatique de la conversation (8 000 à 120 000).",
+      "sections": {
+        "generalTitle": "Général & alertes",
+        "generalDesc": "Langue par défaut des résumés et délai d’alerte avant expiration d’un passeport.",
+        "inboxTitle": "Boîte e-mail",
+        "inboxDesc": "Durée de conservation des textes et profondeur de la première synchronisation.",
+        "aiBudgetTitle": "Intelligence artificielle & budget",
+        "aiBudgetDesc": "Plafonds de coût mensuel et limites quotidiennes par employé.",
+        "assistantTitle": "Mémoire de l’assistant & catalogue",
+        "assistantDesc": "Paramètres de l’assistant conversationnel et vérification des sites officiels."
+      }
     },
     "health": {
       "heading": "Santé du système",
@@ -1082,7 +1099,7 @@
       "desiredStudyField": "Sélectionner un domaine (optionnel)...",
       "firstName": "Ex. Youssef",
       "lastName": "Ex. Ben Ali",
-      "nameAr": "Ex. يوسف بن علي",
+      "nameAr": "مثال: يوسف بن علي",
       "phone": "+216 20 123 456",
       "email": "etudiant@exemple.tn",
       "applicationEmail": "etudiant.dossier@exemple.tn",
@@ -1098,7 +1115,17 @@
       "save": "Enregistrer",
       "saveChanges": "Enregistrer les modifications",
       "saveAndAddAnother": "Enregistrer et en ajouter un autre",
-      "saving": "Enregistrement..."
+      "saving": "Enregistrement...",
+      "sections": {
+        "identityTitle": "Identité & photo",
+        "identityDesc": "Nom exact tel qu’indiqué sur le passeport et photo de profil optionnelle.",
+        "contactTitle": "Coordonnées",
+        "contactDesc": "Téléphone et adresses e-mail utilisées pour le suivi et les candidatures.",
+        "passportTitle": "Passeport",
+        "passportDesc": "Utile pour vérifier la validité avant les démarches de visa.",
+        "dossierTitle": "Dossier & affectation",
+        "dossierDesc": "Destination, niveau visé, date d’inscription et employé responsable."
+      }
     },
     "passportWarning": {
       "expired": "Passeport expiré",
@@ -1340,7 +1367,10 @@
       "missingSummary": "{count, plural, one {# document manquant} other {# documents manquants}}",
       "sinceDate": "Depuis le {date}",
       "rejectionReasonLabel": "Motif de refus",
-      "toComplete": "À compléter"
+      "toComplete": "À compléter",
+      "hideValidated": "Masquer ({count})",
+      "showValidated": "Afficher ({count})",
+      "directApplicationBand": "Candidature directe — sans liste de pièces dédiée"
     },
     "badges": {
       "optional": "Optionnel",
@@ -1939,7 +1969,9 @@
       "heading": "Candidatures",
       "docsSentCount": "{count, plural, one {# document} other {# documents}}",
       "editDocs": "(modifier)",
-      "summaryLabel": "Candidatures par statut"
+      "summaryLabel": "Candidatures par statut",
+      "filterAll": "Toutes",
+      "clearFilter": "Afficher toutes les candidatures"
     },
     "empty": {
       "title": "Aucune candidature pour le moment",
@@ -1987,7 +2019,15 @@
       "selectLevel": "Tous les niveaux",
       "selectProgram": "Choisir un programme...",
       "selectPlatform": "Choisir une plateforme...",
-      "searchField": "Rechercher un domaine..."
+      "searchField": "Rechercher un domaine...",
+      "steps": {
+        "step1Title": "Destination et établissement",
+        "step1Desc": "Filtrez le catalogue puis choisissez l’université cible.",
+        "step2Title": "Formation, plateforme et frais",
+        "step2Desc": "Précisez la filière, le canal de dépôt et les frais prévus.",
+        "step3Title": "Pièces transmises et note",
+        "step3Desc": "Cochez les pièces jointes à cet envoi."
+      }
     },
     "preview": {
       "title": "Aperçu catalogue — {name}",
@@ -2141,7 +2181,12 @@
       "emptyDescription": "Cliquez sur « Créer un dossier visa » lorsque l'étudiant prépare son dépôt consulaire.",
       "noDocsTitle": "Aucune pièce spécifique listée",
       "noDocsDescription": "Ajoutez des pièces ou consultez le guide visa du pays.",
-      "countryPlaceholder": "Choisir un pays..."
+      "countryPlaceholder": "Choisir un pays...",
+      "fillPdfForms": "Formulaires PDF",
+      "previewTitle": "Aperçu du dossier visa",
+      "previewSharedChecklist": "Utilise la liste consulaire principale de ce pays.",
+      "previewStandardChecklist": "Génère automatiquement la liste des pièces consulaires à suivre.",
+      "filesOverviewLabel": "Accès rapide aux dossiers visa"
     },
     "studentScholarships": {
       "title": "Dossiers de bourses",
@@ -2158,7 +2203,12 @@
       "facts": {
         "deadline": "Date limite",
         "amount": "Montant"
-      }
+      },
+      "filesOverviewLabel": "Accès rapide aux bourses suivies",
+      "readMore": "Voir tout",
+      "readLess": "Réduire",
+      "docsRequiredCount": "{count, plural, =0 {Aucune pièce spécifique} one {# pièce requise} other {# pièces requises}}",
+      "mesrsBadge": "MESRS Tunisie"
     },
     "scholarships": {
       "tabCount": "Bourses ({count})",
@@ -2423,6 +2473,10 @@
         "budgetMustExceedSpend": "Le nouveau budget doit dépasser le montant déjà consommé ce mois-ci.",
         "actionFailed": "Impossible de mettre à jour le budget."
       }
+    },
+    "modelLabels": {
+      "fast": "Rapide",
+      "strong": "Avancé"
     }
   },
   "statistics": {
@@ -2601,7 +2655,7 @@
       "emptyDescription": "Les messages transférés correspondant à cet étudiant apparaîtront ici."
     },
     "admin": {
-      "title": "E-mails à vérifier",
+      "title": "E-mails non assignés et restreints",
       "subtitle": "E-mails non associés à un étudiant et messages restreints visibles uniquement par l'admin.",
       "syncConfigLink": "Synchronisation boîte",
       "tabs": {
@@ -2631,7 +2685,7 @@
       "description": "Lecture seule IMAP (imap.gmail.com:993, TLS). Conservation du texte : {months} mois.",
       "configuredBadge": "Boîte configurée",
       "notConfiguredBadge": "Boîte non configurée",
-      "notConfiguredNotice": "Inbox not configured — ajoutez INBOX_EMAIL et INBOX_APP_PASSWORD dans l'environnement serveur.",
+      "notConfiguredNotice": "Boîte e-mail non configurée — ajoutez INBOX_EMAIL et INBOX_APP_PASSWORD dans l'environnement serveur.",
       "openQueueLink": "Voir les e-mails non assignés",
       "syncNowButton": "Synchroniser maintenant",
       "syncingButton": "Synchronisation...",
@@ -2887,7 +2941,8 @@
       "s1": "Quels dossiers ont des documents manquants ou refusés ?",
       "s2": "Montre les statistiques de réussite par université.",
       "s3": "Rédige un brouillon d’e-mail de relance pour une candidature.",
-      "s4": "Compare les motifs de refus les plus fréquents."
+      "s4": "Compare les motifs de refus les plus fréquents.",
+      "greeting": "Comment puis-je vous aider aujourd’hui ?"
     },
     "threads": {
       "newConversation": "Nouvelle conversation",
@@ -2899,7 +2954,11 @@
       "empty": "Aucune conversation.",
       "confirmDeleteTitle": "Supprimer la conversation ?",
       "confirmDeleteDesc": "« {title} » et tous ses messages seront supprimés.",
-      "listButton": "Conversations"
+      "listButton": "Conversations",
+      "groupToday": "Aujourd’hui",
+      "groupLast7Days": "7 derniers jours",
+      "groupOlder": "Plus ancien",
+      "toggleSidebar": "Afficher ou masquer l’historique"
     },
     "message": {
       "you": "Vous",
@@ -2915,7 +2974,8 @@
       "stop": "Arrêter",
       "retry": "Réessayer",
       "disclaimer": "L’IA peut se tromper. Vérifiez toujours les sources.",
-      "newAnswer": "Nouvelle réponse"
+      "newAnswer": "Nouvelle réponse",
+      "placeholderShort": "Posez une question…"
     },
     "compaction": {
       "meterLabel": "Mémoire {percent} %",
@@ -3093,7 +3153,8 @@
         "budget_paused": "IA en pause : budget mensuel atteint.",
         "forbidden": "Accès refusé.",
         "generic_error": "La transcription a échoué."
-      }
+      },
+      "notConfiguredTiny": "Voix off"
     }
   },
   "pdfForms": {

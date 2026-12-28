@@ -1,3 +1,4 @@
+export { resolveDocumentDisplayName } from "./platform-doc-label";
 export { DocumentChecklist } from "./components/document-checklist";
 export {
   createDocumentFileSignedUrlAction,

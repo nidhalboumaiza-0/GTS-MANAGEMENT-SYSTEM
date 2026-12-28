@@ -6,6 +6,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { FormField, Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { TONE_TEXT, type Tone } from "@/components/ui/tone";
@@ -104,10 +105,10 @@ function NoteEditorForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-1 gap-2.5 border-t border-border bg-surface-subtle px-4 py-4 sm:grid-cols-12 sm:px-6 sm:items-end">
-      <div className="sm:col-span-3"><FormField id="note-kind" label={t("kindLabel")}><select id="note-kind" value={kind} onChange={(e) => setKind(e.target.value as StudentNoteKind)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground">{STUDENT_NOTE_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></FormField></div>
-      <div className="sm:col-span-5"><FormField id="note-text" label={t("textLabel")}><Input id="note-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("textPlaceholder")} required /></FormField></div>
-      <div className="sm:col-span-2"><FormField id="note-due" label={t("dueDateLabel")}><Input id="note-due" type="date" dir="ltr" value={dueDate} onChange={(e) => setDueDate(e.target.value)} placeholder="2027-01-15" /></FormField></div>
+    <form onSubmit={submit} className="grid grid-cols-1 gap-2.5 border-t border-border bg-surface-subtle px-4 py-4 sm:grid-cols-12 sm:items-end sm:px-6">
+      <div className="sm:col-span-3"><FormField id="note-kind" label={t("kindLabel")}><select id="note-kind" value={kind} onChange={(e) => setKind(e.target.value as StudentNoteKind)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground sm:min-h-control">{STUDENT_NOTE_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></FormField></div>
+      <div className="sm:col-span-4"><FormField id="note-text" label={t("textLabel")}><Input id="note-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("textPlaceholder")} required /></FormField></div>
+      <div className="sm:col-span-3"><FormField id="note-due" label={t("dueDateLabel")}><DatePicker id="note-due" value={dueDate} onValueChange={setDueDate} /></FormField></div>
       <div className="flex gap-1.5 sm:col-span-2"><Button type="submit" size="sm" disabled={busy} className="flex-1">{t("saveButton")}</Button><Button type="button" size="sm" variant="ghost" onClick={onDone}>{t("cancelButton")}</Button></div>
     </form>
   );

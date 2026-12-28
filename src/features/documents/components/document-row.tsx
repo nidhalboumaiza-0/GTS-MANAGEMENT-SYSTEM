@@ -69,7 +69,7 @@ function RowHint({ item, canEdit }: { item: ChecklistDocumentItem; canEdit: bool
   const t = useTranslations("documents");
   if (item.status === "rejected" && item.rejectionReason) {
     return (
-      <p className="flex max-w-prose items-start gap-1.5 text-sm text-danger-fg">
+      <p className="flex max-w-prose items-start gap-2 rounded-control border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-fg">
         <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span><span className="font-semibold">{t("checklist.rejectionReasonLabel")}: </span>{item.rejectionReason}</span>
       </p>
@@ -152,7 +152,7 @@ export function DocumentRow(props: DocumentRowProps) {
     <li
       data-testid={`checklist-doc-${item.documentCode}`}
       data-slot="document-dropzone"
-      className={cn("space-y-2 px-4 py-3 transition-colors duration-fast sm:pe-6 sm:ps-17", drop.dragging && "bg-primary-subtle")}
+      className={cn("space-y-2 px-4 py-3 transition-colors duration-fast sm:px-6", drop.dragging && "bg-primary-subtle")}
       {...drop.handlers}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">

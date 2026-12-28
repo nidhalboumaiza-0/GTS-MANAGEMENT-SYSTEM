@@ -44,8 +44,8 @@ function DetailField({
   return (
     <DetailItem label={label} className={wide ? "col-span-2" : undefined}>
       {!text ? <span className="font-normal text-muted-foreground">{t("detail.emptyValue")}</span> : null}
-      {text && href ? <Link href={href} className="text-primary hover:underline">{text}</Link> : null}
-      {text && !href ? <bdi dir={dir}>{text}</bdi> : null}
+      {text && href ? <Link href={href} className="wrap-anywhere text-primary hover:underline">{text}</Link> : null}
+      {text && !href ? <bdi dir={dir} className={wide || dir === "ltr" ? "wrap-anywhere" : undefined}>{text}</bdi> : null}
     </DetailItem>
   );
 }
@@ -99,8 +99,9 @@ function StudentHeaderActions({
 }) {
   const t = useTranslations("students");
   const isArchived = detail.status === "archived";
+  if (!detail.canEdit && !detail.isAdmin) return null;
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 2xl:shrink-0 2xl:border-t-0 2xl:pt-0">
       {detail.canEdit ? (
         <Button asChild variant="outline" size="sm">
           <Link href={`/students/${detail.id}/edit`}>
@@ -116,7 +117,7 @@ function StudentHeaderActions({
             {isArchived ? <ArchiveRestore className="size-3.5" aria-hidden="true" /> : <Archive className="size-3.5" aria-hidden="true" />}
             <span>{t(isArchived ? "actions.unarchive" : "actions.archive")}</span>
           </Button>
-          <Button type="button" variant="ghost" size="sm" className="text-danger-fg hover:bg-danger-bg hover:text-danger-fg" onClick={onOpenDelete}><Trash2 className="size-3.5" aria-hidden="true" /><span>{t("actions.delete")}</span></Button>
+          <Button type="button" variant="ghost" size="sm" className="text-danger-fg hover:bg-danger-bg hover:text-danger-fg sm:ms-auto 2xl:ms-1" onClick={onOpenDelete}><Trash2 className="size-3.5" aria-hidden="true" /><span>{t("actions.delete")}</span></Button>
         </>
       ) : null}
     </div>
@@ -130,8 +131,8 @@ export function StudentHeaderCard({
 }) {
   const t = useTranslations("students");
   return (
-    <Card className="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
-      <div className="flex min-w-0 items-center gap-4">
+    <Card className="flex flex-col gap-4 p-4 sm:p-5 2xl:flex-row 2xl:items-center 2xl:justify-between">
+      <div className="flex min-w-0 items-start gap-4 sm:items-center">
         <StudentPhotoControl
           studentId={detail.id}
           studentName={detail.fullName}
@@ -140,8 +141,8 @@ export function StudentHeaderCard({
           hasIdPhotoImage={detail.hasIdPhotoImage}
           actionsInMenu
         />
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.fullName}</h1>
             {detail.nameAr ? <bdi dir="rtl" className="text-lg text-muted-foreground">{detail.nameAr}</bdi> : null}
             <FileStatusBadge status={detail.status} />

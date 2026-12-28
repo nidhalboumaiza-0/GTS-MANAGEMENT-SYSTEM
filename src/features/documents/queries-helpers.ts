@@ -1,4 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
+import { resolveDocumentDisplayName } from "./platform-doc-label";
 import type {
   ChecklistDocumentItem,
   DocumentChecklistStatus,
@@ -115,9 +116,13 @@ function buildSingleChecklistItem(
   filesByDoc: Map<string, DocumentFileItem[]>,
   reuseByType: Map<string, DocumentReuseSource[]>,
   col: "name_fr" | "name_en" | "name_ar",
+  locale: AppLocale,
+  countryCode?: string | null,
 ): { sortOrder: number; yearLabel: string; item: ChecklistDocumentItem } {
   const docFiles = filesByDoc.get(d.id) ?? [];
   const reusableFrom = findReusableSource(docFiles, reuseByType.get(d.document_type_id) ?? [], d);
+  const code = dt ? dt.code : "";
+  const rawName = dt ? dt[col] : "";
   return {
     sortOrder: dt ? dt.sort_order : 0,
     yearLabel: d.year_label ?? "",
@@ -126,8 +131,8 @@ function buildSingleChecklistItem(
       studentId: d.student_id,
       studentFileId: d.student_file_id,
       documentTypeId: d.document_type_id,
-      documentCode: dt ? dt.code : "",
-      documentName: dt ? dt[col] : "",
+      documentCode: code,
+      documentName: resolveDocumentDisplayName(code, rawName, locale, countryCode),
       yearLabel: d.year_label,
       onePerYear: Boolean(dt?.one_per_year),
       isSensitive: Boolean(dt?.is_sensitive),
@@ -149,10 +154,12 @@ export function assembleChecklistItems(opts: {
   filesByDoc: Map<string, DocumentFileItem[]>;
   reuseByType: Map<string, DocumentReuseSource[]>;
   col: "name_fr" | "name_en" | "name_ar";
+  locale: AppLocale;
+  countryCode?: string | null;
 }): ChecklistDocumentItem[] {
   const typeMap = new Map(opts.docTypes.map((dt) => [dt.id, dt]));
   return opts.docs
-    .map((d) => buildSingleChecklistItem(d, typeMap.get(d.document_type_id), opts.filesByDoc, opts.reuseByType, opts.col))
+    .map((d) => buildSingleChecklistItem(d, typeMap.get(d.document_type_id), opts.filesByDoc, opts.reuseByType, opts.col, opts.locale, opts.countryCode))
     .sort((a, b) => a.sortOrder - b.sortOrder || a.yearLabel.localeCompare(b.yearLabel))
     .map((entry) => entry.item);
 }

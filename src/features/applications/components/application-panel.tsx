@@ -46,18 +46,21 @@ function PanelLinks({ app, canEdit, onRequestDelete }: { app: ApplicationListIte
 /** Who the application is for: the university first, then the programme. */
 function PanelSubject(p: { app: ApplicationListItem } & Pick<ApplicationPanelHandlers, "canEdit" | "onRequestDelete">) {
   const { app } = p;
-  const t = useTranslations("applications.form");
   return (
-    <div className="flex flex-col gap-3 px-4 pt-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <div className="flex flex-col gap-2.5 px-4 pt-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
       <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <CountryLabel code={app.countryCode} name={app.countryName} size="sm" />
-          {app.platformName ? <span>{app.platformName}</span> : null}
+          {app.platformName ? (
+            <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 font-medium text-muted-foreground">
+              {app.platformName}
+            </span>
+          ) : null}
         </div>
-        <h3 className="text-lg font-semibold leading-snug text-foreground">
+        <h3 className="text-base font-semibold leading-snug text-foreground sm:text-lg">
           <Link href={`/universities/${app.universityId}`} className="hover:text-primary hover:underline">{app.universityName}</Link>
         </h3>
-        <p className={app.programName ? "text-sm text-foreground" : "text-sm text-muted-foreground"}>{app.programName ?? t("noProgram")}</p>
+        {app.programName ? <p className="text-sm font-medium text-foreground">{app.programName}</p> : null}
       </div>
       <PanelLinks app={app} canEdit={p.canEdit} onRequestDelete={p.onRequestDelete} />
     </div>
@@ -90,7 +93,7 @@ export function ApplicationPanel({ app, ...handlers }: { app: ApplicationListIte
         {handlers.canEdit ? <ApplicationStatusSelect app={app} /> : null}
       </StatusBand>
       <PanelSubject app={app} canEdit={handlers.canEdit} onRequestDelete={handlers.onRequestDelete} />
-      <DetailList className="grid-cols-2 px-4 py-5 sm:grid-cols-3 sm:px-6">
+      <DetailList className="grid-cols-2 px-4 py-3.5 sm:grid-cols-3 sm:px-6">
         <DetailItem label={t("appliedOn")}>
           <time dateTime={app.appliedOn} className="tabular-nums">{format.dateTime(new Date(`${app.appliedOn}T12:00:00Z`), { dateStyle: "medium" })}</time>
         </DetailItem>
@@ -102,7 +105,7 @@ export function ApplicationPanel({ app, ...handlers }: { app: ApplicationListIte
         </DetailItem>
       </DetailList>
       {app.note ? (
-        <PaneSection as="h4" icon={StickyNote} title={t("note")} className="space-y-1 py-4">
+        <PaneSection as="h4" icon={StickyNote} title={t("note")} className="space-y-1 bg-surface-subtle/40 py-3">
           <p dir="auto" className="max-w-prose whitespace-pre-wrap text-sm text-foreground">{app.note}</p>
         </PaneSection>
       ) : null}

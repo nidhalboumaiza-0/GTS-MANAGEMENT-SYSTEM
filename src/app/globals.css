@@ -77,8 +77,13 @@
 }
 
 .gts-chat-shell {
-  height: calc(100dvh - 8.75rem);
+  height: calc(100dvh - var(--comp-header-height));
   min-height: 28rem;
+}
+
+.gts-chat-composer:focus-within {
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-md);
 }
 
 @media (min-width: 640px) {

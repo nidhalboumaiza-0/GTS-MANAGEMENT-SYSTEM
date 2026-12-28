@@ -71,16 +71,16 @@ function RegistrationsPickerBar({ year, month, years, totalCount }: { year: numb
   return (
     <Card>
       <CardContent className="flex flex-wrap items-end justify-between gap-4 p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <Button asChild variant="outline" size="icon" aria-label={t("registrations.prevMonth")}>
+        <div className="flex flex-wrap items-end gap-2">
+          <Button asChild variant="outline" size="icon" aria-label={t("registrations.prevMonth")} className="shrink-0">
             <Link href={buildRegHref(prev.year, prev.month)}><ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" /></Link>
           </Button>
           <MonthYearSelects year={year} month={month} years={years} />
-          <Button asChild variant="outline" size="icon" aria-label={t("registrations.nextMonth")}>
+          <Button asChild variant="outline" size="icon" aria-label={t("registrations.nextMonth")} className="shrink-0">
             <Link href={buildRegHref(next.year, next.month)}><ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" /></Link>
           </Button>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 pb-1">
           <Badge tone="neutral" className="capitalize tabular-nums">
             <CalendarDays className="size-3.5" aria-hidden="true" /><span>{heading}</span>
           </Badge>

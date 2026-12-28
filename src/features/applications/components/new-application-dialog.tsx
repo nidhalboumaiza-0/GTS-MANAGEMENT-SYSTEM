@@ -6,22 +6,9 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { DatePicker } from "@/components/ui/date-picker";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormField, Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUPPORTED_CURRENCIES } from "../currency";
 import type { StudentApplicationsBundle, SupportedCurrency } from "../types";
 import { ApplicationPreviewCard } from "./application-preview-card";
@@ -29,6 +16,21 @@ import { ApplicationDocumentsCheckboxGrid } from "./edit-application-docs-dialog
 import { InlineCreateProgramDialog } from "./inline-program-dialog";
 import { InlineCreateUniversityDialog } from "./inline-university-dialog";
 import { useNewApplicationForm } from "./use-new-application-form";
+
+function FormStepSection({ step, title, description, children }: { step: number; title: string; description: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-3 rounded-card border border-border bg-surface-subtle/40 p-3.5 sm:p-4">
+      <div className="flex items-start gap-2.5 border-b border-border pb-2.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-xs font-semibold tabular-nums text-primary">{step}</span>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          <p className="text-xs text-muted-foreground">{description}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 function DocumentsChecklistSection(p: {
   documentOptions: StudentApplicationsBundle["documentOptions"];
@@ -160,22 +162,30 @@ function NewApplicationFormBody(p: {
 
   return (
     <>
-      <form onSubmit={(e) => void form.handleSubmit(e)} className="mt-4 space-y-4">
-        <CascadeFiltersRow bundle={p.bundle} countryId={form.countryId} levelId={form.levelId} studyFieldId={form.studyFieldId} onCountryChange={(v) => void form.handleCountryChange(v)} onLevelChange={form.handleLevelChange} onStudyFieldChange={form.handleStudyFieldChange} />
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="app-university" className="text-sm font-medium text-foreground">{t("fields.university")}</label>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setInlineDialog("university")}>
-              <Plus className="size-3.5" aria-hidden="true" /><span>{t("actions.createUniversityInline")}</span>
-            </Button>
-          </div>
-          <Combobox id="app-university" value={form.universityId} onValueChange={form.handleUniversityChange} options={univOptions} disabled={form.loadingCountry} placeholder={form.loadingCountry ? tCommon("loading") : t("form.selectUniversity", { count: univOptions.length })} searchPlaceholder={t("form.searchUniversity")} emptyText={t("form.noMatchingUniversity")} />
+      <form onSubmit={(e) => void form.handleSubmit(e)} className="mt-3 flex min-h-0 flex-1 flex-col">
+        <div className="-mx-1 flex-1 space-y-4 overflow-y-auto px-1 pb-4">
+          <FormStepSection step={1} title={t("form.steps.step1Title")} description={t("form.steps.step1Desc")}>
+            <CascadeFiltersRow bundle={p.bundle} countryId={form.countryId} levelId={form.levelId} studyFieldId={form.studyFieldId} onCountryChange={(v) => void form.handleCountryChange(v)} onLevelChange={form.handleLevelChange} onStudyFieldChange={form.handleStudyFieldChange} />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="app-university" className="text-sm font-medium text-foreground">{t("fields.university")}</label>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setInlineDialog("university")}>
+                  <Plus className="size-3.5" aria-hidden="true" /><span>{t("actions.createUniversityInline")}</span>
+                </Button>
+              </div>
+              <Combobox id="app-university" value={form.universityId} onValueChange={form.handleUniversityChange} options={univOptions} disabled={form.loadingCountry} placeholder={form.loadingCountry ? tCommon("loading") : t("form.selectUniversity", { count: univOptions.length })} searchPlaceholder={t("form.searchUniversity")} emptyText={t("form.noMatchingUniversity")} />
+            </div>
+            <ApplicationPreviewCard university={form.selectedUniversity} levelCode={form.selectedLevelCode} />
+          </FormStepSection>
+          <FormStepSection step={2} title={t("form.steps.step2Title")} description={t("form.steps.step2Desc")}>
+            <ProgramPlatformAndFeeFields form={form} bundle={p.bundle} onOpenProgram={() => setInlineDialog("program")} />
+          </FormStepSection>
+          <FormStepSection step={3} title={t("form.steps.step3Title")} description={t("form.steps.step3Desc")}>
+            <DocumentsChecklistSection documentOptions={p.bundle.documentOptions} selectedIds={form.documentTypeIds} hasPreviousApplication={p.bundle.applications.length > 0} onToggle={(id) => form.setDocumentTypeIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))} onCopyPrevious={form.copyFromPreviousApplication} />
+            <FormField id="app-note" label={t("fields.note")}><Input id="app-note" value={form.note} onChange={(e) => form.setNote(e.target.value)} placeholder={t("form.notePlaceholder")} /></FormField>
+          </FormStepSection>
         </div>
-        <ApplicationPreviewCard university={form.selectedUniversity} levelCode={form.selectedLevelCode} />
-        <ProgramPlatformAndFeeFields form={form} bundle={p.bundle} onOpenProgram={() => setInlineDialog("program")} />
-        <DocumentsChecklistSection documentOptions={p.bundle.documentOptions} selectedIds={form.documentTypeIds} hasPreviousApplication={p.bundle.applications.length > 0} onToggle={(id) => form.setDocumentTypeIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))} onCopyPrevious={form.copyFromPreviousApplication} />
-        <FormField id="app-note" label={t("fields.note")}><Input id="app-note" value={form.note} onChange={(e) => form.setNote(e.target.value)} placeholder={t("form.notePlaceholder")} /></FormField>
-        <DialogFooter>
+        <DialogFooter className="shrink-0 border-t border-border bg-surface pt-3.5">
           <Button type="button" variant="outline" onClick={p.onClose}>{tCommon("cancel")}</Button>
           <Button type="submit" disabled={form.submitting || !form.universityId}>{form.submitting ? tCommon("loading") : t("form.submit")}</Button>
         </DialogFooter>
@@ -194,7 +204,7 @@ export function NewApplicationDialog(props: {
   const t = useTranslations("applications.form");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="max-h-dvh overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-dvh flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>

@@ -43,7 +43,7 @@ export function DashboardFinanceSection({
             numericCount={row.total_owed_minor}
             previousValue={row.prev_owed_minor}
             icon={<Banknote className="size-4" aria-hidden="true" />}
-            toneClass="bg-warning-subtle text-warning"
+            toneClass="bg-warning-bg text-warning-fg"
             href={buildStudentsHref({ tab, owedOnly: true })}
             newTrendLabel={t("kpi.newTrend")}
             staggerIndex={idx}

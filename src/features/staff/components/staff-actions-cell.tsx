@@ -75,20 +75,20 @@ interface StaffActionsCellProps {
 
 export function StaffActionsCell({ row, isSelf, enablingId, t, onEdit, onResetPassword, onDisable, onEnable }: StaffActionsCellProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1 whitespace-nowrap">
       <Button asChild variant="outline" size="sm">
         <Link href={`/staff/${row.id}?tab=history`}>
           <History className="size-3.5" aria-hidden="true" />
           <span>{t("actions.history")}</span>
         </Link>
       </Button>
-      <Button type="button" variant="ghost" size="sm" aria-label={t("actions.editLabel", { name: row.fullName })} onClick={() => onEdit(row)}>
+      <Button type="button" variant="ghost" size="sm" aria-label={t("actions.editLabel", { name: row.fullName })} title={t("actions.edit")} onClick={() => onEdit(row)} className="px-2">
         <Pencil className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.edit")}</span>
+        <span className="sr-only">{t("actions.edit")}</span>
       </Button>
-      <Button type="button" variant="ghost" size="sm" aria-label={t("actions.resetPasswordLabel", { name: row.fullName })} onClick={() => onResetPassword(row)}>
+      <Button type="button" variant="ghost" size="sm" aria-label={t("actions.resetPasswordLabel", { name: row.fullName })} title={t("actions.resetPassword")} onClick={() => onResetPassword(row)} className="px-2">
         <RotateCcw className="size-3.5" aria-hidden="true" />
-        <span>{t("actions.resetPassword")}</span>
+        <span className="sr-only">{t("actions.resetPassword")}</span>
       </Button>
       <StaffStatusActionButton row={row} isSelf={isSelf} enablingId={enablingId} t={t} onDisable={onDisable} onEnable={onEnable} />
     </div>

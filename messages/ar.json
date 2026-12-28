@@ -254,7 +254,13 @@
     "searchEmpty": "لم يتم العثور على أي طالب",
     "searchViewAll": "عرض جميع النتائج لـ \"{query}\"",
     "searchClear": "مسح البحث",
-    "searchShortcutAria": "اختصار لوحة المفاتيح شرطة مائلة"
+    "searchShortcutAria": "اختصار لوحة المفاتيح شرطة مائلة",
+    "sections": {
+      "overview": "نظرة عامة",
+      "files": "الملفات",
+      "communications": "البريد والذكاء",
+      "admin": "الإدارة"
+    }
   },
   "home": {
     "title": "GTS Management",
@@ -765,7 +771,8 @@
       "studyFields": "مجالات الدراسة",
       "inbox": "مزامنة البريد",
       "aiUsage": "استهلاك الذكاء الاصطناعي",
-      "health": "صحة النظام"
+      "health": "صحة النظام",
+      "replyTemplates": "قوالب الرد"
     },
     "statuses": {
       "active": "نشط",
@@ -1001,7 +1008,17 @@
       "aiChatMaxDraftTokensLabel": "الحد الأقصى لرموز مسودة البريد",
       "aiChatMaxDraftTokensHint": "الحد الأقصى للرموز عند كتابة مسودة بريد إلكتروني (300 إلى 6,000).",
       "aiChatMemoryLimitTokensLabel": "سعة ذاكرة المحادثة (بالرموز)",
-      "aiChatMemoryLimitTokensHint": "عتبة الرموز قبل الضغط التلقائي للمحادثة (8,000 إلى 120,000)."
+      "aiChatMemoryLimitTokensHint": "عتبة الرموز قبل الضغط التلقائي للمحادثة (8,000 إلى 120,000).",
+      "sections": {
+        "generalTitle": "عام والتنبيهات",
+        "generalDesc": "لغة الملخصات الافتراضية ومهلة التنبيه قبل انتهاء جواز السفر.",
+        "inboxTitle": "صندوق البريد",
+        "inboxDesc": "مدة الاحتفاظ بنصوص الرسائل وعدد أيام المزامنة الأولى.",
+        "aiBudgetTitle": "الذكاء الاصطناعي والميزانية",
+        "aiBudgetDesc": "سقف الإنفاق الشهري وحدود الطلبات اليومية لكل موظف.",
+        "assistantTitle": "ذاكرة المساعد والدليل",
+        "assistantDesc": "إعدادات المساعد الذكي وفحص مواقع الجامعات الرسمية."
+      }
     },
     "health": {
       "heading": "صحة النظام",
@@ -1098,7 +1115,17 @@
       "save": "حفظ الطالب",
       "saveChanges": "حفظ التغييرات",
       "saveAndAddAnother": "حفظ وإضافة طالب آخر",
-      "saving": "جارٍ الحفظ..."
+      "saving": "جارٍ الحفظ...",
+      "sections": {
+        "identityTitle": "الهوية والصورة",
+        "identityDesc": "الاسم المطابق لجواز السفر وصورة شخصية اختيارية.",
+        "contactTitle": "بيانات الاتصال",
+        "contactDesc": "رقم الهاتف وعناوين البريد المستخدمة للمتابعة والترشحات.",
+        "passportTitle": "جواز السفر",
+        "passportDesc": "يُستخدم لتنبيه الفريق قبل انتهاء صلاحية الجواز وإجراءات التأشيرة.",
+        "dossierTitle": "الملف والمسؤول",
+        "dossierDesc": "الوجهة والمستوى المطلوب وتاريخ التسجيل والموظف المسؤول."
+      }
     },
     "passportWarning": {
       "expired": "جواز السفر منتهي الصلاحية",
@@ -1340,7 +1367,10 @@
       "missingSummary": "{count, plural, one {وثيقة واحدة ناقصة} two {وثيقتان ناقصتان} few {# وثائق ناقصة} many {# وثيقة ناقصة} other {# وثيقة ناقصة}}",
       "sinceDate": "منذ {date}",
       "rejectionReasonLabel": "سبب الرفض",
-      "toComplete": "بحاجة إلى استكمال"
+      "toComplete": "بحاجة إلى استكمال",
+      "hideValidated": "إخفاء ({count})",
+      "showValidated": "إظهار ({count})",
+      "directApplicationBand": "ترشح مباشر — دون قائمة وثائق منفصلة"
     },
     "badges": {
       "optional": "اختياري",
@@ -1939,7 +1969,9 @@
       "heading": "الترشحات",
       "docsSentCount": "{count, plural, zero {لا وثائق} one {وثيقة واحدة} two {وثيقتان} few {# وثائق} many {# وثيقة} other {# وثيقة}}",
       "editDocs": "(تعديل)",
-      "summaryLabel": "الترشحات حسب الحالة"
+      "summaryLabel": "الترشحات حسب الحالة",
+      "filterAll": "الكل",
+      "clearFilter": "عرض كل الترشحات"
     },
     "empty": {
       "title": "لا توجد ترشحات بعد",
@@ -1987,7 +2019,15 @@
       "selectLevel": "كل المستويات",
       "selectProgram": "اختر برنامجاً...",
       "selectPlatform": "اختر منصة...",
-      "searchField": "ابحث عن مجال..."
+      "searchField": "ابحث عن مجال...",
+      "steps": {
+        "step1Title": "الوجهة والمؤسسة الجامعية",
+        "step1Desc": "صفِّ الدليل ثم اختر الجامعة المستهدفة.",
+        "step2Title": "البرنامج والمنصة والرسوم",
+        "step2Desc": "حدّد البرنامج وقناة الإيداع والرسوم المتوقعة.",
+        "step3Title": "الوثائق المرسلة والملاحظات",
+        "step3Desc": "حدّد الوثائق المرفقة مع هذا الترشح."
+      }
     },
     "preview": {
       "title": "معاينة الدليل — {name}",
@@ -2141,7 +2181,12 @@
       "emptyDescription": "انقر على «إنشاء ملف تأشيرة» عندما يبدأ الطالب التحضير للتأشيرة.",
       "noDocsTitle": "لا توجد وثائق محددة مدرجة",
       "noDocsDescription": "يمكنك رفع وثائق داعمة أو مراجعة دليل التأشيرة.",
-      "countryPlaceholder": "اختر دولة..."
+      "countryPlaceholder": "اختر دولة...",
+      "fillPdfForms": "استمارات PDF",
+      "previewTitle": "معاينة ملف التأشيرة",
+      "previewSharedChecklist": "يعتمد القائمة القنصلية الأساسية لهذا البلد.",
+      "previewStandardChecklist": "يُنشئ تلقائياً قائمة الوثائق القنصلية للمتابعة.",
+      "filesOverviewLabel": "وصول سريع إلى ملفات التأشيرة"
     },
     "studentScholarships": {
       "title": "ملفات المنح الدراسية",
@@ -2158,7 +2203,12 @@
       "facts": {
         "deadline": "آخر أجل",
         "amount": "المبلغ"
-      }
+      },
+      "filesOverviewLabel": "وصول سريع إلى المنح المتابعة",
+      "readMore": "عرض المزيد",
+      "readLess": "طيّ النص",
+      "docsRequiredCount": "{count, plural, =0 {لا توجد وثائق محددة} one {وثيقة واحدة مطلوبة} two {وثيقتان مطلوبتان} few {# وثائق مطلوبة} many {# وثيقة مطلوبة} other {# وثيقة مطلوبة}}",
+      "mesrsBadge": "وزارة التعليم العالي (تونس)"
     },
     "scholarships": {
       "tabCount": "المنح ({count})",
@@ -2423,6 +2473,10 @@
         "budgetMustExceedSpend": "يجب أن تتجاوز الميزانية الجديدة ما تم إنفاقه هذا الشهر.",
         "actionFailed": "تعذر تحديث ميزانية الذكاء الاصطناعي."
       }
+    },
+    "modelLabels": {
+      "fast": "سريع",
+      "strong": "متقدم"
     }
   },
   "statistics": {
@@ -2601,7 +2655,7 @@
       "emptyDescription": "ستظهر هنا الرسائل المحوّلة المرتبطة بهذا الطالب."
     },
     "admin": {
-      "title": "قوائم البريد للإدارة",
+      "title": "الرسائل غير المرتبطة والمقيّدة",
       "subtitle": "الرسائل غير المسندة والرسائل المقيدة الخاصة بالتحقق وإعادة التعيين للمدير فقط.",
       "syncConfigLink": "مزامنة البريد",
       "tabs": {
@@ -2887,7 +2941,8 @@
       "s1": "ما هي الملفات التي تنقصها وثائق أو فيها وثائق مرفوضة؟",
       "s2": "اعرض إحصائيات القبول حسب الجامعة.",
       "s3": "اكتب مسودة بريد متابعة لترشح.",
-      "s4": "قارن بين أسباب الرفض الأكثر شيوعاً."
+      "s4": "قارن بين أسباب الرفض الأكثر شيوعاً.",
+      "greeting": "كيف يمكنني مساعدتك اليوم؟"
     },
     "threads": {
       "newConversation": "محادثة جديدة",
@@ -2899,7 +2954,11 @@
       "empty": "لا توجد محادثات بعد.",
       "confirmDeleteTitle": "حذف المحادثة؟",
       "confirmDeleteDesc": "سيتم حذف « {title} » وجميع رسائلها.",
-      "listButton": "المحادثات"
+      "listButton": "المحادثات",
+      "groupToday": "اليوم",
+      "groupLast7Days": "آخر 7 أيام",
+      "groupOlder": "الأقدم",
+      "toggleSidebar": "إظهار أو إخفاء سجل المحادثات"
     },
     "message": {
       "you": "أنت",
@@ -2915,7 +2974,8 @@
       "stop": "إيقاف",
       "retry": "إعادة المحاولة",
       "disclaimer": "قد يخطئ الذكاء الاصطناعي. تحقّق دائماً من المصادر.",
-      "newAnswer": "إجابة جديدة"
+      "newAnswer": "إجابة جديدة",
+      "placeholderShort": "اطرح سؤالاً…"
     },
     "compaction": {
       "meterLabel": "الذاكرة {percent}٪",
@@ -3093,7 +3153,8 @@
         "budget_paused": "الذكاء الاصطناعي متوقف: تم بلوغ الميزانية الشهرية.",
         "forbidden": "تم رفض الوصول.",
         "generic_error": "فشل تحويل الصوت إلى نص."
-      }
+      },
+      "notConfiguredTiny": "الصوت متوقف"
     }
   },
   "pdfForms": {

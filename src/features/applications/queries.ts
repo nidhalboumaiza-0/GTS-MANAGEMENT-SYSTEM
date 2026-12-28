@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { resolveDocumentDisplayName } from "@/features/documents";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
@@ -150,6 +151,29 @@ async function fetchPreselectedCountryId(supabase: StaffSession["supabase"], pre
   return data?.country_id ?? null;
 }
 
+function buildCleanDocumentOptions(
+  docTypes: RefsBundle["docTypes"],
+  hasDocSet: Set<string>,
+  usedDocTypeIds: Set<string>,
+  locale: AppLocale,
+  countryCode?: string | null,
+): StudentApplicationsBundle["documentOptions"] {
+  const TEMP_CODE_RE = /_\d{10,}$/;
+  const sorted = [...docTypes].sort((a, b) => Number(TEMP_CODE_RE.test(a.code)) - Number(TEMP_CODE_RE.test(b.code)));
+  const seenNames = new Set<string>();
+  const out: StudentApplicationsBundle["documentOptions"] = [];
+
+  for (const dt of sorted) {
+    const isTemp = TEMP_CODE_RE.test(dt.code);
+    const displayName = resolveDocumentDisplayName(dt.code, dt.name, locale, countryCode);
+    const normName = displayName.trim().toLowerCase();
+    if (!usedDocTypeIds.has(dt.id) && (isTemp || seenNames.has(normName))) continue;
+    seenNames.add(normName);
+    out.push({ documentTypeId: dt.id, code: dt.code, name: displayName, alreadyHasStudentDoc: hasDocSet.has(dt.id) });
+  }
+  return out;
+}
+
 export async function getStudentApplicationsData(
   locale: AppLocale,
   studentId: string,
@@ -182,12 +206,13 @@ export async function getStudentApplicationsData(
     note: p.note, recordedByName: refs.profilesMap.get(p.recorded_by) ?? "", createdAt: p.created_at,
   }));
   const hasDocSet = new Set((studentDocsRes.data ?? []).filter((d) => HAVE_DOC_STATUSES.has(d.status)).map((d) => d.document_type_id));
+  const usedDocTypeIds = new Set(applications.flatMap((a) => a.documents.map((d) => d.documentTypeId)));
 
   return {
     applications, payments, financeByCurrency: computeStudentFinanceTotals(feesRes.data ?? [], paymentsRes.data ?? []),
     suggestedUniversities, countries: refs.countries, levels: refs.levels, studyFields: refs.studyFields, platforms,
     initialUniversities: [...initUnivs, ...extraUnivs],
-    documentOptions: refs.docTypes.map((dt) => ({ documentTypeId: dt.id, code: dt.code, name: dt.name, alreadyHasStudentDoc: hasDocSet.has(dt.id) })),
+    documentOptions: buildCleanDocumentOptions(refs.docTypes, hasDocSet, usedDocTypeIds, locale, refs.countryCodeById.get(studentMeta.countryId)),
     todayTunis: getTodayInTunis(),
   };
 }

@@ -33,8 +33,8 @@ function AiUsageHeaderBar({ data, onResume }: { data: AdminAiUsageData; onResume
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={data.configured ? "success" : "warning"}>{data.configured ? tAi("configured") : tAi("notConfigured")}</Badge>
-        {data.models.fast ? <Badge tone="neutral" dir="ltr">{data.models.fast}</Badge> : null}
-        {data.models.strong ? <Badge tone="neutral" dir="ltr">{data.models.strong}</Badge> : null}
+        {data.models.fast ? <Badge tone="neutral"><span className="text-muted-foreground">{t("modelLabels.fast")}:</span> <span dir="ltr">{data.models.fast}</span></Badge> : null}
+        {data.models.strong ? <Badge tone="neutral"><span className="text-muted-foreground">{t("modelLabels.strong")}:</span> <span dir="ltr">{data.models.strong}</span></Badge> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="outline" size="icon" aria-label={t("prevMonth")}>

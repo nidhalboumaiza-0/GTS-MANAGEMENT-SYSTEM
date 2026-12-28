@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Activity,
   BookOpen,
   CheckSquare,
   Globe,
@@ -23,7 +22,7 @@ const CONFIG_TABS = [
   { key: "studyFields", href: "/config/study-fields", icon: BookOpen },
   { key: "settings", href: "/config/settings", icon: SlidersHorizontal },
   { key: "inbox", href: "/config/inbox", icon: Inbox },
-  { key: "aiUsage", href: "/config/ai-usage", icon: Activity },
+  { key: "replyTemplates", href: "/config/reply-templates", icon: FileText },
   { key: "health", href: "/config/health", icon: HeartPulse },
 ] as const;
 

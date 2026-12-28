@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Plus } from "lucide-react";
+import { Banknote, Calendar, FileText, Landmark, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { CountryLabel } from "@/components/ui/country-flag";
 import {
   Dialog,
   DialogContent,
@@ -19,15 +20,42 @@ import type { AppLocale } from "@/i18n/routing";
 import { createScholarshipFileAction } from "../actions";
 import { filterScholarshipsForStudent } from "../scholarship-filter";
 import type { ScholarshipCatalogItem } from "../types";
+import { useProviderLabel } from "./use-provider-label";
+
+function formatScholarshipOptionName(s: ScholarshipCatalogItem): string {
+  if (!s.isMesrs) return s.name;
+  return s.name.trim().toUpperCase().startsWith("MESRS") ? s.name : `[MESRS] ${s.name}`;
+}
 
 function ChosenScholarshipSummary({ chosen }: { chosen: ScholarshipCatalogItem | undefined }) {
   const t = useTranslations("visaScholarships");
+  const providerLabel = useProviderLabel();
   if (!chosen) return null;
   return (
-    <div className="space-y-1 rounded-control border border-border bg-muted p-3 text-xs text-foreground">
-      {chosen.amountText ? <p><span className="font-semibold">{t("fields.amount")}: </span>{chosen.amountText}</p> : null}
-      {chosen.deadlineText ? <p><span className="font-semibold">{t("fields.deadline")}: </span>{chosen.deadlineText}</p> : null}
-      {chosen.requirements.length === 0 ? <p className="text-muted-foreground">{t("scholarships.noSpecificDocs")}</p> : null}
+    <div className="space-y-2.5 rounded-card border border-border bg-surface-subtle p-3.5 text-xs text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+          {chosen.countryCode && chosen.countryName ? <CountryLabel code={chosen.countryCode} name={chosen.countryName} size="sm" /> : null}
+          {chosen.isMesrs ? <span className="rounded-full border border-primary-border bg-primary-subtle px-2 py-0.5 font-semibold text-primary">{t("studentScholarships.mesrsBadge")}</span> : null}
+          {chosen.provider ? <span className="inline-flex items-center gap-1"><Landmark className="size-3.5" aria-hidden="true" />{providerLabel(chosen.provider)}</span> : null}
+        </div>
+        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 font-medium text-foreground">
+          <FileText className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <span>{t("studentScholarships.docsRequiredCount", { count: chosen.requirements.length })}</span>
+        </span>
+      </div>
+      {chosen.amountText ? (
+        <div className="space-y-0.5">
+          <p className="inline-flex items-center gap-1 font-semibold text-muted-foreground"><Banknote className="size-3.5 text-primary" aria-hidden="true" /><span>{t("fields.amount")}</span></p>
+          <p dir="auto" className="line-clamp-3 leading-relaxed">{chosen.amountText}</p>
+        </div>
+      ) : null}
+      {chosen.deadlineText ? (
+        <div className="space-y-0.5">
+          <p className="inline-flex items-center gap-1 font-semibold text-muted-foreground"><Calendar className="size-3.5 text-primary" aria-hidden="true" /><span>{t("fields.deadline")}</span></p>
+          <p dir="auto" className="line-clamp-3 leading-relaxed">{chosen.deadlineText}</p>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -51,7 +79,7 @@ function ScholarshipFormFields(p: {
         <Select value={p.effectiveId} onValueChange={p.onSelectId}>
           <SelectTrigger id="scholarship-select" data-testid="scholarship-select"><SelectValue placeholder={t("studentScholarships.noneMatching")} /></SelectTrigger>
           <SelectContent>
-            {p.candidates.map((s) => <SelectItem key={s.id} value={s.id}>{s.isMesrs ? `[MESRS] ${s.name}` : s.name}</SelectItem>)}
+            {p.candidates.map((s) => <SelectItem key={s.id} value={s.id}>{formatScholarshipOptionName(s)}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>

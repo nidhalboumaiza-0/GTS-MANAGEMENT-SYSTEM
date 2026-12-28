@@ -34,9 +34,9 @@ function buildKpiItems(p: {
   const fees = buildFeesSummary(p.kpi, p.locale, p.t("kpi.noFeesOwed"));
   return [
     { id: "total", card: { label: p.t("kpi.total"), value: p.totals.total, previousValue: p.kpi?.total_prev_month, formatter: p.fmt, sparkline: p.kpi?.registrations_sparkline, icon: <Users className="size-4" aria-hidden="true" />, toneClass: "bg-primary-subtle text-primary", href: buildStudentsHref({ tab: p.tab }) } },
-    { id: "open", card: { label: p.t("kpi.open"), value: p.totals.open, formatter: p.fmt, icon: <FolderOpen className="size-4" aria-hidden="true" />, toneClass: "bg-info-subtle text-info", href: buildStudentsHref({ tab: p.tab, status: "open" }) } },
-    { id: "completed", card: { label: p.t("kpi.completedThisMonth"), value: p.kpi?.completed_this_month ?? p.totals.completed, previousValue: p.kpi?.completed_prev_month, formatter: p.fmt, sparkline: p.kpi?.completed_sparkline, icon: <CheckCircle2 className="size-4" aria-hidden="true" />, toneClass: "bg-success-subtle text-success", href: buildStudentsHref({ tab: p.tab, status: "completed" }) } },
-    { id: "fees", card: { label: p.t("kpi.feesOwed"), formattedValue: fees.mainValue, numericCount: fees.current, previousValue: fees.previous, extraLine: fees.extraLine, icon: <Banknote className="size-4" aria-hidden="true" />, toneClass: "bg-warning-subtle text-warning", href: buildStudentsHref({ tab: p.tab, owedOnly: true }) } },
+    { id: "open", card: { label: p.t("kpi.open"), value: p.totals.open, formatter: p.fmt, icon: <FolderOpen className="size-4" aria-hidden="true" />, toneClass: "bg-info-bg text-info-fg", href: buildStudentsHref({ tab: p.tab, status: "open" }) } },
+    { id: "completed", card: { label: p.t("kpi.completedThisMonth"), value: p.kpi?.completed_this_month ?? p.totals.completed, previousValue: p.kpi?.completed_prev_month, formatter: p.fmt, sparkline: p.kpi?.completed_sparkline, icon: <CheckCircle2 className="size-4" aria-hidden="true" />, toneClass: "bg-success-bg text-success-fg", href: buildStudentsHref({ tab: p.tab, status: "completed" }) } },
+    { id: "fees", card: { label: p.t("kpi.feesOwed"), formattedValue: fees.mainValue, numericCount: fees.current, previousValue: fees.previous, extraLine: fees.extraLine, icon: <Banknote className="size-4" aria-hidden="true" />, toneClass: "bg-warning-bg text-warning-fg", href: buildStudentsHref({ tab: p.tab, owedOnly: true }) } },
   ];
 }
 

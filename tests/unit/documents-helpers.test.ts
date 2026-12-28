@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveDocumentDisplayName } from "@/features/documents/platform-doc-label";
 import {
   buildSuggestedDownloadName,
   classifyClientFile,
@@ -152,5 +153,21 @@ describe("Module 8: documents pure helpers", () => {
     expect(sanitizeOriginalFileName("C:\\Users\\test\\mon<doc>?.pdf")).toBe(
       "mondoc.pdf",
     );
+  });
+
+  it("resolves country-appropriate platform_certificate labels so Italy never says Campus France", () => {
+    expect(resolveDocumentDisplayName("platform_certificate", "Attestation Campus France / plateforme", "fr", "it")).toBe(
+      "Attestation de pré-inscription Universitaly",
+    );
+    expect(resolveDocumentDisplayName("platform_certificate", "Attestation Campus France / plateforme", "fr", "fr")).toBe(
+      "Attestation Campus France (Études en France)",
+    );
+    expect(resolveDocumentDisplayName("platform_certificate", "Attestation Campus France / plateforme", "fr", "de")).toBe(
+      "Attestation uni-assist (VPD)",
+    );
+    expect(resolveDocumentDisplayName("platform_certificate", "Attestation Campus France / plateforme", "fr", "es")).toBe(
+      "Attestation de plateforme de candidature",
+    );
+    expect(resolveDocumentDisplayName("passport", "Passeport", "fr", "it")).toBe("Passeport");
   });
 });

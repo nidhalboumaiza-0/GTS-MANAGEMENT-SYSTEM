@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, HardDrive, HeartPulse, Mail, Mic, Sparkles, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, HardDrive, HeartPulse, Mail, Mic, XCircle } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,17 +28,15 @@ function StatusToneBadge({ status }: { status: string }) {
 function HealthKpiGrid({ data }: { data: SystemHealthData }) {
   const t = useTranslations("config.health");
   const format = useFormatter();
-  const spendText = format.number(data.aiBudget.spendUsd, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const budgetText = format.number(data.aiBudget.budgetUsd, { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const syncDate = data.lastSync ? format.dateTime(new Date(data.lastSync.startedAt), { dateStyle: "short", timeStyle: "short" }) : t("never");
   const digestDate = data.lastDigest ? format.dateTime(new Date(data.lastDigest.createdAt), { dateStyle: "short", timeStyle: "short" }) : t("never");
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <Card>
         <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm text-muted-foreground"><Mail className="size-4" aria-hidden="true" /><span>{t("lastSyncTitle")}</span></CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {data.lastSync ? <StatusToneBadge status={data.lastSync.status} /> : <Badge tone="neutral">{t("never")}</Badge>}
+          {data.lastSync ? <StatusToneBadge status={data.lastSync.status} /> : null}
           <p className="text-sm font-medium text-foreground tabular-nums">{syncDate}</p>
           {data.lastSync ? <p className="text-xs text-muted-foreground tabular-nums">{t("syncCounts", { fetched: data.lastSync.fetched, matched: data.lastSync.matched, failed: data.lastSync.failed })}</p> : null}
         </CardContent>
@@ -48,13 +46,6 @@ function HealthKpiGrid({ data }: { data: SystemHealthData }) {
         <CardContent className="space-y-1.5">
           <p className="text-sm font-medium text-foreground tabular-nums">{digestDate}</p>
           <p className="text-xs text-muted-foreground tabular-nums">{data.lastDigest ? t("digestRecipients", { count: data.lastDigest.recipientCount }) : t("noDigestYet")}</p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm text-muted-foreground"><Sparkles className="size-4" aria-hidden="true" /><span>{t("aiBudgetTitle")}</span></CardTitle></CardHeader>
-        <CardContent className="space-y-1.5">
-          <p className="text-lg font-semibold tabular-nums text-foreground" dir="ltr">{spendText} / {budgetText}</p>
-          <p className="text-xs text-muted-foreground tabular-nums">{t("aiBudgetPercent", { percent: data.aiBudget.percent, month: data.aiBudget.month })}</p>
         </CardContent>
       </Card>
       <Card>

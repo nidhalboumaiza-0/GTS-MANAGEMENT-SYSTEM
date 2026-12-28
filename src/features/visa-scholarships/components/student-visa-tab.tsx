@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, FilePlus2, Stamp } from "lucide-react";
+import { BookOpen, CheckCircle2, FilePlus2, FileText, Stamp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { CountryLabel } from "@/components/ui/country-flag";
+import { CountryFlag, CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TabHeading } from "@/components/ui/tab-heading";
 import {
@@ -14,6 +14,7 @@ import {
   type OnePerYearTypeOption,
 } from "@/features/documents";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import type { StudentFileRecord, VisaTypeOption } from "../types";
 import { CreateVisaFileDialog } from "./create-visa-file-dialog";
 import { DeleteFileButton } from "./delete-file-button";
@@ -36,6 +37,41 @@ function splitVisaName(name: string): { title: string; detail?: string } {
   return match?.[1] ? { title: match[1], detail: match[2] } : { title: name };
 }
 
+function VisaFilesOverviewStrip({
+  visaFiles,
+  itemsByFileId,
+}: {
+  visaFiles: StudentFileRecord[];
+  itemsByFileId: Record<string, ChecklistDocumentItem[]>;
+}) {
+  const t = useTranslations("visaScholarships");
+  if (visaFiles.length < 2) return null;
+  return (
+    <nav aria-label={t("studentVisa.filesOverviewLabel")} className="flex flex-wrap items-center gap-2">
+      {visaFiles.map((vf) => {
+        const reqItems = (itemsByFileId[vf.id] ?? []).filter((i) => i.isRequired);
+        const done = reqItems.filter((i) => i.status === "validated").length;
+        const complete = reqItems.length > 0 && done === reqItems.length;
+        const { title } = splitVisaName(vf.visaName || t(`visaTypes.${vf.visaType ?? ""}`, { defaultValue: vf.visaType ?? "" }));
+        return (
+          <a
+            key={vf.id}
+            href={`#visa-card-${vf.id}`}
+            className="inline-flex min-h-touch items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-fast hover:border-primary-border hover:bg-primary-subtle sm:min-h-0"
+          >
+            {vf.countryCode ? <CountryFlag code={vf.countryCode} size="sm" /> : null}
+            <span className="max-w-52 truncate">{title}</span>
+            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums", complete ? "bg-success-bg text-success-fg" : "bg-muted text-muted-foreground")}>
+              {complete ? <CheckCircle2 className="size-3" aria-hidden="true" /> : null}
+              <span>{`${done}/${reqItems.length}`}</span>
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
 function VisaFilePanel({
   vf,
   canEdit,
@@ -55,6 +91,7 @@ function VisaFilePanel({
   return (
     <div data-testid={`visa-file-${vf.visaType ?? vf.id}`}>
       <DocumentChecklist
+        id={`visa-card-${vf.id}`}
         eyebrow={vf.countryCode && vf.countryName ? <CountryLabel code={vf.countryCode} name={vf.countryName} size="sm" /> : null}
         title={title}
         description={detail}
@@ -88,6 +125,12 @@ export function StudentVisaTab(props: StudentVisaTabProps) {
         actions={
           <>
             <Button asChild variant="outline" size="sm">
+              <Link href={`/students/${props.studentId}/forms`}>
+                <FileText className="size-3.5" aria-hidden="true" />
+                <span>{t("studentVisa.fillPdfForms")}</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
               <Link href={`/universities/country/${props.studentCountryCode}/visa`}>
                 <BookOpen className="size-3.5" aria-hidden="true" />
                 <span>{t("studentVisa.viewCountryGuide")}</span>
@@ -102,6 +145,7 @@ export function StudentVisaTab(props: StudentVisaTabProps) {
           </>
         }
       />
+      <VisaFilesOverviewStrip visaFiles={props.visaFiles} itemsByFileId={props.itemsByFileId} />
       {props.visaFiles.length === 0 ? (
         <EmptyState icon={<Stamp className="size-5" aria-hidden="true" />} title={t("studentVisa.emptyTitle")} description={t("studentVisa.emptyDescription")} />
       ) : null}

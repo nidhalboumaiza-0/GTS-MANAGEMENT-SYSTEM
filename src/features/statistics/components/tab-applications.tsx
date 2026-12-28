@@ -55,8 +55,8 @@ export function StatisticsApplicationsTab({ data }: { data: ApplicationsStatsDat
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard label={t("applications.totalApps")} value={data.summary.total_applications} formatter={(n) => format.number(n)} icon={<Building2 className="size-4" aria-hidden="true" />} href={buildStudentsHref({})} />
-        <KpiCard label={t("applications.acceptanceRate")} formattedValue={`${format.number(overallRate)}%`} icon={<CheckCircle2 className="size-4" aria-hidden="true" />} toneClass="bg-success-subtle text-success" href={buildStudentsHref({ appStatus: "accepted" })} />
-        <KpiCard label={t("applications.avgDecisionDays")} formattedValue={t("daysValue", { days: format.number(data.summary.avg_decision_days) })} icon={<Clock className="size-4" aria-hidden="true" />} toneClass="bg-info-subtle text-info" />
+        <KpiCard label={t("applications.acceptanceRate")} formattedValue={`${format.number(overallRate)}%`} icon={<CheckCircle2 className="size-4" aria-hidden="true" />} toneClass="bg-success-bg text-success-fg" href={buildStudentsHref({ appStatus: "accepted" })} />
+        <KpiCard label={t("applications.avgDecisionDays")} formattedValue={t("daysValue", { days: format.number(data.summary.avg_decision_days) })} icon={<Clock className="size-4" aria-hidden="true" />} toneClass="bg-info-bg text-info-fg" />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <BarChartCard figureRef={countryRef} title={t("applications.rateByCountry")} data={byCountryData} seriesLabel={t("applications.columns.acceptanceRate")} valueFormatter={(n) => `${format.number(n)}%`} emptyText={t("empty")} action={<ChartPngButton figureRef={countryRef} filename="acceptance-rate-country.png" />} />

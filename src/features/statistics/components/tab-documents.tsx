@@ -47,8 +47,8 @@ export function StatisticsDocumentsTab({ data, isAdmin }: { data: DocumentsStats
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <KpiCard label={t("documents.avgDaysComplete")} formattedValue={t("daysValue", { days: format.number(data.avg_complete_days) })} icon={<Clock className="size-4" aria-hidden="true" />} toneClass="bg-success-subtle text-success" href={buildStudentsHref({ tab: baseTab, status: "completed" })} />
-        <KpiCard label={t("documents.waitingTranslation")} value={data.waiting_translation_count} formatter={(n) => format.number(n)} icon={<Languages className="size-4" aria-hidden="true" />} toneClass="bg-warning-subtle text-warning" href={buildStudentsHref({ tab: baseTab, status: "open" })} />
+        <KpiCard label={t("documents.avgDaysComplete")} formattedValue={t("daysValue", { days: format.number(data.avg_complete_days) })} icon={<Clock className="size-4" aria-hidden="true" />} toneClass="bg-success-bg text-success-fg" href={buildStudentsHref({ tab: baseTab, status: "completed" })} />
+        <KpiCard label={t("documents.waitingTranslation")} value={data.waiting_translation_count} formatter={(n) => format.number(n)} icon={<Languages className="size-4" aria-hidden="true" />} toneClass="bg-warning-bg text-warning-fg" href={buildStudentsHref({ tab: baseTab, status: "open" })} />
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <BarChartCard figureRef={missingRef} title={t("documents.topMissing")} data={data.top_missing.map((d) => ({ id: d.id, label: d.name, value: d.count, href: buildStudentsHref({ tab: baseTab, missingDocs: true }) }))} seriesLabel={t("documents.countLabel")} horizontal emptyText={t("empty")} action={<ChartPngButton figureRef={missingRef} filename="top-missing-documents.png" />} />

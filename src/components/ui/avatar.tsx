@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type AvatarSize = "sm" | "md" | "lg";
@@ -16,14 +17,22 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   lg: "size-16 text-lg",
 };
 
+const ICON_SIZES: Record<AvatarSize, string> = {
+  sm: "size-4",
+  md: "size-5",
+  lg: "size-7",
+};
+
 /**
- * Computes up to 2 uppercase initials from a full name (Latin or Arabic tokens).
+ * Computes up to 2 uppercase initials from a full name (Latin or Arabic letters),
+ * ignoring bracketed tags such as "[qa]" or "[demo]".
  */
 export function getStudentInitials(fullName: string): string {
-  const parts = fullName
-    .trim()
+  const cleaned = fullName.replace(/\[[^\]]*\]/g, " ").trim();
+  const parts = cleaned
     .split(/\s+/)
-    .filter(Boolean);
+    .map((tok) => tok.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter((tok) => /\p{L}/u.test(tok));
   if (parts.length === 0) return "?";
   if (parts.length === 1) {
     return Array.from(parts[0]).slice(0, 2).join("").toLocaleUpperCase();
@@ -59,7 +68,10 @@ export function StudentAvatar({
   className?: string;
 }) {
   const initials = getStudentInitials(name);
-  const toneClass = getAvatarToneClass(seed ?? name);
+  const isEmptyPlaceholder = initials === "?";
+  const toneClass = isEmptyPlaceholder
+    ? "border-border bg-surface-subtle text-muted-foreground"
+    : getAvatarToneClass(seed ?? name);
 
   return (
     <span
@@ -79,6 +91,8 @@ export function StudentAvatar({
           className="size-full object-cover"
           loading="lazy"
         />
+      ) : isEmptyPlaceholder ? (
+        <User className={ICON_SIZES[size]} aria-hidden="true" />
       ) : (
         <span aria-hidden="true">{initials}</span>
       )}

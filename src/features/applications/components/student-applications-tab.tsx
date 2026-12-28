@@ -8,13 +8,13 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TabHeading } from "@/components/ui/tab-heading";
 import { useToast } from "@/components/ui/toast";
-import { TONE_TEXT } from "@/components/ui/tone";
+import { TONE_FILL, TONE_TEXT } from "@/components/ui/tone";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { deleteApplicationAction } from "../actions";
 import { APPLICATION_STATUSES } from "../schemas";
-import type { ApplicationFeeItem, ApplicationListItem, StudentApplicationsBundle } from "../types";
+import type { ApplicationFeeItem, ApplicationListItem, ApplicationStatus, StudentApplicationsBundle } from "../types";
 import { ApplicationPanel, type ApplicationPanelHandlers } from "./application-panel";
 import { APPLICATION_STATUS_CONFIG } from "./application-status-badge";
 import { EditApplicationDocsDialog } from "./edit-application-docs-dialog";
@@ -23,30 +23,89 @@ import { NewApplicationDialog } from "./new-application-dialog";
 import { StudentFinanceSummary } from "./student-finance-summary";
 import { SuggestedUniversities } from "./suggested-universities";
 
-/** How many applications stand at each status, in one glance. */
-function ApplicationStatusCounts({ applications }: { applications: ApplicationListItem[] }) {
-  const t = useTranslations("applications.list");
+const FILTER_PILL_BASE =
+  "inline-flex min-h-touch items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0";
+
+function StatusFilterPill({
+  status,
+  count,
+  selected,
+  onClick,
+}: {
+  status: ApplicationStatus;
+  count: number;
+  selected: boolean;
+  onClick: () => void;
+}) {
   const tStatus = useTranslations("statuses.application");
-  const counts = APPLICATION_STATUSES.map((status) => ({ status, count: applications.filter((a) => a.status === status).length })).filter((c) => c.count > 0);
-  if (counts.length === 0) return null;
+  const { tone, icon: Icon } = APPLICATION_STATUS_CONFIG[status];
   return (
-    <ul aria-label={t("summaryLabel")} className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-      {counts.map(({ status, count }) => {
-        const { tone, icon: Icon } = APPLICATION_STATUS_CONFIG[status];
-        return (
-          <li key={status} className={cn("inline-flex items-center gap-1.5", TONE_TEXT[tone])}>
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
-            <span>{tStatus(status)}</span>
-            <span className="font-semibold tabular-nums">{count}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(FILTER_PILL_BASE, selected ? TONE_FILL[tone] : cn("border-border bg-surface hover:bg-muted", TONE_TEXT[tone]))}
+    >
+      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      <span>{tStatus(status)}</span>
+      <span className="font-semibold tabular-nums">{count}</span>
+    </button>
+  );
+}
+
+/** Interactive status filter pills so dense application lists filter in one click. */
+function ApplicationStatusFilterBar({
+  applications,
+  activeStatus,
+  onSelectStatus,
+}: {
+  applications: ApplicationListItem[];
+  activeStatus: ApplicationStatus | "all";
+  onSelectStatus: (next: ApplicationStatus | "all") => void;
+}) {
+  const t = useTranslations("applications.list");
+  const counts = APPLICATION_STATUSES.map((status) => ({
+    status,
+    count: applications.filter((a) => a.status === status).length,
+  })).filter((c) => c.count > 0);
+  if (counts.length === 0) return null;
+
+  return (
+    <div role="group" aria-label={t("summaryLabel")} className="flex flex-wrap items-center gap-2">
+      {applications.length > 1 ? (
+        <button
+          type="button"
+          aria-pressed={activeStatus === "all"}
+          onClick={() => onSelectStatus("all")}
+          className={cn(FILTER_PILL_BASE, activeStatus === "all" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-foreground hover:bg-muted")}
+        >
+          <span>{t("filterAll")}</span>
+          <span className="font-semibold tabular-nums">{applications.length}</span>
+        </button>
+      ) : null}
+      {counts.map(({ status, count }) => (
+        <StatusFilterPill
+          key={status}
+          status={status}
+          count={count}
+          selected={activeStatus === status}
+          onClick={() => onSelectStatus(activeStatus === status && applications.length > 1 ? "all" : status)}
+        />
+      ))}
+    </div>
   );
 }
 
 function ApplicationsList({ applications, onOpenNew, ...handlers }: { applications: ApplicationListItem[]; onOpenNew: () => void } & ApplicationPanelHandlers) {
   const t = useTranslations("applications");
+  const [statusFilter, setStatusFilter] = React.useState<ApplicationStatus | "all">("all");
+  const visibleApps = React.useMemo(() => {
+    if (statusFilter === "all") return applications;
+    const matching = applications.filter((a) => a.status === statusFilter);
+    return matching.length > 0 ? matching : applications;
+  }, [applications, statusFilter]);
+  const effectiveFilter = statusFilter !== "all" && applications.some((a) => a.status === statusFilter) ? statusFilter : "all";
+
   if (applications.length === 0) {
     return (
       <EmptyState
@@ -58,9 +117,9 @@ function ApplicationsList({ applications, onOpenNew, ...handlers }: { applicatio
     );
   }
   return (
-    <div className="space-y-5">
-      <ApplicationStatusCounts applications={applications} />
-      {applications.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)}
+    <div className="space-y-4">
+      <ApplicationStatusFilterBar applications={applications} activeStatus={effectiveFilter} onSelectStatus={setStatusFilter} />
+      {visibleApps.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)}
     </div>
   );
 }
@@ -101,11 +160,11 @@ export function StudentApplicationsTab(p: {
         title={t("list.heading")}
         actions={p.canEdit ? <Button type="button" size="sm" onClick={() => openNew()}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : null}
       />
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-7 2xl:col-span-8">
           <ApplicationsList applications={p.bundle.applications} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
         </div>
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
           <StudentFinanceSummary financeByCurrency={p.bundle.financeByCurrency} payments={p.bundle.payments} canEdit={p.canEdit} onOpenRecordPayment={() => setPaymentOpen(true)} />
           <SuggestedUniversities suggestions={p.bundle.suggestedUniversities} canEdit={p.canEdit} onApply={openNew} />
         </div>

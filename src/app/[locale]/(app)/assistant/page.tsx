@@ -19,7 +19,6 @@ export default async function AssistantPage({ params }: { params: Promise<{ loca
   setRequestLocale(activeLocale);
 
   const session = await requireUser({ locale: activeLocale });
-  const t = await getTranslations("assistant");
   const [threads, settings, budget] = await Promise.all([
     listUserChatThreads(session.supabase, session.user.id, undefined, 40),
     getAiChatSettings(session.supabase),
@@ -31,8 +30,7 @@ export default async function AssistantPage({ params }: { params: Promise<{ loca
     : { messages: [], hasMore: false };
 
   return (
-    <div className="space-y-3">
-      <h1 className="text-xl font-semibold text-foreground">{t("pageTitle")}</h1>
+    <div className="-m-4 sm:-m-6">
       <AssistantChatPanel
         initialThreads={threads}
         initialMessages={latestPage.messages}

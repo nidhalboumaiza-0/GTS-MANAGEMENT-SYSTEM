@@ -82,23 +82,27 @@ function DigestFiltersBar(p: { filters: DigestFilterParams; appliedFrom: string;
     router.push(sp.toString() ? `/digest?${sp.toString()}` : "/digest");
   }
   return (
-    <form onSubmit={apply} className="grid grid-cols-1 gap-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
-      <FormField id="digest-from" label={t("filters.from")}><Input id="digest-from" type="date" dir="ltr" placeholder="2026-12-01" value={from} onChange={(e) => setFrom(e.target.value)} /></FormField>
-      <FormField id="digest-to" label={t("filters.to")}><Input id="digest-to" type="date" dir="ltr" placeholder="2026-12-20" value={to} onChange={(e) => setTo(e.target.value)} /></FormField>
-      <FormField id="digest-student" label={t("filters.student")}>
-        <select id="digest-student" value={studentId} onChange={(e) => setStudentId(e.target.value)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground">
-          <option value="">{t("filters.allStudents")}</option>
-          {p.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-      </FormField>
-      <FormField id="digest-category" label={t("filters.category")}>
-        <select id="digest-category" value={category} onChange={(e) => setCategory(e.target.value)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground">
-          <option value="">{t("filters.allCategories")}</option>
-          {DIGEST_CATEGORIES.map((c) => <option key={c} value={c}>{tCat(c)}</option>)}
-        </select>
-      </FormField>
-      <label className="flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={urgentOnly} onChange={(e) => setUrgentOnly(e.target.checked)} className="size-4 accent-primary" /><span>{t("filters.urgentOnly")}</span></label>
-      <Button type="submit" className="w-full">{t("filters.apply")}</Button>
+    <form onSubmit={apply} className="grid grid-cols-1 gap-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+      <div className="lg:col-span-2"><FormField id="digest-from" label={t("filters.from")}><Input id="digest-from" type="date" dir="ltr" placeholder="2026-12-01" value={from} onChange={(e) => setFrom(e.target.value)} /></FormField></div>
+      <div className="lg:col-span-2"><FormField id="digest-to" label={t("filters.to")}><Input id="digest-to" type="date" dir="ltr" placeholder="2026-12-20" value={to} onChange={(e) => setTo(e.target.value)} /></FormField></div>
+      <div className="lg:col-span-2">
+        <FormField id="digest-student" label={t("filters.student")}>
+          <select id="digest-student" value={studentId} onChange={(e) => setStudentId(e.target.value)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground sm:min-h-control">
+            <option value="">{t("filters.allStudents")}</option>
+            {p.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </FormField>
+      </div>
+      <div className="lg:col-span-3">
+        <FormField id="digest-category" label={t("filters.category")}>
+          <select id="digest-category" value={category} onChange={(e) => setCategory(e.target.value)} className="flex min-h-touch w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground sm:min-h-control">
+            <option value="">{t("filters.allCategories")}</option>
+            {DIGEST_CATEGORIES.map((c) => <option key={c} value={c}>{tCat(c)}</option>)}
+          </select>
+        </FormField>
+      </div>
+      <label className="flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground sm:min-h-control lg:col-span-2"><input type="checkbox" checked={urgentOnly} onChange={(e) => setUrgentOnly(e.target.checked)} className="size-4 accent-primary" /><span>{t("filters.urgentOnly")}</span></label>
+      <div className="lg:col-span-1"><Button type="submit" className="w-full">{t("filters.apply")}</Button></div>
     </form>
   );
 }

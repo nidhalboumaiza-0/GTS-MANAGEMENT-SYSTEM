@@ -58,7 +58,7 @@ function FileEditButtons({ file, isBusy, onReplace, onRequestRemove }: { file: D
         tabIndex={-1}
         aria-label={t("replace")}
         accept={DOCUMENT_INPUT_ACCEPT}
-        className="sr-only"
+        className="hidden"
         onChange={(e) => { onReplace(file, e.target.files); e.target.value = ""; }}
       />
       <Button type="button" variant="ghost" size="sm" disabled={isBusy} aria-label={t("replace")} title={t("replace")} onClick={() => replaceInputRef.current?.click()}>

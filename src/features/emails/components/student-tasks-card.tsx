@@ -5,6 +5,7 @@ import { Calendar, CheckCircle2, Circle, ListTodo, Mail, Plus, RotateCcw } from 
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { PaneSection } from "@/components/ui/pane-section";
 import { useToast } from "@/components/ui/toast";
@@ -17,6 +18,12 @@ import type { EmailAiChangeItem, StudentTaskItem } from "../types";
 import { AiMarker } from "./mail/ai-marker";
 import { useMailDates } from "./mail/mail-dates";
 import { useChangeSentence } from "./mail/use-change-sentence";
+
+function getTaskDueDateTone(dueDate: string, isDone: boolean): string {
+  if (isDone) return "text-muted-foreground";
+  const todayIso = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Tunis" });
+  return dueDate < todayIso ? "text-danger-fg" : "text-warning-fg";
+}
 
 function StudentTaskRow({
   studentId,
@@ -34,6 +41,7 @@ function StudentTaskRow({
   const t = useTranslations("emails");
   const { aiText, day } = useMailDates();
   const isDone = Boolean(task.doneAt);
+  const titleText = task.createdByAi ? aiText(task.title) : task.title;
   return (
     <li className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 sm:px-6", isDone && "opacity-65")}>
       <button
@@ -43,11 +51,11 @@ function StudentTaskRow({
         className="flex min-h-touch min-w-0 flex-1 basis-60 items-center gap-2.5 rounded-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-0"
       >
         {isDone ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden="true" /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
-        <span className={cn("text-sm font-medium text-foreground", isDone && "line-through")}>{task.createdByAi ? aiText(task.title) : task.title}</span>
+        <span className={cn("text-sm font-medium text-foreground", isDone && "line-through")}>{titleText}</span>
       </button>
       <div className="flex flex-wrap items-center gap-3">
         {task.createdByAi ? <AiMarker label={t("aiBadge")} /> : null}
-        {task.dueDate ? <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium tabular-nums", isDone ? "text-muted-foreground" : "text-warning-fg")}><Calendar className="size-3.5" aria-hidden="true" /><span>{day(task.dueDate, "medium")}</span></span> : null}
+        {task.dueDate ? <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium tabular-nums", getTaskDueDateTone(task.dueDate, isDone))}><Calendar className="size-3.5" aria-hidden="true" /><span>{day(task.dueDate, "medium")}</span></span> : null}
         {task.sourceEmailId ? (
           <Link href={studentEmailHref(studentId, task.sourceEmailId)} aria-label={t("tasks.sourceEmail")} className="inline-flex size-touch items-center justify-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground sm:size-8">
             <Mail className="size-4" aria-hidden="true" />
@@ -79,10 +87,10 @@ function QuickAddTaskForm({ studentId, onCreated }: { studentId: string; onCreat
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 border-t border-border px-4 py-4 sm:flex-row sm:px-6">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 border-t border-border bg-surface-subtle/40 px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
       <Input aria-label={t("tasks.addLabel")} placeholder={t("tasks.addPlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} className="flex-1" />
-      <Input type="date" dir="ltr" aria-label={t("tasks.dueDateLabel")} placeholder={t("tasks.dueDatePlaceholder")} value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="sm:w-44" />
-      <Button type="submit" size="sm" disabled={adding || !title.trim()}><Plus className="size-4" aria-hidden="true" /><span>{t("tasks.addButton")}</span></Button>
+      <DatePicker value={dueDate} onValueChange={setDueDate} placeholder={t("tasks.dueDatePlaceholder")} className="sm:w-48" />
+      <Button type="submit" size="sm" className="shrink-0" disabled={adding || !title.trim()}><Plus className="size-4" aria-hidden="true" /><span>{t("tasks.addButton")}</span></Button>
     </form>
   );
 }

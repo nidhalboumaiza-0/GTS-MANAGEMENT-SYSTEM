@@ -25,25 +25,26 @@ function buildNavItems(
   catalogUpdatesCount: number,
 ): NavItem[] {
   const navItems: NavItem[] = [
-    { key: "dashboard", href: "/dashboard", icon: "dashboard" },
-    { key: role === "admin" ? "statistics" : "myStatistics", href: "/statistics", icon: "statistics" },
-    { key: "students", href: "/students", icon: "students" },
-    { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true },
-    { key: "universities", href: "/universities", icon: "universities" },
-    { key: "catalogUpdates", href: "/catalog/updates", icon: "catalogUpdates", subItem: true, badge: catalogUpdatesCount },
-    { key: "digest", href: "/digest", icon: "digest" },
-    { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount },
-    { key: "assistant", href: "/assistant", icon: "assistant" },
+    { key: "dashboard", href: "/dashboard", icon: "dashboard", section: "overview" },
+    { key: role === "admin" ? "statistics" : "myStatistics", href: "/statistics", icon: "statistics", section: "overview" },
+    { key: "students", href: "/students", icon: "students", section: "files" },
+    { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true, section: "files" },
+    { key: "universities", href: "/universities", icon: "universities", section: "files" },
+    { key: "catalogUpdates", href: "/catalog/updates", icon: "catalogUpdates", subItem: true, badge: catalogUpdatesCount, section: "files" },
+    { key: "digest", href: "/digest", icon: "digest", section: "communications" },
+    { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount, section: "communications" },
   ];
   if (role === "admin") {
+    navItems.push({ key: "emails", href: "/emails", icon: "emails", subItem: true, section: "communications" });
+  }
+  navItems.push({ key: "assistant", href: "/assistant", icon: "assistant", section: "communications" });
+  if (role === "admin") {
     navItems.push(
-      { key: "emails", href: "/emails", icon: "emails", subItem: true },
-      { key: "staff", href: "/staff", icon: "staff" },
-      { key: "config", href: "/config", icon: "config" },
-      { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true },
-      { key: "replyTemplates", href: "/config/reply-templates", icon: "replyTemplates", subItem: true },
-      { key: "aiUsage", href: "/config/ai-usage", icon: "aiUsage", subItem: true },
-      { key: "systemHealth", href: "/config/health", icon: "systemHealth", subItem: true },
+      { key: "staff", href: "/staff", icon: "staff", section: "admin" },
+      { key: "config", href: "/config", icon: "config", section: "admin" },
+      { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true, section: "admin" },
+      { key: "replyTemplates", href: "/config/reply-templates", icon: "replyTemplates", subItem: true, section: "admin" },
+      { key: "systemHealth", href: "/config/health", icon: "systemHealth", subItem: true, section: "admin" },
     );
   }
   return navItems;

@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Award, ExternalLink, Landmark, Plus } from "lucide-react";
+import { Award, Banknote, Calendar, CheckCircle2, ExternalLink, Info, Landmark, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { CountryLabel } from "@/components/ui/country-flag";
-import { DetailItem, DetailList } from "@/components/ui/detail-list";
+import { CountryFlag, CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TabHeading } from "@/components/ui/tab-heading";
 import {
@@ -14,6 +13,7 @@ import {
   type ChecklistDocumentItem,
   type OnePerYearTypeOption,
 } from "@/features/documents";
+import { cn } from "@/lib/utils";
 import type { ScholarshipCatalogItem, StudentFileRecord } from "../types";
 import { AddScholarshipFileDialog } from "./add-scholarship-file-dialog";
 import { DeleteFileButton } from "./delete-file-button";
@@ -32,15 +32,89 @@ interface StudentScholarshipsTabProps {
   onePerYearTypes: OnePerYearTypeOption[];
 }
 
+function FactCalloutBox({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof Calendar;
+  label: string;
+  value: string;
+}) {
+  const t = useTranslations("visaScholarships.studentScholarships");
+  const [expanded, setExpanded] = React.useState(false);
+  const isLong = value.length > 175;
+  return (
+    <div className="min-w-0 space-y-1.5 rounded-control border border-border bg-surface-subtle p-3">
+      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <Icon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <span>{label}</span>
+      </p>
+      <p dir="auto" className={cn("text-sm leading-relaxed text-foreground", isLong && !expanded && "line-clamp-3")}>
+        {value}
+      </p>
+      {isLong ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+          className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t(expanded ? "readLess" : "readMore")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function ScholarshipFacts({ sf }: { sf: StudentFileRecord }) {
   const t = useTranslations("visaScholarships.studentScholarships.facts");
-  const facts: Array<[string, string | null]> = [[t("deadline"), sf.deadlineText], [t("amount"), sf.amountText]];
-  const known = facts.filter(([, value]) => Boolean(value));
+  const facts: Array<{ icon: typeof Calendar; label: string; value: string | null }> = [
+    { icon: Calendar, label: t("deadline"), value: sf.deadlineText },
+    { icon: Banknote, label: t("amount"), value: sf.amountText },
+  ];
+  const known = facts.filter((f): f is { icon: typeof Calendar; label: string; value: string } => Boolean(f.value));
   if (known.length === 0) return null;
   return (
-    <DetailList className="lg:gap-x-10">
-      {known.map(([label, value]) => <DetailItem key={label} label={label}><p dir="auto" className="max-w-prose font-normal">{value}</p></DetailItem>)}
-    </DetailList>
+    <div className={cn("grid grid-cols-1 gap-3", known.length > 1 && "md:grid-cols-2")}>
+      {known.map((f) => <FactCalloutBox key={f.label} icon={f.icon} label={f.label} value={f.value} />)}
+    </div>
+  );
+}
+
+function ScholarshipsOverviewStrip({
+  scholarshipFiles,
+  itemsByFileId,
+}: {
+  scholarshipFiles: StudentFileRecord[];
+  itemsByFileId: Record<string, ChecklistDocumentItem[]>;
+}) {
+  const t = useTranslations("visaScholarships");
+  if (scholarshipFiles.length < 2) return null;
+  return (
+    <nav aria-label={t("studentScholarships.filesOverviewLabel")} className="flex flex-wrap items-center gap-2">
+      {scholarshipFiles.map((sf) => {
+        const allItems = itemsByFileId[sf.id] ?? [];
+        const reqItems = allItems.filter((i) => i.isRequired);
+        const done = reqItems.filter((i) => i.status === "validated").length;
+        const complete = reqItems.length > 0 && done === reqItems.length;
+        const noSpecific = allItems.length === 0;
+        return (
+          <a
+            key={sf.id}
+            href={`#scholarship-card-${sf.id}`}
+            className="inline-flex min-h-touch items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors duration-fast hover:border-primary-border hover:bg-primary-subtle sm:min-h-0"
+          >
+            {sf.countryCode ? <CountryFlag code={sf.countryCode} size="sm" /> : null}
+            <span className="max-w-56 truncate">{sf.scholarshipName ?? t("studentScholarships.title")}</span>
+            <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums", complete ? "bg-success-bg text-success-fg" : noSpecific ? "bg-info-bg text-info-fg" : "bg-muted text-muted-foreground")}>
+              {complete ? <CheckCircle2 className="size-3" aria-hidden="true" /> : noSpecific ? <Info className="size-3" aria-hidden="true" /> : null}
+              <span>{noSpecific ? "—" : `${done}/${reqItems.length}`}</span>
+            </span>
+          </a>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -79,6 +153,7 @@ function ScholarshipFilePanel({
   return (
     <div data-testid={`scholarship-file-${sf.scholarshipId ?? sf.id}`}>
       <DocumentChecklist
+        id={`scholarship-card-${sf.id}`}
         eyebrow={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {sf.countryCode && sf.countryName ? <CountryLabel code={sf.countryCode} name={sf.countryName} size="sm" /> : null}
@@ -123,6 +198,7 @@ export function StudentScholarshipsTab(props: StudentScholarshipsTabProps) {
           ) : null
         }
       />
+      <ScholarshipsOverviewStrip scholarshipFiles={props.scholarshipFiles} itemsByFileId={props.itemsByFileId} />
       {props.scholarshipFiles.length === 0 ? (
         <EmptyState icon={<Award className="size-5" aria-hidden="true" />} title={t("studentScholarships.emptyTitle")} description={t("studentScholarships.emptyDescription")} />
       ) : null}

@@ -69,6 +69,11 @@ function BarLinksFooter({ data, formatter }: { data: BarDatum[]; formatter: (n: 
   );
 }
 
+function truncateAxisLabel(value: string, maxLen = 22): string {
+  const clean = value.trim();
+  return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
+}
+
 function BarPlot(p: {
   data: Array<BarDatum & { fill: string; colorClass: string }>;
   horizontal: boolean;
@@ -94,7 +99,7 @@ function BarPlot(p: {
         {p.horizontal ? (
           <>
             <XAxis type="number" reversed={p.isRtl} allowDecimals={false} tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="label" orientation={p.isRtl ? "right" : "left"} width={96} tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="label" orientation={p.isRtl ? "right" : "left"} width={168} interval={0} tickFormatter={(v) => truncateAxisLabel(String(v ?? ""), 24)} tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }} axisLine={false} tickLine={false} />
           </>
         ) : (
           <>
@@ -146,6 +151,8 @@ export function BarChartCard(p: BarChartCardProps) {
   const fmt = p.valueFormatter ?? ((n: number) => format.number(n));
   const styled = styleBarData(p.data, p.singleColorVar);
 
+  const chartHeightClass = p.horizontal && styled.length >= 7 ? "h-80" : "h-56";
+
   return (
     <ChartCardContainer
       title={p.title}
@@ -153,6 +160,7 @@ export function BarChartCard(p: BarChartCardProps) {
       figureRef={p.figureRef}
       hasData={styled.length > 0}
       emptyText={p.emptyText}
+      chartHeightClass={chartHeightClass}
       srSummaryRows={styled.map((d) => ({ label: d.label, value: fmt(d.value) }))}
       footer={<BarLinksFooter data={styled} formatter={fmt} />}
     >

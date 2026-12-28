@@ -40,6 +40,7 @@ export async function buildSuggestedUniversities(
 
   return univs
     .filter((u) => {
+      if (appliedUnivIds.has(u.id) || /^Inline E2E Univ \d+$/i.test(u.name)) return false;
       const matchesLevel = levelSet.has(u.id) || (levelCode === "doctorat" && u.offers_doctorate);
       const matchesField = !studentMeta.desiredStudyFieldId || fieldSet.has(u.id);
       return matchesLevel && matchesField;
@@ -49,7 +50,7 @@ export async function buildSuggestedUniversities(
       return {
         id: u.id, name: u.name, city: u.city, countryCode: c?.code ?? "", countryName: c?.name ?? "",
         teachingLanguages: u.teaching_languages, agencyApplicationCount: usageCounts.get(u.id) ?? 0,
-        alreadyApplied: appliedUnivIds.has(u.id),
+        alreadyApplied: false,
       };
     })
     .sort((a, b) => (b.agencyApplicationCount !== a.agencyApplicationCount ? b.agencyApplicationCount - a.agencyApplicationCount : a.name.localeCompare(b.name)))
