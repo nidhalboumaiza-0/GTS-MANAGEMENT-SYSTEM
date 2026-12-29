@@ -6,7 +6,9 @@ vi.mock("server-only", () => ({}));
 import type { Database } from "@/lib/supabase/database.types";
 import { getEmailTool, listEmailsTool } from "@/features/assistant/tools/email-catalog-tools";
 import { getStudentFileTool } from "@/features/assistant/tools/student-tools";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
+import { createIsolatedCatalogFixture, type IsolatedCatalogFixture } from "./rls-catalog-fixture";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -22,19 +24,17 @@ describe("Module 16 RLS: student_notes, private chat_threads, reply_templates & 
   const admin = createServiceClient();
   const runId = Date.now();
   const password = `Rls16!${crypto.randomBytes(6).toString("hex")}`;
-  const admEmail = `e2e-rls16-adm-${runId}@example.com`;
-  const empEmail = `e2e-rls16-emp-${runId}@example.com`;
+  const admEmail = makeTestEmail("rls16", "adm", runId);
+  const empEmail = makeTestEmail("rls16", "emp", runId);
   let admId: string | null = null;
   let empId: string | null = null;
+  let catalog: IsolatedCatalogFixture | null = null;
   let studentId: string | null = null;
   let restrictedEmailId: string | null = null;
   let empThreadId: string | null = null;
 
   beforeAll(async () => {
-    const [{ data: fr }, { data: master }] = await Promise.all([
-      admin.from("countries").select("id").eq("code", "fr").single(),
-      admin.from("levels").select("id").eq("code", "master").single(),
-    ]);
+    catalog = await createIsolatedCatalogFixture(admin, "16", runId);
     const [au, eu] = await Promise.all([
       admin.auth.admin.createUser({ email: admEmail, password, email_confirm: true }),
       admin.auth.admin.createUser({ email: empEmail, password, email_confirm: true }),
@@ -42,15 +42,15 @@ describe("Module 16 RLS: student_notes, private chat_threads, reply_templates & 
     admId = au.data.user!.id;
     empId = eu.data.user!.id;
     await admin.from("profiles").insert([
-      { id: admId, full_name: "RLS16 Adm", role: "admin", is_active: true, must_change_password: false },
-      { id: empId, full_name: "RLS16 Emp", role: "employee", is_active: true, must_change_password: false },
+      { id: admId, full_name: makeTestTag("adm_16", runId), role: "admin", is_active: true, must_change_password: false },
+      { id: empId, full_name: makeTestTag("emp_16", runId), role: "employee", is_active: true, must_change_password: false },
     ]);
 
     const { data: stu } = await admin.from("students").insert({
       first_name: "Rls",
-      last_name: `Mod16_${runId}`,
-      country_id: fr!.id,
-      level_id: master!.id,
+      last_name: makeTestTag("stu_16", runId),
+      country_id: catalog.c1Id,
+      level_id: catalog.masId,
       created_by: empId,
       assigned_to: empId,
       passport_number: "SECRET999",
@@ -58,7 +58,7 @@ describe("Module 16 RLS: student_notes, private chat_threads, reply_templates & 
     studentId = stu!.id;
 
     const { data: rem } = await admin.from("emails").insert({
-      message_id: `<rls16-res-${runId}@example.com>`,
+      message_id: `<${makeTestTag("res_16", runId)}@example.com>`,
       student_id: studentId,
       sender: "security@example.com",
       subject: "Verification code 123456",
@@ -69,7 +69,7 @@ describe("Module 16 RLS: student_notes, private chat_threads, reply_templates & 
 
     const { data: th } = await admin.from("chat_threads").insert({
       user_id: empId,
-      title: "Private employee thread",
+      title: makeTestTag("thread_16", runId),
     }).select("id").single();
     empThreadId = th!.id;
 
@@ -80,16 +80,22 @@ describe("Module 16 RLS: student_notes, private chat_threads, reply_templates & 
   });
 
   afterAll(async () => {
-    if (empThreadId) await admin.from("chat_threads").delete().eq("id", empThreadId);
-    if (restrictedEmailId) await admin.from("emails").delete().eq("id", restrictedEmailId);
-    if (studentId) await admin.from("students").delete().eq("id", studentId);
+    if (empThreadId) assertNoDbError("16.thread", (await admin.from("chat_threads").delete().eq("id", empThreadId)).error);
+    if (restrictedEmailId) assertNoDbError("16.email", (await admin.from("emails").delete().eq("id", restrictedEmailId)).error);
+    if (studentId) assertNoDbError("16.stu", (await admin.from("students").delete().eq("id", studentId)).error);
+    if (catalog) {
+      assertNoDbError("16.reqs", (await admin.from("requirements").delete().in("country_id", catalog.countryIds)).error);
+      assertNoDbError("16.dt", (await admin.from("document_types").delete().in("id", catalog.docTypeIds)).error);
+      assertNoDbError("16.lvl", (await admin.from("levels").delete().in("id", catalog.levelIds)).error);
+      assertNoDbError("16.cnt", (await admin.from("countries").delete().in("id", catalog.countryIds)).error);
+    }
     if (empId) {
-      await admin.from("profiles").delete().eq("id", empId);
-      await admin.auth.admin.deleteUser(empId);
+      assertNoDbError("16.empProf", (await admin.from("profiles").delete().eq("id", empId)).error);
+      assertNoDbError("16.empAuth", (await admin.auth.admin.deleteUser(empId)).error);
     }
     if (admId) {
-      await admin.from("profiles").delete().eq("id", admId);
-      await admin.auth.admin.deleteUser(admId);
+      assertNoDbError("16.admProf", (await admin.from("profiles").delete().eq("id", admId)).error);
+      assertNoDbError("16.admAuth", (await admin.auth.admin.deleteUser(admId)).error);
     }
   });
 

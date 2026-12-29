@@ -65,7 +65,7 @@ test.describe("Module 15: email AI auto-update undo, Emails to check Accept, and
 
       const { data: uniRow, error: uErr } = await adminService
         .from("universities")
-        .insert({ name: `Mod15 E2E Univ ${runId}`, country_id: countryRes.data!.id, is_active: true })
+        .insert({ name: `zz_test_mod15_e2e_univ_${runId}`, country_id: countryRes.data!.id, is_active: true })
         .select("id")
         .single();
       if (uErr || !uniRow) throw new Error(`Failed creating university: ${uErr?.message}`);
@@ -209,8 +209,11 @@ test.describe("Module 15: email AI auto-update undo, Emails to check Accept, and
       }
       if (emailIds.length > 0) await adminService.from("emails").delete().in("id", emailIds);
       if (appId) await adminService.from("applications").delete().eq("id", appId);
-      if (uniId) await adminService.from("universities").delete().eq("id", uniId);
       if (studentId) await adminService.from("students").delete().eq("id", studentId);
+      if (uniId) {
+        const delU = await adminService.from("universities").delete().eq("id", uniId);
+        if (delU.error) throw new Error(delU.error.message);
+      }
       if (empId) {
         await adminService.from("profiles").delete().eq("id", empId);
         await adminService.auth.admin.deleteUser(empId);

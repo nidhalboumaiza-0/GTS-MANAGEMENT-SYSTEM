@@ -13,14 +13,14 @@ describe("Module 15C: live RLS on email_ai_corrections & digest scoping", () => 
   }, 60_000);
 
   afterAll(async () => {
-    if (createdEmailIds.length > 0) await ctx.adminService.from("emails").delete().in("id", createdEmailIds);
+    for (const eid of createdEmailIds) ctx.createdEmailIds.push(eid);
     await teardownRlsContext(ctx);
   }, 30_000);
 
   it("scopes email_ai_corrections to owner + admin and blocks client inserts", async () => {
     const { data: stu } = await ctx.adminService.from("students").insert({
       first_name: "Ines",
-      last_name: `Mod15c_${Date.now()}`,
+      last_name: `zz_test_mod15c_${ctx.runId}`,
       country_id: ctx.franceId,
       level_id: ctx.masterId,
       created_by: ctx.emp1.id,
@@ -29,7 +29,7 @@ describe("Module 15C: live RLS on email_ai_corrections & digest scoping", () => 
     ctx.createdStudentIds.push(stu!.id);
 
     const { data: email } = await ctx.adminService.from("emails").insert({
-      message_id: `<mod15c-${Date.now()}@example.com>`,
+      message_id: `<zz_test_mod15c_${ctx.runId}@example.com>`,
       student_id: stu!.id,
       sender: "info@univ-15c.fr",
       subject: "Mod15C test",

@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { createServiceClient } from "./helpers/staff-audit-setup";
 
-const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-19");
+const SHOTS_DIR = path.resolve(process.cwd(), "test-results/screenshots/module-19");
 
 test.describe("B7: Admin System Health page (/config/health)", () => {
   test("admin views health page in FR light, dark, and AR RTL 390px; employee cannot access", async ({ browser }) => {

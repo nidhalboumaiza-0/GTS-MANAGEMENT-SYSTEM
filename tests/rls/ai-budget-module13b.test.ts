@@ -29,15 +29,14 @@ describe("Module 13B: monthly AI budget 80% warning & 100% pause", () => {
   }, 60_000);
 
   afterAll(async () => {
-    await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: originalBudget });
+    const { error: setErr } = await ctx.adminService
+      .from("app_settings")
+      .upsert({ key: "ai_monthly_budget_usd", value: originalBudget });
+    if (setErr) throw new Error(`app_settings restore failed: ${setErr.message}`);
     if (createdUsageIds.length > 0) {
-      await ctx.adminService.from("ai_usage").delete().in("id", createdUsageIds);
+      const { error: uErr } = await ctx.adminService.from("ai_usage").delete().in("id", createdUsageIds);
+      if (uErr) throw new Error(`ai_usage teardown failed: ${uErr.message}`);
     }
-    await ctx.adminService
-      .from("activity_log")
-      .delete()
-      .in("action", ["ai_budget_warning_80", "ai_budget_paused_100", "ai_budget_resumed"])
-      .gte("created_at", getTunisMonthStartIso());
     await teardownRlsContext(ctx);
   }, 30_000);
 

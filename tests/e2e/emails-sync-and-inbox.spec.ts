@@ -178,7 +178,6 @@ test.describe("Module 14: email inbox sync, student Emails tab, and admin queues
       await adminContext.close();
       if (emailIds.length > 0) await adminService.from("emails").delete().in("id", emailIds);
       await adminService.from("sync_runs").delete().eq("triggered_by", adminId);
-      await adminService.from("activity_log").delete().eq("actor_id", adminId).in("action", ["email_assigned", "email_sync_run"]);
       await adminService.from("students").delete().eq("id", studentId);
       await adminService.from("profiles").delete().in("id", [adminId, empId]);
       await adminService.auth.admin.deleteUser(adminId);

@@ -11,42 +11,42 @@ import { getTunisMonthStartIso } from "@/lib/ai/usage";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
 
 let ctx: RlsTestContext;
-const createdStudentIds: string[] = [];
-const createdUniIds: string[] = [];
-const createdEmailIds: string[] = [];
 let originalBudget: unknown = 25;
+let testStartedAt = "";
 
 describe("Module 15: live RLS, AI classification job, Undo, tasks & notifications", () => {
   beforeAll(async () => {
+    testStartedAt = new Date().toISOString();
     ctx = await setupRlsContext("mod15");
     const budgetRes = await ctx.adminService.from("app_settings").select("value").eq("key", "ai_monthly_budget_usd").maybeSingle();
     if (budgetRes.data) originalBudget = budgetRes.data.value;
   }, 60_000);
 
   afterAll(async () => {
-    await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: originalBudget as number });
-    await ctx.adminService.from("ai_usage").delete().in("feature", ["email_classify", "email_classify_escalated"]);
-    if (createdEmailIds.length > 0) await ctx.adminService.from("emails").delete().in("id", createdEmailIds);
-    if (createdStudentIds.length > 0) await ctx.adminService.from("students").delete().in("id", createdStudentIds);
-    if (createdUniIds.length > 0) await ctx.adminService.from("universities").delete().in("id", createdUniIds);
+    const { error: bErr } = await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: originalBudget as number });
+    if (bErr) throw new Error(`budget restore failed: ${bErr.message}`);
+    if (testStartedAt) {
+      await ctx.adminService
+        .from("ai_usage")
+        .delete()
+        .in("feature", ["email_classify", "email_classify_escalated"])
+        .gte("created_at", testStartedAt);
+    }
     await teardownRlsContext(ctx);
   }, 30_000);
 
   it("enforces strict RLS on notifications, email_ai_changes undo, and student_tasks, and runs classifier + reminders idempotently", async () => {
     await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: 25 });
-    const [{ data: country }, { data: level }] = await Promise.all([
-      ctx.adminService.from("countries").select("id").eq("code", "fr").single(),
-      ctx.adminService.from("levels").select("id").eq("code", "master").single(),
-    ]);
-    const { data: uni } = await ctx.adminService.from("universities").insert({ name: `Mod15 Univ ${Date.now()}`, country_id: country!.id, is_active: true }).select("id").single();
-    createdUniIds.push(uni!.id);
+    const uniName = `zz_test_uni_mod15_${ctx.runId}`;
+    const { data: uni } = await ctx.adminService.from("universities").insert({ name: uniName, country_id: ctx.franceId, is_active: true }).select("id").single();
+    ctx.createdUniversityIds.push(uni!.id);
 
-    const { data: stu1 } = await ctx.adminService.from("students").insert({ first_name: "Lina", last_name: "Mod15", country_id: country!.id, level_id: level!.id, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id }).select("id").single();
-    createdStudentIds.push(stu1!.id);
+    const { data: stu1 } = await ctx.adminService.from("students").insert({ first_name: "Lina", last_name: `zz_test_stu_mod15_${ctx.runId}`, country_id: ctx.franceId, level_id: ctx.masterId, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id }).select("id").single();
+    ctx.createdStudentIds.push(stu1!.id);
 
     const { data: app1 } = await ctx.adminService.from("applications").insert({ student_id: stu1!.id, university_id: uni!.id, status: "submitted", created_by: ctx.emp1.id }).select("id").single();
     const { data: email1 } = await ctx.adminService.from("emails").insert({
-      message_id: `<mod15-accept-${Date.now()}@example.com>`,
+      message_id: `<zz_test_mod15_accept_${ctx.runId}@example.com>`,
       student_id: stu1!.id,
       application_id: app1!.id,
       matched_by: "application_email",
@@ -57,7 +57,7 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
       is_restricted: false,
       ai_status: "pending",
     }).select("id").single();
-    createdEmailIds.push(email1!.id);
+    ctx.createdEmailIds.push(email1!.id);
 
     const fakeFastAccept = createFakeLanguageModel({
       modelId: "fake/claude-haiku-5-5",
@@ -119,8 +119,8 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
     await ctx.adminService.from("student_tasks").delete().eq("id", dueTask!.id);
 
     await ctx.adminService.from("app_settings").upsert({ key: "ai_monthly_budget_usd", value: 0 });
-    const { data: pausedEmail } = await ctx.adminService.from("emails").insert({ message_id: `<mod15-paused-${Date.now()}@example.com>`, student_id: stu1!.id, sender: "office@univ.de", subject: "Queued while AI paused", body_text: "Test", received_at: new Date().toISOString(), is_restricted: false, ai_status: "pending" }).select("id").single();
-    createdEmailIds.push(pausedEmail!.id);
+    const { data: pausedEmail } = await ctx.adminService.from("emails").insert({ message_id: `<zz_test_mod15_paused_${ctx.runId}@example.com>`, student_id: stu1!.id, sender: "office@univ.de", subject: "Queued while AI paused", body_text: "Test", received_at: new Date().toISOString(), is_restricted: false, ai_status: "pending" }).select("id").single();
+    ctx.createdEmailIds.push(pausedEmail!.id);
     const pausedRun = await classifyPendingMatchedEmails({ admin: ctx.adminService, emailIds: [pausedEmail!.id], fastModelOverride: fakeFastAccept });
     expect(pausedRun.pausedByBudget).toBe(true);
     const { data: pausedRow } = await ctx.adminService.from("emails").select("review_status, last_error").eq("id", pausedEmail!.id).single();
@@ -136,8 +136,8 @@ describe("Module 15: live RLS, AI classification job, Undo, tasks & notification
     expect(tasksAfterDismiss?.length).toBe(0);
 
     // Retry cap in live DB: 3 crashes -> failed_final + 4th run ignores it
-    const { data: crashEmail } = await ctx.adminService.from("emails").insert({ message_id: `<mod15-crash-${Date.now()}@example.com>`, student_id: stu1!.id, sender: "err@univ.de", subject: "Bad JSON", body_text: "bad", received_at: new Date().toISOString(), is_restricted: false, ai_status: "pending" }).select("id").single();
-    createdEmailIds.push(crashEmail!.id);
+    const { data: crashEmail } = await ctx.adminService.from("emails").insert({ message_id: `<zz_test_mod15_crash_${ctx.runId}@example.com>`, student_id: stu1!.id, sender: "err@univ.de", subject: "Bad JSON", body_text: "bad", received_at: new Date().toISOString(), is_restricted: false, ai_status: "pending" }).select("id").single();
+    ctx.createdEmailIds.push(crashEmail!.id);
     let liveCrashCalls = 0;
     const crashingModel = new MockLanguageModelV4({
       provider: "anthropic-fake",

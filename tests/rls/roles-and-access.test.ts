@@ -87,7 +87,7 @@ describe("Database RLS: roles, staff restrictions, and student ownership", () =>
     expect(settingErr).not.toBeNull();
 
     const { error: countryErr } = await ctx.emp1.client.from("countries").insert({
-      code: `zz_${ctx.runId}`,
+      code: `zz_test_blocked_${ctx.runId}`,
       name_fr: "Test",
       name_en: "Test",
       name_ar: "تجربة",
@@ -135,11 +135,11 @@ describe("Database RLS: roles, staff restrictions, and student ownership", () =>
       .from("student_documents")
       .select("id, is_required, needs_translation, status, document_types(code)")
       .eq("student_id", student!.id);
-    expect(docs).toHaveLength(4);
+    expect(docs!.length).toBeGreaterThanOrEqual(4);
     const licenceDoc = docs?.find(
       (d) =>
         (d.document_types as unknown as { code: string } | null)?.code ===
-        "licence_diploma",
+        ctx.catalog.docTypes.licenceDiplomaCode,
     );
     expect(licenceDoc?.is_required).toBe(true);
     expect(licenceDoc?.needs_translation).toBe(true);

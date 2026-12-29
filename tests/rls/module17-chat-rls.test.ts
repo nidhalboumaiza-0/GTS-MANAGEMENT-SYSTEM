@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -18,10 +19,10 @@ describe("Module 17 RLS: owner-private chat_threads (even from admin) & server-o
   const admin = createServiceClient();
   const runId = Date.now();
   const password = `Chat17!${crypto.randomBytes(6).toString("hex")}`;
-  const emp1Email = `e2e-chat17-1-${runId}@example.com`;
-  const emp2Email = `e2e-chat17-2-${runId}@example.com`;
-  const admEmail = `e2e-chat17-a-${runId}@example.com`;
-  const disEmail = `e2e-chat17-d-${runId}@example.com`;
+  const emp1Email = makeTestEmail("chat17", "emp1", runId);
+  const emp2Email = makeTestEmail("chat17", "emp2", runId);
+  const admEmail = makeTestEmail("chat17", "adm", runId);
+  const disEmail = makeTestEmail("chat17", "dis", runId);
   let emp1Id: string | null = null;
   let emp2Id: string | null = null;
   let admId: string | null = null;
@@ -37,21 +38,21 @@ describe("Module 17 RLS: owner-private chat_threads (even from admin) & server-o
     ]);
     emp1Id = u1.data.user!.id; emp2Id = u2.data.user!.id; admId = ua.data.user!.id; disId = ud.data.user!.id;
     await admin.from("profiles").insert([
-      { id: emp1Id, full_name: "Chat17 Emp1", role: "employee", is_active: true, must_change_password: false },
-      { id: emp2Id, full_name: "Chat17 Emp2", role: "employee", is_active: true, must_change_password: false },
-      { id: admId, full_name: "Chat17 Adm", role: "admin", is_active: true, must_change_password: false },
-      { id: disId, full_name: "Chat17 Dis", role: "employee", is_active: false, must_change_password: false },
+      { id: emp1Id, full_name: makeTestTag("emp1_chat17", runId), role: "employee", is_active: true, must_change_password: false },
+      { id: emp2Id, full_name: makeTestTag("emp2_chat17", runId), role: "employee", is_active: true, must_change_password: false },
+      { id: admId, full_name: makeTestTag("adm_chat17", runId), role: "admin", is_active: true, must_change_password: false },
+      { id: disId, full_name: makeTestTag("dis_chat17", runId), role: "employee", is_active: false, must_change_password: false },
     ]);
-    const { data: th } = await admin.from("chat_threads").insert({ user_id: emp1Id, title: `Private ${runId}` }).select("id").single();
+    const { data: th } = await admin.from("chat_threads").insert({ user_id: emp1Id, title: makeTestTag("thread_chat17", runId) }).select("id").single();
     threadId = th!.id;
     await admin.from("chat_messages").insert({ thread_id: threadId, role: "assistant", content: "Server answer" });
   });
 
   afterAll(async () => {
-    if (threadId) await admin.from("chat_threads").delete().eq("id", threadId);
+    if (threadId) assertNoDbError("chat17.thread", (await admin.from("chat_threads").delete().eq("id", threadId)).error);
     const ids = [emp1Id, emp2Id, admId, disId].filter((v): v is string => Boolean(v));
-    if (ids.length) await admin.from("profiles").delete().in("id", ids);
-    for (const id of ids) await admin.auth.admin.deleteUser(id);
+    if (ids.length) assertNoDbError("chat17.profs", (await admin.from("profiles").delete().in("id", ids)).error);
+    for (const id of ids) assertNoDbError("chat17.auth", (await admin.auth.admin.deleteUser(id)).error);
   });
 
   it("blocks other employee, admin, disabled, and anon from reading; blocks ALL client inserts on chat_messages", async () => {

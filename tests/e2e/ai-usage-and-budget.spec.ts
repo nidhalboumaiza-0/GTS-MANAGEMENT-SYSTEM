@@ -149,11 +149,6 @@ test.describe("Module 13B: Claude AI usage & monthly budget", () => {
         await adminService.from("ai_usage").delete().in("id", createdUsageIds);
       }
       await adminService
-        .from("activity_log")
-        .delete()
-        .eq("actor_id", adminId)
-        .in("action", ["ai_budget_resumed", "settings_updated"]);
-      await adminService
         .from("app_settings")
         .upsert({ key: "ai_monthly_budget_usd", value: originalBudget });
       await adminService.from("profiles").delete().in("id", [adminId, empId]);

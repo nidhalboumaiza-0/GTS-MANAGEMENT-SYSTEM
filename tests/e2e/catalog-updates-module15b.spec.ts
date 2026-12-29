@@ -57,13 +57,14 @@ test.describe("Module 15B: AI university contacts + Undo and Catalog updates Acc
       }).select("id").single();
       studentId = stu!.id;
 
-      const uniName = `Institut Test ${runId}`;
+      const uniName = `zz_test_institut_${runId}`;
+      const progName = `zz_test_prog_ia_${runId}`;
       const { data: uni } = await adminService.from("universities").insert({ name: uniName, country_id: country!.id, is_active: true }).select("id").single();
       uniId = uni!.id;
 
       const { data: prog } = await adminService.from("university_programs").insert({
         university_id: uniId,
-        name: `Programme IA ${runId}`,
+        name: progName,
         is_free: false,
         fee_amount: null,
         fee_currency: null,
@@ -136,8 +137,8 @@ test.describe("Module 15B: AI university contacts + Undo and Catalog updates Acc
 
       // 2. Navigate to /fr/catalog/updates, accept fee suggestion, check updated program fee on university page
       await adminPage.goto("/fr/catalog/updates");
-      await expect(adminPage.getByText(`${uniName} — Programme IA ${runId}`).filter({ visible: true })).toBeVisible();
-      const card = adminPage.locator('[data-slot="card"]').filter({ hasText: `Programme IA ${runId}` }).first();
+      await expect(adminPage.getByText(`${uniName} — ${progName}`).filter({ visible: true })).toBeVisible();
+      const card = adminPage.locator('[data-slot="card"]').filter({ hasText: progName }).first();
       await card.getByRole("button", { name: "Accepter" }).click();
       await expect(adminPage.getByText("Mise à jour appliquée au catalogue.", { exact: true }).filter({ visible: true })).toBeVisible();
 
@@ -167,7 +168,9 @@ test.describe("Module 15B: AI university contacts + Undo and Catalog updates Acc
       if (studentId) await adminService.from("students").delete().eq("id", studentId);
       if (uniId) {
         await adminService.from("university_contacts").delete().eq("university_id", uniId);
-        await adminService.from("universities").delete().eq("id", uniId);
+        await adminService.from("university_programs").delete().eq("university_id", uniId);
+        const delU = await adminService.from("universities").delete().eq("id", uniId);
+        if (delU.error) throw new Error(delU.error.message);
       }
       if (adminId) await adminService.auth.admin.deleteUser(adminId);
       if (empId) await adminService.auth.admin.deleteUser(empId);

@@ -106,7 +106,6 @@ test.describe("Module 8D: visa and scholarship files + passport reuse + Explorer
     } finally {
       await context.close();
       await adminService.from("students").delete().eq("id", student!.id);
-      await adminService.from("activity_log").delete().eq("actor_id", empId);
       await adminService.from("profiles").delete().eq("id", empId);
       await adminService.auth.admin.deleteUser(empId);
     }

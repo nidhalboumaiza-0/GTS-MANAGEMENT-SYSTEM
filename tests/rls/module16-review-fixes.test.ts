@@ -8,7 +8,9 @@ import { queryCandidatePool } from "@/features/emails/ai/match-candidates-query"
 import { pickAutoLinkCandidate, scoreStudentCandidates } from "@/features/emails/ai/match-scoring";
 import { ASSISTANT_TOOL_REGISTRY } from "@/features/assistant/tools/registry";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
+import { createIsolatedCatalogFixture, type IsolatedCatalogFixture } from "./rls-catalog-fixture";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -24,8 +26,9 @@ describe("Module 16 Review Fixes (Part A) live DB & RLS tests", () => {
   const admin = createServiceClient();
   const runId = Date.now();
   const password = `Fix16!${crypto.randomBytes(6).toString("hex")}`;
-  const empEmail = `e2e-fix16-emp-${runId}@example.com`;
+  const empEmail = makeTestEmail("fix16", "emp", runId);
   let empId: string | null = null;
+  let catalog: IsolatedCatalogFixture | null = null;
   const studentIds: string[] = [];
   const emailIds: string[] = [];
   let uniId: string | null = null;
@@ -37,40 +40,49 @@ describe("Module 16 Review Fixes (Part A) live DB & RLS tests", () => {
   const passNorm = passRaw.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   beforeAll(async () => {
-    const [{ data: fr }, { data: master }, { data: uni }] = await Promise.all([
-      admin.from("countries").select("id").eq("code", "fr").single(),
-      admin.from("levels").select("id").eq("code", "master").single(),
-      admin.from("universities").select("id").eq("is_active", true).limit(1).single(),
-    ]);
+    catalog = await createIsolatedCatalogFixture(admin, "fix16", runId);
+    const { data: uni, error: uErr } = await admin
+      .from("universities")
+      .insert({ name: makeTestTag("uni_fix16", runId), country_id: catalog.c1Id, is_active: true })
+      .select("id")
+      .single();
+    assertNoDbError("fix16.uni", uErr);
     uniId = uni!.id;
 
     const eu = await admin.auth.admin.createUser({ email: empEmail, password, email_confirm: true });
     empId = eu.data.user!.id;
-    await admin.from("profiles").insert({ id: empId, full_name: "Fix16 Emp", role: "employee", is_active: true, must_change_password: false });
+    await admin.from("profiles").insert({ id: empId, full_name: makeTestTag("emp_fix16", runId), role: "employee", is_active: true, must_change_password: false });
 
     const { data: sRows } = await admin.from("students").insert([
-      { first_name: "Salma", last_name: uniqueLast, country_id: fr!.id, level_id: master!.id, created_by: empId, assigned_to: empId, passport_number: passRaw },
-      { first_name: "Salma", last_name: uniqueLast, country_id: fr!.id, level_id: master!.id, created_by: empId, assigned_to: empId, passport_number: `ZZ${String(runId).slice(-6)}1` },
+      { first_name: "Salma", last_name: uniqueLast, country_id: catalog.c1Id, level_id: catalog.masId, created_by: empId, assigned_to: empId, passport_number: passRaw },
+      { first_name: "Salma", last_name: uniqueLast, country_id: catalog.c1Id, level_id: catalog.masId, created_by: empId, assigned_to: empId, passport_number: `ZZ${String(runId).slice(-6)}1` },
     ]).select("id");
     for (const r of sRows ?? []) studentIds.push(r.id);
 
     const { data: eRows } = await admin.from("emails").insert([
-      { message_id: `<fix16-u-${runId}@example.com>`, student_id: studentIds[0], sender: "uni@example.org", subject: "Ref email", extracted: { referenceNumber: refUnique }, is_restricted: false, body_text: `Passport ${passNorm} details`, received_at: new Date().toISOString() },
-      { message_id: `<fix16-d1-${runId}@example.com>`, student_id: studentIds[0], sender: "uni@example.org", subject: "Dup ref 1", extracted: { referenceNumber: refShared }, is_restricted: false, received_at: new Date().toISOString() },
-      { message_id: `<fix16-d2-${runId}@example.com>`, student_id: studentIds[1], sender: "uni@example.org", subject: "Dup ref 2", extracted: { referenceNumber: refShared }, is_restricted: false, received_at: new Date().toISOString() },
+      { message_id: `<${makeTestTag("fix16_u", runId)}@example.com>`, student_id: studentIds[0], sender: "uni@example.org", subject: "Ref email", extracted: { referenceNumber: refUnique }, is_restricted: false, body_text: `Passport ${passNorm} details`, received_at: new Date().toISOString() },
+      { message_id: `<${makeTestTag("fix16_d1", runId)}@example.com>`, student_id: studentIds[0], sender: "uni@example.org", subject: "Dup ref 1", extracted: { referenceNumber: refShared }, is_restricted: false, received_at: new Date().toISOString() },
+      { message_id: `<${makeTestTag("fix16_d2", runId)}@example.com>`, student_id: studentIds[1], sender: "uni@example.org", subject: "Dup ref 2", extracted: { referenceNumber: refShared }, is_restricted: false, received_at: new Date().toISOString() },
     ]).select("id");
     for (const r of eRows ?? []) emailIds.push(r.id);
   });
 
   afterAll(async () => {
-    if (emailIds.length) await admin.from("emails").delete().in("id", emailIds);
+    if (emailIds.length) assertNoDbError("fix16.emails", (await admin.from("emails").delete().in("id", emailIds)).error);
     if (studentIds.length) {
-      await admin.from("student_notes").delete().in("student_id", studentIds);
-      await admin.from("students").delete().in("id", studentIds);
+      assertNoDbError("fix16.notes", (await admin.from("student_notes").delete().in("student_id", studentIds)).error);
+      assertNoDbError("fix16.students", (await admin.from("students").delete().in("id", studentIds)).error);
+    }
+    if (uniId) assertNoDbError("fix16.uniDel", (await admin.from("universities").delete().eq("id", uniId)).error);
+    if (catalog) {
+      assertNoDbError("fix16.reqs", (await admin.from("requirements").delete().in("country_id", catalog.countryIds)).error);
+      assertNoDbError("fix16.dt", (await admin.from("document_types").delete().in("id", catalog.docTypeIds)).error);
+      assertNoDbError("fix16.lvl", (await admin.from("levels").delete().in("id", catalog.levelIds)).error);
+      assertNoDbError("fix16.cnt", (await admin.from("countries").delete().in("id", catalog.countryIds)).error);
     }
     if (empId) {
-      await admin.from("profiles").delete().eq("id", empId);
-      await admin.auth.admin.deleteUser(empId);
+      assertNoDbError("fix16.prof", (await admin.from("profiles").delete().eq("id", empId)).error);
+      assertNoDbError("fix16.auth", (await admin.auth.admin.deleteUser(empId)).error);
     }
   });
 

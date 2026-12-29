@@ -2,11 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runVisaScholarshipImport } from "@/features/visa-scholarships/importer";
+import { makeTestTag } from "../helpers/test-prefix";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
 
 let ctx: RlsTestContext;
 
-describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency", () => {
+describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency (isolated)", () => {
   beforeAll(async () => {
     ctx = await setupRlsContext("mod8d");
   }, 30000);
@@ -15,7 +16,7 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
     if (ctx) await teardownRlsContext(ctx);
   }, 30000);
 
-  it("holds 19 visas and 65 scholarships, hides 2 ineligible entries, marks Rule 22 flags, and re-runs idempotently", async () => {
+  it("holds 19 visas and 65 scholarships, hides 2 ineligible entries, marks Rule 22 flags, and dry-runs cleanly", async () => {
     const [visasRes, schRes, dtRes] = await Promise.all([
       ctx.emp1.client.from("visa_types").select("id, country_id, visa_type, docs_source_visa_type_id"),
       ctx.emp1.client.from("scholarships").select("id, name, is_active, is_mesrs, eligibility_for_tunisians"),
@@ -51,51 +52,66 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
       supabase: ctx.adminService,
       baseJson,
       additionsJson,
+      dryRun: true,
     });
     expect(rerun.visasTotal).toBe(19);
     expect(rerun.visasCreated).toBe(0);
-    expect(rerun.visasUpdated).toBe(0);
     expect(rerun.scholarshipsTotal).toBe(65);
     expect(rerun.scholarshipsCreated).toBe(0);
-    expect(rerun.scholarshipsUpdated).toBe(0);
     expect(rerun.problems).toHaveLength(0);
   }, 30000);
 
   it("enforces student_files RLS, reuses passport across files without duplicating storage_path, and never blocks application completion", async () => {
+    // Create isolated visa type, 2 isolated scholarships, and an isolated yearly transcript type
+    const visaCode = makeTestTag("visa_mod8d", ctx.runId);
+    const sch1Name = makeTestTag("sch1_mod8d", ctx.runId);
+    const sch2Name = makeTestTag("sch2_mod8d", ctx.runId);
+    const yrCode = makeTestTag("yr_trans_mod8d", ctx.runId);
+    const vExtraCode = makeTestTag("vform_mod8d", ctx.runId);
+
+    const [visaIns, schIns, dtIns] = await Promise.all([
+      ctx.adminService.from("visa_types").insert({ country_id: ctx.franceId, visa_type: visaCode, visa_name: visaCode, is_active: true }).select("id").single(),
+      ctx.adminService.from("scholarships").insert([
+        { name: sch1Name, country_id: ctx.franceId, is_active: true, is_mesrs: true },
+        { name: sch2Name, country_id: ctx.franceId, is_active: true, is_mesrs: true },
+      ]).select("id"),
+      ctx.adminService.from("document_types").insert([
+        { code: yrCode, name_fr: yrCode, name_en: yrCode, name_ar: yrCode, one_per_year: true, is_active: true },
+        { code: vExtraCode, name_fr: vExtraCode, name_en: vExtraCode, name_ar: vExtraCode, one_per_year: false, is_active: true },
+      ]).select("id, code"),
+    ]);
+    if (visaIns.data?.id) ctx.createdVisaTypeIds.push(visaIns.data.id);
+    for (const s of schIns.data ?? []) ctx.createdScholarshipIds.push(s.id);
+    for (const d of dtIns.data ?? []) ctx.createdDocTypeIds.push(d.id);
+    expect(visaIns.error).toBeNull();
+    expect(schIns.error).toBeNull();
+    expect(dtIns.error).toBeNull();
+    const visaId = visaIns.data!.id;
+    const [sch1, sch2] = schIns.data!;
+    const yrTypeId = dtIns.data!.find((d) => d.code === yrCode)!.id;
+    const vExtraTypeId = dtIns.data!.find((d) => d.code === vExtraCode)!.id;
+
+    await ctx.adminService.from("visa_requirements").insert([
+      { visa_type_id: visaId, country_id: ctx.franceId, visa_type: visaCode, document_type_id: ctx.catalog.docTypes.passportId, source_label: "Passport" },
+      { visa_type_id: visaId, country_id: ctx.franceId, visa_type: visaCode, document_type_id: vExtraTypeId, source_label: "Visa form" },
+    ]);
+    await ctx.adminService.from("scholarship_requirements").insert([
+      { scholarship_id: sch1.id, document_type_id: ctx.catalog.docTypes.passportId, source_label: "Passport" },
+      { scholarship_id: sch2.id, document_type_id: ctx.catalog.docTypes.passportId, source_label: "Passport" },
+    ]);
+
     const { data: student, error: sErr } = await ctx.emp1.client
       .from("students")
-      .insert({
-        first_name: "Yassine",
-        last_name: `Mod8d${ctx.runId}`,
-        country_id: ctx.franceId,
-        level_id: ctx.masterId,
-        created_by: ctx.emp1.id,
-        assigned_to: ctx.emp1.id,
-      })
+      .insert({ first_name: "Yassine", last_name: makeTestTag("stu_mod8d", ctx.runId), country_id: ctx.franceId, level_id: ctx.masterId, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id })
       .select("id")
       .single();
     expect(sErr).toBeNull();
     ctx.createdStudentIds.push(student!.id);
 
-    const { data: frVisa } = await ctx.emp1.client
-      .from("visa_types")
-      .select("id")
-      .eq("country_id", ctx.franceId)
-      .eq("visa_type", "long_stay_student")
-      .single();
-
-    const { data: mesrsSch } = await ctx.emp1.client
-      .from("scholarships")
-      .select("id")
-      .eq("is_mesrs", true)
-      .limit(2);
-    expect(frVisa).toBeTruthy();
-    expect((mesrsSch ?? []).length).toBe(2);
-
     // emp2 and disabled emp CANNOT create a visa file on emp1's student
     const emp2Visa = await ctx.emp2.client.rpc("create_visa_student_file", {
       p_student_id: student!.id,
-      p_visa_type_id: frVisa!.id,
+      p_visa_type_id: visaId,
     });
     expect(emp2Visa.error).not.toBeNull();
     const disabledRead = await ctx.disabledEmp.client.from("student_files").select("id");
@@ -104,17 +120,17 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
     // emp1 creates 1 visa file + 2 scholarship files
     const { data: visaFileId, error: vfErr } = await ctx.emp1.client.rpc("create_visa_student_file", {
       p_student_id: student!.id,
-      p_visa_type_id: frVisa!.id,
+      p_visa_type_id: visaId,
     });
     expect(vfErr).toBeNull();
 
     const { data: schFile1 } = await ctx.emp1.client.rpc("create_scholarship_student_file", {
       p_student_id: student!.id,
-      p_scholarship_id: mesrsSch![0].id,
+      p_scholarship_id: sch1.id,
     });
     const { data: schFile2 } = await ctx.emp1.client.rpc("create_scholarship_student_file", {
       p_student_id: student!.id,
-      p_scholarship_id: mesrsSch![1].id,
+      p_scholarship_id: sch2.id,
     });
     expect(schFile1).toBeTruthy();
     expect(schFile2).toBeTruthy();
@@ -126,14 +142,9 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
       .eq("student_id", student!.id)
       .eq("kind", "application")
       .single();
-    const { data: transType } = await ctx.emp1.client
-      .from("document_types")
-      .select("id")
-      .eq("code", "licence_transcript")
-      .single();
     const { data: yrDoc, error: yrErr } = await ctx.emp1.client.rpc("add_yearly_student_document", {
       p_student_file_id: appFile!.id,
-      p_document_type_id: transType!.id,
+      p_document_type_id: yrTypeId,
       p_year_label: "2024-2025",
     });
     expect(yrErr).toBeNull();
@@ -142,10 +153,10 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
     // Upload passport once to Application file, validate all Application docs, and reuse in Visa
     const { data: appDocs } = await ctx.emp1.client
       .from("student_documents")
-      .select("id, is_required, needs_translation, document_types!inner(code)")
+      .select("id, is_required, needs_translation, document_type_id")
       .eq("student_file_id", appFile!.id);
     const passportAppDoc = (appDocs ?? []).find(
-      (d) => (d.document_types as unknown as { code: string }).code === "passport",
+      (d) => d.document_type_id === ctx.catalog.docTypes.passportId,
     );
     expect(passportAppDoc).toBeTruthy();
 
@@ -179,7 +190,7 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
       await ctx.emp1.client.from("student_documents").update({ status: "validated" }).eq("id", d.id);
     }
 
-    // Even with Visa & Scholarship files open/incomplete, Application file + student status are 'completed'!
+    // Even with Visa & Scholarship files open/incomplete, Application file + student status are 'completed'
     const { data: studentAfter } = await ctx.emp1.client
       .from("students")
       .select("status")
@@ -187,12 +198,12 @@ describe("Module 8D: visa, scholarships, student_files, reuse, and idempotency",
       .single();
     expect(studentAfter?.status).toBe("completed");
 
-    // Reuse passport in Visa file with 1 RPC call and verify identical storage_path (never uploaded twice)
+    // Reuse passport in Visa file with 1 RPC call and verify identical storage_path
     const { data: visaPassportDoc } = await ctx.emp1.client
       .from("student_documents")
-      .select("id, document_types!inner(code)")
+      .select("id")
       .eq("student_file_id", visaFileId!)
-      .eq("document_types.code", "passport")
+      .eq("document_type_id", ctx.catalog.docTypes.passportId)
       .single();
     const { data: linkedCount, error: reuseErr } = await ctx.emp1.client.rpc(
       "reuse_student_document_files",

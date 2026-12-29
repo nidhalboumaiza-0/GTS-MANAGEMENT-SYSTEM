@@ -14,7 +14,9 @@ import { syncRefusalReasonToApplications } from "@/features/emails/ai/classify-p
 import { matchPendingUnmatchedEmails } from "@/features/emails/ai/match-job";
 import { pickAutoLinkCandidate, scoreStudentCandidates } from "@/features/emails/ai/match-scoring";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
+import { createIsolatedCatalogFixture, type IsolatedCatalogFixture } from "./rls-catalog-fixture";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -39,10 +41,11 @@ describe("Part A (Module 16B review fixes): matching, stats, notes failure safet
   const admin = createServiceClient();
   const runId = Date.now();
   const password = `Fix16b!${crypto.randomBytes(6).toString("hex")}`;
-  const empEmail = `e2e-fix16b-emp-${runId}@example.com`;
-  const fieldCode = `fix16b_${runId}`;
+  const empEmail = makeTestEmail("fix16b", "emp", runId);
+  const fieldCode = makeTestTag("field_fix16b", runId);
   const uniqueRef = `REF-CONFLICT-${runId}`;
   let empId: string | null = null;
+  let catalog: IsolatedCatalogFixture | null = null;
   let fieldId: string | null = null;
   let uniId: string | null = null;
   const studentIds: string[] = [];
@@ -50,38 +53,35 @@ describe("Part A (Module 16B review fixes): matching, stats, notes failure safet
   const appIds: string[] = [];
 
   beforeAll(async () => {
-    const [{ data: fr }, { data: master }] = await Promise.all([
-      admin.from("countries").select("id").eq("code", "fr").single(),
-      admin.from("levels").select("id").eq("code", "master").single(),
-    ]);
+    catalog = await createIsolatedCatalogFixture(admin, "fix16b", runId);
     const eu = await admin.auth.admin.createUser({ email: empEmail, password, email_confirm: true });
     empId = eu.data.user!.id;
-    await admin.from("profiles").insert({ id: empId, full_name: "Fix16b Emp", role: "employee", is_active: true, must_change_password: false });
-    const { data: fRow } = await admin.from("study_fields").insert({ code: fieldCode, name_fr: `F16b ${runId}`, name_en: `F16b ${runId}`, name_ar: `م ${runId}`, is_active: true }).select("id").single();
+    await admin.from("profiles").insert({ id: empId, full_name: makeTestTag("emp_fix16b", runId), role: "employee", is_active: true, must_change_password: false });
+    const { data: fRow } = await admin.from("study_fields").insert({ code: fieldCode, name_fr: fieldCode, name_en: fieldCode, name_ar: fieldCode, is_active: true }).select("id").single();
     fieldId = fRow!.id;
-    const { data: uRow } = await admin.from("universities").insert({ country_id: fr!.id, name: `Fix16b Uni ${runId}`, is_active: true, is_free: true }).select("id").single();
+    const { data: uRow } = await admin.from("universities").insert({ country_id: catalog.c1Id, name: makeTestTag("uni_fix16b", runId), is_active: true, is_free: true }).select("id").single();
     uniId = uRow!.id;
 
     // 0: Ahmed (owns uniqueRef), 1: Mariem, 2: Mohamed Amine Trabelsi (multi-word), 3: short name peer
     const { data: sRows } = await admin.from("students").insert([
-      { first_name: "Ahmed", last_name: `Zxah${runId}`, country_id: fr!.id, level_id: master!.id, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
-      { first_name: "Mariem", last_name: `Zxma${runId}`, country_id: fr!.id, level_id: master!.id, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
-      { first_name: "Mohamed Amine", last_name: `Zxtr${runId}`, name_ar: `محمد أمين الطرابلسي${runId}`, country_id: fr!.id, level_id: master!.id, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
-      { first_name: "Nour", last_name: `Ben Ali${runId}`, country_id: fr!.id, level_id: master!.id, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
+      { first_name: "Ahmed", last_name: `Zxah${runId}`, country_id: catalog.c1Id, level_id: catalog.masId, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
+      { first_name: "Mariem", last_name: `Zxma${runId}`, country_id: catalog.c1Id, level_id: catalog.masId, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
+      { first_name: "Mohamed Amine", last_name: `Zxtr${runId}`, name_ar: `محمد أمين الطرابلسي${runId}`, country_id: catalog.c1Id, level_id: catalog.masId, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
+      { first_name: "Nour", last_name: `Ben Ali${runId}`, country_id: catalog.c1Id, level_id: catalog.masId, desired_study_field_id: fieldId, created_by: empId, assigned_to: empId },
     ]).select("id");
     for (const r of sRows ?? []) studentIds.push(r.id);
 
     const { data: eRef, error: eErr } = await admin.from("emails").insert([
-      { message_id: `<f16b-ref-${runId}@example.com>`, student_id: studentIds[0], sender: "uni@example.org", subject: "Known ref", extracted: { referenceNumber: uniqueRef }, ai_status: "done", ai_match_status: "matched", is_restricted: false, received_at: new Date().toISOString() },
-      { message_id: `<f16b-mw1-${runId}@example.com>`, student_id: null, sender: "uni@example.org", subject: "Multi word 1", body_text: `Student Mohamed Zxtr${runId}`, is_restricted: false, ai_status: "pending", ai_match_status: "pending", received_at: new Date().toISOString() },
-      { message_id: `<f16b-mw2-${runId}@example.com>`, student_id: null, sender: "uni@example.org", subject: "Multi word 2", body_text: `Student Ben Ali${runId} Nour El Houda`, is_restricted: false, ai_status: "pending", ai_match_status: "pending", received_at: new Date().toISOString() },
+      { message_id: `<${makeTestTag("f16b_ref", runId)}@example.com>`, student_id: studentIds[0], sender: "uni@example.org", subject: "Known ref", extracted: { referenceNumber: uniqueRef }, ai_status: "done", ai_match_status: "matched", is_restricted: false, received_at: new Date().toISOString() },
+      { message_id: `<${makeTestTag("f16b_mw1", runId)}@example.com>`, student_id: null, sender: "uni@example.org", subject: "Multi word 1", body_text: `Student Mohamed Zxtr${runId}`, is_restricted: false, ai_status: "pending", ai_match_status: "pending", received_at: new Date().toISOString() },
+      { message_id: `<${makeTestTag("f16b_mw2", runId)}@example.com>`, student_id: null, sender: "uni@example.org", subject: "Multi word 2", body_text: `Student Ben Ali${runId} Nour El Houda`, is_restricted: false, ai_status: "pending", ai_match_status: "pending", received_at: new Date().toISOString() },
     ]).select("id");
     if (eErr) throw new Error(`emails insert failed: ${eErr.message}`);
     for (const r of eRef ?? []) emailIds.push(r.id);
 
     // 1 accepted + 9 submitted (10 total, only 1 decided -> rate_too_small = true!)
     const { data: pRows } = await admin.from("university_programs").insert(
-      Array.from({ length: 10 }, (_, i) => ({ university_id: uniId!, name: `P16b-${runId}-${i}`, study_field_id: fieldId, level_id: master!.id, is_free: true })),
+      Array.from({ length: 10 }, (_, i) => ({ university_id: uniId!, name: makeTestTag(`p16b_${i}`, runId), study_field_id: fieldId, level_id: catalog!.masId, is_free: true })),
     ).select("id");
     const { data: aRows } = await admin.from("applications").insert(
       (pRows ?? []).map((p, i) => ({ student_id: studentIds[0], university_id: uniId!, program_id: p.id, status: i === 0 ? "accepted" : "submitted", applied_on: "2029-05-10", is_free: true } as Database["public"]["Tables"]["applications"]["Insert"])),
@@ -90,18 +90,24 @@ describe("Part A (Module 16B review fixes): matching, stats, notes failure safet
   });
 
   afterAll(async () => {
-    if (emailIds.length) await admin.from("emails").delete().in("id", emailIds);
-    if (appIds.length) await admin.from("applications").delete().in("id", appIds);
-    await admin.from("university_programs").delete().eq("university_id", uniId!);
+    if (emailIds.length) assertNoDbError("16b.emails", (await admin.from("emails").delete().in("id", emailIds)).error);
+    if (appIds.length) assertNoDbError("16b.apps", (await admin.from("applications").delete().in("id", appIds)).error);
+    if (uniId) assertNoDbError("16b.progs", (await admin.from("university_programs").delete().eq("university_id", uniId)).error);
     if (studentIds.length) {
-      await admin.from("student_notes").delete().in("student_id", studentIds);
-      await admin.from("students").delete().in("id", studentIds);
+      assertNoDbError("16b.notes", (await admin.from("student_notes").delete().in("student_id", studentIds)).error);
+      assertNoDbError("16b.students", (await admin.from("students").delete().in("id", studentIds)).error);
     }
-    if (uniId) await admin.from("universities").delete().eq("id", uniId);
-    if (fieldId) await admin.from("study_fields").delete().eq("id", fieldId);
+    if (uniId) assertNoDbError("16b.uni", (await admin.from("universities").delete().eq("id", uniId)).error);
+    if (fieldId) assertNoDbError("16b.field", (await admin.from("study_fields").delete().eq("id", fieldId)).error);
+    if (catalog) {
+      assertNoDbError("16b.reqs", (await admin.from("requirements").delete().in("country_id", catalog.countryIds)).error);
+      assertNoDbError("16b.dt", (await admin.from("document_types").delete().in("id", catalog.docTypeIds)).error);
+      assertNoDbError("16b.lvl", (await admin.from("levels").delete().in("id", catalog.levelIds)).error);
+      assertNoDbError("16b.cnt", (await admin.from("countries").delete().in("id", catalog.countryIds)).error);
+    }
     if (empId) {
-      await admin.from("profiles").delete().eq("id", empId);
-      await admin.auth.admin.deleteUser(empId);
+      assertNoDbError("16b.prof", (await admin.from("profiles").delete().eq("id", empId)).error);
+      assertNoDbError("16b.auth", (await admin.auth.admin.deleteUser(empId)).error);
     }
   });
 

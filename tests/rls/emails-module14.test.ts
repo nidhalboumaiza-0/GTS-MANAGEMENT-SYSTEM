@@ -16,8 +16,6 @@ function loadFixture(name: string): string {
 }
 
 let ctx: RlsTestContext;
-const createdStudentIds: string[] = [];
-const createdUniIds: string[] = [];
 const createdSyncRunIds: string[] = [];
 let countryId = "";
 let levelId = "";
@@ -26,23 +24,23 @@ let originalRetention: Database["public"]["Tables"]["app_settings"]["Row"]["valu
 describe("Module 14: emails RLS, IMAP sync idempotency, UIDVALIDITY, streaming & retention", () => {
   beforeAll(async () => {
     ctx = await setupRlsContext("mod14");
-    const [cRes, lRes, retRes] = await Promise.all([
-      ctx.adminService.from("countries").select("id").eq("code", "de").single(),
-      ctx.adminService.from("levels").select("id").eq("code", "master").single(),
-      ctx.adminService.from("app_settings").select("value").eq("key", "email_retention_months").maybeSingle(),
-    ]);
-    countryId = cRes.data!.id;
-    levelId = lRes.data!.id;
+    countryId = ctx.franceId;
+    levelId = ctx.masterId;
+    const retRes = await ctx.adminService.from("app_settings").select("value").eq("key", "email_retention_months").maybeSingle();
     if (retRes.data) originalRetention = retRes.data.value;
   }, 60_000);
 
   afterAll(async () => {
-    await ctx.adminService.from("app_settings").upsert({ key: "email_retention_months", value: originalRetention });
-    if (createdSyncRunIds.length > 0) await ctx.adminService.from("sync_runs").delete().in("id", createdSyncRunIds);
-    await ctx.adminService.from("emails").delete().ilike("message_id", "%fixture-%");
-    await ctx.adminService.from("emails").delete().ilike("message_id", "%uidval-%");
-    if (createdStudentIds.length > 0) await ctx.adminService.from("students").delete().in("id", createdStudentIds);
-    if (createdUniIds.length > 0) await ctx.adminService.from("universities").delete().in("id", createdUniIds);
+    const { error: rErr } = await ctx.adminService.from("app_settings").upsert({ key: "email_retention_months", value: originalRetention });
+    if (rErr) throw new Error(`retention restore failed: ${rErr.message}`);
+    if (createdSyncRunIds.length > 0) {
+      const { error: srErr } = await ctx.adminService.from("sync_runs").delete().in("id", createdSyncRunIds);
+      if (srErr) throw new Error(`sync_runs delete failed: ${srErr.message}`);
+    }
+    const { error: e1Err } = await ctx.adminService.from("emails").delete().ilike("message_id", "%fixture-%");
+    if (e1Err) throw new Error(`fixture emails delete failed: ${e1Err.message}`);
+    const { error: e2Err } = await ctx.adminService.from("emails").delete().ilike("message_id", "%uidval-%");
+    if (e2Err) throw new Error(`uidval emails delete failed: ${e2Err.message}`);
     await teardownRlsContext(ctx);
   }, 30_000);
 
@@ -51,32 +49,32 @@ describe("Module 14: emails RLS, IMAP sync idempotency, UIDVALIDITY, streaming &
 
     const { data: sNour } = await ctx.adminService
       .from("students")
-      .insert({ first_name: "Nour", last_name: "Ben Ali", application_email: "nour.apps@gmail.com", country_id: countryId, level_id: levelId, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id })
+      .insert({ first_name: "Nour", last_name: `zz_test_benali_${ctx.runId}`, application_email: "nour.apps@gmail.com", country_id: countryId, level_id: levelId, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id })
       .select("id")
       .single();
     const { data: sKarim } = await ctx.adminService
       .from("students")
-      .insert({ first_name: "Karim", last_name: "Trabelsi", application_email: "karim.apps@gmail.com", country_id: countryId, level_id: levelId, created_by: ctx.emp2.id, assigned_to: ctx.emp2.id })
+      .insert({ first_name: "Karim", last_name: `zz_test_trabelsi_${ctx.runId}`, application_email: "karim.apps@gmail.com", country_id: countryId, level_id: levelId, created_by: ctx.emp2.id, assigned_to: ctx.emp2.id })
       .select("id")
       .single();
     const { data: sMariem } = await ctx.adminService
       .from("students")
-      .insert({ first_name: "Mariem", last_name: "Jaziri", email: "mariem.personal@example.com", country_id: countryId, level_id: levelId, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id })
+      .insert({ first_name: "Mariem", last_name: `zz_test_jaziri_${ctx.runId}`, email: "mariem.personal@example.com", country_id: countryId, level_id: levelId, created_by: ctx.emp1.id, assigned_to: ctx.emp1.id })
       .select("id")
       .single();
     const { data: sYassine } = await ctx.adminService
       .from("students")
-      .insert({ first_name: "Yassine", last_name: "Gharbi", application_email: "yassine.apps@gmail.com", country_id: countryId, level_id: levelId, created_by: ctx.emp2.id, assigned_to: ctx.emp2.id })
+      .insert({ first_name: "Yassine", last_name: `zz_test_gharbi_${ctx.runId}`, application_email: "yassine.apps@gmail.com", country_id: countryId, level_id: levelId, created_by: ctx.emp2.id, assigned_to: ctx.emp2.id })
       .select("id")
       .single();
-    createdStudentIds.push(sNour!.id, sKarim!.id, sMariem!.id, sYassine!.id);
+    ctx.createdStudentIds.push(sNour!.id, sKarim!.id, sMariem!.id, sYassine!.id);
 
     const { data: uni } = await ctx.adminService
       .from("universities")
-      .insert({ name: "E2E TU Berlin Test", country_id: countryId, email_domains: ["tu-berlin.de"], created_by: ctx.adminUser.id })
+      .insert({ name: `zz_test_tuberlin_${ctx.runId}`, country_id: countryId, email_domains: ["tu-berlin.de"], created_by: ctx.adminUser.id })
       .select("id")
       .single();
-    createdUniIds.push(uni!.id);
+    ctx.createdUniversityIds.push(uni!.id);
 
     const { data: app } = await ctx.adminService
       .from("applications")
@@ -131,7 +129,7 @@ describe("Module 14: emails RLS, IMAP sync idempotency, UIDVALIDITY, streaming &
     expect(karimAppEmail).toMatchObject({ application_id: app!.id, matched_by: "application_email:x-forwarded-for" });
 
     // RLS: active employee reads all students' non-restricted emails, never restricted or unmatched
-    const emp1Emails = await ctx.emp1.client.from("emails").select("message_id, is_restricted, student_id").in("student_id", createdStudentIds);
+    const emp1Emails = await ctx.emp1.client.from("emails").select("message_id, is_restricted, student_id").in("student_id", ctx.createdStudentIds);
     expect(emp1Emails.data?.length).toBe(7);
     expect(emp1Emails.data?.some((e) => e.is_restricted)).toBe(false);
 

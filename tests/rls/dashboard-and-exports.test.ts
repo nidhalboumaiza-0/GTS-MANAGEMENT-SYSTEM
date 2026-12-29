@@ -17,19 +17,21 @@ describe("Module 10: dashboard aggregations and CSV export RLS", () => {
   beforeAll(async () => {
     ctx = await setupRlsContext("mod10");
 
-    const { data: univ } = await ctx.adminService
+    const { data: univ, error: uErr } = await ctx.adminService
       .from("universities")
-      .insert({ name: `ETH Mod10 ${ctx.runId}`, country_id: ctx.swissId })
+      .insert({ name: `zz_test_uni_mod10_${ctx.runId}`, country_id: ctx.swissId })
       .select("id")
       .single();
-    univId = univ!.id;
+    if (uErr || !univ) throw new Error(uErr?.message ?? "univ insert failed");
+    univId = univ.id;
+    ctx.createdUniversityIds.push(univId);
 
     const expiringDate = addMonthsToIsoDate(getTodayInTunis(), 2);
     const { data: s1, error: s1Err } = await ctx.adminService
       .from("students")
       .insert({
         first_name: "Nizar",
-        last_name: `Mod10A${ctx.runId}`,
+        last_name: `zz_test_mod10a_${ctx.runId}`,
         name_ar: "نزار التونسي",
         passport_number: `TN77${String(ctx.runId).slice(-4)}`,
         passport_expiry: expiringDate,
@@ -48,7 +50,7 @@ describe("Module 10: dashboard aggregations and CSV export RLS", () => {
       .from("students")
       .insert({
         first_name: "Lina",
-        last_name: `Mod10B${ctx.runId}`,
+        last_name: `zz_test_mod10b_${ctx.runId}`,
         country_id: ctx.franceId,
         level_id: ctx.licenceId,
         created_by: ctx.emp2.id,
@@ -77,7 +79,6 @@ describe("Module 10: dashboard aggregations and CSV export RLS", () => {
   }, 30000);
 
   afterAll(async () => {
-    if (univId) await ctx.adminService.from("universities").delete().eq("id", univId);
     if (ctx) await teardownRlsContext(ctx);
   }, 30000);
 

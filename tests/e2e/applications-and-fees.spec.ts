@@ -146,7 +146,7 @@ test.describe("Module 8C: applications and fees", () => {
       await expect(page.getByText("Soldé", { exact: true }).filter({ visible: true })).toBeVisible();
 
       // Create an application with a new university inline
-      const inlineUnivName = `Inline E2E Univ ${runId}`;
+      const inlineUnivName = `zz_test_inline_univ_${runId}`;
       await page.getByRole("button", { name: /Nouvelle candidature/i }).first().click();
       const appDialog2 = page.getByRole("dialog");
       await appDialog2.getByRole("button", { name: "Créer une université", exact: true }).click();
@@ -161,8 +161,10 @@ test.describe("Module 8C: applications and fees", () => {
       const { data: feeRows } = await adminService.from("application_fees").select("receipt_path").eq("student_id", studentId);
       const paths = (feeRows ?? []).map((f) => f.receipt_path).filter((p): p is string => Boolean(p));
       if (paths.length > 0) await adminService.storage.from("student-files").remove(paths);
-      await adminService.from("students").delete().eq("id", studentId);
-      await adminService.from("universities").delete().eq("name", `Inline E2E Univ ${runId}`);
+      const delStu = await adminService.from("students").delete().eq("id", studentId);
+      if (delStu.error) throw new Error(delStu.error.message);
+      const delUni = await adminService.from("universities").delete().eq("name", `zz_test_inline_univ_${runId}`);
+      if (delUni.error) throw new Error(delUni.error.message);
       await adminService.from("profiles").delete().eq("id", empId);
       await adminService.auth.admin.deleteUser(empId);
     }

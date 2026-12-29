@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { createServiceClient } from "./helpers/staff-audit-setup";
 
-const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-18");
+const SHOTS_DIR = path.resolve(process.cwd(), "test-results/screenshots/module-18");
 
 test.use({
   launchOptions: {

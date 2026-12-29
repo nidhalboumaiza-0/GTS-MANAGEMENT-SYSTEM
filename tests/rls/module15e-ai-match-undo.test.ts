@@ -2,7 +2,9 @@ import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
+import { createIsolatedCatalogFixture, type IsolatedCatalogFixture } from "./rls-catalog-fixture";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -18,35 +20,34 @@ describe("Module 15E RLS: unmatched visibility & AI link Undo", () => {
   const admin = createServiceClient();
   const runId = Date.now();
   const password = `Rls15e!${crypto.randomBytes(6).toString("hex")}`;
-  const empEmail = `e2e-rls15e-emp-${runId}@example.com`;
+  const empEmail = makeTestEmail("rls15e", "emp", runId);
   let empId: string | null = null;
+  let catalog: IsolatedCatalogFixture | null = null;
   let studentId: string | null = null;
   let unmatchedEmailId: string | null = null;
   let linkedEmailId: string | null = null;
   let changeId: string | null = null;
 
   beforeAll(async () => {
-    const [{ data: fr }, { data: master }] = await Promise.all([
-      admin.from("countries").select("id").eq("code", "fr").single(),
-      admin.from("levels").select("id").eq("code", "master").single(),
-    ]);
+    catalog = await createIsolatedCatalogFixture(admin, "15e", runId);
     const u = await admin.auth.admin.createUser({ email: empEmail, password, email_confirm: true });
     if (u.error || !u.data.user) throw new Error(u.error?.message ?? "createUser failed");
     empId = u.data.user.id;
-    await admin.from("profiles").insert({ id: empId, full_name: "RLS15E Emp", role: "employee", is_active: true, must_change_password: false });
+    assertNoDbError("15e.profile", (await admin.from("profiles").insert({ id: empId, full_name: makeTestTag("emp_15e", runId), role: "employee", is_active: true, must_change_password: false })).error);
 
-    const { data: stu } = await admin.from("students").insert({
+    const { data: stu, error: sErr } = await admin.from("students").insert({
       first_name: "Rls",
-      last_name: `Mod15e_${runId}`,
-      country_id: fr!.id,
-      level_id: master!.id,
+      last_name: makeTestTag("stu_15e", runId),
+      country_id: catalog.c1Id,
+      level_id: catalog.masId,
       created_by: empId,
       assigned_to: empId,
     }).select("id").single();
+    assertNoDbError("15e.student", sErr);
     studentId = stu!.id;
 
     const { data: emUnm } = await admin.from("emails").insert({
-      message_id: `<rls15e-unm-${runId}@example.com>`,
+      message_id: `<${makeTestTag("unm_15e", runId)}@example.com>`,
       student_id: null,
       sender: "info@almaviva-visa.tn",
       subject: "Unmatched RLS test",
@@ -58,7 +59,7 @@ describe("Module 15E RLS: unmatched visibility & AI link Undo", () => {
     unmatchedEmailId = emUnm!.id;
 
     const { data: emLink } = await admin.from("emails").insert({
-      message_id: `<rls15e-lnk-${runId}@example.com>`,
+      message_id: `<${makeTestTag("lnk_15e", runId)}@example.com>`,
       student_id: studentId,
       matched_by: "ai",
       sender: "appointments@almaviva.com",
@@ -87,13 +88,19 @@ describe("Module 15E RLS: unmatched visibility & AI link Undo", () => {
   });
 
   afterAll(async () => {
-    if (changeId) await admin.from("email_ai_changes").delete().eq("id", changeId);
-    if (unmatchedEmailId) await admin.from("emails").delete().eq("id", unmatchedEmailId);
-    if (linkedEmailId) await admin.from("emails").delete().eq("id", linkedEmailId);
-    if (studentId) await admin.from("students").delete().eq("id", studentId);
+    if (changeId) assertNoDbError("15e.change", (await admin.from("email_ai_changes").delete().eq("id", changeId)).error);
+    if (unmatchedEmailId) assertNoDbError("15e.unm", (await admin.from("emails").delete().eq("id", unmatchedEmailId)).error);
+    if (linkedEmailId) assertNoDbError("15e.lnk", (await admin.from("emails").delete().eq("id", linkedEmailId)).error);
+    if (studentId) assertNoDbError("15e.stu", (await admin.from("students").delete().eq("id", studentId)).error);
+    if (catalog) {
+      assertNoDbError("15e.reqs", (await admin.from("requirements").delete().in("country_id", catalog.countryIds)).error);
+      assertNoDbError("15e.dt", (await admin.from("document_types").delete().in("id", catalog.docTypeIds)).error);
+      assertNoDbError("15e.lvl", (await admin.from("levels").delete().in("id", catalog.levelIds)).error);
+      assertNoDbError("15e.cnt", (await admin.from("countries").delete().in("id", catalog.countryIds)).error);
+    }
     if (empId) {
-      await admin.from("profiles").delete().eq("id", empId);
-      await admin.auth.admin.deleteUser(empId);
+      assertNoDbError("15e.prof", (await admin.from("profiles").delete().eq("id", empId)).error);
+      assertNoDbError("15e.auth", (await admin.auth.admin.deleteUser(empId)).error);
     }
   });
 

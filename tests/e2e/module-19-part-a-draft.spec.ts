@@ -49,7 +49,7 @@ test.describe("A14: Extract university draft via fake local Anthropic server, re
   test("normalizes fee currency, unticks unverified program, saves docs under Licence and program with level_id", async ({ browser }) => {
     const sb = createServiceClient();
     const runId = Date.now();
-    const uniName = `E2E Draft Uni ${runId}`;
+    const uniName = `zz_test_draft_uni_${runId}`;
     const email = `e2e-draft19-${runId}@example.com`;
     const password = `E2e19!${crypto.randomBytes(6).toString("hex")}`;
     let userId: string | null = null;

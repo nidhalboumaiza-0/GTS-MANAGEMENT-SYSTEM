@@ -59,9 +59,10 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       await expect(pageUi.getByText("Consentement IA").filter({ visible: true })).toBeVisible();
       await expect(pageUi.getByText("Tunis").filter({ visible: true })).toBeVisible();
 
+      const tplName = `zz_test_form_${runId}`;
       await pageUi.getByRole("link", { name: "Remplir un formulaire" }).click();
       await pageUi.waitForURL(`**/fr/students/${studentId}/forms`);
-      await pageUi.locator("#pdf-tpl-name").fill(`E2E Form ${runId}`);
+      await pageUi.locator("#pdf-tpl-name").fill(tplName);
       await pageUi.locator("input[type='file'][accept='application/pdf']").setInputFiles({ name: `e2e-${runId}.pdf`, mimeType: "application/pdf", buffer: pdfBuffer });
       await expect(pageUi.getByText("Formulaire importé.", { exact: true }).filter({ visible: true })).toBeVisible();
 
@@ -90,7 +91,7 @@ test.describe("Module 16C: Identity card, PDF form filling, Arabic RTL & 390px p
       await pageUi.setViewportSize({ width: 390, height: 844 });
       await pageUi.goto(`/ar/students/${studentId}/forms`);
       await expect(pageUi.locator("html")).toHaveAttribute("dir", "rtl");
-      await expect(pageUi.getByRole("heading", { name: `E2E Form ${runId}` })).toBeVisible();
+      await expect(pageUi.getByRole("heading", { name: tplName })).toBeVisible();
     } finally {
       await ctx.close();
       for (const tid of tplIds) {

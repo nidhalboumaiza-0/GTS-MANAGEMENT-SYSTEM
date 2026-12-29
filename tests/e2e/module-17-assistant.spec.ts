@@ -4,8 +4,8 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { createServiceClient } from "./helpers/staff-audit-setup";
 
-const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-17");
-const SHOTS_17B_DIR = path.resolve(process.cwd(), "docs/reports/module-17b");
+const SHOTS_DIR = path.resolve(process.cwd(), "test-results/screenshots/module-17");
+const SHOTS_17B_DIR = path.resolve(process.cwd(), "test-results/screenshots/module-17b");
 
 test.describe("Module 17: AI Chat page, drawer reopen persistence, streaming, dark mode, AR RTL & 390px", () => {
   test("tests drawer Escape + reopen persistence (1 thread), full page greeting stream, dark mode, AR RTL & 390px", async ({ browser }) => {

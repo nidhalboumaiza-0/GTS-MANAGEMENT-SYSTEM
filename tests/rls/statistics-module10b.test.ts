@@ -65,6 +65,6 @@ describe("Module 10B: statistics RPC permissions, scoping, and RLS", () => {
     const ownPayload = empOwn.data as { kpi: { current: { registered: number } }; by_country: Array<{ code: string; count: number }> };
     expect(ownPayload.kpi.current.registered).toBe(1);
     expect(ownPayload.by_country).toHaveLength(1);
-    expect(ownPayload.by_country[0].code).toBe("fr");
+    expect(ownPayload.by_country[0].code).toBe(ctx.catalog.c1Code);
   });
 });

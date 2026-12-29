@@ -1,20 +1,16 @@
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { makeTestTag } from "../helpers/test-prefix";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
 
 let ctx: RlsTestContext;
-const createdUnivIds: string[] = [];
 
-describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, and student delete cascade", () => {
+describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, and student delete cascade (isolated)", () => {
   beforeAll(async () => {
     ctx = await setupRlsContext("mod8c");
   }, 30000);
 
   afterAll(async () => {
-    if (createdUnivIds.length > 0) {
-      await ctx.adminService.from("applications").delete().in("university_id", createdUnivIds);
-      await ctx.adminService.from("universities").delete().in("id", createdUnivIds);
-    }
     if (ctx) await teardownRlsContext(ctx);
   }, 30000);
 
@@ -23,7 +19,7 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
       .from("students")
       .insert({
         first_name: "Amira",
-        last_name: `Mod8c${ctx.runId}`,
+        last_name: makeTestTag("mod8c", ctx.runId),
         country_id: ctx.franceId,
         level_id: ctx.masterId,
         created_by: ctx.emp1.id,
@@ -34,14 +30,18 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
     expect(sErr).toBeNull();
     ctx.createdStudentIds.push(student!.id);
 
-    const { data: univ } = await ctx.emp1.client
+    const { data: univ, error: uCreateErr } = await ctx.adminService
       .from("universities")
+      .insert({
+        name: makeTestTag("uni_mod8c", ctx.runId),
+        country_id: ctx.franceId,
+        kind: "university",
+        is_active: true,
+      })
       .select("id")
-      .eq("country_id", ctx.franceId)
-      .neq("kind", "platform")
-      .limit(1)
       .single();
-    expect(univ).toBeTruthy();
+    expect(uCreateErr).toBeNull();
+    ctx.createdUniversityIds.push(univ!.id);
 
     // Another employee (emp2) cannot insert application on emp1's student
     const emp2App = await ctx.emp2.client.from("applications").insert({
@@ -138,9 +138,8 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
       recorded_by: ctx.emp1.id,
     });
 
-    // Update documents sent via save_application_documents RPC and check before/after in activity_log
-    const { data: docTypes } = await ctx.emp1.client.from("document_types").select("id, code").limit(2);
-    const dtIds = (docTypes ?? []).map((d) => d.id);
+    // Update documents sent via save_application_documents RPC using isolated document_types
+    const dtIds = [ctx.catalog.docTypes.bacId, ctx.catalog.docTypes.passportId];
     const emp2DocsRpc = await ctx.emp2.client.rpc("save_application_documents", {
       p_application_id: app!.id,
       p_document_type_ids: dtIds,
@@ -176,16 +175,20 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
 
     // Admin permanently deletes student -> Storage receipt & DB rows removed
     await ctx.adminService.storage.from("student-files").remove([receiptPath]);
-    await ctx.adminUser.client.from("students").delete().eq("id", student!.id);
+    ctx.createdStoragePaths = ctx.createdStoragePaths.filter((p) => p !== receiptPath);
+    const { error: delStuErr } = await ctx.adminUser.client.from("students").delete().eq("id", student!.id);
+    expect(delStuErr).toBeNull();
     const { data: leftoverApps } = await ctx.adminService.from("applications").select("id").eq("student_id", student!.id);
     expect(leftoverApps ?? []).toEqual([]);
   }, 30000);
 
   it("allows inline-created university and program to be visible for another employee's student", async () => {
+    const inlineName = makeTestTag("inline_uni_mod8c", ctx.runId);
+    const progName = makeTestTag("inline_prog_mod8c", ctx.runId);
     const { data: createdUniv, error: uErr } = await ctx.emp1.client
       .from("universities")
       .insert({
-        name: `Inline Univ ${ctx.runId}`,
+        name: inlineName,
         country_id: ctx.swissId,
         kind: "university",
         is_free: false,
@@ -197,11 +200,11 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
       .select("id")
       .single();
     expect(uErr).toBeNull();
-    createdUnivIds.push(createdUniv!.id);
+    ctx.createdUniversityIds.push(createdUniv!.id);
 
     const { error: pErr } = await ctx.emp1.client.from("university_programs").insert({
       university_id: createdUniv!.id,
-      name: `Inline Master ${ctx.runId}`,
+      name: progName,
       level_id: ctx.masterId,
       is_active: true,
     });
@@ -212,7 +215,7 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
       .select("id, name, default_fee_amount, fee_currency")
       .eq("id", createdUniv!.id)
       .single();
-    expect(emp2SeenUniv?.name).toBe(`Inline Univ ${ctx.runId}`);
+    expect(emp2SeenUniv?.name).toBe(inlineName);
     expect(emp2SeenUniv?.default_fee_amount).toBe(10000);
 
     const { data: emp2SeenProg } = await ctx.emp2.client
@@ -220,6 +223,6 @@ describe("Module 8C: applications, fees, payments RLS, inline catalog, audit, an
       .select("name")
       .eq("university_id", createdUniv!.id)
       .single();
-    expect(emp2SeenProg?.name).toBe(`Inline Master ${ctx.runId}`);
+    expect(emp2SeenProg?.name).toBe(progName);
   }, 20000);
 });

@@ -17,23 +17,21 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
   }, 60_000);
 
   afterAll(async () => {
-    if (createdSuggestionIds.length > 0) await ctx.adminService.from("catalog_suggestions").delete().in("id", createdSuggestionIds);
-    if (createdEmailIds.length > 0) {
-      await ctx.adminService.from("email_ai_changes").delete().in("email_id", createdEmailIds);
-      await ctx.adminService.from("emails").delete().in("id", createdEmailIds);
+    if (createdSuggestionIds.length > 0) {
+      const { error } = await ctx.adminService.from("catalog_suggestions").delete().in("id", createdSuggestionIds);
+      if (error) throw new Error(`catalog_suggestions teardown failed: ${error.message}`);
     }
-    if (createdUniIds.length > 0) {
-      await ctx.adminService.from("university_contacts").delete().in("university_id", createdUniIds);
-      await ctx.adminService.from("universities").delete().in("id", createdUniIds);
-    }
+    for (const eid of createdEmailIds) ctx.createdEmailIds.push(eid);
+    for (const uid of createdUniIds) ctx.createdUniversityIds.push(uid);
     await teardownRlsContext(ctx);
   }, 30_000);
 
   it("enforces RLS, syncs AI contacts with Undo + domain check, and tracks suggestion conflict/dedupe/admin-accept", async () => {
     const runTag = Date.now();
+    const uniName = `zz_test_uni_mod15b_${runTag}`;
     const { data: stu } = await ctx.adminService.from("students").insert({
       first_name: "Amel",
-      last_name: `Mod15b_${runTag}`,
+      last_name: `zz_test_mod15b_${runTag}`,
       country_id: ctx.franceId,
       level_id: ctx.masterId,
       created_by: ctx.emp1.id,
@@ -42,7 +40,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
     ctx.createdStudentIds.push(stu!.id);
 
     const { data: uni } = await ctx.adminService.from("universities").insert({
-      name: `Univ Mod15B ${runTag}`,
+      name: uniName,
       country_id: ctx.franceId,
       email_domains: [`univ-mod15b-${runTag}.fr`],
       is_active: true,
@@ -51,7 +49,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
 
     const { data: prog } = await ctx.adminService.from("university_programs").insert({
       university_id: uni!.id,
-      name: "Master Finance",
+      name: `zz_test_prog_mod15b_${runTag}`,
       is_free: false,
       fee_amount: null,
       fee_currency: null,
@@ -84,7 +82,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
       summary: "Contact d'admission confirmé",
       urgency: "normal",
       language: "fr",
-      extracted: { universityName: `Univ Mod15B ${runTag}`, programName: "Master Finance", amountMinor: null, currency: null, deadline: null, documentsList: [], referenceNumber: null },
+      extracted: { universityName: uniName, programName: `zz_test_prog_mod15b_${runTag}`, amountMinor: null, currency: null, deadline: null, documentsList: [], referenceNumber: null },
       proposedChanges: [],
       catalog: {
         senderOffice: "Admissions Office",
@@ -97,7 +95,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
         deadlines: [],
         feeAmountMinor: 15000,
         feeCurrency: "EUR",
-        feeProgramName: "Master Finance",
+        feeProgramName: `zz_test_prog_mod15b_${runTag}`,
         feeIsStudentSpecific: false,
         requiredDocuments: [],
         languageLevel: null,
@@ -112,7 +110,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
       studentId: stu!.id,
       sender: `admissions@univ-mod15b-${runTag}.fr`,
       defaultApplicationId: app!.id,
-      applications: [{ id: app!.id, universityId: uni!.id, universityName: `Univ Mod15B ${runTag}` }],
+      applications: [{ id: app!.id, universityId: uni!.id, universityName: uniName }],
       classification: contactCls,
       modelUsed: "fake/haiku",
     });
@@ -163,7 +161,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
       studentId: stu!.id,
       sender: `admissions@univ-mod15b-${runTag}.fr`,
       defaultApplicationId: app!.id,
-      applications: [{ id: app!.id, universityId: uni!.id, universityName: `Univ Mod15B ${runTag}` }],
+      applications: [{ id: app!.id, universityId: uni!.id, universityName: uniName }],
       classification: contactCls,
       modelUsed: "fake/haiku",
     });
@@ -206,7 +204,7 @@ describe("Module 15B: live RLS on university_contacts & catalog_suggestions, AI 
       studentId: stu!.id,
       sender: `info@campusfrance-${runTag}.org`,
       defaultApplicationId: app!.id,
-      applications: [{ id: app!.id, universityId: uni!.id, universityName: `Univ Mod15B ${runTag}` }],
+      applications: [{ id: app!.id, universityId: uni!.id, universityName: uniName }],
       classification: { ...contactCls, catalog: { ...contactCls.catalog!, contactEmails: [], contactPhones: [], emailDomain: null, feeAmountMinor: null, feeCurrency: null } },
       modelUsed: "fake/haiku",
     });

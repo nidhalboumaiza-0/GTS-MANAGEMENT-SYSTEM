@@ -3,6 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail } from "../helpers/test-prefix";
+import {
+  createIsolatedCatalogFixture,
+  type IsolatedCatalogFixture,
+} from "./rls-catalog-fixture";
+
+export { teardownRlsContext } from "./rls-teardown";
 
 export function loadEnvLocal() {
   const envPath = path.resolve(process.cwd(), ".env.local");
@@ -10,10 +17,8 @@ export function loadEnvLocal() {
   for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const match = /^\s*([A-Za-z0-9_]+)\s*=\s*(.*)$/.exec(line);
     if (!match) continue;
-    const key = match[1];
-    const value = match[2].trim().replace(/^["']|["']$/g, "");
-    if (!process.env[key]) {
-      process.env[key] = value;
+    if (!process.env[match[1]]) {
+      process.env[match[1]] = match[2].trim().replace(/^["']|["']$/g, "");
     }
   }
 }
@@ -31,6 +36,7 @@ export interface RlsStaffHandle {
 
 export interface RlsTestContext {
   runId: number;
+  tag: string;
   adminService: SupabaseClient<Database>;
   adminUser: RlsStaffHandle;
   emp1: RlsStaffHandle;
@@ -40,18 +46,26 @@ export interface RlsTestContext {
   swissId: string;
   licenceId: string;
   masterId: string;
+  catalog: IsolatedCatalogFixture;
   createdUserIds: string[];
   createdStudentIds: string[];
   createdStoragePaths: string[];
+  createdCountryIds: string[];
+  createdLevelIds: string[];
+  createdDocTypeIds: string[];
+  createdRequirementIds: string[];
+  createdUniversityIds: string[];
+  createdStudyFieldIds: string[];
+  createdVisaTypeIds: string[];
+  createdScholarshipIds: string[];
+  createdEmailIds: string[];
   tempDocTypeId: string | null;
   tempRequirementId: string | null;
 }
 
 export function createAdminServiceClient(): SupabaseClient<Database> {
   if (!supabaseUrl || !publishableKey || !secretKey) {
-    throw new Error(
-      "Missing Supabase env vars in .env.local for RLS tests.",
-    );
+    throw new Error("Missing Supabase env vars in .env.local for RLS tests.");
   }
   return createClient<Database>(supabaseUrl, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -66,12 +80,7 @@ function createAnonClient(): SupabaseClient<Database> {
 
 export async function attachFileRecord(
   client: SupabaseClient<Database>,
-  opts: {
-    studentId: string;
-    docId: string;
-    uploadedBy: string;
-    kind: "original" | "translation";
-  },
+  opts: { studentId: string; docId: string; uploadedBy: string; kind: "original" | "translation" },
 ) {
   const { error } = await client.from("document_files").insert({
     student_id: opts.studentId,
@@ -82,9 +91,7 @@ export async function attachFileRecord(
     size: 1024,
     uploaded_by: opts.uploadedBy,
   });
-  if (error) {
-    throw new Error(`Failed attaching ${opts.kind} file record: ${error.message}`);
-  }
+  assertNoDbError(`attachFileRecord(${opts.kind})`, error);
 }
 
 export async function validateDocsList(
@@ -94,20 +101,9 @@ export async function validateDocsList(
   docIds: string[],
 ) {
   for (const docId of docIds) {
-    await attachFileRecord(client, {
-      studentId,
-      docId,
-      uploadedBy,
-      kind: "original",
-    });
-    await client
-      .from("student_documents")
-      .update({ status: "received" })
-      .eq("id", docId);
-    await client
-      .from("student_documents")
-      .update({ status: "validated" })
-      .eq("id", docId);
+    await attachFileRecord(client, { studentId, docId, uploadedBy, kind: "original" });
+    assertNoDbError("validateDocsList(received)", (await client.from("student_documents").update({ status: "received" }).eq("id", docId)).error);
+    assertNoDbError("validateDocsList(validated)", (await client.from("student_documents").update({ status: "validated" }).eq("id", docId)).error);
   }
 }
 
@@ -122,16 +118,14 @@ async function createStaffUser(
     mustChangePassword?: boolean;
   },
 ): Promise<RlsStaffHandle> {
-  const { data: userData, error: userErr } =
-    await adminClient.auth.admin.createUser({
-      email: opts.email,
-      password: opts.password,
-      email_confirm: true,
-    });
+  const { data: userData, error: userErr } = await adminClient.auth.admin.createUser({
+    email: opts.email,
+    password: opts.password,
+    email_confirm: true,
+  });
   if (userErr || !userData.user) {
     throw new Error(`Failed creating auth user ${opts.email}: ${userErr?.message}`);
   }
-
   const userId = userData.user.id;
   const { error: profErr } = await adminClient.from("profiles").insert({
     id: userId,
@@ -141,28 +135,21 @@ async function createStaffUser(
     must_change_password: opts.mustChangePassword ?? false,
   });
   if (profErr) {
+    await adminClient.auth.admin.deleteUser(userId);
     throw new Error(`Failed creating profile ${opts.email}: ${profErr.message}`);
   }
-
   const client = createAnonClient();
   let signInErr: { message: string } | null = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const res = await client.auth.signInWithPassword({
-      email: opts.email,
-      password: opts.password,
-    });
+    const res = await client.auth.signInWithPassword({ email: opts.email, password: opts.password });
     signInErr = res.error;
-    if (!signInErr) break;
-    if (!signInErr.message.toLowerCase().includes("rate limit") || attempt === 2) {
-      break;
-    }
+    if (!signInErr || !signInErr.message.toLowerCase().includes("rate limit") || attempt === 2) break;
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
   }
   if (signInErr) {
     await adminClient.auth.admin.deleteUser(userId);
     throw new Error(`Failed signing in ${opts.email}: ${signInErr.message}`);
   }
-
   return { id: userId, client };
 }
 
@@ -173,10 +160,10 @@ export async function setupRlsContext(tag: string): Promise<RlsTestContext> {
   const createdUserIds: string[] = [];
 
   const staffSpecs = [
-    { key: "admin", email: `rls-${tag}-admin-${runId}@example.com`, fullName: "Test Admin", role: "admin" as const, isActive: true },
-    { key: "emp1", email: `rls-${tag}-emp1-${runId}@example.com`, fullName: "Test Employee 1", role: "employee" as const, isActive: true, mustChangePassword: true },
-    { key: "emp2", email: `rls-${tag}-emp2-${runId}@example.com`, fullName: "Test Employee 2", role: "employee" as const, isActive: true },
-    { key: "disabled", email: `rls-${tag}-disabled-${runId}@example.com`, fullName: "Test Disabled Employee", role: "employee" as const, isActive: false },
+    { key: "admin", email: makeTestEmail(`rls-${tag}`, "admin", runId), fullName: `zz_test_admin_${runId}`, role: "admin" as const, isActive: true },
+    { key: "emp1", email: makeTestEmail(`rls-${tag}`, "emp1", runId), fullName: `zz_test_emp1_${runId}`, role: "employee" as const, isActive: true, mustChangePassword: true },
+    { key: "emp2", email: makeTestEmail(`rls-${tag}`, "emp2", runId), fullName: `zz_test_emp2_${runId}`, role: "employee" as const, isActive: true },
+    { key: "disabled", email: makeTestEmail(`rls-${tag}`, "disabled", runId), fullName: `zz_test_disabled_${runId}`, role: "employee" as const, isActive: false },
   ];
   const handles: Record<string, RlsStaffHandle> = {};
   for (const spec of staffSpecs) {
@@ -185,41 +172,27 @@ export async function setupRlsContext(tag: string): Promise<RlsTestContext> {
     createdUserIds.push(handle.id);
   }
 
-  const [{ data: countries }, { data: levels }] = await Promise.all([
-    adminService.from("countries").select("id, code"),
-    adminService.from("levels").select("id, code"),
-  ]);
+  const catalog = await createIsolatedCatalogFixture(adminService, tag, runId);
 
   return {
-    runId, adminService,
+    runId, tag, adminService,
     adminUser: handles.admin, emp1: handles.emp1, emp2: handles.emp2, disabledEmp: handles.disabled,
-    franceId: countries?.find((c) => c.code === "fr")?.id ?? "",
-    swissId: countries?.find((c) => c.code === "ch")?.id ?? "",
-    licenceId: levels?.find((l) => l.code === "licence")?.id ?? "",
-    masterId: levels?.find((l) => l.code === "master")?.id ?? "",
-    createdUserIds, createdStudentIds: [], createdStoragePaths: [], tempDocTypeId: null, tempRequirementId: null,
+    franceId: catalog.c1Id, swissId: catalog.c2Id,
+    licenceId: catalog.licId, masterId: catalog.masId,
+    catalog,
+    createdUserIds,
+    createdStudentIds: [],
+    createdStoragePaths: [],
+    createdCountryIds: [...catalog.countryIds],
+    createdLevelIds: [...catalog.levelIds],
+    createdDocTypeIds: [...catalog.docTypeIds],
+    createdRequirementIds: [...catalog.requirementIds],
+    createdUniversityIds: [],
+    createdStudyFieldIds: [],
+    createdVisaTypeIds: [],
+    createdScholarshipIds: [],
+    createdEmailIds: [],
+    tempDocTypeId: null,
+    tempRequirementId: null,
   };
-}
-
-export async function teardownRlsContext(ctx: RlsTestContext | undefined) {
-  if (!ctx) return;
-  try {
-    if (ctx.createdStoragePaths.length > 0) {
-      await ctx.adminService.storage.from("student-files").remove(ctx.createdStoragePaths);
-    }
-    if (ctx.tempRequirementId) {
-      await ctx.adminService.from("requirements").delete().eq("id", ctx.tempRequirementId);
-    }
-    if (ctx.createdStudentIds.length > 0) {
-      await ctx.adminService.from("students").delete().in("id", ctx.createdStudentIds);
-    }
-    if (ctx.tempDocTypeId) {
-      await ctx.adminService.from("document_types").delete().eq("id", ctx.tempDocTypeId);
-    }
-    for (const userId of ctx.createdUserIds) {
-      await ctx.adminService.auth.admin.deleteUser(userId);
-    }
-  } catch (err) {
-    console.error("Cleanup error:", err);
-  }
 }

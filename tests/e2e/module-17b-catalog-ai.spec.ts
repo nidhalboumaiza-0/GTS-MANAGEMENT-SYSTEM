@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { createServiceClient } from "./helpers/staff-audit-setup";
 
-const SHOTS_DIR = path.resolve(process.cwd(), "docs/reports/module-17b");
+const SHOTS_DIR = path.resolve(process.cwd(), "test-results/screenshots/module-17b");
 
 test.describe("Module 17B: Catalog AI draft panel, domain prefill, and translation card", () => {
   test("renders Fill from text (FR desktop, dark, AR mobile 390px) and translation card on university detail", async ({ browser }) => {

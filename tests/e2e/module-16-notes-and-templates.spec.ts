@@ -35,7 +35,7 @@ test.describe("Module 16: student notes card & reply templates", () => {
     let adminId: string | null = null;
     let studentId: string | null = null;
     let emailId: string | null = null;
-    const tplName = `Template E2E ${runId}`;
+    const tplName = `zz_test_tpl_e2e_${runId}`;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 
     try {

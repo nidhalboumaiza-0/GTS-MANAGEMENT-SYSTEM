@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -20,34 +21,53 @@ describe("Module 17B RLS: university_translations & dismissed_university_domains
   const adminSb = createServiceClient();
   const run = Date.now();
   const pwd = `Rls17b!${crypto.randomBytes(6).toString("hex")}`;
-  const staffEmail = `rls-17b-staff-${run}@example.com`;
-  const disEmail = `rls-17b-dis-${run}@example.com`;
-  const dom = `rls-17b-${run}.edu.invalid`;
+  const staffEmail = makeTestEmail("rls17b", "staff", run);
+  const disEmail = makeTestEmail("rls17b", "dis", run);
+  const dom = `${makeTestTag("dom_17b", run)}.edu.invalid`;
   const createdUsers: string[] = [];
   let staffId = "";
-  let insertedTransId: string | null = null;
+  let countryId = "";
   let uniId = "";
 
   beforeAll(async () => {
+    const cCode = makeTestTag("cnt_17b", run);
+    const { data: cnt, error: cErr } = await adminSb
+      .from("countries")
+      .insert({ code: cCode, name_fr: cCode, name_en: cCode, name_ar: cCode, is_active: true })
+      .select("id")
+      .single();
+    assertNoDbError("17b.country", cErr);
+    countryId = cnt!.id;
+
+    const { data: uni, error: uErr } = await adminSb
+      .from("universities")
+      .insert({ name: makeTestTag("uni_17b", run), country_id: countryId, is_active: true })
+      .select("id")
+      .single();
+    assertNoDbError("17b.uni", uErr);
+    uniId = uni!.id;
+
     const sUser = await adminSb.auth.admin.createUser({ email: staffEmail, password: pwd, email_confirm: true });
     const dUser = await adminSb.auth.admin.createUser({ email: disEmail, password: pwd, email_confirm: true });
     staffId = sUser.data.user!.id;
     const disId = dUser.data.user!.id;
     createdUsers.push(staffId, disId);
     await adminSb.from("profiles").insert([
-      { id: staffId, full_name: "RLS17B Staff", role: "employee", is_active: true, must_change_password: false },
-      { id: disId, full_name: "RLS17B Disabled", role: "employee", is_active: false, must_change_password: false },
+      { id: staffId, full_name: makeTestTag("staff_17b", run), role: "employee", is_active: true, must_change_password: false },
+      { id: disId, full_name: makeTestTag("dis_17b", run), role: "employee", is_active: false, must_change_password: false },
     ]);
-    const { data: uni } = await adminSb.from("universities").select("id").limit(1).single();
-    uniId = uni!.id;
   });
 
   afterAll(async () => {
-    if (insertedTransId) await adminSb.from("university_translations").delete().eq("id", insertedTransId);
-    await adminSb.from("dismissed_university_domains").delete().eq("domain", dom);
+    if (uniId) {
+      assertNoDbError("17b.trans", (await adminSb.from("university_translations").delete().eq("university_id", uniId)).error);
+      assertNoDbError("17b.uniDel", (await adminSb.from("universities").delete().eq("id", uniId)).error);
+    }
+    if (countryId) assertNoDbError("17b.cntDel", (await adminSb.from("countries").delete().eq("id", countryId)).error);
+    assertNoDbError("17b.domDel", (await adminSb.from("dismissed_university_domains").delete().eq("domain", dom)).error);
     for (const id of createdUsers) {
-      await adminSb.from("profiles").delete().eq("id", id);
-      await adminSb.auth.admin.deleteUser(id);
+      assertNoDbError("17b.profDel", (await adminSb.from("profiles").delete().eq("id", id)).error);
+      assertNoDbError("17b.authDel", (await adminSb.auth.admin.deleteUser(id)).error);
     }
   });
 
@@ -63,7 +83,6 @@ describe("Module 17B RLS: university_translations & dismissed_university_domains
       { onConflict: "university_id,locale" },
     ).select("id").single();
     expect(insOk.error).toBeNull();
-    insertedTransId = insOk.data!.id;
 
     const disRead = await disabled.from("university_translations").select("id").eq("university_id", uniId);
     expect(disRead.data ?? []).toHaveLength(0);

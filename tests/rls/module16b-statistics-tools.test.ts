@@ -11,49 +11,43 @@ import {
   studentHistoryTool,
 } from "@/features/assistant/tools/stats-tools";
 import type { Database } from "@/lib/supabase/database.types";
+import { assertNoDbError, makeTestEmail, makeTestTag } from "../helpers/test-prefix";
 import { createServiceClient } from "../e2e/helpers/staff-audit-setup";
+import { createIsolatedCatalogFixture, type IsolatedCatalogFixture } from "./rls-catalog-fixture";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
 async function signInTemp(email: string, password: string) {
-  const sb = createClient<Database>(SUPABASE_URL, ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const sb = createClient<Database>(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) throw new Error(error.message);
   return sb;
 }
 
-async function attachStudentDoc(
-  admin: ReturnType<typeof createServiceClient>,
-  studentId: string,
-  fileId: string | undefined,
-  docTypeId: string,
-  note?: string,
-) {
+async function attachStudentDoc(admin: ReturnType<typeof createServiceClient>, studentId: string, fileId: string | undefined, docTypeId: string, note?: string) {
   const { data: existing } = await admin.from("student_documents").select("id").eq("student_id", studentId).eq("document_type_id", docTypeId).limit(1).maybeSingle();
   const payload = { status: "validated" as const, ...(note ? { note } : {}) };
   if (existing) {
-    const { error } = await admin.from("student_documents").update(payload).eq("id", existing.id);
-    if (error) throw new Error(error.message);
+    assertNoDbError("attachStudentDoc.upd", (await admin.from("student_documents").update(payload).eq("id", existing.id)).error);
     return;
   }
-  const { error } = await admin.from("student_documents").insert({ student_id: studentId, student_file_id: fileId, document_type_id: docTypeId, ...payload } as unknown as Database["public"]["Tables"]["student_documents"]["Insert"]);
-  if (error) throw new Error(error.message);
+  assertNoDbError("attachStudentDoc.ins", (await admin.from("student_documents").insert({ student_id: studentId, student_file_id: fileId, document_type_id: docTypeId, ...payload } as unknown as Database["public"]["Tables"]["student_documents"]["Insert"])).error);
 }
 
 describe("Module 16B: statistics tools (live SQL, RLS, Rule 22, anonymization)", () => {
   const admin = createServiceClient();
   const runId = Date.now();
   const password = `Stat16b!${crypto.randomBytes(6).toString("hex")}`;
-  const empEmail = `e2e-stat16b-emp-${runId}@example.com`;
-  const disEmail = `e2e-stat16b-dis-${runId}@example.com`;
-  const fieldCode = `stat16b_${runId}`;
+  const empEmail = makeTestEmail("stat16b", "emp", runId);
+  const disEmail = makeTestEmail("stat16b", "dis", runId);
+  const fieldCode = makeTestTag("field_stat16b", runId);
   const secretName = `Zxhidden${runId}`;
 
   let empId: string | null = null;
   let disId: string | null = null;
+  let catalog: IsolatedCatalogFixture | null = null;
+  const extraDocTypeIds: string[] = [];
   let fieldId: string | null = null;
   let uniMainId: string | null = null;
   let uniSecondId: string | null = null;
@@ -64,12 +58,14 @@ describe("Module 16B: statistics tools (live SQL, RLS, Rule 22, anonymization)",
   let sensitiveDocCode = "";
 
   beforeAll(async () => {
-    const [{ data: fr }, { data: master }, { data: sensDoc }, { data: langDoc }] = await Promise.all([
-      admin.from("countries").select("id").eq("code", "fr").single(),
-      admin.from("levels").select("id").eq("code", "master").single(),
-      admin.from("document_types").select("id, code").eq("is_sensitive", true).limit(1).single(),
+    catalog = await createIsolatedCatalogFixture(admin, "stat16b", runId);
+    // Note: student_history SQL explicitly detects code='language_certificate', so look up its ID read-only, while creating an isolated sensitive document_type
+    const [{ data: langDoc }, { data: sensDoc, error: sdErr }] = await Promise.all([
       admin.from("document_types").select("id, code").eq("code", "language_certificate").single(),
+      admin.from("document_types").insert({ code: makeTestTag("sens_stat16b", runId), name_fr: "Sens", name_en: "Sens", name_ar: "حساس", is_sensitive: true, is_active: true }).select("id, code").single(),
     ]);
+    assertNoDbError("stat16b.sensDoc", sdErr);
+    extraDocTypeIds.push(sensDoc!.id);
     sensitiveDocCode = sensDoc!.code;
 
     const eu = await admin.auth.admin.createUser({ email: empEmail, password, email_confirm: true });
@@ -77,31 +73,31 @@ describe("Module 16B: statistics tools (live SQL, RLS, Rule 22, anonymization)",
     const du = await admin.auth.admin.createUser({ email: disEmail, password, email_confirm: true });
     disId = du.data.user!.id;
     await admin.from("profiles").insert([
-      { id: empId, full_name: `Stat16b Emp ${runId}`, role: "employee", is_active: true, must_change_password: false },
-      { id: disId, full_name: `Stat16b Dis ${runId}`, role: "employee", is_active: false, must_change_password: false },
+      { id: empId, full_name: makeTestTag("emp_stat16b", runId), role: "employee", is_active: true, must_change_password: false },
+      { id: disId, full_name: makeTestTag("dis_stat16b", runId), role: "employee", is_active: false, must_change_password: false },
     ]);
 
-    const { data: fRow, error: fErr } = await admin.from("study_fields").insert({ code: fieldCode, name_fr: `Champ ${runId}`, name_en: `Field ${runId}`, name_ar: `مجال ${runId}`, is_active: true }).select("id").single();
+    const { data: fRow, error: fErr } = await admin.from("study_fields").insert({ code: fieldCode, name_fr: fieldCode, name_en: fieldCode, name_ar: fieldCode, is_active: true }).select("id").single();
     if (fErr) throw new Error(fErr.message);
     fieldId = fRow.id;
 
     const { data: uRows, error: uErr } = await admin.from("universities").insert([
-      { country_id: fr!.id, name: `Stat16b Main Uni ${runId}`, is_active: true, is_free: true },
-      { country_id: fr!.id, name: `Stat16b Second Uni ${runId}`, is_active: true, is_free: true },
+      { country_id: catalog.c1Id, name: makeTestTag("main_uni_stat16b", runId), is_active: true, is_free: true },
+      { country_id: catalog.c1Id, name: makeTestTag("sec_uni_stat16b", runId), is_active: true, is_free: true },
     ]).select("id");
     if (uErr) throw new Error(uErr.message);
     uniMainId = uRows[0].id;
     uniSecondId = uRows[1].id;
 
     const { data: pRows, error: pErr } = await admin.from("university_programs").insert([
-      { university_id: uniMainId, name: `Stat16b Prog A ${runId}`, study_field_id: fieldId, level_id: master!.id, is_free: true },
-      { university_id: uniMainId, name: `Stat16b Prog B ${runId}`, study_field_id: fieldId, level_id: master!.id, is_free: true },
+      { university_id: uniMainId, name: makeTestTag("prog_a_stat16b", runId), study_field_id: fieldId, level_id: catalog.masId, is_free: true },
+      { university_id: uniMainId, name: makeTestTag("prog_b_stat16b", runId), study_field_id: fieldId, level_id: catalog.masId, is_free: true },
     ]).select("id");
     if (pErr) throw new Error(pErr.message);
     for (const r of pRows) programIds.push(r.id);
 
     const { data: sRows, error: sErr } = await admin.from("students").insert([0, 1, 2, 3].map((i) => ({
-      first_name: `${secretName}${i}`, last_name: `Last${runId}`, country_id: fr!.id, level_id: master!.id, desired_study_field_id: fieldId, created_by: empId!, assigned_to: empId!,
+      first_name: `${secretName}${i}`, last_name: makeTestTag(`last_${i}`, runId), country_id: catalog!.c1Id, level_id: catalog!.masId, desired_study_field_id: fieldId, created_by: empId!, assigned_to: empId!,
     }))).select("id");
     if (sErr) throw new Error(sErr.message);
     for (const r of sRows) studentIds.push(r.id);
@@ -146,8 +142,8 @@ describe("Module 16B: statistics tools (live SQL, RLS, Rule 22, anonymization)",
     const { data: eRows, error: eErr } = await admin
       .from("emails")
       .insert([
-        { message_id: `<stat16b-lang-${runId}@example.com>`, student_id: studentIds[2], application_id: appIds[5], sender: "adm@uni.org", subject: "Refus langue", category: "refusal", refusal_reason_category: "language_level", refusal_reason: "C1 requis", is_restricted: false, received_at: "2029-03-16T10:00:00Z" },
-        { message_id: `<stat16b-rest-${runId}@example.com>`, student_id: studentIds[1], application_id: appIds[4], sender: "sec@uni.org", subject: "Code secret", category: "refusal", refusal_reason_category: "quota", refusal_reason: "Ne doit pas fuiter", is_restricted: true, received_at: "2029-03-14T10:00:00Z" },
+        { message_id: `<${makeTestTag("stat16b_lang", runId)}@example.com>`, student_id: studentIds[2], application_id: appIds[5], sender: "adm@uni.org", subject: "Refus langue", category: "refusal", refusal_reason_category: "language_level", refusal_reason: "C1 requis", is_restricted: false, received_at: "2029-03-16T10:00:00Z" },
+        { message_id: `<${makeTestTag("stat16b_rest", runId)}@example.com>`, student_id: studentIds[1], application_id: appIds[4], sender: "sec@uni.org", subject: "Code secret", category: "refusal", refusal_reason_category: "quota", refusal_reason: "Ne doit pas fuiter", is_restricted: true, received_at: "2029-03-14T10:00:00Z" },
       ] as unknown as Database["public"]["Tables"]["emails"]["Insert"][])
       .select("id");
     if (eErr) throw new Error(eErr.message);
@@ -155,20 +151,27 @@ describe("Module 16B: statistics tools (live SQL, RLS, Rule 22, anonymization)",
   });
 
   afterAll(async () => {
-    if (emailIds.length) await admin.from("emails").delete().in("id", emailIds);
-    if (appIds.length) await admin.from("applications").delete().in("id", appIds);
+    if (emailIds.length) assertNoDbError("stat16b.emails", (await admin.from("emails").delete().in("id", emailIds)).error);
+    if (appIds.length) assertNoDbError("stat16b.apps", (await admin.from("applications").delete().in("id", appIds)).error);
     if (studentIds.length) {
-      await admin.from("student_documents").delete().in("student_id", studentIds);
-      await admin.from("students").delete().in("id", studentIds);
+      assertNoDbError("stat16b.sdocs", (await admin.from("student_documents").delete().in("student_id", studentIds)).error);
+      assertNoDbError("stat16b.students", (await admin.from("students").delete().in("id", studentIds)).error);
     }
     const unis = [uniMainId, uniSecondId].filter((v): v is string => Boolean(v));
-    if (programIds.length) await admin.from("university_programs").delete().in("id", programIds);
-    if (unis.length) await admin.from("universities").delete().in("id", unis);
-    if (fieldId) await admin.from("study_fields").delete().eq("id", fieldId);
+    if (programIds.length) assertNoDbError("stat16b.progs", (await admin.from("university_programs").delete().in("id", programIds)).error);
+    if (unis.length) assertNoDbError("stat16b.unis", (await admin.from("universities").delete().in("id", unis)).error);
+    if (fieldId) assertNoDbError("stat16b.field", (await admin.from("study_fields").delete().eq("id", fieldId)).error);
+    if (extraDocTypeIds.length) assertNoDbError("stat16b.extraDt", (await admin.from("document_types").delete().in("id", extraDocTypeIds)).error);
+    if (catalog) {
+      assertNoDbError("stat16b.reqs", (await admin.from("requirements").delete().in("country_id", catalog.countryIds)).error);
+      assertNoDbError("stat16b.dt", (await admin.from("document_types").delete().in("id", catalog.docTypeIds)).error);
+      assertNoDbError("stat16b.lvl", (await admin.from("levels").delete().in("id", catalog.levelIds)).error);
+      assertNoDbError("stat16b.cnt", (await admin.from("countries").delete().in("id", catalog.countryIds)).error);
+    }
     const profs = [empId, disId].filter((v): v is string => Boolean(v));
-    if (profs.length) await admin.from("profiles").delete().in("id", profs);
-    if (empId) await admin.auth.admin.deleteUser(empId);
-    if (disId) await admin.auth.admin.deleteUser(disId);
+    if (profs.length) assertNoDbError("stat16b.profs", (await admin.from("profiles").delete().in("id", profs)).error);
+    if (empId) assertNoDbError("stat16b.empAuth", (await admin.auth.admin.deleteUser(empId)).error);
+    if (disId) assertNoDbError("stat16b.disAuth", (await admin.auth.admin.deleteUser(disId)).error);
   });
 
   it("computes exact agency_stats, student_history, anonymized similar_cases, and refusal_patterns", async () => {
@@ -192,44 +195,31 @@ describe("Module 16B: statistics tools (live SQL, RLS, Rule 22, anonymization)",
 
     // student_history excludes sensitive docs and returns B2 language certificate + refusal reason
     const hist = (await studentHistoryTool({ supabase: emp }, { studentId: studentIds[0] })) as {
-      found: boolean;
-      n: number;
-      too_small: boolean;
+      found: boolean; n: number; too_small: boolean;
       applications: Array<{ status: string; refusal_reason_category: string | null }>;
       documents: Array<{ code: string }>;
       language_certificates: Array<{ detected_level: string | null }>;
     };
-    expect(hist.found).toBe(true);
-    expect(hist.n).toBe(3);
-    expect(hist.too_small).toBe(true);
+    expect(hist).toMatchObject({ found: true, n: 3, too_small: true });
     expect(hist.applications.find((a) => a.status === "refused")?.refusal_reason_category).toBe("grades");
     expect(hist.documents.map((d) => d.code)).not.toContain(sensitiveDocCode);
     expect(hist.language_certificates[0]?.detected_level).toBe("B2");
 
     // similar_cases returns peer outcomes with ZERO student names
     const sim = (await similarCasesTool({ supabase: emp }, { studentId: studentIds[0], limit: 20 })) as {
-      student_count: number;
-      n: number;
-      too_small: boolean;
+      student_count: number; n: number; too_small: boolean;
       summary: { accepted: number; refused: number; pending: number; withdrawn: number; acceptance_rate: number };
     };
-    expect(sim.student_count).toBe(3);
-    expect(sim.n).toBe(5);
-    expect(sim.too_small).toBe(false);
+    expect(sim).toMatchObject({ student_count: 3, n: 5, too_small: false });
     expect(sim.summary).toMatchObject({ accepted: 2, refused: 2, pending: 0, withdrawn: 1, acceptance_rate: 0.5 });
     expect(JSON.stringify(sim)).not.toContain(secretName);
-    expect(JSON.stringify(sim)).not.toContain(`Last${runId}`);
+    expect(JSON.stringify(sim)).not.toContain(makeTestTag("last_1", runId));
 
     // refusal_patterns ignores restricted email (quota) and counts unstated refusal honestly
     const refMain = (await refusalPatternsTool({ supabase: emp }, { universityId: uniMainId!, from: "2029-03-01", to: "2029-03-31" })) as {
-      n: number;
-      too_small: boolean;
-      unstated_count: number;
-      by_reason: Array<{ reason_category: string; count: number }>;
+      n: number; too_small: boolean; unstated_count: number; by_reason: Array<{ reason_category: string; count: number }>;
     };
-    expect(refMain.n).toBe(2);
-    expect(refMain.too_small).toBe(true);
-    expect(refMain.unstated_count).toBe(1);
+    expect(refMain).toMatchObject({ n: 2, too_small: true, unstated_count: 1 });
     expect(refMain.by_reason.map((r) => r.reason_category)).not.toContain("quota");
     expect(refMain.by_reason.map((r) => r.reason_category)).toEqual(expect.arrayContaining(["language_level", "unstated"]));
   });

@@ -2,12 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runUniversityImport } from "@/features/universities/importer";
+import { makeTestTag } from "../helpers/test-prefix";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
 
 let ctx: RlsTestContext;
-const createdUniversityIds: string[] = [];
-const createdReportIds: string[] = [];
-let createdStudyFieldId: string | null = null;
 
 async function fetchAllIds(
   table: "universities" | "study_fields",
@@ -16,21 +14,12 @@ async function fetchAllIds(
   return (data ?? []) as Array<{ id: string; source: string | null; source_key: string | null; offers_doctorate?: boolean; country_id?: string }>;
 }
 
-describe("Module 8B: university catalog, importer idempotency, filters, and RLS", () => {
+describe("Module 8B: university catalog, importer idempotency, filters, and RLS (isolated)", () => {
   beforeAll(async () => {
     ctx = await setupRlsContext("mod8b");
   }, 30000);
 
   afterAll(async () => {
-    if (createdReportIds.length > 0) {
-      await ctx.adminService.from("university_reports").delete().in("id", createdReportIds);
-    }
-    if (createdUniversityIds.length > 0) {
-      await ctx.adminService.from("universities").delete().in("id", createdUniversityIds);
-    }
-    if (createdStudyFieldId) {
-      await ctx.adminService.from("study_fields").delete().eq("id", createdStudyFieldId);
-    }
     if (ctx) await teardownRlsContext(ctx);
   }, 30000);
 
@@ -79,9 +68,14 @@ describe("Module 8B: university catalog, importer idempotency, filters, and RLS"
     expect((frDoctorate ?? []).length).toBeGreaterThan(5);
   });
 
-  it("keeps favourites private per staff user and blocks disabled employees from reading the catalog", async () => {
-    const { data: sampleUniv } = await ctx.emp1.client.from("universities").select("id").eq("is_active", true).limit(1).single();
-    expect(sampleUniv).toBeTruthy();
+  it("keeps favourites private per staff user on an isolated university and blocks disabled employees", async () => {
+    const { data: sampleUniv, error: suErr } = await ctx.adminService
+      .from("universities")
+      .insert({ name: makeTestTag("fav_uni_mod8b", ctx.runId), country_id: ctx.franceId, is_active: true })
+      .select("id")
+      .single();
+    expect(suErr).toBeNull();
+    ctx.createdUniversityIds.push(sampleUniv!.id);
 
     const favRes = await ctx.emp1.client.from("university_favourites").insert({ user_id: ctx.emp1.id, university_id: sampleUniv!.id });
     expect(favRes.error).toBeNull();
@@ -101,17 +95,17 @@ describe("Module 8B: university catalog, importer idempotency, filters, and RLS"
     const suffix = ctx.runId;
     const { data: u1, error: u1Err } = await ctx.emp1.client
       .from("universities")
-      .insert({ name: `Temp Source ${suffix}`, country_id: ctx.franceId, kind: "university", is_active: true, accepts_tunisian: true, offers_doctorate: false })
+      .insert({ name: makeTestTag("src_uni_mod8b", suffix), country_id: ctx.franceId, kind: "university", is_active: true, accepts_tunisian: true, offers_doctorate: false })
       .select("id")
       .single();
     const { data: u2, error: u2Err } = await ctx.emp1.client
       .from("universities")
-      .insert({ name: `Temp Target ${suffix}`, country_id: ctx.franceId, kind: "university", is_active: true, accepts_tunisian: true, offers_doctorate: false })
+      .insert({ name: makeTestTag("tgt_uni_mod8b", suffix), country_id: ctx.franceId, kind: "university", is_active: true, accepts_tunisian: true, offers_doctorate: false })
       .select("id")
       .single();
     expect(u1Err).toBeNull();
     expect(u2Err).toBeNull();
-    createdUniversityIds.push(u1!.id, u2!.id);
+    ctx.createdUniversityIds.push(u1!.id, u2!.id);
 
     const empDeactivate = await ctx.emp1.client.from("universities").update({ is_active: false }).eq("id", u1!.id);
     expect(empDeactivate.error).not.toBeNull();
@@ -119,16 +113,13 @@ describe("Module 8B: university catalog, importer idempotency, filters, and RLS"
     const empMerge = await ctx.emp1.client.rpc("merge_universities", { p_source_id: u1!.id, p_target_id: u2!.id });
     expect(empMerge.error).not.toBeNull();
 
-    const empField = await ctx.emp1.client.from("study_fields").insert({ code: `tmp_${suffix}`, name_fr: "Test", name_en: "Test", name_ar: "اختبار" });
+    const empField = await ctx.emp1.client.from("study_fields").insert({ code: makeTestTag("tmp_sf_mod8b", suffix), name_fr: "Test", name_en: "Test", name_ar: "اختبار" });
     expect(empField.error).not.toBeNull();
 
-    const { data: rep, error: repErr } = await ctx.emp1.client
+    const { error: repErr } = await ctx.emp1.client
       .from("university_reports")
-      .insert({ university_id: u1!.id, reported_by: ctx.emp1.id, message: "Outdated link test", status: "open" })
-      .select("id")
-      .single();
+      .insert({ university_id: u1!.id, reported_by: ctx.emp1.id, message: "Outdated link test", status: "open" });
     expect(repErr).toBeNull();
-    createdReportIds.push(rep!.id);
 
     const { error: admMergeErr } = await ctx.adminUser.client.rpc("merge_universities", { p_source_id: u1!.id, p_target_id: u2!.id });
     expect(admMergeErr).toBeNull();
@@ -136,12 +127,13 @@ describe("Module 8B: university catalog, importer idempotency, filters, and RLS"
     const { data: mergedSource } = await ctx.adminService.from("universities").select("is_active").eq("id", u1!.id).single();
     expect(mergedSource?.is_active).toBe(false);
 
-    const { data: fieldRow } = await ctx.adminUser.client
+    const admFieldCode = makeTestTag("adm_sf_mod8b", suffix);
+    const { data: fieldRow, error: fErr } = await ctx.adminUser.client
       .from("study_fields")
-      .insert({ code: `adm_${suffix}`, name_fr: "Temp FR", name_en: "Temp EN", name_ar: "مؤقت" })
+      .insert({ code: admFieldCode, name_fr: admFieldCode, name_en: admFieldCode, name_ar: admFieldCode })
       .select("id")
       .single();
-    createdStudyFieldId = fieldRow?.id ?? null;
-    expect(createdStudyFieldId).toBeTruthy();
+    expect(fErr).toBeNull();
+    ctx.createdStudyFieldIds.push(fieldRow!.id);
   });
 });

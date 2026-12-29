@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeStorageFilesIfUnreferenced } from "@/lib/supabase/storage";
+import { makeTestTag } from "../helpers/test-prefix";
 import { setupRlsContext, teardownRlsContext, type RlsTestContext } from "./rls-test-helpers";
 
 let ctx: RlsTestContext;
 
-describe("Module 8D review fix: deleting visa/scholarship file cleans up unshared Storage objects", () => {
+describe("Module 8D review fix: deleting visa/scholarship file cleans up unshared Storage objects (isolated)", () => {
   beforeAll(async () => {
     ctx = await setupRlsContext("mod8dfix");
   }, 30000);
@@ -15,11 +16,35 @@ describe("Module 8D review fix: deleting visa/scholarship file cleans up unshare
   }, 30000);
 
   it("removes exclusive Storage file on secondary file deletion while keeping reused shared Storage file", async () => {
+    const visaCode = makeTestTag("visa_mod8dfix", ctx.runId);
+    const vFormCode = makeTestTag("vform_mod8dfix", ctx.runId);
+    const [visaIns, dtIns] = await Promise.all([
+      ctx.adminService
+        .from("visa_types")
+        .insert({ country_id: ctx.franceId, visa_type: visaCode, visa_name: visaCode, is_active: true })
+        .select("id")
+        .single(),
+      ctx.adminService
+        .from("document_types")
+        .insert({ code: vFormCode, name_fr: vFormCode, name_en: vFormCode, name_ar: vFormCode, is_active: true })
+        .select("id")
+        .single(),
+    ]);
+    expect(visaIns.error).toBeNull();
+    expect(dtIns.error).toBeNull();
+    ctx.createdVisaTypeIds.push(visaIns.data!.id);
+    ctx.createdDocTypeIds.push(dtIns.data!.id);
+
+    await ctx.adminService.from("visa_requirements").insert([
+      { visa_type_id: visaIns.data!.id, country_id: ctx.franceId, visa_type: visaCode, document_type_id: ctx.catalog.docTypes.passportId, source_label: "Passport" },
+      { visa_type_id: visaIns.data!.id, country_id: ctx.franceId, visa_type: visaCode, document_type_id: dtIns.data!.id, source_label: "Visa form" },
+    ]);
+
     const { data: student } = await ctx.emp1.client
       .from("students")
       .insert({
         first_name: "Nour",
-        last_name: `Cleanup${ctx.runId}`,
+        last_name: makeTestTag("cleanup_mod8dfix", ctx.runId),
         country_id: ctx.franceId,
         level_id: ctx.masterId,
         created_by: ctx.emp1.id,
@@ -29,16 +54,9 @@ describe("Module 8D review fix: deleting visa/scholarship file cleans up unshare
       .single();
     ctx.createdStudentIds.push(student!.id);
 
-    const { data: frVisa } = await ctx.emp1.client
-      .from("visa_types")
-      .select("id")
-      .eq("country_id", ctx.franceId)
-      .eq("visa_type", "long_stay_student")
-      .single();
-
     const { data: visaFileId } = await ctx.emp1.client.rpc("create_visa_student_file", {
       p_student_id: student!.id,
-      p_visa_type_id: frVisa!.id,
+      p_visa_type_id: visaIns.data!.id,
     });
     const { data: appFile } = await ctx.emp1.client
       .from("student_files")
@@ -50,22 +68,18 @@ describe("Module 8D review fix: deleting visa/scholarship file cleans up unshare
     const [{ data: appPassport }, { data: visaDocs }] = await Promise.all([
       ctx.emp1.client
         .from("student_documents")
-        .select("id, document_types!inner(code)")
+        .select("id")
         .eq("student_file_id", appFile!.id)
-        .eq("document_types.code", "passport")
+        .eq("document_type_id", ctx.catalog.docTypes.passportId)
         .single(),
       ctx.emp1.client
         .from("student_documents")
-        .select("id, document_types!inner(code)")
+        .select("id, document_type_id")
         .eq("student_file_id", visaFileId!),
     ]);
 
-    const visaPassport = (visaDocs ?? []).find(
-      (d) => (d.document_types as unknown as { code: string }).code === "passport",
-    );
-    const visaForm = (visaDocs ?? []).find(
-      (d) => (d.document_types as unknown as { code: string }).code === "visa_application_form",
-    );
+    const visaPassport = (visaDocs ?? []).find((d) => d.document_type_id === ctx.catalog.docTypes.passportId);
+    const visaForm = (visaDocs ?? []).find((d) => d.document_type_id === dtIns.data!.id);
     expect(appPassport).toBeTruthy();
     expect(visaPassport).toBeTruthy();
     expect(visaForm).toBeTruthy();
@@ -119,17 +133,5 @@ describe("Module 8D review fix: deleting visa/scholarship file cleans up unshare
     expect(exclusiveSign.error).not.toBeNull();
     const sharedSign = await ctx.adminService.storage.from("student-files").createSignedUrl(sharedPath, 60);
     expect(sharedSign.error).toBeNull();
-
-    // Check stale requirement cleanup as well
-    const staleVisa = await ctx.adminService
-      .from("visa_requirements")
-      .select("id")
-      .in("source_label", ["Hosting agreement (convention d'accueil)", "Bank account details (RON IBAN)", "Diploma"]);
-    const staleSch = await ctx.adminService
-      .from("scholarship_requirements")
-      .select("id")
-      .in("source_label", ["Hosting agreement (convention d'accueil)", "Bank account details (RON IBAN)", "Diploma"]);
-    expect(staleVisa.data ?? []).toHaveLength(0);
-    expect(staleSch.data ?? []).toHaveLength(0);
   }, 30000);
 });

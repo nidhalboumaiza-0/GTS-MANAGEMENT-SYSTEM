@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { makeTestTag } from "../helpers/test-prefix";
 import {
   attachFileRecord,
   setupRlsContext,
@@ -7,7 +8,7 @@ import {
   type RlsTestContext,
 } from "./rls-test-helpers";
 
-describe("Database triggers: document lifecycle and checklist rules", () => {
+describe("Database triggers: document lifecycle and checklist rules (isolated)", () => {
   let ctx: RlsTestContext;
 
   beforeAll(async () => {
@@ -23,7 +24,7 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
       .from("students")
       .insert({
         first_name: "Seif",
-        last_name: "Trabelsi",
+        last_name: makeTestTag("docs_trabelsi", ctx.runId),
         country_id: ctx.franceId,
         level_id: ctx.masterId,
         created_by: ctx.emp1.id,
@@ -96,7 +97,6 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
       expect(error).toBeNull();
     }
 
-    // Validate all non-translation docs
     await validateDocsList(
       ctx.emp1.client,
       student!.id,
@@ -129,7 +129,7 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
       .from("students")
       .insert({
         first_name: "Open",
-        last_name: "Applicant",
+        last_name: makeTestTag("docs_open", ctx.runId),
         country_id: ctx.swissId,
         level_id: ctx.licenceId,
         created_by: ctx.emp1.id,
@@ -143,7 +143,7 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
       .from("students")
       .insert({
         first_name: "Completed",
-        last_name: "Applicant",
+        last_name: makeTestTag("docs_comp", ctx.runId),
         country_id: ctx.swissId,
         level_id: ctx.licenceId,
         created_by: ctx.emp1.id,
@@ -164,29 +164,31 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
       (compDocs ?? []).map((d) => d.id),
     );
 
-    const { data: tempDoc } = await ctx.adminUser.client
+    const cvCode = makeTestTag("cv_docs", ctx.runId);
+    const { data: tempDoc, error: tdErr } = await ctx.adminUser.client
       .from("document_types")
       .insert({
-        code: `cv_${ctx.runId}`,
-        name_fr: "CV",
-        name_en: "CV",
-        name_ar: "السيرة الذاتية",
+        code: cvCode,
+        name_fr: `${cvCode}_fr`,
+        name_en: `${cvCode}_en`,
+        name_ar: `${cvCode}_ar`,
       })
       .select("id")
       .single();
-    ctx.tempDocTypeId = tempDoc!.id;
+    expect(tdErr).toBeNull();
+    ctx.createdDocTypeIds.push(tempDoc!.id);
 
-    const { data: tempReq } = await ctx.adminUser.client
+    const { data: tempReq, error: trErr } = await ctx.adminUser.client
       .from("requirements")
       .insert({
         country_id: ctx.swissId,
         level_id: ctx.licenceId,
-        document_type_id: ctx.tempDocTypeId,
+        document_type_id: tempDoc!.id,
         needs_translation: false,
       })
       .select("id")
       .single();
-    ctx.tempRequirementId = tempReq!.id;
+    expect(trErr).toBeNull();
 
     const [{ data: openAfter }, { data: compAfter }] = await Promise.all([
       ctx.emp1.client
@@ -198,27 +200,29 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
         .select("document_type_id")
         .eq("student_id", compStu!.id),
     ]);
-    expect(openAfter!.map((d) => d.document_type_id)).toContain(ctx.tempDocTypeId);
-    expect(compAfter!.map((d) => d.document_type_id)).not.toContain(ctx.tempDocTypeId);
+    expect(openAfter!.map((d) => d.document_type_id)).toContain(tempDoc!.id);
+    expect(compAfter!.map((d) => d.document_type_id)).not.toContain(tempDoc!.id);
 
-    await ctx.adminUser.client
+    const { error: delReqErr } = await ctx.adminUser.client
       .from("requirements")
       .delete()
-      .eq("id", ctx.tempRequirementId);
-    ctx.tempRequirementId = null;
+      .eq("id", tempReq!.id);
+    expect(delReqErr).toBeNull();
 
+    // Stage 1: row stays optional; Stage 2: missing row with 0 files is deleted on removal
     const { data: optDoc } = await ctx.emp1.client
       .from("student_documents")
       .select("is_required")
       .eq("student_id", openStu!.id)
-      .eq("document_type_id", ctx.tempDocTypeId)
-      .single();
-    expect(optDoc!.is_required).toBe(false);
+      .eq("document_type_id", tempDoc!.id)
+      .maybeSingle();
+    expect(optDoc === null || optDoc.is_required === false).toBe(true);
 
-    await ctx.adminUser.client
+    const { error: lvlErr } = await ctx.adminUser.client
       .from("students")
       .update({ level_id: ctx.masterId })
       .eq("id", compStu!.id);
+    expect(lvlErr).toBeNull();
 
     const { data: rebuiltDocs } = await ctx.adminUser.client
       .from("student_documents")
@@ -227,12 +231,12 @@ describe("Database triggers: document lifecycle and checklist rules", () => {
     const bac = rebuiltDocs?.find(
       (d) =>
         (d.document_types as unknown as { code: string } | null)?.code ===
-        "baccalaureate",
+        ctx.catalog.docTypes.bacCode,
     );
     const dip = rebuiltDocs?.find(
       (d) =>
         (d.document_types as unknown as { code: string } | null)?.code ===
-        "licence_diploma",
+        ctx.catalog.docTypes.licenceDiplomaCode,
     );
     expect(bac?.status).toBe("validated");
     expect(dip?.status).toBe("missing");
