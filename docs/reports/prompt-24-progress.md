@@ -22,8 +22,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 - [x] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)** *(done)*
 - [x] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)** *(done)*
 - [x] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)** *(done)*
-- [ ] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)** *(in progress)*
-- [ ] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)**
+- [x] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)** *(done)*
+- [ ] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)** *(in progress)*
 - [ ] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary**
 
 ---
@@ -193,4 +193,37 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 7 — Student space: the security base
+- Status: Completed & pushed
+- Documentation updated:
+  - Created `docs/student-space-security.md` (full threat model + audit table of `SECURITY DEFINER` / `authenticated` functions + narrow `SUPABASE_SECRET_KEY` exception).
+  - Updated `AGENTS.md` (secret-key rule for `GET /api/portal/files/[fileId]` and Stage 7–8 architecture).
+  - Updated `docs/go-live.md` (migration count `57` -> `64`, Supabase Auth settings: sign-up off, min 12 chars, leaked password protection & session lifetime noting Pro plan).
+- Migration applied to `qefnicuuhtnakbuiujuq`:
+  - `supabase/migrations/20261230070000_stage7_student_portal_security.sql`:
+    - Safe default `app_settings` (`student_portal_enabled`, `student_portal_allow_files`, `student_portal_allow_payments` = `false`; `student_portal_contact_text` = `""`).
+    - Added `applications.{status_set_by_ai,status_confirmed_at,status_confirmed_by}` and `student_documents.rejection_visible_to_student` (default `false` so old internal reasons stay hidden).
+    - Created `public.student_accounts` (RLS: staff metadata read only, writes via `service_role` only) + bidirectional mutual-exclusion triggers (`forbid_student_if_staff`, `forbid_staff_if_student`, enforced even against `service_role`).
+    - Created `public.auth_rate_limits` (SHA-256 hashed keys, `service_role` only) + `check_and_record_login_attempt()` + `reset_login_attempts()`.
+    - Revoked `execute` on `recompute_student_file_status(uuid)` and `recompute_student_status(uuid)` from `public, anon, authenticated`.
+    - Added `require_active_portal_student()` (internal, `service_role` only) and parameterless `portal_get_session()`, `portal_complete_password_change()`, `portal_get_home()`, `portal_get_documents()`, `portal_get_applications()`, `portal_get_visa()`, `portal_get_profile()` with strict column allowlists (passport last 3 chars only, zero notes/AI/emails/tasks/credentials/paths).
+    - Added `service_role`-only `portal_get_file_access(p_user_id, p_file_id)` and logged `staff_preview_student_portal(p_student_id)`.
+  - Refreshed `src/lib/supabase/database.types.ts` (`115372` bytes).
+- Server hardening & core module:
+  - Closed `src/app/api/emails/[id]/attachments/[part]/route.ts` with `requireUser({ mode: "api" })`.
+  - Updated `src/lib/auth/guards.ts` so students hitting a staff URL are denied without destroying their portal session.
+  - Added `src/app/api/portal/files/[fileId]/route.ts` (uniform 404, 60s signed URL, `no-store`, `noindex`, `nosniff`, `CSP sandbox`).
+  - Added `src/lib/auth/db-rate-limit.ts` and wired it into `src/features/auth/actions.ts` (staff login) and `src/features/student-portal/portal-actions.ts` (portal login).
+  - Updated `src/proxy.ts` to emit `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow` on `/portal` routes.
+  - Added `src/features/student-portal/{schemas,staff-account-actions,staff-account-queries,portal-actions,portal-queries,index}.ts`.
+- Verification commands & real results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - `tests/unit/sql-audit-regression.test.ts`: `3/3` passed
+  - `tests/rls/stage7-portal-security.test.ts`: `6/6` passed (`23.3s` — auto-listed all 45+ public tables: **0 leaked rows**, bidirectional triggers, Storage/RPC blocks, strict `.strict()` Zod schema validation, passport last-3 masking, disabled/archived/must-change/`portal_enabled=false` blocks, DB rate limiter)
+  - `tests/rls/zz-verify-zero-leftovers.test.ts`: `1/1` passed (`0` leftovers)
+- Skipped: Full suite / E2E (runs at Stages 8 and 9).
+
+---
+
+### Stage 8 — Student space: beautiful and simple
 - Status: In progress

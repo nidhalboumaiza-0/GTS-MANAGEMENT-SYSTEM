@@ -66,7 +66,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 
 ## Supabase and security
 - Env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`.
-- The secret key lives only in `lib/supabase/admin.ts` (`server-only`). Use it only for staff account management and scheduled jobs, always after an explicit check.
+- The secret key lives only in `lib/supabase/admin.ts` (`server-only`). Use it only for staff account management, student portal account management, scheduled jobs, login rate limiting, and the single verified student file route `GET /api/portal/files/[fileId]` (60s signed URL, uniform 404), always after an explicit check.
 - RLS on every table with explicit policies, tested with an admin, an employee, a second employee and a disabled employee.
 - Role checks in policies use `security definer` helper functions (`is_admin()`, `is_active_staff()`, `can_edit_student(id)`) with `set search_path = ''`, so policies on `profiles` are not recursive.
 - In RLS policies always write `(select auth.uid())`, `(select public.is_admin())`, `(select public.is_active_staff())` so Postgres evaluates them once per query (InitPlan).
@@ -131,7 +131,7 @@ tests/                     unit, RLS, end-to-end, AI evaluation
 - Restricted emails (verification codes, password resets) never go to the AI and are returned by no tool.
 - Token budget per request, at most 5 tool steps, per-user daily limits, monthly AI budget cap, usage and cost in `ai_usage`.
 - No fine-tuning and no vector database unless the SPEC changes.
-- Do not build the student portal (later phase) now, but do not assume that only staff will ever log in.
+- The student portal (Stages 7–8) uses `student_accounts` (never `profiles`), zero direct table access for students, and parameterless `portal_*` RPCs with strict column allowlists. See `docs/student-space-security.md`.
 
 ## Cost
 - Development uses free tools and the fake model; real AI calls only within the AI budget setting.

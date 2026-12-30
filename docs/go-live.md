@@ -18,11 +18,13 @@
 ## 3. Créer le projet Supabase de production (UE, zéro fausse donnée)
 - [ ] Créer un nouveau projet Supabase en région **EU (`eu-west-1` Dublin)**.
 - [ ] Désactiver l'inscription publique (*Authentication → Sign In / Providers → Allow new users to sign up = OFF*).
-- [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min 10+).
+- [ ] Activer les règles de mot de passe fort (*Authentication → Policies / Password settings* : longueur min **12** caractères, lettres + chiffres + symbole).
+- [ ] Activer la **protection contre les mots de passe compromis** (*Leaked Password Protection*, nécessite le plan **Supabase Pro**).
+- [ ] Configurer la durée de session / JWT (*Authentication → Sessions* : ex. timeout d'inactivité et durée maximale raisonnable ; nécessite **Supabase Pro** pour le contrôle fin de durée de session).
 - [ ] **Ne jamais lancer `supabase link` avec le projet de production.** Ce PC reste relié au projet de développement (`qefnicuuhtnakbuiujuq`).
 - [ ] Dans le projet de production sur le site Supabase : cliquer sur **"Connect"**, puis choisir **"Session pooler" (port 5432)**. Copier l'adresse et y mettre le mot de passe de la base. Les caractères spéciaux du mot de passe doivent être encodés en `%XX` : le plus simple est de choisir un long mot de passe avec uniquement des lettres et des chiffres.
 - [ ] Dans PowerShell : `$env:PROD_DB_URL = Read-Host "Adresse de la base de production"`, puis coller l'adresse. Elle n'est pas enregistrée dans l'historique des commandes. Ne l'écrire dans aucun fichier.
-- [ ] Lancer `npx --no-install supabase db push --dry-run "--remote=$env:PROD_DB_URL"` : la commande doit lister **TOUTES** les migrations (**57** aujourd'hui). Si elle n'en liste aucune ou seulement quelques-unes, ce n'est pas la bonne base : **ARRÊTER**.
+- [ ] Lancer `npx --no-install supabase db push --dry-run "--remote=$env:PROD_DB_URL"` : la commande doit lister **TOUTES** les migrations (**64** aujourd'hui). Si elle n'en liste aucune ou seulement quelques-unes, ce n'est pas la bonne base : **ARRÊTER**.
 - [ ] Lancer la même commande sans `--dry-run` : `npx --no-install supabase db push "--remote=$env:PROD_DB_URL"`. Les données de configuration initiale sont incluses, sans `seed.sql` (migration `20261218010050`).
 - [ ] Lancer `npx --no-install supabase migration list "--remote=$env:PROD_DB_URL"` : rien ne doit manquer.
 - [ ] Lancer `npx --no-install supabase migration list --remote` (sans l'adresse) : la ligne **`Target:`** doit toujours afficher le projet de développement **`qefnicuuhtnakbuiujuq`**. Attention : le mot `production` peut apparaître à côté, donc se fier **uniquement** au code du projet.

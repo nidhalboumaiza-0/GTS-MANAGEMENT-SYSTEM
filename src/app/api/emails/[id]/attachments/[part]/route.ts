@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { streamEmailAttachmentResponse } from "@/features/emails/attachment-stream";
-import { createClient } from "@/lib/supabase/server";
+import { AuthError, requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,11 +9,15 @@ export async function GET(
   context: { params: Promise<{ id: string; part: string }> },
 ) {
   const { id, part } = await context.params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  let session;
+  try {
+    session = await requireUser({ mode: "api" });
+  } catch (err) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ error: err.code }, { status: err.status });
+    }
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
 
-  return streamEmailAttachmentResponse({ emailId: id, part, supabase });
+  return streamEmailAttachmentResponse({ emailId: id, part, supabase: session.supabase });
 }

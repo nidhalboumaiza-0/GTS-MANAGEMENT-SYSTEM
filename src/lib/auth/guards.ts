@@ -73,6 +73,11 @@ export const getStaffSession = cache(
       .maybeSingle();
 
     if (profileError || !profile || !profile.is_active) {
+      // Do not sign out a valid student_accounts user hitting a staff URL accidentally.
+      if (!profile) {
+        const { data: studentAcc } = await supabase.rpc("portal_get_session");
+        if (studentAcc) return null;
+      }
       await safeSignOut(supabase);
       return null;
     }

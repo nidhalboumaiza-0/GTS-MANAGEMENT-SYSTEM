@@ -7,15 +7,11 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeThemeMode, THEME_COOKIE_MAX_AGE, THEME_COOKIE_NAME } from "@/lib/theme/constants";
+import { checkDbLoginRateLimit, resetDbLoginRateLimit } from "@/lib/auth/db-rate-limit";
 import {
   classifyPasswordUpdateError,
   type PasswordChangeErrorKey,
 } from "./password-errors";
-import {
-  clearLoginRateLimit,
-  isLoginRateLimited,
-  recordFailedLoginAttempt,
-} from "./rate-limit";
 import {
   changePasswordSchema,
   localeSchema,
@@ -67,10 +63,6 @@ export async function loginAction(
 
   const { email, password, locale } = parsed.data;
   const ip = await resolveClientIp();
-  if (isLoginRateLimited(ip, email)) {
-    return { errorKey: "tooManyAttempts" };
-  }
-
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -82,10 +74,10 @@ export async function loginAction(
     if (error && isSupabaseRateLimitError(error)) {
       return { errorKey: "tooManyAttempts" };
     }
-    recordFailedLoginAttempt(ip, email);
-    return { errorKey: "invalidCredentials" };
+    const rate = await checkDbLoginRateLimit({ scope: "staff", email, ip });
+    return { errorKey: rate.allowed ? "invalidCredentials" : "tooManyAttempts" };
   }
-  clearLoginRateLimit(ip, email);
+  await resetDbLoginRateLimit({ scope: "staff", email, ip });
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")

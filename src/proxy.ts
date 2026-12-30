@@ -30,6 +30,12 @@ export async function proxy(request: NextRequest) {
     i18nResponse.cookies.set(name, value, options);
   }
 
+  const isPortalPath = /^\/(?:(?:fr|en|ar)\/)?portal(?:\/|$)/.test(request.nextUrl.pathname);
+  if (isPortalPath) {
+    i18nResponse.headers.set("Cache-Control", "no-store");
+    i18nResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   return i18nResponse;
 }
 
