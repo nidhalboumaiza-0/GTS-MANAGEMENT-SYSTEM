@@ -41,7 +41,7 @@ async function fetchAllChecklistContext(
     supabase
       .from("document_files")
       .select(
-        "id, student_document_id, student_id, kind, original_name, storage_path, mime_type, size, uploaded_by, reused_from_file_id, created_at",
+        "id, student_document_id, student_id, kind, original_name, storage_path, mime_type, size, uploaded_by, uploaded_by_student_id, reused_from_file_id, created_at",
       )
       .eq("student_id", studentId)
       .order("created_at", { ascending: true }),
@@ -157,7 +157,8 @@ export async function getStudentChecklistsBundle(
   const itemsByFileId = groupDocsAndBuildChecklist({
     allDocs: docsRes.data as RawDocRow[],
     studentFiles,
-    fileRows: (fileRowsRes.data ?? []) as RawFileRow[],
+    // uploaded_by_student_id was added in 20261230120000; regenerate database.types.ts once CLI auth allows it.
+    fileRows: (fileRowsRes.data ?? []) as unknown as RawFileRow[],
     docTypes,
     profiles: profilesRes.data ?? [],
     countryCodeById,

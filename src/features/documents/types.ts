@@ -52,8 +52,9 @@ export interface DocumentFileItem {
   storagePath: string;
   mimeType: string;
   size: number;
-  uploadedById: string;
+  uploadedById: string | null;
   uploadedByName: string;
+  uploadedByStudent?: boolean;
   reusedFromFileId?: string | null;
   createdAt: string;
 }

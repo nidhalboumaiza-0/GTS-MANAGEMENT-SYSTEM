@@ -91,6 +91,7 @@ export const portalFileItemSchema = z
     originalName: z.string().nullable(),
     mimeType: z.string(),
     size: z.number(),
+    uploadedByStudent: z.boolean().default(false),
     createdAt: z.string(),
   })
   .strict();
@@ -101,6 +102,7 @@ export const portalDocumentsResponseSchema = z
     documents: z.array(
       z
         .object({
+          id: z.string().uuid(),
           code: z.string(),
           nameFr: z.string(),
           nameEn: z.string(),
@@ -110,6 +112,7 @@ export const portalDocumentsResponseSchema = z
           isRequired: z.boolean(),
           needsTranslation: z.boolean(),
           yearLabel: z.string().nullable(),
+          canUpload: z.boolean().default(false),
           rejectionReason: z.string().nullable(),
           files: z.array(portalFileItemSchema),
         })

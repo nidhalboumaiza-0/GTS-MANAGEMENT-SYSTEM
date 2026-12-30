@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { z } from "zod";
 import type { portalDocumentsResponseSchema } from "../schemas";
+import { PortalDocUploadButton } from "./portal-doc-upload-button";
 
 export type PortalDocItem = z.infer<typeof portalDocumentsResponseSchema>["documents"][number];
 export type StatusBucket = "rejected" | "in_progress" | "missing" | "validated";
@@ -68,6 +69,16 @@ export function PortalDocRow({ doc, allowFiles, showKindBadge }: { doc: PortalDo
               </a>
             </Button>
           )) : null}
+          {doc.files.some((f) => f.uploadedByStudent) ? (
+            <Badge tone="info">{t("upload.sentByYou")}</Badge>
+          ) : null}
+          {doc.canUpload ? (
+            <PortalDocUploadButton
+              documentId={doc.id}
+              documentLabel={doc.yearLabel ? `${label} (${doc.yearLabel})` : label}
+              isResubmit={doc.status === "rejected"}
+            />
+          ) : null}
         </div>
       </div>
       {doc.rejectionReason ? (

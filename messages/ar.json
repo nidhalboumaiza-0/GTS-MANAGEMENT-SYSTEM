@@ -1560,7 +1560,8 @@
       "kinds": {
         "original": "الملفات الأصلية",
         "translation": "ملفات الترجمة"
-      }
+      },
+      "uploadedByStudent": "مُرسل من الطالب"
     },
     "actions": {
       "upload": "رفع ملف",
@@ -3880,6 +3881,22 @@
         "academic": "المسار والترشح",
         "visa": "التأشيرة والإقامة",
         "other": "وثائق أخرى"
+      },
+      "upload": {
+        "submit": "إرسال",
+        "resubmit": "إعادة الإرسال",
+        "uploading": "جارٍ الإرسال...",
+        "submitAria": "إرسال ملف لـ {name}",
+        "resubmitAria": "إعادة إرسال ملف لـ {name}",
+        "sentByYou": "مُرسل من طرفك",
+        "successTitle": "تم إرسال الوثيقة!",
+        "successDescription": "تم إرسال «{name}» بنجاح. تم إعلام مستشارك ومدير الوكالة.",
+        "errors": {
+          "invalidFile": "صيغة غير مدعومة (PDF أو JPG أو PNG فقط).",
+          "tooLarge": "يتجاوز حجم الملف الحد الأقصى 10 ميغابايت.",
+          "notAllowed": "لا يمكن إرسال هذه الوثيقة حالياً.",
+          "uploadFailed": "فشل الإرسال. يرجى المحاولة مجدداً."
+        }
       }
     },
     "applications": {

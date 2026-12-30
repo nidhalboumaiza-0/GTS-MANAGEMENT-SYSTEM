@@ -37,7 +37,8 @@ export interface RawFileRow {
   storage_path: string;
   mime_type: string;
   size: number;
-  uploaded_by: string;
+  uploaded_by: string | null;
+  uploaded_by_student_id?: string | null;
   reused_from_file_id: string | null;
   created_at: string;
 }
@@ -74,7 +75,8 @@ export function groupFilesByDocument(
       mimeType: f.mime_type,
       size: f.size,
       uploadedById: f.uploaded_by,
-      uploadedByName: profileNames.get(f.uploaded_by) ?? "",
+      uploadedByName: f.uploaded_by ? (profileNames.get(f.uploaded_by) ?? "") : "",
+      uploadedByStudent: Boolean(f.uploaded_by_student_id),
       reusedFromFileId: f.reused_from_file_id,
       createdAt: f.created_at,
     };

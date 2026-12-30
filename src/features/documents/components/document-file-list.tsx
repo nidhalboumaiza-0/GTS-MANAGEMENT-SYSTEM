@@ -39,7 +39,7 @@ function FileIdentity({ file, index }: { file: DocumentFileItem; index: number }
         <p className="flex flex-wrap gap-x-2 text-muted-foreground">
           <span>{FORMAT_TAGS[file.mimeType] ?? "JPG"}</span>
           <span className="tabular-nums">{size}</span>
-          {file.uploadedByName ? <span>{file.uploadedByName}</span> : null}
+          {file.uploadedByStudent ? <span className="rounded-badge border border-primary-border bg-primary-subtle px-1.5 py-0.5 text-xs font-medium text-primary">{t("files.uploadedByStudent")}</span> : file.uploadedByName ? <span>{file.uploadedByName}</span> : null}
           <time dateTime={file.createdAt} className="tabular-nums">{uploadedAt}</time>
         </p>
       </div>

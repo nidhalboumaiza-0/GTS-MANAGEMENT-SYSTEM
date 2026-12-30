@@ -18,13 +18,19 @@ Last updated: 2026-12-30 (Stage 7)
 | Unverified AI decision | Announce an acceptance or refusal to a student before staff verification | `applications.status_set_by_ai` + `status_confirmed_at`: unconfirmed AI decisions appear to students as `"submitted"` (in review) until a staff member confirms them. |
 | Old internal rejection reason | Expose internal staff commentary to a student | `student_documents.rejection_visible_to_student` defaults to `false` for all existing rows; only approved reasons are returned by `portal_get_documents()`. |
 
-## 2. Narrow Secret-Key Exception (`/api/portal/files/[fileId]`)
+## 2. Narrow Secret-Key Exceptions (`/api/portal/files/[fileId]` & `/api/portal/documents/*`)
 
-The only student-initiated use of `SUPABASE_SECRET_KEY` (`createAdminClient()`) is `GET /api/portal/files/[fileId]`:
-1. Verifies the caller's session via `createClient().auth.getUser()`.
-2. Calls `service_role`-only RPC `public.portal_get_file_access(p_user_id, p_file_id)` which re-checks `student_portal_enabled`, `portal_allow_files`, active/non-archived account, password-change completion, file ownership, and non-sensitive/non-receipt kind.
-3. On any failure (wrong ID, wrong student, feature disabled, sensitive file), returns uniform `404 Not Found` with `Cache-Control: no-store`.
-4. Only on success creates a **60-second** signed URL for that single object and streams it with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox; default-src 'none'`.
+Student-initiated uses of `SUPABASE_SECRET_KEY` (`createAdminClient()`):
+- **Download (`GET /api/portal/files/[fileId]`)**:
+  1. Verifies the caller's session via `createClient().auth.getUser()`.
+  2. Calls `service_role`-only RPC `public.portal_get_file_access(p_user_id, p_file_id)` which re-checks `student_portal_enabled`, `portal_allow_files`, active/non-archived account, password-change completion, file ownership, and non-sensitive/non-receipt kind.
+  3. On any failure (wrong ID, wrong student, feature disabled, sensitive file), returns uniform `404 Not Found` with `Cache-Control: no-store`.
+  4. Only on success creates a **60-second** signed URL for that single object and streams it with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox; default-src 'none'`.
+- **Upload (`POST /api/portal/documents/upload-url` + `POST /api/portal/documents/complete-upload`)**:
+  1. Browser uploads directly to Supabase Storage via a short-lived signed upload URL (`{studentId}/{studentDocumentId}/{uuid}.{ext}`).
+  2. `portal_prepare_document_upload(p_user_id, p_student_document_id, p_mime_type, p_size)` verifies active non-archived student account, agency-scoped `student_portal_enabled` and `student_portal_allow_files`, strict document ownership, non-sensitive/non-excluded, `status in ('missing', 'rejected')`, PDF/JPEG/PNG allowlist, and `<= 10 MB`.
+  3. `complete-upload` downloads the uploaded object's header bytes to verify **real magic bytes** (`%PDF-`, JPEG `FF D8 FF`, PNG `89 50 4E 47`) and exact size before calling `portal_complete_document_upload(...)`; mismatched/spoofed objects are deleted immediately.
+  4. On success, `document_files` records `uploaded_by_student_id` (never putting students in `profiles`), `student_documents.status` transitions atomically to `received`, and `notifications` (`type = 'student_document_uploaded'`) are created for **both the assigned employee and active director(s) of the student's agency**.
 
 ## 3. Audit of `SECURITY DEFINER` / `authenticated` Database Functions
 

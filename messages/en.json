@@ -1560,7 +1560,8 @@
       "kinds": {
         "original": "Original files",
         "translation": "Translation files"
-      }
+      },
+      "uploadedByStudent": "Uploaded by student"
     },
     "actions": {
       "upload": "Upload",
@@ -3880,6 +3881,22 @@
         "academic": "Academic & application",
         "visa": "Visa & stay",
         "other": "Other documents"
+      },
+      "upload": {
+        "submit": "Upload",
+        "resubmit": "Re-upload",
+        "uploading": "Uploading...",
+        "submitAria": "Upload a file for {name}",
+        "resubmitAria": "Re-upload a file for {name}",
+        "sentByYou": "Sent by you",
+        "successTitle": "Document uploaded!",
+        "successDescription": "\"{name}\" has been sent. Your advisor and director have been notified.",
+        "errors": {
+          "invalidFile": "Unsupported format (PDF, JPG or PNG only).",
+          "tooLarge": "File exceeds the 10 MB limit.",
+          "notAllowed": "This document cannot be uploaded right now.",
+          "uploadFailed": "Upload failed. Please try again."
+        }
       }
     },
     "applications": {

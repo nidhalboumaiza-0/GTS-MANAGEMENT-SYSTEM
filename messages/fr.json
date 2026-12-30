@@ -1560,7 +1560,8 @@
       "kinds": {
         "original": "Fichiers originaux",
         "translation": "Fichiers de traduction"
-      }
+      },
+      "uploadedByStudent": "Envoyé par l'étudiant"
     },
     "actions": {
       "upload": "Téléverser",
@@ -3880,6 +3881,22 @@
         "academic": "Parcours et candidature",
         "visa": "Visa et séjour",
         "other": "Autres documents"
+      },
+      "upload": {
+        "submit": "Envoyer",
+        "resubmit": "Renvoyer",
+        "uploading": "Envoi...",
+        "submitAria": "Envoyer un fichier pour {name}",
+        "resubmitAria": "Renvoyer un fichier pour {name}",
+        "sentByYou": "Envoyé par vous",
+        "successTitle": "Document envoyé !",
+        "successDescription": "« {name} » a bien été transmis. Votre conseiller et la direction ont été prévenus.",
+        "errors": {
+          "invalidFile": "Format non pris en charge (PDF, JPG ou PNG uniquement).",
+          "tooLarge": "Le fichier dépasse la limite de 10 Mo.",
+          "notAllowed": "Ce document ne peut pas être envoyé pour le moment.",
+          "uploadFailed": "Échec de l'envoi. Veuillez réessayer."
+        }
       }
     },
     "applications": {
