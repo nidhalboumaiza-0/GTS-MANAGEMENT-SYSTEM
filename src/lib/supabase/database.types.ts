@@ -6,31 +6,83 @@ export type Database = {
           Tables: {
             "activity_log": {
                   Row: {
-                    "action": string,"actor_id": string | null,"changes": NonNullable<Json>,"created_at": string,"details": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": string,"student_id": string | null
+                    "action": string,"actor_id": string | null,"agency_id": string,"changes": NonNullable<Json>,"created_at": string,"details": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": string,"student_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id"?: string | null,"changes"?: NonNullable<Json>,"created_at"?: string,"details"?: NonNullable<Json>,"entity": string,"entity_id"?: string | null,"id"?: string,"student_id"?: string | null
+                    "action": string,"actor_id"?: string | null,"agency_id"?: string,"changes"?: NonNullable<Json>,"created_at"?: string,"details"?: NonNullable<Json>,"entity": string,"entity_id"?: string | null,"id"?: string,"student_id"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string | null,"changes"?: NonNullable<Json>,"created_at"?: string,"details"?: NonNullable<Json>,"entity"?: string,"entity_id"?: string | null,"id"?: string,"student_id"?: string | null
+                    "action"?: string,"actor_id"?: string | null,"agency_id"?: string,"changes"?: NonNullable<Json>,"created_at"?: string,"details"?: NonNullable<Json>,"entity"?: string,"entity_id"?: string | null,"id"?: string,"student_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_log_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agencies": {
+                  Row: {
+                    "created_at": string,"default_locale": string,"id": string,"is_active": boolean,"logo_path": string | null,"name": string,"onboarding_completed": boolean,"primary_color": string,"saas_name": string,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"default_locale"?: string,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"name": string,"onboarding_completed"?: boolean,"primary_color"?: string,"saas_name"?: string,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"default_locale"?: string,"id"?: string,"is_active"?: boolean,"logo_path"?: string | null,"name"?: string,"onboarding_completed"?: boolean,"primary_color"?: string,"saas_name"?: string,"slug"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
                   ]
-                },"ai_usage": {
+                },"agency_hidden_catalog_items": {
                   Row: {
-                    "cached_tokens": number,"cost_usd": number,"created_at": string,"feature": string,"id": string,"input_tokens": number,"model": string,"off_topic": boolean,"output_tokens": number,"user_id": string | null
+                    "agency_id": string,"created_at": string,"entity_id": string,"entity_type": string,"hidden_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cached_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"feature": string,"id"?: string,"input_tokens"?: number,"model": string,"off_topic"?: boolean,"output_tokens"?: number,"user_id"?: string | null
+                    "agency_id": string,"created_at"?: string,"entity_id": string,"entity_type": string,"hidden_by"?: string | null
                   }
                   Update: {
-                    "cached_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"feature"?: string,"id"?: string,"input_tokens"?: number,"model"?: string,"off_topic"?: boolean,"output_tokens"?: number,"user_id"?: string | null
+                    "agency_id"?: string,"created_at"?: string,"entity_id"?: string,"entity_type"?: string,"hidden_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "agency_hidden_catalog_items_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agency_hidden_catalog_items_hidden_by_fkey"
+      columns: ["hidden_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_usage": {
+                  Row: {
+                    "agency_id": string,"cached_tokens": number,"cost_usd": number,"created_at": string,"feature": string,"id": string,"input_tokens": number,"model": string,"off_topic": boolean,"output_tokens": number,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id"?: string,"cached_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"feature": string,"id"?: string,"input_tokens"?: number,"model": string,"off_topic"?: boolean,"output_tokens"?: number,"user_id"?: string | null
+                  }
+                  Update: {
+                    "agency_id"?: string,"cached_tokens"?: number,"cost_usd"?: number,"created_at"?: string,"feature"?: string,"id"?: string,"input_tokens"?: number,"model"?: string,"off_topic"?: boolean,"output_tokens"?: number,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "ai_usage_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -40,17 +92,23 @@ isOneToOne: false
                   ]
                 },"app_settings": {
                   Row: {
-                    "created_at": string,"key": string,"updated_at": string,"value": NonNullable<Json>
+                    "agency_id": string,"created_at": string,"key": string,"updated_at": string,"value": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"key": string,"updated_at"?: string,"value": NonNullable<Json>
+                    "agency_id"?: string,"created_at"?: string,"key": string,"updated_at"?: string,"value": NonNullable<Json>
                   }
                   Update: {
-                    "created_at"?: string,"key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                    "agency_id"?: string,"created_at"?: string,"key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "app_settings_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"application_documents": {
                   Row: {
@@ -182,17 +240,23 @@ isOneToOne: false
                   ]
                 },"base_requirements": {
                   Row: {
-                    "created_at": string,"document_type_id": string,"id": string,"level_id": string | null,"needs_translation": boolean,"note": string | null,"sort_order": number,"updated_at": string
+                    "agency_id": string,"created_at": string,"document_type_id": string,"id": string,"level_id": string | null,"needs_translation": boolean,"note": string | null,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"document_type_id": string,"id"?: string,"level_id"?: string | null,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "agency_id"?: string,"created_at"?: string,"document_type_id": string,"id"?: string,"level_id"?: string | null,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"document_type_id"?: string,"id"?: string,"level_id"?: string | null,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "agency_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"level_id"?: string | null,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "base_requirements_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "base_requirements_document_type_id_fkey"
       columns: ["document_type_id"]
 isOneToOne: false
@@ -248,17 +312,23 @@ isOneToOne: false
                   ]
                 },"chat_threads": {
                   Row: {
-                    "compacting_started_at": string | null,"context_tokens": number,"created_at": string,"id": string,"is_compacting": boolean,"last_compacted_at": string | null,"pinned": NonNullable<Json>,"student_id": string | null,"summary": string | null,"summary_until_message_id": string | null,"title": string,"updated_at": string,"user_id": string
+                    "agency_id": string,"compacting_started_at": string | null,"context_tokens": number,"created_at": string,"id": string,"is_compacting": boolean,"last_compacted_at": string | null,"pinned": NonNullable<Json>,"student_id": string | null,"summary": string | null,"summary_until_message_id": string | null,"title": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "compacting_started_at"?: string | null,"context_tokens"?: number,"created_at"?: string,"id"?: string,"is_compacting"?: boolean,"last_compacted_at"?: string | null,"pinned"?: NonNullable<Json>,"student_id"?: string | null,"summary"?: string | null,"summary_until_message_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id": string
+                    "agency_id"?: string,"compacting_started_at"?: string | null,"context_tokens"?: number,"created_at"?: string,"id"?: string,"is_compacting"?: boolean,"last_compacted_at"?: string | null,"pinned"?: NonNullable<Json>,"student_id"?: string | null,"summary"?: string | null,"summary_until_message_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "compacting_started_at"?: string | null,"context_tokens"?: number,"created_at"?: string,"id"?: string,"is_compacting"?: boolean,"last_compacted_at"?: string | null,"pinned"?: NonNullable<Json>,"student_id"?: string | null,"summary"?: string | null,"summary_until_message_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                    "agency_id"?: string,"compacting_started_at"?: string | null,"context_tokens"?: number,"created_at"?: string,"id"?: string,"is_compacting"?: boolean,"last_compacted_at"?: string | null,"pinned"?: NonNullable<Json>,"student_id"?: string | null,"summary"?: string | null,"summary_until_message_id"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "chat_threads_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "chat_threads_student_id_fkey"
       columns: ["student_id"]
 isOneToOne: false
@@ -346,17 +416,23 @@ isOneToOne: false
                   ]
                 },"document_types": {
                   Row: {
-                    "code": string,"created_at": string,"id": string,"is_active": boolean,"is_sensitive": boolean,"name_ar": string,"name_en": string,"name_fr": string,"one_per_year": boolean,"sort_order": number,"updated_at": string
+                    "agency_id": string | null,"code": string,"created_at": string,"id": string,"is_active": boolean,"is_sensitive": boolean,"name_ar": string,"name_en": string,"name_fr": string,"one_per_year": boolean,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_sensitive"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"one_per_year"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "agency_id"?: string | null,"code": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_sensitive"?: boolean,"name_ar": string,"name_en": string,"name_fr": string,"one_per_year"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_sensitive"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"one_per_year"?: boolean,"sort_order"?: number,"updated_at"?: string
+                    "agency_id"?: string | null,"code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_sensitive"?: boolean,"name_ar"?: string,"name_en"?: string,"name_fr"?: string,"one_per_year"?: boolean,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "document_types_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"email_ai_changes": {
                   Row: {
@@ -462,17 +538,23 @@ isOneToOne: false
                   ]
                 },"emails": {
                   Row: {
-                    "action_required": string | null,"ai_attachment_meta": NonNullable<Json>,"ai_attempts": number,"ai_error": string | null,"ai_match_attempts": number,"ai_match_candidates": NonNullable<Json>,"ai_match_error": string | null,"ai_match_status": string,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"importance": number | null,"importance_reason": string | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"refusal_reason": string | null,"refusal_reason_category": string | null,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
+                    "action_required": string | null,"agency_id": string,"ai_attachment_meta": NonNullable<Json>,"ai_attempts": number,"ai_error": string | null,"ai_match_attempts": number,"ai_match_candidates": NonNullable<Json>,"ai_match_error": string | null,"ai_match_status": string,"ai_processed_at": string | null,"ai_status": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_pruned_at": string | null,"body_text": string | null,"category": string | null,"confidence": number | null,"created_at": string,"deadline": string | null,"dismiss_reason": string | null,"extracted": Json | null,"id": string,"imap_uid": number | null,"importance": number | null,"importance_reason": string | null,"is_restricted": boolean,"language": string | null,"last_error": string | null,"matched_by": string | null,"message_id": string,"model_used": string | null,"proposed_changes": NonNullable<Json>,"received_at": string,"refusal_reason": string | null,"refusal_reason_category": string | null,"review_status": string | null,"sender": string,"sender_name": string | null,"student_id": string | null,"subject": string,"summary": string | null,"uid_validity": number | null,"updated_at": string,"urgency": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"agency_id"?: string,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id": string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at": string,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"review_status"?: string | null,"sender": string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Update: {
-                    "action_required"?: string | null,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
+                    "action_required"?: string | null,"agency_id"?: string,"ai_attachment_meta"?: NonNullable<Json>,"ai_attempts"?: number,"ai_error"?: string | null,"ai_match_attempts"?: number,"ai_match_candidates"?: NonNullable<Json>,"ai_match_error"?: string | null,"ai_match_status"?: string,"ai_processed_at"?: string | null,"ai_status"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_pruned_at"?: string | null,"body_text"?: string | null,"category"?: string | null,"confidence"?: number | null,"created_at"?: string,"deadline"?: string | null,"dismiss_reason"?: string | null,"extracted"?: Json | null,"id"?: string,"imap_uid"?: number | null,"importance"?: number | null,"importance_reason"?: string | null,"is_restricted"?: boolean,"language"?: string | null,"last_error"?: string | null,"matched_by"?: string | null,"message_id"?: string,"model_used"?: string | null,"proposed_changes"?: NonNullable<Json>,"received_at"?: string,"refusal_reason"?: string | null,"refusal_reason_category"?: string | null,"review_status"?: string | null,"sender"?: string,"sender_name"?: string | null,"student_id"?: string | null,"subject"?: string,"summary"?: string | null,"uid_validity"?: number | null,"updated_at"?: string,"urgency"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "emails_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "emails_application_id_fkey"
       columns: ["application_id"]
 isOneToOne: false
@@ -516,17 +598,23 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "body": string | null,"created_at": string,"dedupe_key": string | null,"email_id": string | null,"id": string,"is_important": boolean,"link": string,"read_at": string | null,"student_id": string | null,"task_id": string | null,"title": string,"type": string,"user_id": string
+                    "agency_id": string,"body": string | null,"created_at": string,"dedupe_key": string | null,"email_id": string | null,"id": string,"is_important": boolean,"link": string,"read_at": string | null,"student_id": string | null,"task_id": string | null,"title": string,"type": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"email_id"?: string | null,"id"?: string,"is_important"?: boolean,"link": string,"read_at"?: string | null,"student_id"?: string | null,"task_id"?: string | null,"title": string,"type": string,"user_id": string
+                    "agency_id"?: string,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"email_id"?: string | null,"id"?: string,"is_important"?: boolean,"link": string,"read_at"?: string | null,"student_id"?: string | null,"task_id"?: string | null,"title": string,"type": string,"user_id": string
                   }
                   Update: {
-                    "body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"email_id"?: string | null,"id"?: string,"is_important"?: boolean,"link"?: string,"read_at"?: string | null,"student_id"?: string | null,"task_id"?: string | null,"title"?: string,"type"?: string,"user_id"?: string
+                    "agency_id"?: string,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"email_id"?: string | null,"id"?: string,"is_important"?: boolean,"link"?: string,"read_at"?: string | null,"student_id"?: string | null,"task_id"?: string | null,"title"?: string,"type"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notifications_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notifications_email_id_fkey"
       columns: ["email_id"]
 isOneToOne: false
@@ -554,17 +642,23 @@ isOneToOne: false
                   ]
                 },"pdf_form_templates": {
                   Row: {
-                    "ai_mapped_at": string | null,"ai_model": string | null,"country_id": string | null,"created_at": string,"created_by": string | null,"file_hash": string,"file_size": number,"form_type": string,"id": string,"is_active": boolean,"mapping": NonNullable<Json>,"mapping_edited_by_human": boolean,"mapping_error": string | null,"mapping_status": string,"name": string,"page_count": number,"storage_path": string,"updated_at": string
+                    "agency_id": string,"ai_mapped_at": string | null,"ai_model": string | null,"country_id": string | null,"created_at": string,"created_by": string | null,"file_hash": string,"file_size": number,"form_type": string,"id": string,"is_active": boolean,"mapping": NonNullable<Json>,"mapping_edited_by_human": boolean,"mapping_error": string | null,"mapping_status": string,"name": string,"page_count": number,"storage_path": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash": string,"file_size": number,"form_type": string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"mapping_edited_by_human"?: boolean,"mapping_error"?: string | null,"mapping_status"?: string,"name": string,"page_count": number,"storage_path": string,"updated_at"?: string
+                    "agency_id"?: string,"ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash": string,"file_size": number,"form_type": string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"mapping_edited_by_human"?: boolean,"mapping_error"?: string | null,"mapping_status"?: string,"name": string,"page_count": number,"storage_path": string,"updated_at"?: string
                   }
                   Update: {
-                    "ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash"?: string,"file_size"?: number,"form_type"?: string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"mapping_edited_by_human"?: boolean,"mapping_error"?: string | null,"mapping_status"?: string,"name"?: string,"page_count"?: number,"storage_path"?: string,"updated_at"?: string
+                    "agency_id"?: string,"ai_mapped_at"?: string | null,"ai_model"?: string | null,"country_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"file_hash"?: string,"file_size"?: number,"form_type"?: string,"id"?: string,"is_active"?: boolean,"mapping"?: NonNullable<Json>,"mapping_edited_by_human"?: boolean,"mapping_error"?: string | null,"mapping_status"?: string,"name"?: string,"page_count"?: number,"storage_path"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "pdf_form_templates_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "pdf_form_templates_country_id_fkey"
       columns: ["country_id"]
 isOneToOne: false
@@ -580,31 +674,43 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"full_name": string,"id": string,"is_active": boolean,"must_change_password": boolean,"role": Database["public"]['Enums']["staff_role"],"theme": string,"updated_at": string
+                    "agency_id": string,"avatar_path": string | null,"created_at": string,"full_name": string,"id": string,"is_active": boolean,"must_change_password": boolean,"role": Database["public"]['Enums']["staff_role"],"theme": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name": string,"id": string,"is_active"?: boolean,"must_change_password"?: boolean,"role"?: Database["public"]['Enums']["staff_role"],"theme"?: string,"updated_at"?: string
+                    "agency_id"?: string,"avatar_path"?: string | null,"created_at"?: string,"full_name": string,"id": string,"is_active"?: boolean,"must_change_password"?: boolean,"role"?: Database["public"]['Enums']["staff_role"],"theme"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"must_change_password"?: boolean,"role"?: Database["public"]['Enums']["staff_role"],"theme"?: string,"updated_at"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"reply_templates": {
-                  Row: {
-                    "body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"language": string,"name": string,"subject": string,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"language": string,"name": string,"subject"?: string,"updated_at"?: string
-                  }
-                  Update: {
-                    "body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"language"?: string,"name"?: string,"subject"?: string,"updated_at"?: string
+                    "agency_id"?: string,"avatar_path"?: string | null,"created_at"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"must_change_password"?: boolean,"role"?: Database["public"]['Enums']["staff_role"],"theme"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "profiles_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reply_templates": {
+                  Row: {
+                    "agency_id": string,"body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"language": string,"name": string,"subject": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id"?: string,"body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"language": string,"name": string,"subject"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agency_id"?: string,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"language"?: string,"name"?: string,"subject"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reply_templates_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "reply_templates_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -614,17 +720,23 @@ isOneToOne: false
                   ]
                 },"requirement_list_verifications": {
                   Row: {
-                    "country_id": string | null,"created_at": string,"edited_by_human": boolean,"id": string,"level_id": string | null,"list_kind": string,"scholarship_id": string | null,"updated_at": string,"verified_at": string | null,"verified_by": string | null,"visa_type_id": string | null
+                    "agency_id": string,"country_id": string | null,"created_at": string,"edited_by_human": boolean,"id": string,"level_id": string | null,"list_kind": string,"scholarship_id": string | null,"updated_at": string,"verified_at": string | null,"verified_by": string | null,"visa_type_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "country_id"?: string | null,"created_at"?: string,"edited_by_human"?: boolean,"id"?: string,"level_id"?: string | null,"list_kind": string,"scholarship_id"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"visa_type_id"?: string | null
+                    "agency_id"?: string,"country_id"?: string | null,"created_at"?: string,"edited_by_human"?: boolean,"id"?: string,"level_id"?: string | null,"list_kind": string,"scholarship_id"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"visa_type_id"?: string | null
                   }
                   Update: {
-                    "country_id"?: string | null,"created_at"?: string,"edited_by_human"?: boolean,"id"?: string,"level_id"?: string | null,"list_kind"?: string,"scholarship_id"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"visa_type_id"?: string | null
+                    "agency_id"?: string,"country_id"?: string | null,"created_at"?: string,"edited_by_human"?: boolean,"id"?: string,"level_id"?: string | null,"list_kind"?: string,"scholarship_id"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null,"visa_type_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "requirement_list_verifications_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "requirement_list_verifications_country_id_fkey"
       columns: ["country_id"]
 isOneToOne: false
@@ -658,17 +770,23 @@ isOneToOne: false
                   ]
                 },"requirements": {
                   Row: {
-                    "country_id": string,"created_at": string,"document_type_id": string,"id": string,"level_id": string,"needs_translation": boolean,"note": string | null,"sort_order": number,"updated_at": string
+                    "agency_id": string,"country_id": string,"created_at": string,"document_type_id": string,"id": string,"level_id": string,"needs_translation": boolean,"note": string | null,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "country_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"level_id": string,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "agency_id"?: string,"country_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"level_id": string,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "country_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"level_id"?: string,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
+                    "agency_id"?: string,"country_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"level_id"?: string,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "requirements_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "requirements_country_id_fkey"
       columns: ["country_id"]
 isOneToOne: false
@@ -742,17 +860,23 @@ isOneToOne: false
                   ]
                 },"student_accounts": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"is_active": boolean,"last_sign_in_at": string | null,"must_change_password": boolean,"student_id": string,"updated_at": string,"user_id": string
+                    "agency_id": string,"created_at": string,"created_by": string | null,"is_active": boolean,"last_sign_in_at": string | null,"must_change_password": boolean,"student_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"is_active"?: boolean,"last_sign_in_at"?: string | null,"must_change_password"?: boolean,"student_id": string,"updated_at"?: string,"user_id": string
+                    "agency_id"?: string,"created_at"?: string,"created_by"?: string | null,"is_active"?: boolean,"last_sign_in_at"?: string | null,"must_change_password"?: boolean,"student_id": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"is_active"?: boolean,"last_sign_in_at"?: string | null,"must_change_password"?: boolean,"student_id"?: string,"updated_at"?: string,"user_id"?: string
+                    "agency_id"?: string,"created_at"?: string,"created_by"?: string | null,"is_active"?: boolean,"last_sign_in_at"?: string | null,"must_change_password"?: boolean,"student_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "student_accounts_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "student_accounts_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -1030,17 +1154,23 @@ isOneToOne: false
                   ]
                 },"students": {
                   Row: {
-                    "address": string | null,"application_email": string | null,"assigned_to": string,"completed_at": string | null,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
+                    "address": string | null,"agency_id": string,"application_email": string | null,"assigned_to": string,"completed_at": string | null,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to": string,"completed_at"?: string | null,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"agency_id"?: string,"application_email"?: string | null,"assigned_to": string,"completed_at"?: string | null,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"application_email"?: string | null,"assigned_to"?: string,"completed_at"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"agency_id"?: string,"application_email"?: string | null,"assigned_to"?: string,"completed_at"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "students_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "students_assigned_to_fkey"
       columns: ["assigned_to"]
 isOneToOne: false
@@ -1112,19 +1242,39 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"sync_runs": {
+                },"super_admins": {
                   Row: {
-                    "created_at": string,"error": string | null,"failed": number,"fetched": number,"finished_at": string | null,"id": string,"last_uid": number | null,"matched": number,"pruned": number,"restricted": number,"started_at": string,"status": string,"summarised": number,"triggered_by": string | null,"uid_validity": number | null,"unmatched": number
+                    "created_at": string,"email": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"error"?: string | null,"failed"?: number,"fetched"?: number,"finished_at"?: string | null,"id"?: string,"last_uid"?: number | null,"matched"?: number,"pruned"?: number,"restricted"?: number,"started_at"?: string,"status"?: string,"summarised"?: number,"triggered_by"?: string | null,"uid_validity"?: number | null,"unmatched"?: number
+                    "created_at"?: string,"email": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"error"?: string | null,"failed"?: number,"fetched"?: number,"finished_at"?: string | null,"id"?: string,"last_uid"?: number | null,"matched"?: number,"pruned"?: number,"restricted"?: number,"started_at"?: string,"status"?: string,"summarised"?: number,"triggered_by"?: string | null,"uid_validity"?: number | null,"unmatched"?: number
+                    "created_at"?: string,"email"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"sync_runs": {
+                  Row: {
+                    "agency_id": string,"created_at": string,"error": string | null,"failed": number,"fetched": number,"finished_at": string | null,"id": string,"last_uid": number | null,"matched": number,"pruned": number,"restricted": number,"started_at": string,"status": string,"summarised": number,"triggered_by": string | null,"uid_validity": number | null,"unmatched": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agency_id"?: string,"created_at"?: string,"error"?: string | null,"failed"?: number,"fetched"?: number,"finished_at"?: string | null,"id"?: string,"last_uid"?: number | null,"matched"?: number,"pruned"?: number,"restricted"?: number,"started_at"?: string,"status"?: string,"summarised"?: number,"triggered_by"?: string | null,"uid_validity"?: number | null,"unmatched"?: number
+                  }
+                  Update: {
+                    "agency_id"?: string,"created_at"?: string,"error"?: string | null,"failed"?: number,"fetched"?: number,"finished_at"?: string | null,"id"?: string,"last_uid"?: number | null,"matched"?: number,"pruned"?: number,"restricted"?: number,"started_at"?: string,"status"?: string,"summarised"?: number,"triggered_by"?: string | null,"uid_validity"?: number | null,"unmatched"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sync_runs_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sync_runs_triggered_by_fkey"
       columns: ["triggered_by"]
 isOneToOne: false
@@ -1134,17 +1284,23 @@ isOneToOne: false
                   ]
                 },"universities": {
                   Row: {
-                    "accepts_tunisian": boolean,"application_url": string | null,"city": string | null,"contact_email": string | null,"country_id": string,"created_at": string,"created_by": string | null,"default_fee_amount": number | null,"doctorate_how_to_apply": string | null,"doctorate_language_requirement": string | null,"email_domains": (string)[],"fee_currency": string | null,"how_to_apply": string | null,"id": string,"is_active": boolean,"is_free": boolean,"kind": string,"language_requirement": string | null,"last_checked_at": string | null,"name": string,"notes": string | null,"offers_doctorate": boolean,"phone": string | null,"region": string | null,"required_documents": NonNullable<Json>,"search_text": string,"source": string | null,"source_key": string | null,"teaching_languages": (string)[],"updated_at": string,"website_url": string | null
+                    "accepts_tunisian": boolean,"agency_id": string | null,"application_url": string | null,"city": string | null,"contact_email": string | null,"country_id": string,"created_at": string,"created_by": string | null,"default_fee_amount": number | null,"doctorate_how_to_apply": string | null,"doctorate_language_requirement": string | null,"email_domains": (string)[],"fee_currency": string | null,"how_to_apply": string | null,"id": string,"is_active": boolean,"is_free": boolean,"kind": string,"language_requirement": string | null,"last_checked_at": string | null,"name": string,"notes": string | null,"offers_doctorate": boolean,"phone": string | null,"region": string | null,"required_documents": NonNullable<Json>,"search_text": string,"source": string | null,"source_key": string | null,"teaching_languages": (string)[],"updated_at": string,"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepts_tunisian"?: boolean,"application_url"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country_id": string,"created_at"?: string,"created_by"?: string | null,"default_fee_amount"?: number | null,"doctorate_how_to_apply"?: string | null,"doctorate_language_requirement"?: string | null,"email_domains"?: (string)[],"fee_currency"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"kind"?: string,"language_requirement"?: string | null,"last_checked_at"?: string | null,"name": string,"notes"?: string | null,"offers_doctorate"?: boolean,"phone"?: string | null,"region"?: string | null,"required_documents"?: NonNullable<Json>,"search_text"?: string,"source"?: string | null,"source_key"?: string | null,"teaching_languages"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "accepts_tunisian"?: boolean,"agency_id"?: string | null,"application_url"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country_id": string,"created_at"?: string,"created_by"?: string | null,"default_fee_amount"?: number | null,"doctorate_how_to_apply"?: string | null,"doctorate_language_requirement"?: string | null,"email_domains"?: (string)[],"fee_currency"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"kind"?: string,"language_requirement"?: string | null,"last_checked_at"?: string | null,"name": string,"notes"?: string | null,"offers_doctorate"?: boolean,"phone"?: string | null,"region"?: string | null,"required_documents"?: NonNullable<Json>,"search_text"?: string,"source"?: string | null,"source_key"?: string | null,"teaching_languages"?: (string)[],"updated_at"?: string,"website_url"?: string | null
                   }
                   Update: {
-                    "accepts_tunisian"?: boolean,"application_url"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string | null,"default_fee_amount"?: number | null,"doctorate_how_to_apply"?: string | null,"doctorate_language_requirement"?: string | null,"email_domains"?: (string)[],"fee_currency"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"kind"?: string,"language_requirement"?: string | null,"last_checked_at"?: string | null,"name"?: string,"notes"?: string | null,"offers_doctorate"?: boolean,"phone"?: string | null,"region"?: string | null,"required_documents"?: NonNullable<Json>,"search_text"?: string,"source"?: string | null,"source_key"?: string | null,"teaching_languages"?: (string)[],"updated_at"?: string,"website_url"?: string | null
+                    "accepts_tunisian"?: boolean,"agency_id"?: string | null,"application_url"?: string | null,"city"?: string | null,"contact_email"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string | null,"default_fee_amount"?: number | null,"doctorate_how_to_apply"?: string | null,"doctorate_language_requirement"?: string | null,"email_domains"?: (string)[],"fee_currency"?: string | null,"how_to_apply"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"kind"?: string,"language_requirement"?: string | null,"last_checked_at"?: string | null,"name"?: string,"notes"?: string | null,"offers_doctorate"?: boolean,"phone"?: string | null,"region"?: string | null,"required_documents"?: NonNullable<Json>,"search_text"?: string,"source"?: string | null,"source_key"?: string | null,"teaching_languages"?: (string)[],"updated_at"?: string,"website_url"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "universities_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "universities_country_id_fkey"
       columns: ["country_id"]
 isOneToOne: false
@@ -1288,17 +1444,23 @@ isOneToOne: false
                   ]
                 },"university_programs": {
                   Row: {
-                    "created_at": string,"fee_amount": number | null,"fee_currency": string | null,"id": string,"is_active": boolean,"is_free": boolean,"level_id": string | null,"name": string,"notes": string | null,"study_field_id": string | null,"teaching_language": string | null,"university_id": string,"updated_at": string,"url": string | null
+                    "agency_id": string | null,"created_at": string,"fee_amount": number | null,"fee_currency": string | null,"id": string,"is_active": boolean,"is_free": boolean,"level_id": string | null,"name": string,"notes": string | null,"study_field_id": string | null,"teaching_language": string | null,"university_id": string,"updated_at": string,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name": string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id": string,"updated_at"?: string,"url"?: string | null
+                    "agency_id"?: string | null,"created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name": string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id": string,"updated_at"?: string,"url"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name"?: string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id"?: string,"updated_at"?: string,"url"?: string | null
+                    "agency_id"?: string | null,"created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name"?: string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id"?: string,"updated_at"?: string,"url"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "university_programs_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "university_programs_level_id_fkey"
       columns: ["level_id"]
 isOneToOne: false
@@ -1534,6 +1696,9 @@ isOneToOne: false
 "_match_filtered_student":
 { Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_student_id": string,"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: boolean
                            },
+"_portal_agency_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "_portal_bool_setting":
 { Args: { "p_key": string }; Returns: boolean
                            },
@@ -1621,11 +1786,14 @@ isOneToOne: false
 "create_visa_student_file":
 { Args: { "p_student_id": string,"p_visa_type_id": string }; Returns: string
                            },
+"current_agency_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "delete_manual_student_document":
 { Args: { "p_student_document_id": string }; Returns: undefined
                            },
 "effective_requirements":
-{ Args: { "p_country_id": string,"p_level_id": string }; Returns: {
+{ Args: { "p_agency_id"?: string,"p_country_id": string,"p_level_id": string }; Returns: {
               "document_code": string,"document_type_id": string,"is_sensitive": boolean,"name_ar": string,"name_en": string,"name_fr": string,"needs_translation": boolean,"note": string,"one_per_year": boolean,"origin": string,"sort_order": number
             }[]
                            },
@@ -1679,6 +1847,9 @@ isOneToOne: false
                            },
 "is_sensitive_document_type":
 { Args: { "p_document_type_id": string }; Returns: boolean
+                           },
+"is_super_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_valid_fee_receipt_path":
 { Args: { "object_name": string }; Returns: boolean
@@ -1757,6 +1928,9 @@ isOneToOne: false
                            },
 "portal_get_visa":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"provision_new_agency_defaults":
+{ Args: { "p_agency_id": string }; Returns: undefined
                            },
 "read_student_credential_encrypted":
 { Args: { "p_student_id": string }; Returns: {
@@ -1838,6 +2012,9 @@ isOneToOne: false
                            },
 "sync_application_file_to_effective":
 { Args: { "p_country_id": string,"p_level_id": string,"p_student_file_id": string,"p_student_id": string }; Returns: undefined
+                           },
+"toggle_agency_hidden_catalog_item":
+{ Args: { "p_entity_id": string,"p_entity_type": string,"p_hidden": boolean }; Returns: undefined
                            },
 "try_acquire_job_lock":
 { Args: { "p_job_name": string,"p_owner_token": string,"p_ttl_seconds"?: number }; Returns: boolean

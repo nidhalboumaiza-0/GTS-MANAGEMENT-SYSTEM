@@ -53,57 +53,54 @@ async function persistThemeCookieOnLogin(theme: string | null | undefined) {
   });
 }
 
+async function resolvePostLoginDestination(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  profile: { role: string; agency_id: string; must_change_password: boolean },
+): Promise<"/change-password" | "/onboarding" | "/dashboard"> {
+  if (profile.must_change_password) return "/change-password";
+  if (profile.role !== "admin") return "/dashboard";
+  const { data: agency } = await supabase
+    .from("agencies")
+    .select("onboarding_completed")
+    .eq("id", profile.agency_id)
+    .maybeSingle();
+  return agency && !agency.onboarding_completed ? "/onboarding" : "/dashboard";
+}
+
 export async function loginAction(
   input: LoginInput,
 ): Promise<AuthActionResult> {
   const parsed = loginSchema.safeParse(input);
-  if (!parsed.success) {
-    return { errorKey: "invalidInput" };
-  }
+  if (!parsed.success) return { errorKey: "invalidInput" };
 
   const { email, password, locale } = parsed.data;
   const ip = await resolveClientIp();
   const supabase = await createClient();
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
-    if (error && isSupabaseRateLimitError(error)) {
-      return { errorKey: "tooManyAttempts" };
-    }
+    if (error && isSupabaseRateLimitError(error)) return { errorKey: "tooManyAttempts" };
     const rate = await checkDbLoginRateLimit({ scope: "staff", email, ip });
     return { errorKey: rate.allowed ? "invalidCredentials" : "tooManyAttempts" };
   }
   await resetDbLoginRateLimit({ scope: "staff", email, ip });
 
+  const { data: superAdmin } = await supabase.from("super_admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  if (superAdmin) redirect({ href: "/super-admin", locale });
+
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, is_active, must_change_password, theme")
+    .select("id, agency_id, role, is_active, must_change_password, theme")
     .eq("id", data.user.id)
     .maybeSingle();
-
   if (profileError || !profile || !profile.is_active) {
     await supabase.auth.signOut();
     return { errorKey: "accountDisabled" };
   }
 
   await persistThemeCookieOnLogin(profile.theme);
-
-  await supabase.rpc("log_activity", {
-    p_action: "sign_in",
-    p_entity: "profiles",
-    p_entity_id: data.user.id,
-    p_details: {},
-  });
-
-  if (profile.must_change_password) {
-    redirect({ href: "/change-password", locale });
-  }
-
-  redirect({ href: "/dashboard", locale });
+  await supabase.rpc("log_activity", { p_action: "sign_in", p_entity: "profiles", p_entity_id: data.user.id, p_details: {} });
+  redirect({ href: await resolvePostLoginDestination(supabase, profile), locale });
   return {};
 }
 

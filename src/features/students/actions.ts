@@ -117,7 +117,7 @@ export async function createStudentAction(input: CreateStudentInput): Promise<St
 
   const { data, error } = await session.supabase
     .from("students")
-    .insert({ ...buildStudentBaseFields(d), registered_on: d.registeredOn, created_by: session.user.id, assigned_to: assignedTo, status: "open" })
+    .insert({ ...buildStudentBaseFields(d), agency_id: session.profile.agency_id, registered_on: d.registeredOn, created_by: session.user.id, assigned_to: assignedTo, status: "open" })
     .select("id")
     .single();
 

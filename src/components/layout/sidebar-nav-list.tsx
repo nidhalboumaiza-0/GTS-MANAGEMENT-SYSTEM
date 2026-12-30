@@ -12,6 +12,7 @@ import {
   Mail,
   MailWarning,
   MessageSquare,
+  Palette,
   RefreshCw,
   Settings,
   UserCog,
@@ -25,9 +26,9 @@ import { cn } from "@/lib/utils";
 export type NavSectionKey = "overview" | "files" | "communications" | "admin";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "aiUsage" | "systemHealth" | "assistant";
+  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "branding" | "aiUsage" | "systemHealth" | "assistant";
   href: string;
-  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "aiUsage" | "systemHealth" | "assistant";
+  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "branding" | "aiUsage" | "systemHealth" | "assistant";
   active?: boolean;
   subItem?: boolean;
   badge?: number;
@@ -48,12 +49,13 @@ const iconMap = {
   dashboard: LayoutDashboard,
   statistics: BarChart3,
   config: Settings,
+  branding: Palette,
   aiUsage: Activity,
   systemHealth: HeartPulse,
   assistant: MessageSquare,
 };
 
-const CONFIG_SUB_PATHS = ["/config/ai-usage", "/config/inbox", "/config/reply-templates", "/config/health"];
+const CONFIG_SUB_PATHS = ["/config/branding", "/config/ai-usage", "/config/inbox", "/config/reply-templates", "/config/health"];
 
 function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.active !== undefined) return item.active;

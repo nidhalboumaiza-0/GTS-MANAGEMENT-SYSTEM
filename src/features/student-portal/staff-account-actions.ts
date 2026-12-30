@@ -64,6 +64,7 @@ export async function createStudentPortalAccountAction(input: {
 
   const { error: insertErr } = await admin.from("student_accounts").insert({
     user_id: created.data.user.id,
+    agency_id: session.profile.agency_id,
     student_id: parsed.data.studentId,
     is_active: true,
     must_change_password: true,

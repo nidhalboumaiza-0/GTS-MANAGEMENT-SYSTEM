@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { GraduationCap, Menu, Search } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
+import { BrandLogoMark } from "./brand-logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { SidebarCountriesList, type SidebarCountryLink } from "./sidebar-countries-list";
@@ -32,21 +33,23 @@ function DesktopSidebar({
   countryLinks,
   pathname,
   sidebarFooter,
+  brandName,
+  brandLogoUrl,
 }: {
   items: NavItem[];
   countryLinks?: SidebarCountryLink[];
   pathname: string;
   sidebarFooter?: React.ReactNode;
+  brandName: string;
+  brandLogoUrl?: string | null;
 }) {
   const t = useTranslations("shell");
   return (
     <aside aria-label={t("navigation")} className="hidden w-sidebar shrink-0 flex-col border-e border-sidebar-border bg-sidebar lg:flex">
       <div className="flex h-header items-center border-b border-sidebar-border px-4">
         <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
-            <GraduationCap className="size-5" aria-hidden="true" />
-          </div>
-          <span className="truncate text-base font-semibold text-sidebar-foreground">{t("appName")}</span>
+          <BrandLogoMark logoUrl={brandLogoUrl} alt={brandName} size="md" />
+          <span className="truncate text-base font-semibold text-sidebar-foreground">{brandName}</span>
         </Link>
       </div>
       <nav className="flex-1 overflow-y-auto p-3">
@@ -63,11 +66,15 @@ function AppHeader({
   notificationsSlot,
   mobileMenuOpen,
   onOpenMobileMenu,
+  brandName,
+  brandLogoUrl,
 }: {
   resolvedSearch: React.ReactNode;
   notificationsSlot?: React.ReactNode;
   mobileMenuOpen: boolean;
   onOpenMobileMenu: () => void;
+  brandName: string;
+  brandLogoUrl?: string | null;
 }) {
   const t = useTranslations("shell");
   return (
@@ -77,11 +84,9 @@ function AppHeader({
           <Button type="button" variant="outline" size="icon" aria-label={t("openMenu")} aria-expanded={mobileMenuOpen} onClick={onOpenMobileMenu}>
             <Menu className="size-5" aria-hidden="true" />
           </Button>
-          <Link href="/dashboard" aria-label={t("appName")} className="flex min-w-0 items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
-              <GraduationCap className="size-4" aria-hidden="true" />
-            </span>
-            <span className="hidden truncate text-sm font-semibold text-foreground sm:inline">{t("appName")}</span>
+          <Link href="/dashboard" aria-label={brandName} className="flex min-w-0 items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <BrandLogoMark logoUrl={brandLogoUrl} alt={brandName} size="sm" />
+            <span className="hidden truncate text-sm font-semibold text-foreground sm:inline">{brandName}</span>
           </Link>
         </div>
         <div className="ms-auto flex items-center gap-1.5 sm:ms-0 sm:flex-1 sm:justify-between sm:gap-2">
@@ -113,6 +118,8 @@ export function AppShell({
   searchSlot,
   notificationsSlot,
   sidebarFooter,
+  brandName,
+  brandLogoUrl,
 }: {
   children: React.ReactNode;
   navItems?: NavItem[];
@@ -120,21 +127,24 @@ export function AppShell({
   searchSlot?: React.ReactNode;
   notificationsSlot?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
+  brandName?: string;
+  brandLogoUrl?: string | null;
 }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const items = navItems ?? getDefaultNavItems();
   const resolvedSearch = searchSlot ?? <DefaultSearchSlot />;
+  const resolvedBrandName = brandName?.trim() || t("appName");
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-toast focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground">
         {t("skipToContent")}
       </a>
-      <DesktopSidebar items={items} countryLinks={countryLinks} pathname={pathname} sidebarFooter={sidebarFooter} />
+      <DesktopSidebar items={items} countryLinks={countryLinks} pathname={pathname} sidebarFooter={sidebarFooter} brandName={resolvedBrandName} brandLogoUrl={brandLogoUrl} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader resolvedSearch={resolvedSearch} notificationsSlot={notificationsSlot} mobileMenuOpen={mobileMenuOpen} onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+        <AppHeader resolvedSearch={resolvedSearch} notificationsSlot={notificationsSlot} mobileMenuOpen={mobileMenuOpen} onOpenMobileMenu={() => setMobileMenuOpen(true)} brandName={resolvedBrandName} brandLogoUrl={brandLogoUrl} />
         <main id="main-content" className="mx-auto w-full max-w-app flex-1 p-4 sm:p-6">
           {children}
         </main>

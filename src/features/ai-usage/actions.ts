@@ -28,7 +28,7 @@ export async function raiseAiBudgetAndResumeAction(input: {
   const now = new Date().toISOString();
   const { error } = await session.supabase
     .from("app_settings")
-    .upsert({ key: "ai_monthly_budget_usd", value: newBudgetUsd, updated_at: now }, { onConflict: "key" });
+    .upsert({ agency_id: session.profile.agency_id, key: "ai_monthly_budget_usd", value: newBudgetUsd, updated_at: now }, { onConflict: "agency_id,key" });
 
   if (error) return { errorKey: "actionFailed" };
 

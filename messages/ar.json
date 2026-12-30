@@ -239,7 +239,8 @@
       "digest": "الملخص اليومي",
       "replyTemplates": "قوالب الرد",
       "assistant": "المساعد الذكي",
-      "systemHealth": "صحة النظام"
+      "systemHealth": "صحة النظام",
+      "branding": "الهوية والألوان"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -3916,6 +3917,129 @@
       "paymentsListTitle": "دفعاتك المسجلة",
       "disabledNotice": "عرض المدفوعات معطّل حاليًا من طرف وكالتك.",
       "emptyState": "لم يتم تسجيل أي رسوم أو دفعات في ملفك بعد."
+    }
+  },
+  "branding": {
+    "pageTitle": "تخصيص هوية الوكالة",
+    "heading": "الهوية والألوان",
+    "subtitle": "خصص اسم الوكالة والشعار واللون الأساسي لواجهة الفريق وفضاء الطالب.",
+    "cardTitle": "الهوية البصرية",
+    "cardDesc": "تتكيف الألوان تلقائيًا مع الوضع الفاتح والداكن مع ضمان تباين واضح.",
+    "agencyNameLabel": "اسم الوكالة",
+    "agencyNameHint": "يظهر في الرسائل وفضاء الطالب ودليل المديرين.",
+    "agencyNamePlaceholder": "مثال: أطلس للاستشارات الدراسية",
+    "saasNameLabel": "الاسم أعلى القائمة",
+    "saasNameHint": "يظهر في أعلى القائمة الجانبية بدل الاسم الافتراضي.",
+    "saasNamePlaceholder": "مثال: Atlas Manager",
+    "defaultLocaleLabel": "اللغة الافتراضية",
+    "defaultLocaleHint": "اللغة الأولى لفضاء عملك.",
+    "save": "حفظ",
+    "saving": "جاري الحفظ...",
+    "saved": "تم حفظ الهوية البصرية",
+    "logo": {
+      "title": "شعار الوكالة",
+      "hint": "PNG أو JPG أو WebP بحد أقصى 2 ميغابايت.",
+      "choose": "اختر شعارًا",
+      "uploading": "جاري الرفع...",
+      "remove": "حذف",
+      "uploaded": "تم تحديث الشعار",
+      "removed": "تم حذف الشعار",
+      "invalidFile": "الصيغ المدعومة فقط: PNG أو JPG أو WebP (2 ميغابايت كحد أقصى).",
+      "uploadFailed": "تعذر رفع الشعار."
+    },
+    "colors": {
+      "title": "اللون الأساسي",
+      "trustBlue": "أزرق الثقة",
+      "indigo": "نيلي",
+      "emerald": "زمردي",
+      "teal": "فيروزي",
+      "burgundy": "عنابي",
+      "violet": "بنفسجي",
+      "amber": "كهرماني",
+      "slate": "رمادي",
+      "customLabel": "لون مخصص",
+      "hexPlaceholderLabel": "رمز اللون السداسي",
+      "previewButton": "معاينة الزر"
+    },
+    "onboarding": {
+      "title": "مرحبًا — خصص وكالتك",
+      "description": "أضف اسمك واسم وكالتك واختر لونك لتبدأ فورًا.",
+      "directorNameLabel": "الاسم الكامل",
+      "directorNamePlaceholder": "مثال: أمين بن علي",
+      "finishButton": "الدخول إلى فضائي",
+      "readyToast": "فضاء وكالتك جاهز!"
+    },
+    "errors": {
+      "invalidInput": "يرجى التحقق من الحقول المدخلة.",
+      "invalidColor": "رمز لون غير صالح (مثال: #1d4ed8).",
+      "nameRequired": "هذا الاسم مطلوب.",
+      "storageError": "خطأ في تخزين الشعار.",
+      "actionFailed": "تعذر حفظ التغييرات."
+    }
+  },
+  "superAdmin": {
+    "brand": "لوحة تحكم SaaS",
+    "readOnlyBadge": "للقراءة فقط",
+    "readOnlyHeaderNote": "وضع القراءة فقط — يُسمح فقط بإنشاء حسابات المديرين",
+    "nav": {
+      "ariaLabel": "قائمة السوبر أدمن",
+      "overview": "نظرة عامة",
+      "agencies": "الوكالات",
+      "directors": "المديرون",
+      "employees": "الموظفون",
+      "students": "الطلاب"
+    },
+    "common": {
+      "empty": "لا توجد بيانات بعد."
+    },
+    "badges": {
+      "configured": "جاهزة",
+      "pendingOnboarding": "بانتظار الإعداد",
+      "active": "نشط",
+      "inactive": "معطل"
+    },
+    "overview": {
+      "title": "نظرة عامة على SaaS",
+      "subtitle": "راقب جميع الوكالات المشتركة ومديريها وموظفيها وطلابها.",
+      "agenciesHeading": "أحدث الوكالات",
+      "seeAll": "عرض الكل"
+    },
+    "agencies": {
+      "title": "الوكالات",
+      "subtitle": "لكل وكالة فضاء معزول ودليل قابل للتخصيص.",
+      "backToList": "العودة إلى الوكالات",
+      "counts": "{dirs} مدير • {emps} موظف • {students} طالب"
+    },
+    "directors": {
+      "title": "المديرون",
+      "subtitle": "مالكو كل وكالة عميلة (للقراءة فقط)."
+    },
+    "employees": {
+      "title": "الموظفون",
+      "subtitle": "جميع الموظفين في الوكالات العميلة (للقراءة فقط)."
+    },
+    "students": {
+      "title": "الطلاب",
+      "subtitle": "جميع الطلاب في جميع الوكالات (للقراءة فقط بدون أي تعديل)."
+    },
+    "createDirector": {
+      "trigger": "إنشاء مدير",
+      "title": "إنشاء حساب مدير",
+      "description": "أدخل البريد الإلكتروني وكلمة المرور فقط. سيقوم المدير بتسمية وكالته عند أول تسجيل دخول.",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "director@agency.tn",
+      "passwordLabel": "كلمة المرور الأولية",
+      "passwordHint": "8 أحرف على الأقل.",
+      "passwordPlaceholder": "8 أحرف على الأقل",
+      "submit": "إنشاء الحساب",
+      "creating": "جاري الإنشاء...",
+      "createdToast": "تم إنشاء حساب المدير",
+      "errors": {
+        "invalidEmail": "البريد الإلكتروني غير صالح.",
+        "passwordTooShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+        "emailExists": "هذا البريد الإلكتروني مستخدم مسبقًا.",
+        "actionFailed": "تعذر إنشاء الحساب."
+      }
     }
   }
 }

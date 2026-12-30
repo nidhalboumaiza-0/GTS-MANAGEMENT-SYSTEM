@@ -17,7 +17,9 @@ import { getNotificationsSummary } from "@/features/notifications/queries";
 import { GlobalStudentSearch } from "@/features/students";
 import { getCatalogUpdatesCount } from "@/features/universities/suggestions-queries";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { redirect } from "@/i18n/navigation";
 import { requireUser, type StaffSession } from "@/lib/auth";
+import { getAgencyBrandingById } from "@/lib/branding/server";
 
 function buildNavItems(
   role: StaffSession["profile"]["role"],
@@ -42,6 +44,7 @@ function buildNavItems(
     navItems.push(
       { key: "staff", href: "/staff", icon: "staff", section: "admin" },
       { key: "config", href: "/config", icon: "config", section: "admin" },
+      { key: "branding", href: "/config/branding", icon: "branding", subItem: true, section: "admin" },
       { key: "inboxSync", href: "/config/inbox", icon: "inboxSync", subItem: true, section: "admin" },
       { key: "replyTemplates", href: "/config/reply-templates", icon: "replyTemplates", subItem: true, section: "admin" },
       { key: "systemHealth", href: "/config/health", icon: "systemHealth", subItem: true, section: "admin" },
@@ -76,6 +79,10 @@ export default async function ProtectedAppLayout({
   setRequestLocale(activeLocale);
 
   const session = await requireUser({ locale: activeLocale });
+  const branding = await getAgencyBrandingById(session.profile.agency_id);
+  if (session.profile.role === "admin" && !branding.onboardingCompleted) {
+    redirect({ href: "/onboarding", locale: activeLocale });
+  }
   const [tAuth, countryLinks, budgetBanner, notificationsSummary, toCheckCount, catalogUpdatesCount, syncStatus] = await Promise.all([
     getTranslations("auth"),
     fetchSidebarCountryLinks(session, activeLocale),
@@ -104,6 +111,8 @@ export default async function ProtectedAppLayout({
       searchSlot={<GlobalStudentSearch isAdmin={session.profile.role === "admin"} />}
       notificationsSlot={<div className="flex items-center gap-1.5"><AssistantSideDrawer /><NotificationBell initialSummary={notificationsSummary} /></div>}
       sidebarFooter={sidebarFooter}
+      brandName={branding.saasName || branding.name}
+      brandLogoUrl={branding.logoUrl}
     >
       <AiBudgetBanner status={budgetBanner} isAdmin={session.profile.role === "admin"} />
       {session.profile.role === "admin" ? <SyncStatusBanner status={syncStatus} isAdmin /> : null}

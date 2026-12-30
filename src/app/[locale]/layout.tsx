@@ -11,6 +11,8 @@ import { DirectionProvider } from "@/components/layout/direction-provider";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { AppToastProvider } from "@/components/ui/toast";
 import { routing } from "@/i18n/routing";
+import { buildBrandThemeCss } from "@/lib/branding/colors";
+import { getCurrentRequestBranding } from "@/lib/branding/server";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/constants";
 import { getRequestThemePreference, getThemeViewportConfig } from "@/lib/theme/server";
 import { cn } from "@/lib/utils";
@@ -71,10 +73,12 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const [messages, initialTheme] = await Promise.all([
+  const [messages, initialTheme, branding] = await Promise.all([
     getMessages(),
     getRequestThemePreference(),
+    getCurrentRequestBranding(),
   ]);
+  const brandCss = buildBrandThemeCss(branding.primaryColor);
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
@@ -93,6 +97,7 @@ export default async function LocaleLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+        <style id="agency-brand-theme" dangerouslySetInnerHTML={{ __html: brandCss }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider locale={locale} messages={messages}>

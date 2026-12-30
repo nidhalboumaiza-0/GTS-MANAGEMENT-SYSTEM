@@ -239,7 +239,8 @@
       "digest": "Daily digest",
       "replyTemplates": "Reply templates",
       "assistant": "AI Assistant",
-      "systemHealth": "System health"
+      "systemHealth": "System health",
+      "branding": "Branding & colors"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -3916,6 +3917,129 @@
       "paymentsListTitle": "Your recorded payments",
       "disabledNotice": "Payments visibility is currently turned off by your agency.",
       "emptyState": "No fees or payments have been recorded on your file yet."
+    }
+  },
+  "branding": {
+    "pageTitle": "Agency branding",
+    "heading": "Branding & colors",
+    "subtitle": "Customize your workspace name, logo, and primary color across staff and student screens.",
+    "cardTitle": "Visual identity",
+    "cardDesc": "Colors automatically adapt to light and dark themes with accessible WCAG AA contrast.",
+    "agencyNameLabel": "Agency name",
+    "agencyNameHint": "Shown in emails, student portal, and admin directory.",
+    "agencyNamePlaceholder": "Example: Atlas Study Consulting",
+    "saasNameLabel": "Top-left app name",
+    "saasNameHint": "Displayed in the top-left sidebar header.",
+    "saasNamePlaceholder": "Example: Atlas Manager",
+    "defaultLocaleLabel": "Default language",
+    "defaultLocaleHint": "Initial language for your workspace.",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Branding saved",
+    "logo": {
+      "title": "Agency logo",
+      "hint": "PNG, JPG or WebP — max 2 MB. Shown in the sidebar header and student portal.",
+      "choose": "Choose logo",
+      "uploading": "Uploading...",
+      "remove": "Remove",
+      "uploaded": "Logo updated",
+      "removed": "Logo removed",
+      "invalidFile": "PNG, JPG or WebP only (max 2 MB).",
+      "uploadFailed": "Could not upload logo."
+    },
+    "colors": {
+      "title": "Primary color",
+      "trustBlue": "Trust Blue",
+      "indigo": "Indigo",
+      "emerald": "Emerald",
+      "teal": "Teal",
+      "burgundy": "Burgundy",
+      "violet": "Violet",
+      "amber": "Amber",
+      "slate": "Slate",
+      "customLabel": "Custom color",
+      "hexPlaceholderLabel": "Hex color code",
+      "previewButton": "Button preview"
+    },
+    "onboarding": {
+      "title": "Welcome — set up your agency",
+      "description": "Name your agency, pick your brand color, and start right away.",
+      "directorNameLabel": "Your full name",
+      "directorNamePlaceholder": "Example: Amine Ben Ali",
+      "finishButton": "Open my workspace",
+      "readyToast": "Your workspace is ready!"
+    },
+    "errors": {
+      "invalidInput": "Please check the entered fields.",
+      "invalidColor": "Invalid hex color (example: #1d4ed8).",
+      "nameRequired": "This name is required.",
+      "storageError": "Logo storage error.",
+      "actionFailed": "Could not save changes."
+    }
+  },
+  "superAdmin": {
+    "brand": "SaaS Console",
+    "readOnlyBadge": "Read-only",
+    "readOnlyHeaderNote": "Read-only mode — only creating director accounts is allowed",
+    "nav": {
+      "ariaLabel": "Super Admin Navigation",
+      "overview": "Overview",
+      "agencies": "Agencies",
+      "directors": "Directors",
+      "employees": "Employees",
+      "students": "Students"
+    },
+    "common": {
+      "empty": "Nothing here yet."
+    },
+    "badges": {
+      "configured": "Ready",
+      "pendingOnboarding": "Pending setup",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "overview": {
+      "title": "SaaS Overview",
+      "subtitle": "Monitor all tenant agencies, their directors, employees, and students.",
+      "agenciesHeading": "Recent agencies",
+      "seeAll": "See all"
+    },
+    "agencies": {
+      "title": "Agencies",
+      "subtitle": "Each agency has its own isolated workspace and customizable catalog.",
+      "backToList": "Back to agencies",
+      "counts": "{dirs} director(s) • {emps} employee(s) • {students} student(s)"
+    },
+    "directors": {
+      "title": "Directors",
+      "subtitle": "Owners of each client agency (read-only)."
+    },
+    "employees": {
+      "title": "Employees",
+      "subtitle": "All employees across client agencies (read-only)."
+    },
+    "students": {
+      "title": "Students",
+      "subtitle": "All students across all agencies (read-only, no editing allowed)."
+    },
+    "createDirector": {
+      "trigger": "Create director",
+      "title": "Create director account",
+      "description": "Enter only an email and password. The director will name their own agency on first sign-in.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "director@agency.tn",
+      "passwordLabel": "Initial password",
+      "passwordHint": "At least 8 characters.",
+      "passwordPlaceholder": "At least 8 characters",
+      "submit": "Create account",
+      "creating": "Creating...",
+      "createdToast": "Director account created",
+      "errors": {
+        "invalidEmail": "Invalid email address.",
+        "passwordTooShort": "Password must be at least 8 characters.",
+        "emailExists": "This email is already registered.",
+        "actionFailed": "Could not create account."
+      }
     }
   }
 }

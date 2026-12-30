@@ -239,7 +239,8 @@
       "digest": "Résumé quotidien",
       "replyTemplates": "Modèles de réponse",
       "assistant": "Assistant IA",
-      "systemHealth": "Santé du système"
+      "systemHealth": "Santé du système",
+      "branding": "Marque & couleurs"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -3916,6 +3917,129 @@
       "paymentsListTitle": "Vos paiements enregistrés",
       "disabledNotice": "L’affichage des paiements est actuellement désactivé par votre agence.",
       "emptyState": "Aucun frais ni paiement n’a encore été enregistré pour votre dossier."
+    }
+  },
+  "branding": {
+    "pageTitle": "Personnalisation de l'agence",
+    "heading": "Marque & couleurs",
+    "subtitle": "Personnalisez le nom, le logo et la couleur principale de votre espace et du portail étudiant.",
+    "cardTitle": "Identité visuelle",
+    "cardDesc": "Les couleurs s'adaptent automatiquement au mode clair et au mode sombre avec un contraste lisible.",
+    "agencyNameLabel": "Nom de l'agence",
+    "agencyNameHint": "Affiché dans les e-mails, le portail étudiant et la console administrateur.",
+    "agencyNamePlaceholder": "Ex. : Atlas Study Consulting",
+    "saasNameLabel": "Nom affiché en haut à gauche",
+    "saasNameHint": "Affiché dans l'en-tête de la barre latérale à la place du nom par défaut.",
+    "saasNamePlaceholder": "Ex. : Atlas Manager",
+    "defaultLocaleLabel": "Langue par défaut",
+    "defaultLocaleHint": "Langue initiale de votre espace.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "saved": "Identité visuelle enregistrée",
+    "logo": {
+      "title": "Logo de l'agence",
+      "hint": "PNG, JPG ou WebP — 2 Mo max. Affiché en haut à gauche et sur le portail étudiant.",
+      "choose": "Choisir un logo",
+      "uploading": "Envoi...",
+      "remove": "Retirer",
+      "uploaded": "Logo mis à jour",
+      "removed": "Logo retiré",
+      "invalidFile": "Format PNG, JPG ou WebP uniquement (2 Mo max).",
+      "uploadFailed": "Impossible de téléverser le logo."
+    },
+    "colors": {
+      "title": "Couleur principale",
+      "trustBlue": "Bleu confiance",
+      "indigo": "Indigo",
+      "emerald": "Émeraude",
+      "teal": "Sarcelle",
+      "burgundy": "Bordeaux",
+      "violet": "Violet",
+      "amber": "Ambre",
+      "slate": "Ardoise",
+      "customLabel": "Couleur personnalisée",
+      "hexPlaceholderLabel": "Code couleur hexadécimal",
+      "previewButton": "Aperçu bouton"
+    },
+    "onboarding": {
+      "title": "Bienvenue — configurez votre agence",
+      "description": "Deux minutes pour nommer votre agence, choisir votre couleur et commencer à travailler.",
+      "directorNameLabel": "Votre nom complet",
+      "directorNamePlaceholder": "Ex. : Amine Ben Ali",
+      "finishButton": "Entrer dans mon espace",
+      "readyToast": "Votre espace est prêt !"
+    },
+    "errors": {
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "invalidColor": "Code couleur invalide (ex. : #1d4ed8).",
+      "nameRequired": "Ce nom est obligatoire.",
+      "storageError": "Erreur de stockage du logo.",
+      "actionFailed": "Enregistrement impossible."
+    }
+  },
+  "superAdmin": {
+    "brand": "Console SaaS",
+    "readOnlyBadge": "Lecture seule",
+    "readOnlyHeaderNote": "Mode lecture seule — seule la création de comptes directeur est autorisée",
+    "nav": {
+      "ariaLabel": "Navigation Super Admin",
+      "overview": "Vue d'ensemble",
+      "agencies": "Agences",
+      "directors": "Directeurs",
+      "employees": "Employés",
+      "students": "Étudiants"
+    },
+    "common": {
+      "empty": "Aucun élément pour le moment."
+    },
+    "badges": {
+      "configured": "Configurée",
+      "pendingOnboarding": "À configurer",
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "overview": {
+      "title": "Vue d'ensemble SaaS",
+      "subtitle": "Suivez toutes les agences clientes, leurs directeurs, leurs équipes et leurs étudiants.",
+      "agenciesHeading": "Agences récentes",
+      "seeAll": "Tout voir"
+    },
+    "agencies": {
+      "title": "Agences clientes",
+      "subtitle": "Chaque agence dispose de son propre espace isolé et de son catalogue personnalisable.",
+      "backToList": "Retour aux agences",
+      "counts": "{dirs} directeur(s) • {emps} employé(s) • {students} étudiant(s)"
+    },
+    "directors": {
+      "title": "Directeurs",
+      "subtitle": "Propriétaires de chaque agence cliente (lecture seule)."
+    },
+    "employees": {
+      "title": "Employés",
+      "subtitle": "Tous les employés rattachés aux agences clientes (lecture seule)."
+    },
+    "students": {
+      "title": "Étudiants",
+      "subtitle": "Tous les étudiants de toutes les agences (lecture seule, aucune modification possible)."
+    },
+    "createDirector": {
+      "trigger": "Créer un directeur",
+      "title": "Créer un compte directeur",
+      "description": "Saisissez uniquement un e-mail et un mot de passe. Le directeur nommera lui-même son agence à sa première connexion.",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "directeur@agence.tn",
+      "passwordLabel": "Mot de passe initial",
+      "passwordHint": "8 caractères minimum.",
+      "passwordPlaceholder": "Minimum 8 caractères",
+      "submit": "Créer le compte",
+      "creating": "Création...",
+      "createdToast": "Compte directeur créé",
+      "errors": {
+        "invalidEmail": "Adresse e-mail invalide.",
+        "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+        "emailExists": "Cet e-mail est déjà utilisé.",
+        "actionFailed": "Impossible de créer le compte."
+      }
     }
   }
 }

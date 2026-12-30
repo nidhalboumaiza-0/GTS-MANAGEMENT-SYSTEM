@@ -110,27 +110,28 @@ export async function updateAgencySettingsAction(
   const session = await requireAdmin({ locale, mode: "action" });
   const now = new Date().toISOString();
 
+  const agencyId = session.profile.agency_id;
   const rows = [
-    { key: "summary_language", value: summaryLanguage, updated_at: now },
-    { key: "passport_expiry_warning_months", value: passportExpiryWarningMonths, updated_at: now },
-    { key: "email_retention_months", value: emailRetentionMonths, updated_at: now },
-    { key: "email_sync_start_days", value: emailSyncStartDays, updated_at: now },
-    { key: "ai_daily_limit_per_user", value: aiDailyLimitPerUser, updated_at: now },
-    { key: "ai_monthly_budget_usd", value: aiMonthlyBudgetUsd, updated_at: now },
-    { key: "ai_chat_daily_limit_per_user", value: aiChatDailyLimitPerUser, updated_at: now },
-    { key: "ai_chat_max_answer_tokens", value: aiChatMaxAnswerTokens, updated_at: now },
-    { key: "ai_chat_max_draft_tokens", value: aiChatMaxDraftTokens, updated_at: now },
-    { key: "ai_chat_memory_limit_tokens", value: aiChatMemoryLimitTokens, updated_at: now },
-    { key: "catalog_website_check_enabled", value: catalogWebsiteCheckEnabled, updated_at: now },
-    { key: "student_portal_enabled", value: studentPortalEnabled, updated_at: now },
-    { key: "student_portal_allow_files", value: studentPortalAllowFiles, updated_at: now },
-    { key: "student_portal_allow_payments", value: studentPortalAllowPayments, updated_at: now },
-    { key: "student_portal_contact_text", value: studentPortalContactText, updated_at: now },
+    { agency_id: agencyId, key: "summary_language", value: summaryLanguage, updated_at: now },
+    { agency_id: agencyId, key: "passport_expiry_warning_months", value: passportExpiryWarningMonths, updated_at: now },
+    { agency_id: agencyId, key: "email_retention_months", value: emailRetentionMonths, updated_at: now },
+    { agency_id: agencyId, key: "email_sync_start_days", value: emailSyncStartDays, updated_at: now },
+    { agency_id: agencyId, key: "ai_daily_limit_per_user", value: aiDailyLimitPerUser, updated_at: now },
+    { agency_id: agencyId, key: "ai_monthly_budget_usd", value: aiMonthlyBudgetUsd, updated_at: now },
+    { agency_id: agencyId, key: "ai_chat_daily_limit_per_user", value: aiChatDailyLimitPerUser, updated_at: now },
+    { agency_id: agencyId, key: "ai_chat_max_answer_tokens", value: aiChatMaxAnswerTokens, updated_at: now },
+    { agency_id: agencyId, key: "ai_chat_max_draft_tokens", value: aiChatMaxDraftTokens, updated_at: now },
+    { agency_id: agencyId, key: "ai_chat_memory_limit_tokens", value: aiChatMemoryLimitTokens, updated_at: now },
+    { agency_id: agencyId, key: "catalog_website_check_enabled", value: catalogWebsiteCheckEnabled, updated_at: now },
+    { agency_id: agencyId, key: "student_portal_enabled", value: studentPortalEnabled, updated_at: now },
+    { agency_id: agencyId, key: "student_portal_allow_files", value: studentPortalAllowFiles, updated_at: now },
+    { agency_id: agencyId, key: "student_portal_allow_payments", value: studentPortalAllowPayments, updated_at: now },
+    { agency_id: agencyId, key: "student_portal_contact_text", value: studentPortalContactText, updated_at: now },
   ];
 
   const { error } = await session.supabase
     .from("app_settings")
-    .upsert(rows, { onConflict: "key" });
+    .upsert(rows, { onConflict: "agency_id,key" });
 
   if (error) return { errorKey: "actionFailed" };
   revalidateConfigRoutes();
