@@ -19,8 +19,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 - [x] **Stage 1 — Stop tests from damaging real data, then clean up** *(done)*
 - [x] **Stage 2 — The agency's required documents are always there (`base_requirements` + `effective_requirements` + per-student overrides)** *(done)*
 - [x] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)** *(done)*
-- [ ] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)** *(in progress)*
-- [ ] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)**
+- [x] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)** *(done)*
+- [ ] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)** *(in progress)*
 - [ ] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)**
 - [ ] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)**
 - [ ] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)**
@@ -123,4 +123,25 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 4 — Make "Candidature" make sense
+- Status: Completed & pushed
+- Migration applied to `qefnicuuhtnakbuiujuq`:
+  - `supabase/migrations/20261230040000_stage4_university_document_types.sql`: extended `university_document_types` (`id`, `level_id`, `note`, `sort_order`, `verified_by`, `verified_at`, unique `NULLS NOT DISTINCT (university_id, level_id, document_type_id)`), FK indexes, InitPlan RLS, explicit `GRANT`s, and admin RPC `save_university_level_documents` (logged in `activity_log`).
+  - Regenerated `src/lib/supabase/database.types.ts` (`110421` bytes).
+- Tab clarity & `Documents du dossier`:
+  - Renamed tabs side by side in FR/EN/AR while preserving URL tab keys (`overview` / `applications`): `"Documents du dossier"` / `"File documents"` / `"وثائق الملف"` and `"Candidatures universités ({count})"` / `"University applications ({count})"` / `"ترشحات الجامعات ({count})"`.
+  - Added `src/features/documents/components/checklist-origin-groups.tsx` (`ChecklistProgressSummary` + `ChecklistOriginGroups`) wired into `DocumentChecklist` (`showOriginGroups` on the student `overview` tab): top progress summary (`"X sur Y reçus[, Z à corriger]"`), origin sections (`Demandés à tous les étudiants`, `Demandés pour {country}, {level}`, `Ajoutés pour cet étudiant`, `Plus demandé`), actionable items first, plus quick link to the applications tab.
+- Per-application required documents & direct upload:
+  - Added `src/features/applications/queries-required-docs.ts` using canonical `effective_requirements(app.countryId, effectiveLevelId)` (cached per `countryId:levelId`, using program `level_id` when set or falling back to student `level_id`), merged with `university_document_types` (per level + general), `student_documents` status/ID, and `application_documents.sent_on`.
+  - Updated `src/features/applications/components/application-documents-section.tsx` (`useDocumentUpload` exported from `src/features/documents/index.ts`) with clear next-action indicator (`X document(s) manque(nt)`, `Prêt à envoyer`, `En attente de la réponse`, `Accepté`), inline direct upload onto existing `student_documents` rows, or 1-click `"Ajouter au dossier"` when missing from the application file, plus link to `?tab=overview`.
+- University per-level structured document editor (`/universities/[id]`):
+  - Added `src/features/universities/level-docs-queries.ts`, `level-docs-actions.ts`, `components/university-level-details-panel.tsx`, `components/university-level-docs-editor.tsx` displaying imported raw text labelled `"Texte importé, non vérifié"` beside the structured editor (`Enregistrer` / `Enregistrer et vérifier`, verified date & author badge, note, translation checkbox, combobox add, read-only for employees).
+- Verification commands & real results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - Targeted Vitest suite (`sql-audit-regression`, `translation-namespaces`, `placeholders`, `messages`, `applications-helpers`, `documents-helpers`, `stage4-university-docs`, `zz-verify-zero-leftovers`): `8/8` files, `21/21` tests passed (`13.81s`, `0` leftovers)
+- Skipped: Full suite / E2E (runs at Stages 6, 8, 9).
+
+---
+
+### Stage 5 — Employees and admin role
 - Status: In progress

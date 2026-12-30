@@ -1312,8 +1312,8 @@
       "tabs": {
         "overview": "Aperçu",
         "history": "Historique",
-        "applications": "Candidatures ({count})",
-        "application": "Candidature (Dossier)",
+        "applications": "Candidatures universités ({count})",
+        "application": "Documents du dossier",
         "emails": "E-mails",
         "visa": "Visa ({count})",
         "scholarships": "Bourses ({count})"
@@ -1675,6 +1675,18 @@
       "hint": "Retirés manuellement de ce dossier. Ils ne bloquent pas la complétion.",
       "reason": "Motif : {reason}",
       "meta": "Par {name} le {date}"
+    },
+    "originGroups": {
+      "summaryReceived": "{received} sur {total} reçus",
+      "summaryWithFixes": "{received} sur {total} reçus, {toFix} à corriger",
+      "baseTitle": "Demandés à tous les étudiants",
+      "baseHint": "Pièces de base demandées par l'agence pour chaque dossier.",
+      "countryTitle": "Demandés pour {country}, {level}",
+      "countryHint": "Pièces spécifiques au pays et au niveau visés.",
+      "manualTitle": "Ajoutés pour cet étudiant",
+      "manualHint": "Pièces complémentaires propres à ce dossier.",
+      "noLongerTitle": "Plus demandé",
+      "noLongerHint": "Retiré des listes requises mais conservé car déjà renseigné ou avec fichier."
     }
   },
   "universities": {
@@ -2147,6 +2159,24 @@
         "programsSaveFailed": "Les programmes extraits n’ont pas pu être enregistrés.",
         "documentsNeedLevel": "Choisissez au moins un niveau pour enregistrer les documents requis extraits."
       }
+    },
+    "levelDocs": {
+      "importedUnverified": "Texte importé, non vérifié",
+      "structuredTitle": "Documents structurés (par niveau)",
+      "notVerified": "Pas encore vérifié",
+      "verifiedOnBy": "Vérifié le {date} par {name}",
+      "empty": "Aucun document structuré pour ce niveau.",
+      "translation": "Traduction",
+      "save": "Enregistrer",
+      "saveVerify": "Enregistrer et vérifier",
+      "saved": "Liste enregistrée.",
+      "savedVerified": "Liste enregistrée et vérifiée.",
+      "error": "Impossible d'enregistrer la liste.",
+      "remove": "Retirer ce document",
+      "notePlaceholder": "Ex. Copie certifiée conforme ou format PDF unique",
+      "addPlaceholder": "Choisir un type de document",
+      "searchPlaceholder": "Rechercher un document...",
+      "add": "Ajouter"
     }
   },
   "applications": {
@@ -2343,6 +2373,23 @@
       "heicNotSupported": "Format HEIC non pris en charge ; choisissez un fichier JPEG, PNG ou PDF.",
       "unsupportedFileType": "Seuls les fichiers PDF, JPG et PNG sont acceptés.",
       "fileTooLarge": "Le fichier dépasse la limite de 10 Mo."
+    },
+    "requiredDocs": {
+      "sectionTitle": "Documents pour cette candidature ({count})",
+      "universityOrigin": "demandé par l'université",
+      "sentOn": "envoyé le {date}",
+      "goToFile": "Ouvrir le dossier",
+      "upload": "Téléverser",
+      "uploadAria": "Téléverser {name}",
+      "addToFile": "Ajouter au dossier",
+      "addToFileSuccess": "Document ajouté au dossier de l'étudiant.",
+      "addToFileError": "Impossible d'ajouter ce document.",
+      "next": {
+        "missingDocs": "{count, plural, one {# document manque} other {# documents manquent}}",
+        "readyToSend": "Prêt à envoyer ({count})",
+        "waitingResponse": "En attente de la réponse",
+        "acceptedDone": "Accepté"
+      }
     }
   },
   "visaScholarships": {

@@ -6,11 +6,13 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
 import { computeStudentFinanceTotals } from "./currency";
 import { fetchCascadeCountryCatalog, fetchPlatforms, getTodayInTunis, localeNameCol } from "./queries-helpers";
+import { buildRequiredDocsByApp } from "./queries-required-docs";
 import { buildSuggestedUniversities } from "./queries-suggested";
 import type {
   ApplicationDocumentItem,
   ApplicationFeeItem,
   ApplicationListItem,
+  ApplicationRequiredDocItem,
   ApplicationStatus,
   StudentApplicationsBundle,
   StudentPaymentItem,
@@ -85,18 +87,9 @@ function groupDocsByApp(rows: AppDocRow[], docTypeById: RefsBundle["docTypeById"
 type UnivSummaryRow = { id: string; name: string; country_id: string; website_url: string | null; application_url: string | null };
 
 function pickUnivDisplay(u: UnivSummaryRow | undefined, countryById: RefsBundle["countryById"]) {
-  if (!u) {
-    return { universityName: "", countryId: "", countryCode: "", countryName: "", websiteUrl: null, applicationUrl: null };
-  }
+  if (!u) return { universityName: "", countryId: "", countryCode: "", countryName: "", websiteUrl: null, applicationUrl: null };
   const c = countryById.get(u.country_id);
-  return {
-    universityName: u.name,
-    countryId: u.country_id,
-    countryCode: c?.code ?? "",
-    countryName: c?.name ?? "",
-    websiteUrl: u.website_url,
-    applicationUrl: u.application_url,
-  };
+  return { universityName: u.name, countryId: u.country_id, countryCode: c?.code ?? "", countryName: c?.name ?? "", websiteUrl: u.website_url, applicationUrl: u.application_url };
 }
 
 function toApplicationListItem(
@@ -105,6 +98,7 @@ function toApplicationListItem(
   progMap: Map<string, string>,
   docsByApp: Map<string, ApplicationDocumentItem[]>,
   feesByApp: Map<string, ApplicationFeeItem[]>,
+  requiredByApp: Map<string, ApplicationRequiredDocItem[]>,
   refs: RefsBundle,
 ): ApplicationListItem {
   const univ = pickUnivDisplay(univMap.get(a.university_id), refs.countryById);
@@ -114,22 +108,18 @@ function toApplicationListItem(
     platformId: a.platform_id, platformName: a.platform_id ? (univMap.get(a.platform_id)?.name ?? null) : null,
     appliedOn: a.applied_on, isFree: a.is_free, expectedFeeAmount: a.expected_fee_amount,
     expectedFeeCurrency: a.expected_fee_currency, status: a.status as ApplicationStatus, note: a.note,
-    documents: docsByApp.get(a.id) ?? [], fees: feesByApp.get(a.id) ?? [],
+    documents: docsByApp.get(a.id) ?? [], requiredDocs: requiredByApp.get(a.id) ?? [], fees: feesByApp.get(a.id) ?? [],
   };
 }
 
-function assembleApplications(
+async function hydrateStudentApps(
+  supabase: StaffSession["supabase"],
+  locale: AppLocale,
   appRows: AppRow[],
-  univMap: Map<string, { id: string; name: string; country_id: string; website_url: string | null; application_url: string | null }>,
-  progMap: Map<string, string>,
-  docsByApp: Map<string, ApplicationDocumentItem[]>,
-  feesByApp: Map<string, ApplicationFeeItem[]>,
+  feeRows: FeeRow[],
   refs: RefsBundle,
-): ApplicationListItem[] {
-  return appRows.map((a) => toApplicationListItem(a, univMap, progMap, docsByApp, feesByApp, refs));
-}
-
-async function hydrateStudentApps(supabase: StaffSession["supabase"], appRows: AppRow[], feeRows: FeeRow[], refs: RefsBundle) {
+  ctx: { studentLevelId: string; applicationFileId: string | null; studentDocs: Array<{ id: string; document_type_id: string; student_file_id: string | null; status: string; excluded_at: string | null }> },
+) {
   const appIds = appRows.map((a) => a.id);
   const univIds = [...new Set(appRows.flatMap((a) => [a.university_id, a.platform_id].filter((x): x is string => Boolean(x))))];
   const progIds = [...new Set(appRows.map((a) => a.program_id).filter((x): x is string => Boolean(x)))];
@@ -137,12 +127,21 @@ async function hydrateStudentApps(supabase: StaffSession["supabase"], appRows: A
   const [appDocsRes, appUnivsRes, appProgsRes] = await Promise.all([
     appIds.length > 0 ? supabase.from("application_documents").select(APP_DOC_COLUMNS).in("application_id", appIds) : Promise.resolve({ data: [] }),
     univIds.length > 0 ? supabase.from("universities").select("id, name, country_id, website_url, application_url").in("id", univIds) : Promise.resolve({ data: [] }),
-    progIds.length > 0 ? supabase.from("university_programs").select("id, name").in("id", progIds) : Promise.resolve({ data: [] }),
+    progIds.length > 0 ? supabase.from("university_programs").select("id, name, level_id").in("id", progIds) : Promise.resolve({ data: [] }),
   ]);
 
   const univMap = new Map((appUnivsRes.data ?? []).map((u) => [u.id, u]));
   const progMap = new Map((appProgsRes.data ?? []).map((p) => [p.id, p.name]));
-  return assembleApplications(appRows, univMap, progMap, groupDocsByApp(appDocsRes.data ?? [], refs.docTypeById), groupFeesByApp(feeRows, refs.profilesMap), refs);
+  const progLevelById = new Map((appProgsRes.data ?? []).map((p) => [p.id, p.level_id]));
+  const docsByApp = groupDocsByApp(appDocsRes.data ?? [], refs.docTypeById);
+  const requiredByApp = await buildRequiredDocsByApp({
+    supabase, locale, appRows, studentLevelId: ctx.studentLevelId,
+    univCountryById: new Map((appUnivsRes.data ?? []).map((u) => [u.id, u.country_id])),
+    progLevelById, countryCodeById: refs.countryCodeById, docTypeById: refs.docTypeById,
+    docsByApp, studentDocs: ctx.studentDocs, applicationFileId: ctx.applicationFileId,
+  });
+  const feesByApp = groupFeesByApp(feeRows, refs.profilesMap);
+  return appRows.map((a) => toApplicationListItem(a, univMap, progMap, docsByApp, feesByApp, requiredByApp, refs));
 }
 
 async function fetchPreselectedCountryId(supabase: StaffSession["supabase"], preselectedUniversityId?: string) {
@@ -174,6 +173,42 @@ function buildCleanDocumentOptions(
   return out;
 }
 
+function mapPayments(rows: Database["public"]["Tables"]["student_payments"]["Row"][], profilesMap: Map<string, string>): StudentPaymentItem[] {
+  return rows.map((p) => ({
+    id: p.id, studentId: p.student_id, amount: p.amount, currency: p.currency, receivedOn: p.received_on,
+    note: p.note, recordedByName: profilesMap.get(p.recorded_by) ?? "", createdAt: p.created_at,
+  }));
+}
+
+function collectUsedDocTypeIds(applications: ApplicationListItem[], effRows: Array<{ document_type_id: string }>): Set<string> {
+  return new Set([...applications.flatMap((a) => a.documents.map((d) => d.documentTypeId)), ...effRows.map((r) => r.document_type_id)]);
+}
+
+async function fetchStudentAppRawData(
+  supabase: StaffSession["supabase"],
+  studentId: string,
+  studentMeta: { countryId: string; levelId: string },
+  countryCodeById: Map<string, string>,
+  preselectedUniversityId?: string,
+) {
+  const [appsRes, feesRes, paymentsRes, studentDocsRes, appFileRes, effectiveRes, platforms, preCountry] = await Promise.all([
+    supabase.from("applications").select(APP_COLUMNS).eq("student_id", studentId).order("applied_on", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("application_fees").select(FEE_COLUMNS).eq("student_id", studentId).order("paid_on", { ascending: false }),
+    supabase.from("student_payments").select(PAYMENT_COLUMNS).eq("student_id", studentId).order("received_on", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("student_documents").select("id, document_type_id, student_file_id, status, excluded_at").eq("student_id", studentId),
+    supabase.from("student_files").select("id").eq("student_id", studentId).eq("kind", "application").maybeSingle(),
+    supabase.rpc("effective_requirements", { p_country_id: studentMeta.countryId, p_level_id: studentMeta.levelId }),
+    fetchPlatforms(supabase, countryCodeById),
+    fetchPreselectedCountryId(supabase, preselectedUniversityId),
+  ]);
+  return {
+    appRows: appsRes.data ?? [], feeRows: feesRes.data ?? [],
+    paymentRows: (paymentsRes.data ?? []) as Database["public"]["Tables"]["student_payments"]["Row"][],
+    studentDocs: studentDocsRes.data ?? [], applicationFileId: appFileRes.data?.id ?? null,
+    effRows: effectiveRes.data ?? [], platforms, preCountry,
+  };
+}
+
 export async function getStudentApplicationsData(
   locale: AppLocale,
   studentId: string,
@@ -182,46 +217,23 @@ export async function getStudentApplicationsData(
 ): Promise<StudentApplicationsBundle> {
   const session = await requireUser({ locale });
   const refs = await fetchRefs(session.supabase, locale);
-
-  const [appsRes, feesRes, paymentsRes, studentDocsRes, effectiveRes, platforms, preCountry] = await Promise.all([
-    session.supabase.from("applications").select(APP_COLUMNS).eq("student_id", studentId).order("applied_on", { ascending: false }).order("created_at", { ascending: false }),
-    session.supabase.from("application_fees").select(FEE_COLUMNS).eq("student_id", studentId).order("paid_on", { ascending: false }),
-    session.supabase.from("student_payments").select(PAYMENT_COLUMNS).eq("student_id", studentId).order("received_on", { ascending: false }).order("created_at", { ascending: false }),
-    session.supabase.from("student_documents").select("document_type_id, status, excluded_at").eq("student_id", studentId),
-    session.supabase.rpc("effective_requirements", { p_country_id: studentMeta.countryId, p_level_id: studentMeta.levelId }),
-    fetchPlatforms(session.supabase, refs.countryCodeById),
-    fetchPreselectedCountryId(session.supabase, preselectedUniversityId),
-  ]);
-
-  const appRows = appsRes.data ?? [];
-  const extraCountryId = preCountry && preCountry !== studentMeta.countryId ? preCountry : null;
+  const raw = await fetchStudentAppRawData(session.supabase, studentId, studentMeta, refs.countryCodeById, preselectedUniversityId);
+  const extraCountryId = raw.preCountry && raw.preCountry !== studentMeta.countryId ? raw.preCountry : null;
   const [applications, initUnivs, extraUnivs, suggestedUniversities] = await Promise.all([
-    hydrateStudentApps(session.supabase, appRows, feesRes.data ?? [], refs),
+    hydrateStudentApps(session.supabase, locale, raw.appRows, raw.feeRows, refs, { studentLevelId: studentMeta.levelId, applicationFileId: raw.applicationFileId, studentDocs: raw.studentDocs }),
     fetchCascadeCountryCatalog(session.supabase, studentMeta.countryId, refs.levelNameById, refs.fieldNameById),
     extraCountryId ? fetchCascadeCountryCatalog(session.supabase, extraCountryId, refs.levelNameById, refs.fieldNameById) : Promise.resolve([]),
-    buildSuggestedUniversities(session.supabase, studentMeta, refs, new Set(appRows.map((a) => a.university_id))),
+    buildSuggestedUniversities(session.supabase, studentMeta, refs, new Set(raw.appRows.map((a) => a.university_id))),
   ]);
 
-  const payments: StudentPaymentItem[] = (paymentsRes.data ?? []).map((p) => ({
-    id: p.id, studentId: p.student_id, amount: p.amount, currency: p.currency, receivedOn: p.received_on,
-    note: p.note, recordedByName: refs.profilesMap.get(p.recorded_by) ?? "", createdAt: p.created_at,
-  }));
-  const hasDocSet = new Set(
-    (studentDocsRes.data ?? [])
-      .filter((d) => !d.excluded_at && HAVE_DOC_STATUSES.has(d.status))
-      .map((d) => d.document_type_id),
-  );
-  const effectiveDocIds = new Set((effectiveRes.data ?? []).map((r) => r.document_type_id));
-  const usedDocTypeIds = new Set([
-    ...applications.flatMap((a) => a.documents.map((d) => d.documentTypeId)),
-    ...effectiveDocIds,
-  ]);
-
+  const hasDocSet = new Set(raw.studentDocs.filter((d) => !d.excluded_at && HAVE_DOC_STATUSES.has(d.status)).map((d) => d.document_type_id));
   return {
-    applications, payments, financeByCurrency: computeStudentFinanceTotals(feesRes.data ?? [], paymentsRes.data ?? []),
-    suggestedUniversities, countries: refs.countries, levels: refs.levels, studyFields: refs.studyFields, platforms,
+    applicationFileId: raw.applicationFileId, applications,
+    payments: mapPayments(raw.paymentRows, refs.profilesMap),
+    financeByCurrency: computeStudentFinanceTotals(raw.feeRows, raw.paymentRows),
+    suggestedUniversities, countries: refs.countries, levels: refs.levels, studyFields: refs.studyFields, platforms: raw.platforms,
     initialUniversities: [...initUnivs, ...extraUnivs],
-    documentOptions: buildCleanDocumentOptions(refs.docTypes, hasDocSet, usedDocTypeIds, locale, refs.countryCodeById.get(studentMeta.countryId)),
+    documentOptions: buildCleanDocumentOptions(refs.docTypes, hasDocSet, collectUsedDocTypeIds(applications, raw.effRows), locale, refs.countryCodeById.get(studentMeta.countryId)),
     todayTunis: getTodayInTunis(),
   };
 }

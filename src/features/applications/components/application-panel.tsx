@@ -11,10 +11,12 @@ import { StatusBand } from "@/components/ui/status-band";
 import { Link } from "@/i18n/navigation";
 import type { ApplicationListItem } from "../types";
 import { ApplicationFeeValue, type FeeHandlers } from "./application-fee-value";
+import { ApplicationDocumentsSection } from "./application-documents-section";
 import { APPLICATION_STATUS_CONFIG } from "./application-status-badge";
 import { ApplicationStatusSelect } from "./application-status-select";
 
 export interface ApplicationPanelHandlers extends FeeHandlers {
+  applicationFileId?: string | null;
   onEditDocs: (app: ApplicationListItem) => void;
   onRequestDelete: (app: ApplicationListItem) => void;
 }
@@ -104,6 +106,7 @@ export function ApplicationPanel({ app, ...handlers }: { app: ApplicationListIte
           <DocumentsSentValue app={app} canEdit={handlers.canEdit} onEditDocs={handlers.onEditDocs} />
         </DetailItem>
       </DetailList>
+      <ApplicationDocumentsSection app={app} canEdit={handlers.canEdit} applicationFileId={handlers.applicationFileId} />
       {app.note ? (
         <PaneSection as="h4" icon={StickyNote} title={t("note")} className="space-y-1 bg-surface-subtle/40 py-3">
           <p dir="auto" className="max-w-prose whitespace-pre-wrap text-sm text-foreground">{app.note}</p>

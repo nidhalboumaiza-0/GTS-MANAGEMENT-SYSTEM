@@ -1312,8 +1312,8 @@
       "tabs": {
         "overview": "Overview",
         "history": "History",
-        "applications": "Applications ({count})",
-        "application": "Application",
+        "applications": "University applications ({count})",
+        "application": "File documents",
         "emails": "Emails",
         "visa": "Visa ({count})",
         "scholarships": "Scholarships ({count})"
@@ -1675,6 +1675,18 @@
       "hint": "Manually excluded from this file. They do not block completion.",
       "reason": "Reason: {reason}",
       "meta": "By {name} on {date}"
+    },
+    "originGroups": {
+      "summaryReceived": "{received} of {total} received",
+      "summaryWithFixes": "{received} of {total} received, {toFix} to fix",
+      "baseTitle": "Required from all students",
+      "baseHint": "Core agency documents required for every file.",
+      "countryTitle": "Required for {country}, {level}",
+      "countryHint": "Documents specific to the target country and level.",
+      "manualTitle": "Added for this student",
+      "manualHint": "Additional documents added specifically to this file.",
+      "noLongerTitle": "No longer required",
+      "noLongerHint": "Removed from required lists but kept because a file or status exists."
     }
   },
   "universities": {
@@ -2147,6 +2159,24 @@
         "programsSaveFailed": "Extracted programs could not be saved.",
         "documentsNeedLevel": "Select at least one level to save extracted required documents."
       }
+    },
+    "levelDocs": {
+      "importedUnverified": "Imported text, unverified",
+      "structuredTitle": "Structured documents (by level)",
+      "notVerified": "Not verified yet",
+      "verifiedOnBy": "Verified on {date} by {name}",
+      "empty": "No structured documents for this level.",
+      "translation": "Translation",
+      "save": "Save",
+      "saveVerify": "Save and verify",
+      "saved": "List saved.",
+      "savedVerified": "List saved and verified.",
+      "error": "Could not save the list.",
+      "remove": "Remove this document",
+      "notePlaceholder": "Ex. Certified copy or single PDF file",
+      "addPlaceholder": "Choose a document type",
+      "searchPlaceholder": "Search a document...",
+      "add": "Add"
     }
   },
   "applications": {
@@ -2343,6 +2373,23 @@
       "heicNotSupported": "HEIC files are not supported; please choose JPEG, PNG, or PDF.",
       "unsupportedFileType": "Only PDF, JPG, and PNG files are accepted.",
       "fileTooLarge": "File exceeds the 10 MB limit."
+    },
+    "requiredDocs": {
+      "sectionTitle": "Documents for this application ({count})",
+      "universityOrigin": "requested by university",
+      "sentOn": "sent on {date}",
+      "goToFile": "Open file",
+      "upload": "Upload",
+      "uploadAria": "Upload {name}",
+      "addToFile": "Add to file",
+      "addToFileSuccess": "Document added to the student's file.",
+      "addToFileError": "Could not add this document.",
+      "next": {
+        "missingDocs": "{count, plural, one {# document missing} other {# documents missing}}",
+        "readyToSend": "Ready to send ({count})",
+        "waitingResponse": "Waiting for response",
+        "acceptedDone": "Accepted"
+      }
     }
   },
   "visaScholarships": {

@@ -16,6 +16,7 @@ export {
   updateStudentDocumentSettingsAction,
 } from "./override-actions";
 export { prepareFileForUpload, type PreparedUploadFile } from "./client-image";
+export { useDocumentUpload } from "./components/use-document-upload";
 export { uploadFileToSignedUrl } from "./signed-upload";
 export {
   excludeSensitiveDocuments,

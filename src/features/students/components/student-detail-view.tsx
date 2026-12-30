@@ -59,6 +59,36 @@ interface StudentDetailTabsProps {
   activityFilters: { action: string; studentId: string; fromDate: string; toDate: string };
 }
 
+function OverviewTabContent({ p, openTab }: { p: StudentDetailTabsProps; openTab: (t: "applications") => void }) {
+  const t = useTranslations("students");
+  return (
+    <TabsContent value="overview" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+      <div className="min-w-0 space-y-6 xl:col-span-7 2xl:col-span-8">
+        <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
+        <DocumentChecklist
+          title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status}
+          studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes}
+          allDocumentTypes={p.allDocumentTypes} isAdmin={p.detail.isAdmin} allowAddYear
+          showOriginGroups originCountryLabel={p.detail.countryName} originLevelLabel={p.detail.levelName}
+          canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")}
+          actions={
+            <Button type="button" variant="ghost" size="sm" onClick={() => openTab("applications")}>
+              <Briefcase className="size-3.5" aria-hidden="true" />
+              <span>{t("detail.tabs.applications", { count: p.applicationsBundle.applications.length })}</span>
+            </Button>
+          }
+        />
+        <StudentNotesCard notes={p.notesRecord} canEdit={p.detail.canEdit} />
+      </div>
+      <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
+        <StudentInfoPanel detail={p.detail} />
+        <StudentIdentityCard studentId={p.detail.id} identity={p.identityData.identity} identityAiEnabled={p.identityData.identityAiEnabled} canEdit={p.detail.canEdit} />
+        <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />
+      </div>
+    </TabsContent>
+  );
+}
+
 function StudentDetailTabs(p: StudentDetailTabsProps) {
   const t = useTranslations("students");
   const showHistory = p.detail.isAdmin && p.activityData !== null;
@@ -68,28 +98,16 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
     <Tabs value={tab} onValueChange={openTab}>
       <TabsList className="flex-wrap">
         <TabsTrigger value="overview"><UserCheck className="size-4" aria-hidden="true" /><span>{t("detail.tabs.application")}</span></TabsTrigger>
+        <TabsTrigger value="applications"><Briefcase className="size-4" aria-hidden="true" /><span>{t("detail.tabs.applications", { count: p.applicationsBundle.applications.length })}</span></TabsTrigger>
         <TabsTrigger value="visa"><Stamp className="size-4" aria-hidden="true" /><span>{t("detail.tabs.visa", { count: p.studentFilesBundle.visaFiles.length })}</span></TabsTrigger>
         <TabsTrigger value="scholarships"><Award className="size-4" aria-hidden="true" /><span>{t("detail.tabs.scholarships", { count: p.studentFilesBundle.scholarshipFiles.length })}</span></TabsTrigger>
-        <TabsTrigger value="applications"><Briefcase className="size-4" aria-hidden="true" /><span>{t("detail.tabs.applications", { count: p.applicationsBundle.applications.length })}</span></TabsTrigger>
         <TabsTrigger value="emails">
-          <Mail className="size-4" aria-hidden="true" />
-          <span>{t("detail.tabs.emails")}</span>
+          <Mail className="size-4" aria-hidden="true" /><span>{t("detail.tabs.emails")}</span>
           <StudentUnreadCount studentId={p.detail.id} bundle={p.emailsBundle} />
         </TabsTrigger>
         {showHistory ? <TabsTrigger value="history"><History className="size-4" aria-hidden="true" /><span>{t("detail.tabs.history")}</span></TabsTrigger> : null}
       </TabsList>
-      <TabsContent value="overview" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-        <div className="min-w-0 space-y-6 xl:col-span-7 2xl:col-span-8">
-          <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
-          <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} allDocumentTypes={p.allDocumentTypes} isAdmin={p.detail.isAdmin} allowAddYear canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
-          <StudentNotesCard notes={p.notesRecord} canEdit={p.detail.canEdit} />
-        </div>
-        <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
-          <StudentInfoPanel detail={p.detail} />
-          <StudentIdentityCard studentId={p.detail.id} identity={p.identityData.identity} identityAiEnabled={p.identityData.identityAiEnabled} canEdit={p.detail.canEdit} />
-          <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />
-        </div>
-      </TabsContent>
+      <OverviewTabContent p={p} openTab={openTab} />
       <TabsContent value="visa">
         <StudentVisaTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} canEdit={p.detail.canEdit} isAdmin={p.detail.isAdmin} visaFiles={p.studentFilesBundle.visaFiles} availableVisaTypes={p.studentFilesBundle.availableVisaTypes} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} allDocumentTypes={p.allDocumentTypes} />
       </TabsContent>
@@ -99,9 +117,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       <TabsContent value="applications">
         <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />
       </TabsContent>
-      <TabsContent value="emails">
-        <StudentEmailsTab studentId={p.detail.id} bundle={p.emailsBundle} canEdit={p.detail.canEdit} />
-      </TabsContent>
+      <TabsContent value="emails"><StudentEmailsTab studentId={p.detail.id} bundle={p.emailsBundle} canEdit={p.detail.canEdit} /></TabsContent>
       {showHistory && p.activityData ? (
         <TabsContent value="history"><ActivityHistoryPanel data={p.activityData} basePath={`/students/${p.detail.id}`} currentFilters={p.activityFilters} preservedParams={{ tab: "history" }} showEmployeeFilter fixedStudentId={p.detail.id} /></TabsContent>
       ) : null}

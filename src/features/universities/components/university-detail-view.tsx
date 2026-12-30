@@ -38,6 +38,7 @@ import type {
   UniversityLevelOption,
   UniversityPickerOption,
 } from "../types";
+import type { UniversityDocTypeChoice, UniversityLevelDocRow } from "../level-docs-queries";
 import { FavouriteButton, UniversityKindBadge } from "./university-badges";
 import { UniversityContactsCard } from "./university-contacts-card";
 import { UniversityFeeLine } from "./university-fee-fields";
@@ -174,12 +175,13 @@ function UniversityDialogsBundle({
 
 export function UniversityDetailView({
   detail, allLevels, allFields, pickerOptions, agencyHistory, startStudents, scholarships,
-  contacts = [], pendingSuggestionsCount = 0, scholarshipPendingCounts, translations = [],
+  contacts = [], levelDocsBundle, pendingSuggestionsCount = 0, scholarshipPendingCounts, translations = [],
 }: {
   detail: UniversityDetail; allLevels: UniversityLevelOption[]; allFields: UniversityFieldOption[];
   pickerOptions: UniversityPickerOption[]; agencyHistory: UniversityAgencyHistory; startStudents: StartApplicationStudentOption[];
   scholarships: ScholarshipCatalogItem[];
   contacts?: UniversityContactItem[];
+  levelDocsBundle?: { rows: UniversityLevelDocRow[]; documentTypes: UniversityDocTypeChoice[] };
   pendingSuggestionsCount?: number;
   scholarshipPendingCounts?: Record<string, number>;
   translations?: UniversityTranslationRecord[];
@@ -218,7 +220,7 @@ export function UniversityDetailView({
         original={{ howToApply: detail.howToApply, languageRequirement: detail.languageRequirement, requiredDocuments: flattenRequiredDocuments(detail.requiredDocuments) }}
       />
       <UniversityContactsCard universityId={detail.id} contacts={contacts} isAdmin={detail.isAdmin} />
-      <UniversityDetailTabs detail={detail} allLevels={allLevels} agencyHistory={agencyHistory} scholarships={scholarships} scholarshipPendingCounts={scholarshipPendingCounts} onOpenAddProgram={() => setDialog("program")} />
+      <UniversityDetailTabs detail={detail} allLevels={allLevels} levelDocsBundle={levelDocsBundle} agencyHistory={agencyHistory} scholarships={scholarships} scholarshipPendingCounts={scholarshipPendingCounts} onOpenAddProgram={() => setDialog("program")} />
       <UniversityDialogsBundle detail={detail} dialog={dialog} allLevels={allLevels} allFields={allFields} pickerOptions={pickerOptions} pending={pending} onOpenChange={setDialog} onToggleActive={() => void handleToggleActive()} />
     </div>
   );

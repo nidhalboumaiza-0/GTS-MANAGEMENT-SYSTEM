@@ -1152,14 +1152,14 @@ isOneToOne: false
                   ]
                 },"university_document_types": {
                   Row: {
-                    "document_type_id": string,"needs_translation": boolean,"university_id": string
+                    "document_type_id": string,"id": string,"level_id": string | null,"needs_translation": boolean,"note": string | null,"sort_order": number,"university_id": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "document_type_id": string,"needs_translation"?: boolean,"university_id": string
+                    "document_type_id": string,"id"?: string,"level_id"?: string | null,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"university_id": string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "document_type_id"?: string,"needs_translation"?: boolean,"university_id"?: string
+                    "document_type_id"?: string,"id"?: string,"level_id"?: string | null,"needs_translation"?: boolean,"note"?: string | null,"sort_order"?: number,"university_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1169,10 +1169,22 @@ isOneToOne: false
       referencedRelation: "document_types"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "university_document_types_level_id_fkey"
+      columns: ["level_id"]
+isOneToOne: false
+      referencedRelation: "levels"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "university_document_types_university_id_fkey"
       columns: ["university_id"]
 isOneToOne: false
       referencedRelation: "universities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "university_document_types_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1683,6 +1695,9 @@ isOneToOne: false
                            },
 "save_student_notes_ai_merge":
 { Args: { "p_ai_items": Json,"p_last_email_activity_at": string,"p_last_email_received_at": string,"p_student_id": string }; Returns: number
+                           },
+"save_university_level_documents":
+{ Args: { "p_items": Json,"p_level_id": string,"p_mark_verified"?: boolean,"p_university_id": string }; Returns: Json
                            },
 "save_visa_requirements_list":
 { Args: { "p_items": Json,"p_visa_type_id": string }; Returns: Json

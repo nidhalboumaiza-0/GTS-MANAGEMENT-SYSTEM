@@ -162,7 +162,7 @@ export function StudentApplicationsTab(p: {
       />
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-7 2xl:col-span-8">
-          <ApplicationsList applications={p.bundle.applications} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
+          <ApplicationsList applications={p.bundle.applications} applicationFileId={p.bundle.applicationFileId} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
           <StudentFinanceSummary financeByCurrency={p.bundle.financeByCurrency} payments={p.bundle.payments} canEdit={p.canEdit} onOpenRecordPayment={() => setPaymentOpen(true)} />

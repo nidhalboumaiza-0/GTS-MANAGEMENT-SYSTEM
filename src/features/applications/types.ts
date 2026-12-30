@@ -28,6 +28,18 @@ export interface ApplicationDocumentItem {
   sentOn: string;
 }
 
+export interface ApplicationRequiredDocItem {
+  documentTypeId: string;
+  documentCode: string;
+  documentName: string;
+  origin: "base" | "country_level" | "university";
+  status: "missing" | "received" | "to_translate" | "translated" | "validated" | "rejected";
+  studentDocumentId: string | null;
+  needsTranslation: boolean;
+  sentOn: string | null;
+  note: string | null;
+}
+
 export interface ApplicationListItem {
   id: string;
   studentId: string;
@@ -49,6 +61,7 @@ export interface ApplicationListItem {
   status: ApplicationStatus;
   note: string | null;
   documents: ApplicationDocumentItem[];
+  requiredDocs?: ApplicationRequiredDocItem[];
   fees: ApplicationFeeItem[];
 }
 
@@ -139,6 +152,7 @@ export interface StudentApplicationDocOption {
 }
 
 export interface StudentApplicationsBundle {
+  applicationFileId?: string | null;
   applications: ApplicationListItem[];
   payments: StudentPaymentItem[];
   financeByCurrency: CurrencyBalanceSummary[];

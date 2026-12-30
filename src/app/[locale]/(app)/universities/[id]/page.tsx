@@ -9,6 +9,7 @@ import {
 import { UniversityDetailView } from "@/features/universities";
 import { loadUniversityTranslations } from "@/features/universities/ai/translate-university";
 import { getUniversityContactsForDetail } from "@/features/universities/contacts-queries";
+import { getUniversityLevelDocsBundle } from "@/features/universities/level-docs-queries";
 import {
   getUniversityDetail,
   getUniversityFormOptions,
@@ -38,7 +39,7 @@ export async function generateMetadata({
 }
 
 async function loadDetailBundle(locale: AppLocale, id: string, role: string, supabase: Parameters<typeof getUniversityPendingSuggestionsCount>[0]) {
-  const [detail, options, pickerOptions, agencyHistory, startStudents, scholarships, contacts] = await Promise.all([
+  const [detail, options, pickerOptions, agencyHistory, startStudents, scholarships, contacts, levelDocsBundle] = await Promise.all([
     getUniversityDetail(locale, id),
     getUniversityFormOptions(locale),
     role === "admin" ? getUniversityPickerOptions(locale) : Promise.resolve([]),
@@ -46,6 +47,7 @@ async function loadDetailBundle(locale: AppLocale, id: string, role: string, sup
     getStartApplicationStudents(locale),
     getExplorerScholarships(locale, { universityId: id }),
     getUniversityContactsForDetail(locale, id),
+    getUniversityLevelDocsBundle(locale, id),
   ]);
   if (!detail) return null;
   const [pendingSuggestionsCount, scholarshipPendingCounts, translations] = await Promise.all([
@@ -53,7 +55,7 @@ async function loadDetailBundle(locale: AppLocale, id: string, role: string, sup
     getPendingSuggestionsCountByEntity(supabase, "scholarship", scholarships.map((s) => s.id)),
     loadUniversityTranslations(supabase, { id: detail.id, how_to_apply: detail.howToApply, language_requirement: detail.languageRequirement, required_documents: detail.requiredDocuments }),
   ]);
-  return { detail, allLevels: options.levels, allFields: options.fields, pickerOptions, agencyHistory, startStudents, scholarships, contacts, pendingSuggestionsCount, scholarshipPendingCounts, translations };
+  return { detail, allLevels: options.levels, allFields: options.fields, pickerOptions, agencyHistory, startStudents, scholarships, contacts, levelDocsBundle, pendingSuggestionsCount, scholarshipPendingCounts, translations };
 }
 
 export default async function UniversityDetailPage({ params }: { params: Promise<{ locale: string; id: string }> }) {

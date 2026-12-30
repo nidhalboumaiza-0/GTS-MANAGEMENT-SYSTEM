@@ -1312,8 +1312,8 @@
       "tabs": {
         "overview": "نظرة عامة",
         "history": "السجل",
-        "applications": "الترشحات ({count})",
-        "application": "ملف التقديم",
+        "applications": "ترشحات الجامعات ({count})",
+        "application": "وثائق الملف",
         "emails": "الرسائل",
         "visa": "التأشيرة ({count})",
         "scholarships": "المنح ({count})"
@@ -1675,6 +1675,18 @@
       "hint": "مستثناة يدويًا من هذا الملف ولا تمنع اكتماله.",
       "reason": "السبب: {reason}",
       "meta": "بواسطة {name} في {date}"
+    },
+    "originGroups": {
+      "summaryReceived": "تم استلام {received} من أصل {total}",
+      "summaryWithFixes": "تم استلام {received} من أصل {total}، {toFix} للتصحيح",
+      "baseTitle": "مطلوبة من جميع الطلبة",
+      "baseHint": "الوثائق الأساسية التي تطلبها الوكالة لكل ملف.",
+      "countryTitle": "مطلوبة لـ {country}، {level}",
+      "countryHint": "وثائق خاصة بالبلد والمستوى المستهدفين.",
+      "manualTitle": "مضافة لهذا الطالب",
+      "manualHint": "وثائق إضافية خاصة بهذا الملف فقط.",
+      "noLongerTitle": "لم تعد مطلوبة",
+      "noLongerHint": "أُزيلت من القوائم المطلوبة لكنها محفوظة لوجود ملف أو حالة."
     }
   },
   "universities": {
@@ -2147,6 +2159,24 @@
         "programsSaveFailed": "تعذر حفظ البرامج المستخرجة.",
         "documentsNeedLevel": "اختر مستوى واحدا على الأقل لحفظ الوثائق المطلوبة المستخرجة."
       }
+    },
+    "levelDocs": {
+      "importedUnverified": "نص مستورد، غير مُتحقَّق منه",
+      "structuredTitle": "وثائق منظّمة (حسب المستوى)",
+      "notVerified": "لم يُتحقَّق منه بعد",
+      "verifiedOnBy": "تم التحقق في {date} بواسطة {name}",
+      "empty": "لا توجد وثائق منظّمة لهذا المستوى.",
+      "translation": "ترجمة",
+      "save": "حفظ",
+      "saveVerify": "حفظ والتحقق",
+      "saved": "تم حفظ القائمة.",
+      "savedVerified": "تم حفظ القائمة والتحقق منها.",
+      "error": "تعذّر حفظ القائمة.",
+      "remove": "إزالة هذه الوثيقة",
+      "notePlaceholder": "مثال: نسخة مطابقة للأصل أو ملف PDF واحد",
+      "addPlaceholder": "اختر نوع الوثيقة",
+      "searchPlaceholder": "ابحث عن وثيقة...",
+      "add": "إضافة"
     }
   },
   "applications": {
@@ -2343,6 +2373,23 @@
       "heicNotSupported": "تنسيق HEIC غير مدعوم؛ يرجى اختيار JPEG أو PNG أو PDF.",
       "unsupportedFileType": "يُقبل فقط PDF وJPG وPNG.",
       "fileTooLarge": "يتجاوز الملف الحد الأقصى 10 ميغابايت."
+    },
+    "requiredDocs": {
+      "sectionTitle": "وثائق هذا الترشح ({count})",
+      "universityOrigin": "تطلبها الجامعة",
+      "sentOn": "أُرسلت في {date}",
+      "goToFile": "فتح الملف",
+      "upload": "رفع ملف",
+      "uploadAria": "رفع {name}",
+      "addToFile": "إضافة إلى الملف",
+      "addToFileSuccess": "تمت إضافة الوثيقة إلى ملف الطالب.",
+      "addToFileError": "تعذّرت إضافة هذه الوثيقة.",
+      "next": {
+        "missingDocs": "{count, plural, one {تنقص وثيقة واحدة} other {تنقص # وثائق}}",
+        "readyToSend": "جاهز للإرسال ({count})",
+        "waitingResponse": "في انتظار الرد",
+        "acceptedDone": "مقبول"
+      }
     }
   },
   "visaScholarships": {
