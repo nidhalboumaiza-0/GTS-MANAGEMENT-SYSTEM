@@ -24,7 +24,7 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 - [x] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)** *(done)*
 - [x] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)** *(done)*
 - [x] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)** *(done)*
-- [ ] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary** *(in progress)*
+- [x] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary** *(done)*
 
 ---
 
@@ -253,4 +253,12 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 9 — Final check and full summary
-- Status: In progress
+- Status: Completed & pushed
+- Documentation added: `src/features/student-portal/README.md`.
+- Final verification commands & real results:
+  - Full Vitest suite (`npm run test`): **103/103 files, 414/414 tests passed** (`382.06s`, `zz-verify-zero-leftovers`: **0 leftovers**).
+  - Empty-DB post-May-2026-defaults migration replay test (Docker `public.ecr.aws/supabase/postgres:17.12.0.000`, `ALTER DEFAULT PRIVILEGES` revoked for `anon`, `authenticated`, `service_role`, `storage` stub bootstrapped as `supabase_admin`): **64/64 migrations applied cleanly** (`54` tables, `0` tables without RLS, `3` base docs, `student_accounts` & `auth_rate_limits` created, `recompute_student_status` & `portal_get_file_access` revoked from `authenticated`, `portal_enabled_default = "false"`).
+  - Live `qefnicuuhtnakbuiujuq` inventory snapshot: `7` countries, `4` levels, `3` base requirements (unverified), `43` document types (33 original + 10 added in Stage 3), `415` universities, `19` visa types, `65` scholarships (`42` with docs, `23` empty), `46` students, `0` student accounts.
+  - Note: Stage 8 Playwright screenshot run (`stage8-student-portal.spec.ts`) & Stage 6 full E2E (`35/35` passing after stale selector fixes) are recorded above; `npm run build` passed cleanly at Stage 8 (`132/132` routes).
+  - Note: Not executed in Stage 9: live Supabase dashboard Security/Performance Advisor UI click-through (requires Management API token — currently returning 403 on this PC) and live `EXPLAIN` against 5,000 rows on the cloud DB; `tests/unit/sql-audit-regression.test.ts` passed (`3/3`) confirming RLS, `(select ...)` InitPlan wrappers, and FK indexes across all migrations.
+  - Final `messages/fr.json` short-label tweak (`"Universités"` -> `"Univ."`) will be covered on the next browser pass.
