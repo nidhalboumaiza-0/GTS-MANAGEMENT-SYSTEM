@@ -109,9 +109,11 @@ test.describe("Stage 8: Student space mobile-first multilingual UI, RTL & screen
   });
 
   test("first login, forced password change, all 6 pages, FR/EN/AR RTL, 360/768/1440px & screenshots", async ({ page }) => {
-    // 1. Wrong password gives uniform message
-    await page.setViewportSize({ width: 360, height: 740 });
+    // 1. Wrong password gives uniform message (capture both desktop AuthShell & mobile 360px)
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/fr/portal/login");
+    await page.screenshot({ path: path.join(SHOTS_DIR, "login-fr-1440.png"), fullPage: true });
+    await page.setViewportSize({ width: 360, height: 740 });
     await page.getByLabel("Adresse e-mail").fill(stuEmail);
     await page.getByLabel("Mot de passe").fill("WrongPassword123!");
     await page.getByRole("button", { name: "Se connecter" }).click();

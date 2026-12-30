@@ -3763,7 +3763,8 @@
         "profile": "ملفي",
         "account": "الحساب"
       },
-      "payments": "المدفوعات"
+      "payments": "المدفوعات",
+      "signOut": "تسجيل الخروج"
     },
     "login": {
       "brand": "GTS Management",
@@ -3778,7 +3779,8 @@
       "errors": {
         "invalidCredentials": "بيانات الدخول غير صحيحة أو الوصول غير متاح.",
         "tooManyAttempts": "محاولات كثيرة جداً. يرجى المحاولة بعد دقائق."
-      }
+      },
+      "restrictedLabel": "فضاء طالب خاص وآمن"
     },
     "home": {
       "welcome": "مرحباً {name}",

@@ -3763,7 +3763,8 @@
         "profile": "Profil",
         "account": "Compte"
       },
-      "payments": "Paiements"
+      "payments": "Paiements",
+      "signOut": "Se déconnecter"
     },
     "login": {
       "brand": "GTS Management",
@@ -3778,7 +3779,8 @@
       "errors": {
         "invalidCredentials": "Identifiants invalides ou accès indisponible.",
         "tooManyAttempts": "Trop de tentatives. Veuillez réessayer dans quelques minutes."
-      }
+      },
+      "restrictedLabel": "Espace étudiant privé et sécurisé"
     },
     "home": {
       "welcome": "Bonjour {name}",
