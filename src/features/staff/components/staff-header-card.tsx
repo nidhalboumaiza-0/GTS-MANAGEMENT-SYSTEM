@@ -7,6 +7,8 @@ import {
   Pencil,
   RotateCcw,
   Shield,
+  ShieldCheck,
+  ShieldOff,
   UserCheck,
   UserX,
   Users,
@@ -82,49 +84,46 @@ function HeaderIdentity({
   );
 }
 
-function HeaderActions({
-  member,
-  isSelf,
-  enabling,
-  onEdit,
-  onResetPassword,
-  onDisable,
-  onEnable,
-}: {
+function HeaderActions(p: {
   member: StaffMember;
   isSelf: boolean;
   enabling: boolean;
   onEdit: () => void;
+  onChangeRole: () => void;
   onResetPassword: () => void;
   onDisable: () => void;
   onEnable: () => void;
 }) {
   const t = useTranslations("staff");
+  const canToggleRole = !p.isSelf && p.member.isActive;
+  const promoting = p.member.role !== "admin";
+  const RoleIcon = promoting ? ShieldCheck : ShieldOff;
+
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+      {canToggleRole ? (
+        <Button type="button" variant={promoting ? "default" : "outline"} size="sm" onClick={p.onChangeRole}>
+          <RoleIcon className="size-4" aria-hidden="true" />
+          <span>{t(promoting ? "actions.promoteAdmin" : "actions.demoteAdmin")}</span>
+        </Button>
+      ) : null}
+      <Button type="button" variant="outline" size="sm" onClick={p.onEdit}>
         <Pencil className="size-4" aria-hidden="true" />
         <span>{t("actions.edit")}</span>
       </Button>
-      <Button type="button" variant="outline" size="sm" onClick={onResetPassword}>
+      <Button type="button" variant="outline" size="sm" onClick={p.onResetPassword}>
         <RotateCcw className="size-4" aria-hidden="true" />
         <span>{t("actions.resetPassword")}</span>
       </Button>
-      {member.isActive ? (
-        !isSelf ? (
-          <Button type="button" variant="destructive" size="sm" onClick={onDisable}>
+      {p.member.isActive ? (
+        !p.isSelf ? (
+          <Button type="button" variant="destructive" size="sm" onClick={p.onDisable}>
             <UserX className="size-4" aria-hidden="true" />
             <span>{t("actions.disable")}</span>
           </Button>
         ) : null
       ) : (
-        <Button
-          type="button"
-          variant="default"
-          size="sm"
-          disabled={enabling}
-          onClick={onEnable}
-        >
+        <Button type="button" variant="default" size="sm" disabled={p.enabling} onClick={p.onEnable}>
           <UserCheck className="size-4" aria-hidden="true" />
           <span>{t("actions.enable")}</span>
         </Button>
@@ -138,6 +137,7 @@ export function StaffHeaderCard(props: {
   isSelf: boolean;
   enabling: boolean;
   onEdit: () => void;
+  onChangeRole: () => void;
   onResetPassword: () => void;
   onDisable: () => void;
   onEnable: () => void;

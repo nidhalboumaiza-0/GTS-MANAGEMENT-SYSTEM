@@ -409,7 +409,11 @@
       "disable": "Désactiver",
       "disableLabel": "Désactiver {name}",
       "enable": "Réactiver",
-      "enableLabel": "Réactiver {name}"
+      "enableLabel": "Réactiver {name}",
+      "promoteAdmin": "Nommer administrateur",
+      "demoteAdmin": "Retirer le rôle d'administrateur",
+      "promoteAdminLabel": "Nommer {name} administrateur",
+      "demoteAdminLabel": "Retirer le rôle d'administrateur à {name}"
     },
     "empty": {
       "title": "Aucun membre trouvé",
@@ -452,6 +456,24 @@
         "confirmReassign": "Réassigner et désactiver",
         "submitting": "Désactivation...",
         "reassignPlaceholder": "Choisir un employé..."
+      },
+      "roleChange": {
+        "promoteTitle": "Nommer {name} administrateur ?",
+        "promoteDescription": "{name} obtiendra immédiatement tous les droits administrateur de l'agence.",
+        "demoteTitle": "Retirer le rôle d'administrateur à {name} ?",
+        "demoteDescription": "{name} redeviendra employé et perdra immédiatement les droits administrateur.",
+        "confirmPromote": "Nommer administrateur",
+        "confirmDemote": "Retirer le rôle",
+        "powers": {
+          "students": "Voir et modifier tous les dossiers étudiants.",
+          "lists": "Modifier toutes les listes de documents demandés (candidature, visa, bourses, universités).",
+          "settings": "Modifier les paramètres de l'agence, la consommation IA et les exports.",
+          "employees": "Créer, désactiver et gérer les comptes employés et leurs rôles.",
+          "demoteStudents": "Ne verra et modifiera plus que les dossiers étudiants qui lui sont assignés.",
+          "demoteLists": "Ne pourra plus modifier les listes de documents demandés.",
+          "demoteSettings": "N'aura plus accès aux paramètres, aux exports ni à l'historique global.",
+          "demoteEmployees": "Ne pourra plus gérer les comptes de l'équipe."
+        }
       }
     },
     "toasts": {
@@ -463,7 +485,11 @@
       "disabledDescription": "{name} ne peut plus accéder à la plateforme.",
       "disabledWithReassign": "{name} désactivé(e) et {count} dossier(s) réassigné(s).",
       "enabledTitle": "Compte réactivé",
-      "enabledDescription": "{name} peut de nouveau se connecter."
+      "enabledDescription": "{name} peut de nouveau se connecter.",
+      "promotedTitle": "Administrateur nommé",
+      "promotedDescription": "{name} est désormais administrateur.",
+      "demotedTitle": "Rôle modifié",
+      "demotedDescription": "{name} n'est plus administrateur."
     },
     "errors": {
       "invalidInput": "Veuillez vérifier les champs saisis.",
@@ -475,7 +501,8 @@
       "cannotDemoteSelf": "Vous ne pouvez pas retirer votre propre rôle administrateur.",
       "invalidReassignTarget": "Choisissez un membre actif pour la réassignation.",
       "staffNotFound": "Membre introuvable.",
-      "actionFailed": "Impossible d'effectuer cette action. Veuillez réessayer."
+      "actionFailed": "Impossible d'effectuer cette action. Veuillez réessayer.",
+      "cannotRemoveLastAdmin": "Impossible de retirer, désactiver ou supprimer le dernier administrateur actif."
     },
     "detail": {
       "backToList": "Retour à l'équipe",
@@ -640,7 +667,8 @@
       "student_document_added": "Document ajouté manuellement",
       "student_document_excluded": "Document marqué non demandé",
       "student_document_restored": "Document rétabli",
-      "student_document_removed": "Ligne de document retirée"
+      "student_document_removed": "Ligne de document retirée",
+      "staff_role_changed": "Rôle modifié"
     },
     "fields": {
       "first_name": "Prénom",

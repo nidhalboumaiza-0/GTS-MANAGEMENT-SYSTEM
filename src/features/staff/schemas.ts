@@ -38,8 +38,15 @@ export const enableStaffSchema = z.object({
   locale: localeEnum,
 });
 
+export const setStaffRoleSchema = z.object({
+  staffId: z.string().uuid("invalidStaff"),
+  role: roleEnum,
+  locale: localeEnum,
+});
+
 export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type DisableStaffInput = z.infer<typeof disableStaffSchema>;
 export type EnableStaffInput = z.infer<typeof enableStaffSchema>;
+export type SetStaffRoleInput = z.infer<typeof setStaffRoleSchema>;

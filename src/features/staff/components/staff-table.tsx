@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { enableStaffAction } from "../actions";
 import type { StaffMember } from "../types";
+import { ChangeRoleDialog } from "./change-role-dialog";
 import { CreateStaffDialog } from "./create-staff-dialog";
 import { DisableStaffDialog } from "./disable-staff-dialog";
 import { EditStaffDialog } from "./edit-staff-dialog";
@@ -86,30 +87,18 @@ function useStaffFilters(members: StaffMember[]) {
   return { query, setQuery, statusFilter, setStatusFilter, activeCount, filtered };
 }
 
-function StaffTableDialogs({
-  currentUserId,
-  activeCandidates,
-  createOpen,
-  editingMember,
-  resetMember,
-  disableMember,
-  tempPasswordReveal,
-  onCreateOpenChange,
-  onCloseEdit,
-  onCloseReset,
-  onCloseDisable,
-  onReveal,
-  onCloseReveal,
-}: {
+function StaffTableDialogs(p: {
   currentUserId: string;
   activeCandidates: Array<{ id: string; fullName: string; role: StaffMember["role"] }>;
   createOpen: boolean;
   editingMember: StaffMember | null;
+  roleMember: StaffMember | null;
   resetMember: StaffMember | null;
   disableMember: StaffMember | null;
   tempPasswordReveal: TemporaryPasswordReveal | null;
   onCreateOpenChange: (open: boolean) => void;
   onCloseEdit: () => void;
+  onCloseRole: () => void;
   onCloseReset: () => void;
   onCloseDisable: () => void;
   onReveal: (reveal: TemporaryPasswordReveal) => void;
@@ -117,11 +106,12 @@ function StaffTableDialogs({
 }) {
   return (
     <>
-      <CreateStaffDialog open={createOpen} onOpenChange={onCreateOpenChange} onSuccess={onReveal} />
-      <EditStaffDialog member={editingMember} currentUserId={currentUserId} open={Boolean(editingMember)} onOpenChange={(o) => { if (!o) onCloseEdit(); }} />
-      <ResetPasswordConfirmDialog member={resetMember} open={Boolean(resetMember)} onOpenChange={(o) => { if (!o) onCloseReset(); }} onSuccess={onReveal} />
-      <DisableStaffDialog member={disableMember} candidates={activeCandidates} open={Boolean(disableMember)} onOpenChange={(o) => { if (!o) onCloseDisable(); }} />
-      <TemporaryPasswordDialog reveal={tempPasswordReveal} onClose={onCloseReveal} />
+      <CreateStaffDialog open={p.createOpen} onOpenChange={p.onCreateOpenChange} onSuccess={p.onReveal} />
+      <EditStaffDialog member={p.editingMember} currentUserId={p.currentUserId} open={Boolean(p.editingMember)} onOpenChange={(o) => { if (!o) p.onCloseEdit(); }} />
+      <ChangeRoleDialog member={p.roleMember} open={Boolean(p.roleMember)} onOpenChange={(o) => { if (!o) p.onCloseRole(); }} />
+      <ResetPasswordConfirmDialog member={p.resetMember} open={Boolean(p.resetMember)} onOpenChange={(o) => { if (!o) p.onCloseReset(); }} onSuccess={p.onReveal} />
+      <DisableStaffDialog member={p.disableMember} candidates={p.activeCandidates} open={Boolean(p.disableMember)} onOpenChange={(o) => { if (!o) p.onCloseDisable(); }} />
+      <TemporaryPasswordDialog reveal={p.tempPasswordReveal} onClose={p.onCloseReveal} />
     </>
   );
 }
@@ -133,6 +123,7 @@ function useStaffTableController(members: StaffMember[]) {
   const { toast } = useToast();
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editingMember, setEditingMember] = React.useState<StaffMember | null>(null);
+  const [roleMember, setRoleMember] = React.useState<StaffMember | null>(null);
   const [resetMember, setResetMember] = React.useState<StaffMember | null>(null);
   const [disableMember, setDisableMember] = React.useState<StaffMember | null>(null);
   const [tempPasswordReveal, setTempPasswordReveal] =
@@ -162,6 +153,8 @@ function useStaffTableController(members: StaffMember[]) {
     setCreateOpen,
     editingMember,
     setEditingMember,
+    roleMember,
+    setRoleMember,
     resetMember,
     setResetMember,
     disableMember,
@@ -200,6 +193,7 @@ export function StaffTable({ members, currentUserId }: { members: StaffMember[];
     t,
     tAuth,
     onEdit: ctrl.setEditingMember,
+    onChangeRole: ctrl.setRoleMember,
     onResetPassword: ctrl.setResetMember,
     onDisable: ctrl.setDisableMember,
     onEnable: ctrl.handleEnable,
@@ -223,11 +217,13 @@ export function StaffTable({ members, currentUserId }: { members: StaffMember[];
         activeCandidates={ctrl.activeCandidates}
         createOpen={ctrl.createOpen}
         editingMember={ctrl.editingMember}
+        roleMember={ctrl.roleMember}
         resetMember={ctrl.resetMember}
         disableMember={ctrl.disableMember}
         tempPasswordReveal={ctrl.tempPasswordReveal}
         onCreateOpenChange={ctrl.setCreateOpen}
         onCloseEdit={() => { ctrl.setEditingMember(null); ctrl.router.refresh(); }}
+        onCloseRole={() => ctrl.setRoleMember(null)}
         onCloseReset={() => ctrl.setResetMember(null)}
         onCloseDisable={() => { ctrl.setDisableMember(null); ctrl.router.refresh(); }}
         onReveal={(r) => { ctrl.setTempPasswordReveal(r); ctrl.router.refresh(); }}

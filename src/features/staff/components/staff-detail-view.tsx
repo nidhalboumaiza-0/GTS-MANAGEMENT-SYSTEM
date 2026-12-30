@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { enableStaffAction } from "../actions";
 import type { StaffDetailData } from "../types";
+import { ChangeRoleDialog } from "./change-role-dialog";
 import { DisableStaffDialog } from "./disable-staff-dialog";
 import { EditStaffDialog } from "./edit-staff-dialog";
 import { ResetPasswordConfirmDialog } from "./reset-password-dialog";
@@ -46,28 +47,17 @@ function buildTabUrl(
   return `/staff/${staffId}?${params.toString()}`;
 }
 
-function StaffDetailDialogs({
-  member,
-  currentUserId,
-  candidates,
-  editOpen,
-  resetOpen,
-  disableOpen,
-  tempPasswordReveal,
-  onEditOpenChange,
-  onResetOpenChange,
-  onDisableOpenChange,
-  onReveal,
-  onCloseReveal,
-}: {
+function StaffDetailDialogs(p: {
   member: StaffDetailData["member"];
   currentUserId: string;
   candidates: StaffDetailData["activeCandidates"];
   editOpen: boolean;
+  roleOpen: boolean;
   resetOpen: boolean;
   disableOpen: boolean;
   tempPasswordReveal: TemporaryPasswordReveal | null;
   onEditOpenChange: (open: boolean) => void;
+  onRoleOpenChange: (open: boolean) => void;
   onResetOpenChange: (open: boolean) => void;
   onDisableOpenChange: (open: boolean) => void;
   onReveal: (reveal: TemporaryPasswordReveal) => void;
@@ -75,15 +65,16 @@ function StaffDetailDialogs({
 }) {
   return (
     <>
-      <EditStaffDialog member={member} currentUserId={currentUserId} open={editOpen} onOpenChange={onEditOpenChange} />
-      <ResetPasswordConfirmDialog member={member} open={resetOpen} onOpenChange={onResetOpenChange} onSuccess={onReveal} />
-      <DisableStaffDialog member={member} candidates={candidates} open={disableOpen} onOpenChange={onDisableOpenChange} />
-      <TemporaryPasswordDialog reveal={tempPasswordReveal} onClose={onCloseReveal} />
+      <EditStaffDialog member={p.member} currentUserId={p.currentUserId} open={p.editOpen} onOpenChange={p.onEditOpenChange} />
+      <ChangeRoleDialog member={p.member} open={p.roleOpen} onOpenChange={p.onRoleOpenChange} />
+      <ResetPasswordConfirmDialog member={p.member} open={p.resetOpen} onOpenChange={p.onResetOpenChange} onSuccess={p.onReveal} />
+      <DisableStaffDialog member={p.member} candidates={p.candidates} open={p.disableOpen} onOpenChange={p.onDisableOpenChange} />
+      <TemporaryPasswordDialog reveal={p.tempPasswordReveal} onClose={p.onCloseReveal} />
     </>
   );
 }
 
-type StaffDetailDialogKind = "edit" | "reset" | "disable" | null;
+type StaffDetailDialogKind = "edit" | "role" | "reset" | "disable" | null;
 
 function useStaffDetailState(member: StaffDetailData["member"], initialTab: "overview" | "history", activityFilters: ActivityFiltersProp) {
   const t = useTranslations("staff");
@@ -139,7 +130,7 @@ export function StaffDetailView({ detail, currentUserId, initialTab, activityDat
           <span>{t("detail.backToList")}</span>
         </Link>
       </Button>
-      <StaffHeaderCard member={member} isSelf={member.id === currentUserId} enabling={s.enabling} onEdit={() => s.setDialog("edit")} onResetPassword={() => s.setDialog("reset")} onDisable={() => s.setDialog("disable")} onEnable={s.handleEnable} />
+      <StaffHeaderCard member={member} isSelf={member.id === currentUserId} enabling={s.enabling} onEdit={() => s.setDialog("edit")} onChangeRole={() => s.setDialog("role")} onResetPassword={() => s.setDialog("reset")} onDisable={() => s.setDialog("disable")} onEnable={s.handleEnable} />
       <Tabs value={s.tab} onValueChange={s.handleTabChange}>
         <TabsList>
           <TabsTrigger value="overview"><Users className="size-4" aria-hidden="true" /><span>{t("detail.tabs.overview")}</span></TabsTrigger>
@@ -153,10 +144,12 @@ export function StaffDetailView({ detail, currentUserId, initialTab, activityDat
         currentUserId={currentUserId}
         candidates={activeCandidates}
         editOpen={s.dialog === "edit"}
+        roleOpen={s.dialog === "role"}
         resetOpen={s.dialog === "reset"}
         disableOpen={s.dialog === "disable"}
         tempPasswordReveal={s.tempPasswordReveal}
         onEditOpenChange={(o) => { s.setDialog(o ? "edit" : null); if (!o) s.router.refresh(); }}
+        onRoleOpenChange={(o) => { s.setDialog(o ? "role" : null); }}
         onResetOpenChange={(o) => s.setDialog(o ? "reset" : null)}
         onDisableOpenChange={(o) => { s.setDialog(o ? "disable" : null); if (!o) s.router.refresh(); }}
         onReveal={(r) => { s.setTempPasswordReveal(r); s.router.refresh(); }}

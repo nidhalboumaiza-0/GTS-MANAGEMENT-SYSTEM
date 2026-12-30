@@ -114,6 +114,7 @@ export function buildStaffColumns(params: {
   t: StaffTranslator;
   tAuth: (key: string) => string;
   onEdit: (row: StaffMember) => void;
+  onChangeRole: (row: StaffMember) => void;
   onResetPassword: (row: StaffMember) => void;
   onDisable: (row: StaffMember) => void;
   onEnable: (row: StaffMember) => void;
@@ -132,6 +133,7 @@ export function buildStaffColumns(params: {
           enablingId={enablingId}
           t={t}
           onEdit={params.onEdit}
+          onChangeRole={params.onChangeRole}
           onResetPassword={params.onResetPassword}
           onDisable={params.onDisable}
           onEnable={params.onEnable}

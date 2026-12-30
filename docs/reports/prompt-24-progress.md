@@ -20,8 +20,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 - [x] **Stage 2 — The agency's required documents are always there (`base_requirements` + `effective_requirements` + per-student overrides)** *(done)*
 - [x] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)** *(done)*
 - [x] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)** *(done)*
-- [ ] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)** *(in progress)*
-- [ ] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)**
+- [x] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)** *(done)*
+- [ ] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)** *(in progress)*
 - [ ] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)**
 - [ ] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)**
 - [ ] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary**
@@ -144,4 +144,25 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 5 — Employees and admin role
+- Status: Completed & pushed
+- Migration applied to `qefnicuuhtnakbuiujuq` (target verified via dry-run):
+  - `supabase/migrations/20261230050000_stage5_role_guards_and_notifications.sql`:
+    - Extended `public.notifications.type` check constraint to add `'role_changed'` (all 8 existing values preserved).
+    - Upgraded `public.guard_profile_update()` (`BEFORE UPDATE OR DELETE ON public.profiles`) with transaction-scoped advisory lock `pg_advisory_xact_lock(hashtextextended('gts.profiles.active_admins_guard', 0))`, self-change refusal (`role`, `is_active`, `DELETE`), non-admin refusal, and last-active-admin protection enforced for ALL callers including `service_role`.
+    - Added `public.log_profile_role_change()` (`AFTER UPDATE OF role ON public.profiles`) logging `staff_role_changed` with `target_name`, `old_role`, and `new_role`.
+- Explicit role UI & notifications:
+  - Added `setStaffRoleSchema` (`src/features/staff/schemas.ts`), `mapProfileGuardError()` & `notifyStaffRoleChange()` (`src/features/staff/action-helpers.ts`), and `setStaffRoleAction` (`src/features/staff/actions.ts`, also sending role-change notifications when role changes via `updateStaffAction`).
+  - Added `src/features/staff/components/change-role-dialog.tsx` naming the person and listing in plain words what admin rights grant/revoke in FR/EN/AR.
+  - Added explicit `"Nommer administrateur"` / `"Retirer le rôle d'administrateur"` buttons to both `/staff` rows (`staff-actions-cell.tsx`) and `/staff/[id]` header (`staff-header-card.tsx`), hidden for self and disabled accounts.
+  - Added `"role_changed"` to `src/lib/notifications/server.ts`, `"staff_role_changed"` to `src/features/activity/constants.ts`, and FR/EN/AR translations in `messages/{fr,en,ar}.json`.
+- Verification commands & real results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - Targeted Vitest suite (`sql-audit-regression`, `translation-namespaces`, `placeholders`, `messages`, `stage5-role-guards`, `zz-verify-zero-leftovers`): `6/6` files, `15/15` tests passed (`11.55s`, `0` leftovers)
+  - Real 2-connection parallel Docker Postgres (`supabase/postgres:17.12.0.000`) concurrency test against the exact migration trigger: `conn1` succeeded, `conn2` waited on the advisory lock and failed (`Only admins can change profile role`), leaving **exactly 1** active admin; `service_role` demote, disable, and delete on the last active admin all failed (`Cannot remove the last active administrator`).
+- Skipped: Full suite / E2E (runs at Stages 6, 8, 9).
+
+---
+
+### Stage 6 — Deep AI & employee testing
 - Status: In progress

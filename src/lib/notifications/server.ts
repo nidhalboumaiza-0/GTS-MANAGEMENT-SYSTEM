@@ -10,7 +10,8 @@ export type NotificationType =
   | "deadline_1d"
   | "ai_budget_80"
   | "ai_paused_100"
-  | "daily_digest";
+  | "daily_digest"
+  | "role_changed";
 
 export interface NotificationInsertPayload {
   userId: string;

@@ -409,7 +409,11 @@
       "disable": "تعطيل",
       "disableLabel": "تعطيل {name}",
       "enable": "إعادة تفعيل",
-      "enableLabel": "إعادة تفعيل {name}"
+      "enableLabel": "إعادة تفعيل {name}",
+      "promoteAdmin": "تعيين كمدير",
+      "demoteAdmin": "إزالة صلاحية المدير",
+      "promoteAdminLabel": "تعيين {name} كمدير",
+      "demoteAdminLabel": "إزالة صلاحية المدير عن {name}"
     },
     "empty": {
       "title": "لا يوجد أعضاء مطابقون",
@@ -452,6 +456,24 @@
         "confirmReassign": "إعادة الإسناد والتعطيل",
         "submitting": "جارٍ التعطيل...",
         "reassignPlaceholder": "اختر موظفاً..."
+      },
+      "roleChange": {
+        "promoteTitle": "تعيين {name} كمدير؟",
+        "promoteDescription": "سيحصل {name} فوراً على كامل صلاحيات المدير في الوكالة.",
+        "demoteTitle": "إزالة صلاحية المدير عن {name}؟",
+        "demoteDescription": "سيعود {name} موظفاً ويفقد صلاحيات المدير فوراً.",
+        "confirmPromote": "تعيين كمدير",
+        "confirmDemote": "إزالة الصلاحية",
+        "powers": {
+          "students": "عرض وتعديل جميع ملفات الطلبة.",
+          "lists": "تعديل جميع قوائم الوثائق المطلوبة (الترشح، التأشيرة، المنح، الجامعات).",
+          "settings": "تعديل إعدادات الوكالة وحدود استهلاك الذكاء الاصطناعي والتصدير.",
+          "employees": "إنشاء وتعطيل وإدارة حسابات الموظفين وصلاحياتهم.",
+          "demoteStudents": "لن يرى ويعدّل إلا ملفات الطلبة المسندة إليه.",
+          "demoteLists": "لن يتمكن من تعديل قوائم الوثائق المطلوبة.",
+          "demoteSettings": "سيفقد الوصول إلى الإعدادات والتصدير والسجل العام.",
+          "demoteEmployees": "لن يتمكن من إدارة حسابات الفريق."
+        }
       }
     },
     "toasts": {
@@ -463,7 +485,11 @@
       "disabledDescription": "لم يعد بإمكان {name} الوصول إلى المنصة.",
       "disabledWithReassign": "تم تعطيل {name} وإعادة إسناد {count} ملف(ات).",
       "enabledTitle": "تمت إعادة تفعيل الحساب",
-      "enabledDescription": "يمكن لـ {name} تسجيل الدخول مجدداً."
+      "enabledDescription": "يمكن لـ {name} تسجيل الدخول مجدداً.",
+      "promotedTitle": "تم تعيين مدير",
+      "promotedDescription": "أصبح {name} مديراً الآن.",
+      "demotedTitle": "تم تحديث الصلاحية",
+      "demotedDescription": "لم يعد {name} مديراً."
     },
     "errors": {
       "invalidInput": "يرجى التحقق من الحقول المدخلة.",
@@ -475,7 +501,8 @@
       "cannotDemoteSelf": "لا يمكنك إزالة صلاحية المدير عن حسابك.",
       "invalidReassignTarget": "اختر عضواً نشطاً لإعادة الإسناد.",
       "staffNotFound": "العضو غير موجود.",
-      "actionFailed": "تعذر إكمال الإجراء. حاول مرة أخرى."
+      "actionFailed": "تعذر إكمال الإجراء. حاول مرة أخرى.",
+      "cannotRemoveLastAdmin": "لا يمكن خفض أو تعطيل أو حذف آخر مدير نشط."
     },
     "detail": {
       "backToList": "العودة إلى قائمة الفريق",
@@ -640,7 +667,8 @@
       "student_document_added": "إضافة وثيقة يدويًا",
       "student_document_excluded": "تحديد وثيقة كغير مطلوبة",
       "student_document_restored": "استعادة وثيقة",
-      "student_document_removed": "حذف سطر وثيقة"
+      "student_document_removed": "حذف سطر وثيقة",
+      "staff_role_changed": "تغيير الصلاحية"
     },
     "fields": {
       "first_name": "الاسم الشخصي",

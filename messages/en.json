@@ -409,7 +409,11 @@
       "disable": "Disable",
       "disableLabel": "Disable {name}",
       "enable": "Re-enable",
-      "enableLabel": "Re-enable {name}"
+      "enableLabel": "Re-enable {name}",
+      "promoteAdmin": "Make administrator",
+      "demoteAdmin": "Remove administrator role",
+      "promoteAdminLabel": "Make {name} administrator",
+      "demoteAdminLabel": "Remove administrator role from {name}"
     },
     "empty": {
       "title": "No staff members found",
@@ -452,6 +456,24 @@
         "confirmReassign": "Reassign and disable",
         "submitting": "Disabling...",
         "reassignPlaceholder": "Select a staff member..."
+      },
+      "roleChange": {
+        "promoteTitle": "Make {name} an administrator?",
+        "promoteDescription": "{name} will immediately gain full administrator rights across the agency.",
+        "demoteTitle": "Remove administrator role from {name}?",
+        "demoteDescription": "{name} will become an employee again and lose administrator rights immediately.",
+        "confirmPromote": "Make administrator",
+        "confirmDemote": "Remove role",
+        "powers": {
+          "students": "View and edit all student files.",
+          "lists": "Edit all required document lists (application, visa, scholarships, universities).",
+          "settings": "Change agency settings, AI usage limits, and exports.",
+          "employees": "Create, disable, and manage employee accounts and roles.",
+          "demoteStudents": "Will only view and edit students assigned to them.",
+          "demoteLists": "Will no longer be able to edit required document lists.",
+          "demoteSettings": "Will lose access to settings, exports, and the global activity log.",
+          "demoteEmployees": "Will no longer be able to manage staff accounts."
+        }
       }
     },
     "toasts": {
@@ -463,7 +485,11 @@
       "disabledDescription": "{name} can no longer access the platform.",
       "disabledWithReassign": "{name} disabled and {count} student(s) reassigned.",
       "enabledTitle": "Account re-enabled",
-      "enabledDescription": "{name} can now sign in again."
+      "enabledDescription": "{name} can now sign in again.",
+      "promotedTitle": "Administrator appointed",
+      "promotedDescription": "{name} is now an administrator.",
+      "demotedTitle": "Role updated",
+      "demotedDescription": "{name} is no longer an administrator."
     },
     "errors": {
       "invalidInput": "Please check the entered fields.",
@@ -475,7 +501,8 @@
       "cannotDemoteSelf": "You cannot remove your own admin role.",
       "invalidReassignTarget": "Choose an active staff member to reassign to.",
       "staffNotFound": "Staff member not found.",
-      "actionFailed": "Unable to complete the action. Please try again."
+      "actionFailed": "Unable to complete the action. Please try again.",
+      "cannotRemoveLastAdmin": "Cannot demote, disable, or delete the last active administrator."
     },
     "detail": {
       "backToList": "Back to staff list",
@@ -640,7 +667,8 @@
       "student_document_added": "Document added manually",
       "student_document_excluded": "Document marked not asked",
       "student_document_restored": "Document restored",
-      "student_document_removed": "Document line removed"
+      "student_document_removed": "Document line removed",
+      "staff_role_changed": "Role changed"
     },
     "fields": {
       "first_name": "First name",
