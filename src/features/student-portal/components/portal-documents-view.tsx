@@ -12,11 +12,12 @@ import { TONE_FILL } from "@/components/ui/tone";
 import { cn } from "@/lib/utils";
 import type { z } from "zod";
 import { DOCUMENT_CATEGORY_ORDER, categorizeDocumentCode, type DocumentCategory } from "../document-categories";
+import { dedupePortalDocuments, normalizePortalFileKind, type DocFileKind, type MergedPortalDocument } from "../dedupe-documents";
 import type { portalDocumentsResponseSchema } from "../schemas";
-import { PortalDocRow, STATUS_META, STATUS_ORDER, bucketOf, normalizeDocFileKind, type PortalDocItem, type StatusBucket } from "./portal-doc-row";
+import { PortalDocRow, STATUS_META, STATUS_ORDER, bucketOf, normalizeDocFileKind, type StatusBucket } from "./portal-doc-row";
 
 type DocsPayload = z.infer<typeof portalDocumentsResponseSchema>;
-type FileKindFilter = "all" | "application" | "visa" | "scholarship";
+type FileKindFilter = "all" | DocFileKind;
 
 function CategoryIcon({ category }: { category: DocumentCategory }) {
   if (category === "personal") return <User className="size-4 shrink-0" aria-hidden="true" />;
@@ -29,7 +30,7 @@ function CategoryIcon({ category }: { category: DocumentCategory }) {
   return <FolderOpen className="size-4 shrink-0" aria-hidden="true" />;
 }
 
-function StatusFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; active: StatusBucket | null; onChange: (next: StatusBucket | null) => void }) {
+function StatusFilterBar({ docs, active, onChange }: { docs: MergedPortalDocument[]; active: StatusBucket | null; onChange: (next: StatusBucket | null) => void }) {
   const t = useTranslations("portal.documents");
   const counts = STATUS_ORDER.map((k) => ({ key: k, count: docs.filter((d) => bucketOf(d.status) === k).length })).filter((s) => s.count > 0);
   if (counts.length === 0) return null;
@@ -61,7 +62,7 @@ function StatusFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; ac
   );
 }
 
-function FileKindFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; active: FileKindFilter; onChange: (next: FileKindFilter) => void }) {
+function FileKindFilterBar({ docs, uniqueTotal, active, onChange }: { docs: DocsPayload["documents"]; uniqueTotal: number; active: FileKindFilter; onChange: (next: FileKindFilter) => void }) {
   const tKind = useTranslations("portal.documents.fileKinds");
   const kinds = (["application", "visa", "scholarship"] as const)
     .map((k) => ({ key: k, count: docs.filter((d) => normalizeDocFileKind(d.fileKind) === k).length }))
@@ -69,7 +70,7 @@ function FileKindFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; 
   if (kinds.length <= 1) return null;
 
   const tabs: { key: FileKindFilter; label: string; count: number }[] = [
-    { key: "all", label: tKind("all"), count: docs.length },
+    { key: "all", label: tKind("all"), count: uniqueTotal },
     ...kinds.map((k) => ({ key: k.key, label: tKind(k.key), count: k.count })),
   ];
 
@@ -98,7 +99,7 @@ function FileKindFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; 
   );
 }
 
-function CategorySection({ category, items, allowFiles, showKindBadge }: { category: DocumentCategory; items: PortalDocItem[]; allowFiles: boolean; showKindBadge: boolean }) {
+function CategorySection({ category, items, allowFiles, showKindBadge }: { category: DocumentCategory; items: MergedPortalDocument[]; allowFiles: boolean; showKindBadge: boolean }) {
   const t = useTranslations("portal.documents");
   const [collapsed, setCollapsed] = React.useState(false);
   const rejectedCount = items.filter((d) => d.status === "rejected").length;
@@ -127,7 +128,7 @@ function CategorySection({ category, items, allowFiles, showKindBadge }: { categ
       </div>
       {!collapsed ? (
         <ul className="divide-y divide-border">
-          {sorted.map((doc, idx) => <PortalDocRow key={`${doc.fileKind}-${doc.code}-${idx}`} doc={doc} allowFiles={allowFiles} showKindBadge={showKindBadge} />)}
+          {sorted.map((doc, idx) => <PortalDocRow key={`${doc.id}-${idx}`} doc={doc} allowFiles={allowFiles} showKindBadge={showKindBadge} fileKinds={doc.fileKinds} />)}
         </ul>
       ) : null}
     </section>
@@ -139,7 +140,12 @@ export function PortalDocumentsView({ data }: { data: DocsPayload }) {
   const [kindFilter, setKindFilter] = React.useState<FileKindFilter>("all");
   const [statusFilter, setStatusFilter] = React.useState<StatusBucket | null>(null);
   const kindCount = new Set(data.documents.map((d) => normalizeDocFileKind(d.fileKind))).size;
-  const byKind = kindFilter === "all" ? data.documents : data.documents.filter((d) => normalizeDocFileKind(d.fileKind) === kindFilter);
+  const uniqueAll = React.useMemo(() => dedupePortalDocuments(data.documents), [data.documents]);
+  const byKind: MergedPortalDocument[] = kindFilter === "all"
+    ? uniqueAll
+    : data.documents
+        .filter((d) => normalizePortalFileKind(d.fileKind) === kindFilter)
+        .map((d) => ({ ...d, fileKinds: [normalizePortalFileKind(d.fileKind)] }));
   const visibleDocs = statusFilter ? byKind.filter((d) => bucketOf(d.status) === statusFilter) : byKind;
   const validatedCount = byKind.filter((d) => d.status === "validated").length;
   const sections = DOCUMENT_CATEGORY_ORDER
@@ -159,7 +165,7 @@ export function PortalDocumentsView({ data }: { data: DocsPayload }) {
           <div className="space-y-3 px-4 py-4 sm:px-6 sm:py-5">
             <ProgressBar value={validatedCount} max={byKind.length} label={t("status.validated")} tone={validatedCount === byKind.length && byKind.length > 0 ? "success" : "primary"} />
             <StatusFilterBar docs={byKind} active={statusFilter} onChange={setStatusFilter} />
-            <FileKindFilterBar docs={data.documents} active={kindFilter} onChange={(next) => { setKindFilter(next); setStatusFilter(null); }} />
+            <FileKindFilterBar docs={data.documents} uniqueTotal={uniqueAll.length} active={kindFilter} onChange={(next) => { setKindFilter(next); setStatusFilter(null); }} />
           </div>
           {sections.length === 0 ? (
             <div className="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground">{t("emptyFiltered")}</div>

@@ -12,6 +12,7 @@ import { TONE_FILL } from "@/components/ui/tone";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { z } from "zod";
+import { dedupeMissingDocs, type MergedMissingDoc } from "../dedupe-documents";
 import type { portalHomeResponseSchema } from "../schemas";
 
 type HomeData = z.infer<typeof portalHomeResponseSchema>;
@@ -20,21 +21,15 @@ function pickLocaleName(locale: string, fr: string, en: string, ar: string) {
   return locale === "ar" ? ar : locale === "en" ? en : fr;
 }
 
-function fileKindKey(fileKind: string): "application" | "visa" | "scholarship" {
-  if (fileKind === "visa") return "visa";
-  if (fileKind === "scholarship") return "scholarship";
-  return "application";
-}
-
-function HeroWelcomeCard({ home }: { home: HomeData }) {
+function HeroWelcomeCard({ home, uniqueMissing }: { home: HomeData; uniqueMissing: MergedMissingDoc[] }) {
   const t = useTranslations("portal.home");
   const locale = useLocale();
   const country = pickLocaleName(locale, home.countryNameFr, home.countryNameEn, home.countryNameAr);
   const level = pickLocaleName(locale, home.levelNameFr, home.levelNameEn, home.levelNameAr);
   const stepsDone = [home.progress.dossierDone, home.progress.applicationsStarted, home.progress.responseReceived, home.progress.visaStarted, false].filter(Boolean).length;
-  const rejectedCount = home.missingDocs.filter((d) => d.status === "rejected").length;
-  const pillTone = rejectedCount > 0 ? "danger" : home.missingDocs.length > 0 ? "warning" : "success";
-  const pillLabel = rejectedCount > 0 ? t("heroActionRejected", { count: rejectedCount }) : home.missingDocs.length > 0 ? t("heroActionMissing", { count: home.missingDocs.length }) : t("heroActionDone");
+  const rejectedCount = uniqueMissing.filter((d) => d.status === "rejected").length;
+  const pillTone = rejectedCount > 0 ? "danger" : uniqueMissing.length > 0 ? "warning" : "success";
+  const pillLabel = rejectedCount > 0 ? t("heroActionRejected", { count: rejectedCount }) : uniqueMissing.length > 0 ? t("heroActionMissing", { count: uniqueMissing.length }) : t("heroActionDone");
 
   return (
     <Card className="overflow-hidden border-primary-border/60 bg-surface">
@@ -50,7 +45,7 @@ function HeroWelcomeCard({ home }: { home: HomeData }) {
                 <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground">{level}</span>
                 <Link href="/portal/documents" className="inline-flex min-h-9 items-center rounded-badge focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0">
                   <Badge tone={pillTone} className="transition-opacity hover:opacity-85">
-                    {rejectedCount > 0 ? <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" /> : home.missingDocs.length > 0 ? <Clock className="size-3.5 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />}
+                    {rejectedCount > 0 ? <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" /> : uniqueMissing.length > 0 ? <Clock className="size-3.5 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />}
                     <span>{pillLabel}</span>
                   </Badge>
                 </Link>
@@ -66,13 +61,13 @@ function HeroWelcomeCard({ home }: { home: HomeData }) {
   );
 }
 
-function QuickLinksStrip({ home }: { home: HomeData }) {
+function QuickLinksStrip({ home, uniqueMissing }: { home: HomeData; uniqueMissing: MergedMissingDoc[] }) {
   const tNav = useTranslations("portal.nav");
   const tHome = useTranslations("portal.home");
-  const rejectedCount = home.missingDocs.filter((d) => d.status === "rejected").length;
-  const docTone = rejectedCount > 0 ? "danger" : home.missingDocs.length > 0 ? "warning" : "success";
+  const rejectedCount = uniqueMissing.filter((d) => d.status === "rejected").length;
+  const docTone = rejectedCount > 0 ? "danger" : uniqueMissing.length > 0 ? "warning" : "success";
   const items = [
-    { href: "/portal/documents", icon: FileText, label: tNav("short.documents"), fullLabel: tNav("documents"), value: home.missingDocs.length === 0 ? tHome("quick.done") : String(home.missingDocs.length), sub: rejectedCount > 0 ? tHome("quick.rejectedShort", { count: rejectedCount }) : home.missingDocs.length === 0 ? tHome("quick.allReady") : tHome("quick.remaining"), tone: docTone as "danger" | "warning" | "success" },
+    { href: "/portal/documents", icon: FileText, label: tNav("short.documents"), fullLabel: tNav("documents"), value: uniqueMissing.length === 0 ? tHome("quick.done") : String(uniqueMissing.length), sub: rejectedCount > 0 ? tHome("quick.rejectedShort", { count: rejectedCount }) : uniqueMissing.length === 0 ? tHome("quick.allReady") : tHome("quick.remaining"), tone: docTone as "danger" | "warning" | "success" },
     { href: "/portal/applications", icon: Briefcase, label: tNav("short.applications"), fullLabel: tNav("applications"), value: home.progress.applicationsStarted ? tHome("quick.active") : tHome("quick.pending"), sub: tHome("quick.openApplications"), tone: (home.progress.applicationsStarted ? "success" : "neutral") as "success" | "neutral" },
     { href: "/portal/visa", icon: Stamp, label: tNav("short.visa"), fullLabel: tNav("visa"), value: home.progress.visaStarted ? tHome("quick.opened") : tHome("quick.pending"), sub: tHome("quick.openVisa"), tone: (home.progress.visaStarted ? "success" : "neutral") as "success" | "neutral" },
   ];
@@ -134,7 +129,7 @@ function ProgressStepsCard({ progress }: { progress: HomeData["progress"] }) {
   );
 }
 
-function TodoDocRow({ doc }: { doc: HomeData["missingDocs"][number] }) {
+function TodoDocRow({ doc }: { doc: MergedMissingDoc }) {
   const t = useTranslations("portal.home.todo");
   const tKind = useTranslations("portal.documents.fileKinds");
   const locale = useLocale();
@@ -150,7 +145,7 @@ function TodoDocRow({ doc }: { doc: HomeData["missingDocs"][number] }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-          <Badge tone="neutral">{tKind(fileKindKey(doc.fileKind))}</Badge>
+          {doc.fileKinds.map((k) => <Badge key={k} tone="neutral">{tKind(k)}</Badge>)}
           <Badge tone={rejected ? "danger" : "warning"}>{t(rejected ? "badgeRejected" : "badgeMissing")}</Badge>
         </div>
       </div>
@@ -164,9 +159,9 @@ function TodoDocRow({ doc }: { doc: HomeData["missingDocs"][number] }) {
   );
 }
 
-function TodoCard({ missingDocs }: { missingDocs: HomeData["missingDocs"] }) {
+function TodoCard({ uniqueMissing }: { uniqueMissing: MergedMissingDoc[] }) {
   const t = useTranslations("portal.home.todo");
-  if (missingDocs.length === 0) {
+  if (uniqueMissing.length === 0) {
     return (
       <Card className="border-success-border bg-success-bg">
         <CardContent className="flex items-start gap-3 p-5 text-success-fg">
@@ -176,18 +171,17 @@ function TodoCard({ missingDocs }: { missingDocs: HomeData["missingDocs"] }) {
       </Card>
     );
   }
-  const sorted = [...missingDocs].sort((a, b) => (a.status === b.status ? 0 : a.status === "rejected" ? -1 : 1));
   return (
     <Card>
       <CardHeader className="flex flex-col gap-2 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-0.5"><CardTitle className="text-base">{t("title")}</CardTitle><CardDescription>{t("subtitle", { count: sorted.length })}</CardDescription></div>
+        <div className="space-y-0.5"><CardTitle className="text-base">{t("title")}</CardTitle><CardDescription>{t("subtitle", { count: uniqueMissing.length })}</CardDescription></div>
         <Button asChild variant="outline" size="sm" className="min-h-touch sm:min-h-control-sm">
           <Link href="/portal/documents"><span>{t("viewAll")}</span><ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" /></Link>
         </Button>
       </CardHeader>
       <CardContent className="p-0">
         <ul className="divide-y divide-border">
-          {sorted.slice(0, 6).map((doc, idx) => <TodoDocRow key={`${doc.fileKind}-${doc.code}-${idx}`} doc={doc} />)}
+          {uniqueMissing.slice(0, 6).map((doc, idx) => <TodoDocRow key={`${doc.code}-${idx}`} doc={doc} />)}
         </ul>
       </CardContent>
     </Card>
@@ -225,12 +219,13 @@ function PaymentsAndContactCards({ allowPayments, agencyContactText }: { allowPa
 }
 
 export function PortalHomeView({ home, allowPayments = false }: { home: HomeData; allowPayments?: boolean }) {
+  const uniqueMissing = dedupeMissingDocs(home.missingDocs);
   return (
     <div className="space-y-4 sm:space-y-5">
-      <HeroWelcomeCard home={home} />
-      <QuickLinksStrip home={home} />
+      <HeroWelcomeCard home={home} uniqueMissing={uniqueMissing} />
+      <QuickLinksStrip home={home} uniqueMissing={uniqueMissing} />
       <ProgressStepsCard progress={home.progress} />
-      <TodoCard missingDocs={home.missingDocs} />
+      <TodoCard uniqueMissing={uniqueMissing} />
       <PaymentsAndContactCards allowPayments={allowPayments} agencyContactText={home.agencyContactText} />
     </div>
   );

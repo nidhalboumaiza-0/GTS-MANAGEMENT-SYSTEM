@@ -4,11 +4,10 @@ import { AlertCircle, CheckCircle2, Clock, FileCheck2, FileDown, FileWarning, La
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { z } from "zod";
-import type { portalDocumentsResponseSchema } from "../schemas";
+import { normalizePortalFileKind, type DocFileKind, type PortalDocumentItem } from "../dedupe-documents";
 import { PortalDocUploadButton } from "./portal-doc-upload-button";
 
-export type PortalDocItem = z.infer<typeof portalDocumentsResponseSchema>["documents"][number];
+export type PortalDocItem = PortalDocumentItem;
 export type StatusBucket = "rejected" | "in_progress" | "missing" | "validated";
 
 export const STATUS_ORDER: readonly StatusBucket[] = ["rejected", "in_progress", "missing", "validated"];
@@ -27,10 +26,8 @@ export function bucketOf(status: string): StatusBucket {
   return "in_progress";
 }
 
-export function normalizeDocFileKind(fileKind: string): "application" | "visa" | "scholarship" {
-  if (fileKind === "visa") return "visa";
-  if (fileKind === "scholarship") return "scholarship";
-  return "application";
+export function normalizeDocFileKind(fileKind: string): DocFileKind {
+  return normalizePortalFileKind(fileKind);
 }
 
 function pickLocaleName(locale: string, fr: string, en: string, ar: string) {
@@ -46,18 +43,30 @@ function DocStatusIcon({ status }: { status: string }) {
   return <FileWarning className="size-3.5 shrink-0" aria-hidden="true" />;
 }
 
-export function PortalDocRow({ doc, allowFiles, showKindBadge }: { doc: PortalDocItem; allowFiles: boolean; showKindBadge: boolean }) {
+export function PortalDocRow({
+  doc,
+  allowFiles,
+  showKindBadge,
+  fileKinds,
+}: {
+  doc: PortalDocItem;
+  allowFiles: boolean;
+  showKindBadge: boolean;
+  fileKinds?: DocFileKind[];
+}) {
   const t = useTranslations("portal.documents");
   const locale = useLocale();
   const { tone } = STATUS_META[bucketOf(doc.status)];
   const label = pickLocaleName(locale, doc.nameFr, doc.nameEn, doc.nameAr);
+  const fullLabel = doc.yearLabel ? `${label} (${doc.yearLabel})` : label;
+  const kindsToShow = fileKinds?.length ? fileKinds : [normalizePortalFileKind(doc.fileKind)];
 
   return (
     <li className="space-y-2 px-4 py-3 sm:px-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="min-w-0 text-sm font-medium text-foreground">{doc.yearLabel ? `${label} (${doc.yearLabel})` : label}</p>
+        <p className="min-w-0 text-sm font-medium text-foreground">{fullLabel}</p>
         <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-          {showKindBadge ? <Badge tone="neutral">{t(`fileKinds.${normalizeDocFileKind(doc.fileKind)}`)}</Badge> : null}
+          {showKindBadge ? kindsToShow.map((k) => <Badge key={k} tone="neutral">{t(`fileKinds.${k}`)}</Badge>) : null}
           {doc.needsTranslation ? (
             <Badge tone="neutral" className="gap-1"><Languages className="size-3.5 shrink-0" aria-hidden="true" /><span>{t("translationNeeded")}</span></Badge>
           ) : null}
@@ -69,16 +78,8 @@ export function PortalDocRow({ doc, allowFiles, showKindBadge }: { doc: PortalDo
               </a>
             </Button>
           )) : null}
-          {doc.files.some((f) => f.uploadedByStudent) ? (
-            <Badge tone="info">{t("upload.sentByYou")}</Badge>
-          ) : null}
-          {doc.canUpload ? (
-            <PortalDocUploadButton
-              documentId={doc.id}
-              documentLabel={doc.yearLabel ? `${label} (${doc.yearLabel})` : label}
-              isResubmit={doc.status === "rejected"}
-            />
-          ) : null}
+          {doc.files.some((f) => f.uploadedByStudent) ? <Badge tone="info">{t("upload.sentByYou")}</Badge> : null}
+          {doc.canUpload ? <PortalDocUploadButton documentId={doc.id} documentLabel={fullLabel} isResubmit={doc.status === "rejected"} /> : null}
         </div>
       </div>
       {doc.rejectionReason ? (
