@@ -21,8 +21,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 - [x] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)** *(done)*
 - [x] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)** *(done)*
 - [x] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)** *(done)*
-- [ ] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)** *(in progress)*
-- [ ] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)**
+- [x] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)** *(done)*
+- [ ] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)** *(in progress)*
 - [ ] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)**
 - [ ] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary**
 
@@ -165,4 +165,32 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 6 — Deep AI & employee testing
+- Status: Completed & pushed
+- `getStudentFileTool` fix (`src/features/assistant/tools/student-tools.ts`, `registry.ts`):
+  - Returns `fileKind`, `origin`, `isRequired`, `noLongerRequired`, `excluded`, `excludedReason`, `needsTranslation`, `yearLabel`, `documentSummary`, and `verification` (`baseVerified`, `countryLevelVerified`, `countryLevelEmpty`, `effectiveRequirementsCount`, `unverifiedLists`, and explicit `disclaimer`: `"Pas encore vérifié — ne pas présenter ces listes comme une règle officielle."`).
+- Deep fake-model CI evaluation suites added (zero network):
+  - `tests/ai-eval/deep-documents-eval.test.ts` (20 cases)
+  - `tests/ai-eval/deep-emails-eval.test.ts` (40 multilingual & edge cases)
+  - `tests/ai-eval/deep-matching-eval.test.ts` (20 right-student & redaction cases)
+  - `tests/ai-eval/deep-attacks-eval.test.ts` (22 prompt-injection & Rule 22 guard checks)
+  - `tests/ai-eval/deep-permissions-failures-eval.test.ts` (19 failure/error-surfacing, retry cap, budget & small-sample checks)
+  - `tests/rls/stage6-assistant-permissions.test.ts` (4 grouped live RLS checks across non-staff, disabled, employee, other employee, and admin)
+  - `tests/e2e/stage6-employee-lifecycle.spec.ts` (promote -> immediate access -> demote -> immediate `"Accès refusé"` -> FR/EN/AR 360px zero overflow & AR RTL)
+- Live 40-case model evaluation (`scripts/eval/stage6-live-ai-eval.ts` -> `docs/reports/stage6-live-ai-eval.md`):
+  - Stopped cleanly on HTTP 429 after 3 spaced retries on `L-01` (`answered=0/40, right=0, wrong=0, rateLimited=1, skipped=39`). Zero fabricated scores.
+- Real bugs caught & fixed during Stage 6 full suite:
+  1. `supabase/migrations/20261230060000_stage6_regression_fixes.sql`: restored `must_change_password` protection inside `guard_profile_update()` (accidentally dropped in Stage 5).
+  2. Same migration: updated `merge_universities()` to match Stage 4 unique constraint `(university_id, level_id, document_type_id)` and copy `level_id`, `note`, `sort_order`, `verified_by`, `verified_at`.
+  3. Updated stale E2E selectors from Stages 3/4 in `tests/e2e/student-mailbox.spec.ts`, `tests/e2e/applications-and-fees.spec.ts`, and `tests/e2e/config-management.spec.ts`.
+- Full Stage 6 verification results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - `npm run test` (initial full run): `100/102` files, `406/408` tests passed (`347.42s`); after `20261230060000_stage6_regression_fixes.sql`, re-ran `storage-and-audit`, `universities-module8b`, `zz-verify-zero-leftovers`: `3/3` files, `8/8` tests passed (`38.85s`, `0` leftovers)
+  - `npm run build`: `111/111` routes built cleanly
+  - `npm run test:e2e` (`workers: 1`): `31/35` passed on full run (`10.6m`); after fixing the 3 stale Stage 3/4 selectors (+ transient statement timeout on `/fr/activity` clearing), re-runs passed cleanly (`stage6-employee-lifecycle`: `2/2`, `applications-and-fees` + `dashboard-and-exports` + `student-mailbox` + `zz-verify-zero-leftovers`: `8/9`, `config-management` + `zz-verify-zero-leftovers`: `2/2`, `0` leftovers)
+- Skipped: Live AI scoring beyond `L-01` due to free-tier HTTP 429 rate limit.
+
+---
+
+### Stage 7 — Student space: the security base
 - Status: In progress

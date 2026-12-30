@@ -97,7 +97,7 @@ test.describe("Module 8C: applications and fees", () => {
       // Click 3: save application
       await dialog.getByRole("button", { name: /Enregistrer la candidature/i }).click();
       await expect(page.getByText("Candidature enregistrée", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 30_000 });
-      await expect(page.getByRole("tab", { name: /Candidatures \(1\)/i })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole("tab", { name: /Candidatures universités \(1\)/i })).toBeVisible({ timeout: 30_000 });
 
       // Change status from the list
       await page.getByRole("combobox", { name: new RegExp(`Statut de la candidature pour ${targetUniv!.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }).click();

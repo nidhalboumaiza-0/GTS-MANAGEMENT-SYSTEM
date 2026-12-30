@@ -124,9 +124,11 @@ test.describe("Module 6: agency configuration & country flags", () => {
       await expect(page.getByText("Doctorat").filter({ visible: true }).first()).toBeVisible();
 
       await page.goto("/fr/config/requirements");
-      await expect(page.locator("#main-content").getByText(/dossier\(s\) ouvert\(s\) seront mis à jour/i).filter({ visible: true }).first()).toBeVisible();
-      await page.getByRole("button", { name: /Copier les exigences/i }).click();
-      await expect(page.getByRole("dialog", { name: /Copier les exigences/i })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Documents demandés", exact: true })).toBeVisible();
+      await expect(page.getByRole("tab", { name: /Candidature/i })).toBeVisible();
+      await expect(page.getByRole("tab", { name: /Visa/i })).toBeVisible();
+      await expect(page.getByRole("tab", { name: /Bourses/i })).toBeVisible();
+      await expect(page.getByRole("tab", { name: /Types de documents/i })).toBeVisible();
 
       await page.goto("/fr/config/settings");
       await expect(page.getByLabel(/Alerte expiration passeport/i)).toHaveValue("6");

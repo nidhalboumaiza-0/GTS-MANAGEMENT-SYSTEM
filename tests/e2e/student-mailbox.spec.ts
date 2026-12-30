@@ -148,7 +148,7 @@ test("filters, pages, links and tabs work from the URL", async ({ page }) => {
   await expect(list(page).getByRole("button")).toHaveCount(1);
   await expect(row(page, 22)).toBeVisible();
 
-  await page.getByRole("tab", { name: "Candidature (Dossier)" }).click();
+  await page.getByRole("tab", { name: "Documents du dossier" }).click();
   await page.getByRole("link", { name: "Voir l’e-mail source" }).click();
   await expect(page.getByRole("tab", { name: /E-mails/ })).toHaveAttribute("data-state", "active");
   await expect(pane(page).getByRole("heading", { name: subjectOf(22) })).toBeVisible();

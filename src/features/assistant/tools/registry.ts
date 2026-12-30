@@ -58,7 +58,7 @@ function defineTool<TInput extends z.ZodTypeAny>(spec: {
 
 export const ASSISTANT_TOOL_REGISTRY: ReadonlyArray<RegisteredAssistantTool> = [
   defineTool({ name: "find_student", description: "Search students by Latin or Arabic name (fuzzy). Returns all candidates when ambiguous.", inputSchema: findStudentInput, execute: findStudentTool }),
-  defineTool({ name: "get_student_file", description: "Get a student's safe profile summary, non-sensitive documents, applications, and tasks.", inputSchema: studentIdInput, execute: getStudentFileTool }),
+  defineTool({ name: "get_student_file", description: "Get a student's safe profile, non-sensitive documents (with fileKind, origin, isRequired, excluded, noLongerRequired, and verification status — always warn when verification.disclaimer is present and never present unverified lists as official rules), applications, and tasks.", inputSchema: studentIdInput, execute: getStudentFileTool }),
   defineTool({ name: "get_student_notes", description: "Get the structured AI and human memory notes for a student.", inputSchema: studentIdInput, execute: getStudentNotesTool }),
   defineTool({ name: "list_applications", description: "List university applications for a student.", inputSchema: studentIdInput, execute: listApplicationsTool }),
   defineTool({ name: "list_emails", description: "List recent non-restricted email summaries for a student.", inputSchema: listEmailsInput, execute: listEmailsTool }),
