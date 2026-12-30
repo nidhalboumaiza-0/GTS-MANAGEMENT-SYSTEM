@@ -11,6 +11,7 @@ import { TabHeading } from "@/components/ui/tab-heading";
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
+  type DocumentTypeOption,
   type OnePerYearTypeOption,
 } from "@/features/documents";
 import { cn } from "@/lib/utils";
@@ -26,10 +27,12 @@ interface StudentScholarshipsTabProps {
   studentLevelCode: string;
   studentDesiredFieldId: string | null;
   canEdit: boolean;
+  isAdmin?: boolean;
   scholarshipFiles: StudentFileRecord[];
   availableScholarships: ScholarshipCatalogItem[];
   itemsByFileId: Record<string, ChecklistDocumentItem[]>;
   onePerYearTypes: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
 }
 
 function FactCalloutBox({
@@ -138,14 +141,18 @@ function ScholarshipFileActions({ sf, canEdit, onDelete }: { sf: StudentFileReco
 function ScholarshipFilePanel({
   sf,
   canEdit,
+  isAdmin,
   items,
   onePerYearTypes,
+  allDocumentTypes,
   onDelete,
 }: {
   sf: StudentFileRecord;
   canEdit: boolean;
+  isAdmin?: boolean;
   items: ChecklistDocumentItem[];
   onePerYearTypes: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
   onDelete: () => void;
 }) {
   const t = useTranslations("visaScholarships");
@@ -166,6 +173,8 @@ function ScholarshipFilePanel({
         fileStatus={sf.status}
         studentFileId={sf.id}
         onePerYearTypes={onePerYearTypes}
+        allDocumentTypes={allDocumentTypes}
+        isAdmin={isAdmin}
         items={items}
         canEdit={canEdit}
         emptyTitle={t("scholarships.noSpecificDocs")}
@@ -203,7 +212,7 @@ export function StudentScholarshipsTab(props: StudentScholarshipsTabProps) {
         <EmptyState icon={<Award className="size-5" aria-hidden="true" />} title={t("studentScholarships.emptyTitle")} description={t("studentScholarships.emptyDescription")} />
       ) : null}
       {props.scholarshipFiles.map((sf) => (
-        <ScholarshipFilePanel key={sf.id} sf={sf} canEdit={props.canEdit} items={props.itemsByFileId[sf.id] ?? []} onePerYearTypes={props.onePerYearTypes} onDelete={() => del.setDeleteTarget(sf)} />
+        <ScholarshipFilePanel key={sf.id} sf={sf} canEdit={props.canEdit} isAdmin={props.isAdmin} items={props.itemsByFileId[sf.id] ?? []} onePerYearTypes={props.onePerYearTypes} allDocumentTypes={props.allDocumentTypes} onDelete={() => del.setDeleteTarget(sf)} />
       ))}
       <AddScholarshipFileDialog open={addOpen} studentId={props.studentId} studentCountryId={props.studentCountryId} studentLevelCode={props.studentLevelCode} studentDesiredFieldId={props.studentDesiredFieldId} existingScholarshipIds={existingIds} availableScholarships={props.availableScholarships} onOpenChange={setAddOpen} />
       <ConfirmDialog open={del.deleteTarget !== null} onOpenChange={(o) => { if (!o) del.setDeleteTarget(null); }} title={t("dialogs.deleteFile.title")} description={t("dialogs.deleteFile.description")} confirmLabel={t("actions.deleteFile")} pending={del.deleting} onConfirm={() => void del.confirmDelete()} />

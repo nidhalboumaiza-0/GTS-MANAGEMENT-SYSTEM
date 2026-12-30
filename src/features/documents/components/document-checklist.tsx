@@ -7,9 +7,10 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { groupChecklistItems } from "../schemas";
-import type { ChecklistDocumentItem, OnePerYearTypeOption, StudentFileStatus } from "../types";
+import type { ChecklistDocumentItem, DocumentTypeOption, OnePerYearTypeOption, StudentFileStatus } from "../types";
 import { ChecklistBand, ChecklistDialogs, ChecklistGroupSection, ChecklistHeader, ChecklistStepPills } from "./checklist-sections";
 import type { DocumentRowProps } from "./document-row";
+import { ExcludedDocumentsSection } from "./excluded-documents-section";
 import { useChecklistActions } from "./use-checklist-actions";
 import { useDocumentUpload } from "./use-document-upload";
 
@@ -26,6 +27,8 @@ interface DocumentChecklistProps {
   fileStatus?: StudentFileStatus;
   studentFileId?: string;
   onePerYearTypes?: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
+  isAdmin?: boolean;
   /** Always offer the "Add year" button even when no yearly transcript is in the list yet. */
   allowAddYear?: boolean;
   items: ChecklistDocumentItem[];
@@ -72,6 +75,7 @@ function ChecklistBody({
     onDownload: (file) => void actions.handleSignedAccess(file, "download"),
     onReplace: (file, files) => void upload.uploadFiles({ studentDocumentId: file.studentDocumentId, fileList: files, kind: file.kind, replaceFileId: file.id }),
     onRequestRemove: actions.setRemoveTarget,
+    onRequestAdjust: canEdit ? actions.setAdjustTarget : undefined,
   });
 
   return groupChecklistItems(items).map((group) => <ChecklistGroupSection key={group.status} group={group} rowProps={rowProps} />);
@@ -89,18 +93,21 @@ export function DocumentChecklist(props: DocumentChecklistProps) {
   const t = useTranslations("documents");
   const actions = useChecklistActions();
 
-  const groups = React.useMemo(() => groupChecklistItems(props.items), [props.items]);
-  const requiredItems = props.items.filter((i) => i.isRequired);
+  const activeItems = React.useMemo(() => props.items.filter((i) => !i.excludedAt), [props.items]);
+  const excludedItems = React.useMemo(() => props.items.filter((i) => Boolean(i.excludedAt)), [props.items]);
+  const groups = React.useMemo(() => groupChecklistItems(activeItems), [activeItems]);
+  const requiredItems = activeItems.filter((i) => i.isRequired);
   const validatedCount = requiredItems.filter((i) => i.status === "validated").length;
   const isComplete = requiredItems.length > 0 && validatedCount === requiredItems.length;
   const showAddYear = canShowAddYearButton(props);
+  const canAddDoc = Boolean(props.canEdit && props.studentFileId && props.allDocumentTypes?.length);
 
   return (
     <Card id={props.id} className="scroll-mt-20 overflow-hidden">
       <ChecklistBand
         isArchived={props.fileStatus === "archived"}
         isComplete={isComplete}
-        hasNoItems={props.items.length === 0}
+        hasNoItems={activeItems.length === 0 && excludedItems.length === 0}
         missingCount={requiredItems.filter((i) => i.status === "missing").length}
       />
       <ChecklistHeader
@@ -110,18 +117,27 @@ export function DocumentChecklist(props: DocumentChecklistProps) {
         actions={props.actions}
         canAddYear={showAddYear}
         onOpenAddYear={() => actions.setAddYearOpen(true)}
+        canAddDoc={canAddDoc}
+        onOpenAddDoc={() => actions.setAddDocOpen(true)}
       >
         {props.facts}
         {requiredItems.length > 0 ? (
           <ProgressBar value={validatedCount} max={requiredItems.length} tone={isComplete ? "success" : "primary"} label={t("checklist.progressLabel")} />
         ) : null}
         <ChecklistStepPills groups={groups} />
-        {props.canEdit && !isComplete && props.items.length > 0 ? (
+        {props.canEdit && !isComplete && activeItems.length > 0 ? (
           <p className="text-xs text-muted-foreground pointer-coarse:hidden">{t("upload.dropHint")}</p>
         ) : null}
       </ChecklistHeader>
-      <ChecklistBody items={props.items} canEdit={props.canEdit} actions={actions} emptyTitle={props.emptyTitle} emptyDescription={props.emptyDescription} />
-      <ChecklistDialogs actions={actions} studentFileId={props.studentFileId} onePerYearTypes={props.onePerYearTypes} />
+      <ChecklistBody items={activeItems} canEdit={props.canEdit} actions={actions} emptyTitle={props.emptyTitle} emptyDescription={props.emptyDescription} />
+      <ExcludedDocumentsSection items={excludedItems} canEdit={props.canEdit} />
+      <ChecklistDialogs
+        actions={actions}
+        studentFileId={props.studentFileId}
+        onePerYearTypes={props.onePerYearTypes}
+        allDocumentTypes={props.allDocumentTypes}
+        isAdmin={props.isAdmin}
+      />
     </Card>
   );
 }

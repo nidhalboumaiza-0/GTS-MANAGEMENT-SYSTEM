@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, CopyCheck, Languages, Lock, ScanSearch } from "lucide-react";
+import { AlertCircle, CopyCheck, Languages, Lock, ScanSearch, SlidersHorizontal } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { DOCUMENT_STATUS_CONFIG } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ export interface DocumentRowProps {
   onDownload: (file: DocumentFileItem) => void;
   onReplace: (file: DocumentFileItem, newFiles: FileList | null) => void;
   onRequestRemove: (file: DocumentFileItem) => void;
+  onRequestAdjust?: (item: ChecklistDocumentItem) => void;
 }
 
 function MetaTag({ icon: Icon, children }: { icon?: typeof Lock; children: React.ReactNode }) {
@@ -38,6 +39,19 @@ function MetaTag({ icon: Icon, children }: { icon?: typeof Lock; children: React
       {Icon ? <Icon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
       <span>{children}</span>
     </span>
+  );
+}
+
+function OptionalOriginBadges({ item }: { item: ChecklistDocumentItem }) {
+  const t = useTranslations("documents.badges");
+  const isFromList = Boolean(item.origin && item.origin !== "manual");
+  return (
+    <>
+      {!item.isRequired && isFromList ? <MetaTag>{t("noLongerAsked")}</MetaTag> : null}
+      {!item.isRequired && !isFromList ? <MetaTag>{t("optional")}</MetaTag> : null}
+      {item.origin === "base" ? <MetaTag>{t("base")}</MetaTag> : null}
+      {item.origin === "manual" ? <MetaTag>{t("manual")}</MetaTag> : null}
+    </>
   );
 }
 
@@ -57,7 +71,7 @@ function RowMeta({ item }: { item: ChecklistDocumentItem }) {
         </span>
       ) : null}
       {item.status !== "missing" ? <span>{t("checklist.sinceDate", { date: since })}</span> : null}
-      {!item.isRequired ? <MetaTag>{t("badges.optional")}</MetaTag> : null}
+      <OptionalOriginBadges item={item} />
       {item.needsTranslation ? <MetaTag icon={Languages}>{t("badges.translationNeeded")}</MetaTag> : null}
       {item.isSensitive ? <MetaTag icon={Lock}>{t("badges.sensitive")}</MetaTag> : null}
       {item.files.some((f) => Boolean(f.reusedFromFileId)) ? <MetaTag icon={CopyCheck}>{t("badges.reused")}</MetaTag> : null}
@@ -118,12 +132,19 @@ function PassportReadButton({ item }: { item: ChecklistDocumentItem }) {
 }
 
 function RowActions(p: DocumentRowProps & { isBusy: boolean }) {
+  const t = useTranslations("documents");
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <PassportReadButton item={p.item} />
       <DocumentUploadButtons item={p.item} disabled={p.isBusy} onUpload={(files, kind) => p.onUpload(p.item.id, files, kind)} />
       <ReuseButton item={p.item} disabled={p.isBusy} onReuse={p.onReuse} />
       <DocumentStatusActions item={p.item} busy={p.isBusy} onChangeStatus={p.onChangeStatus} onRequestReject={p.onRequestReject} />
+      {p.onRequestAdjust ? (
+        <Button type="button" size="sm" variant="ghost" disabled={p.isBusy} data-testid={`adjust-doc-${p.item.documentCode}`} onClick={() => p.onRequestAdjust?.(p.item)}>
+          <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+          <span>{t("actions.adjust")}</span>
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -159,6 +180,7 @@ export function DocumentRow(props: DocumentRowProps) {
         <div className="min-w-0 flex-1 basis-44 space-y-1">
           <h5 className="text-sm font-semibold text-foreground">{item.yearLabel ? `${item.documentName} (${item.yearLabel})` : item.documentName}</h5>
           <RowMeta item={item} />
+          {item.note ? <p dir="auto" className="text-xs text-muted-foreground">{item.note}</p> : null}
         </div>
         {canEdit ? <RowActions {...props} isBusy={isBusy} /> : null}
       </div>

@@ -85,6 +85,13 @@ export const KNOWN_ACTION_KEYS = new Set([
   "catalog_contact_deactivated",
   "catalog_suggestion_accepted",
   "catalog_suggestion_refused",
+  "base_requirement_insert",
+  "base_requirement_update",
+  "base_requirement_delete",
+  "student_document_added",
+  "student_document_excluded",
+  "student_document_restored",
+  "student_document_removed",
 ]);
 
 export const DEFAULT_FILTER_ACTIONS = [
@@ -176,4 +183,6 @@ export const KNOWN_FIELD_KEYS = new Set([
   "ai_status_note",
   "contact",
   "email_domains",
+  "excluded",
+  "excluded_reason",
 ]);

@@ -15,6 +15,7 @@ import { StudentIdentityCard, type StudentIdentityRecord } from "@/features/pdf-
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
+  type DocumentTypeOption,
   type OnePerYearTypeOption,
 } from "@/features/documents";
 import {
@@ -45,6 +46,7 @@ interface StudentDetailTabsProps {
   checklist: ChecklistDocumentItem[];
   itemsByFileId: Record<string, ChecklistDocumentItem[]>;
   onePerYearTypes: OnePerYearTypeOption[];
+  allDocumentTypes: DocumentTypeOption[];
   studentFilesBundle: StudentFilesBundle;
   applicationsBundle: StudentApplicationsBundle;
   credentialSummary: StudentCredentialSummary;
@@ -79,7 +81,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
       <TabsContent value="overview" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 space-y-6 xl:col-span-7 2xl:col-span-8">
           <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
-          <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} allowAddYear canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
+          <DocumentChecklist title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status} studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes} allDocumentTypes={p.allDocumentTypes} isAdmin={p.detail.isAdmin} allowAddYear canEdit={p.detail.canEdit} emptyTitle={t("detail.checklist.emptyTitle")} emptyDescription={t("detail.checklist.emptyDescription")} />
           <StudentNotesCard notes={p.notesRecord} canEdit={p.detail.canEdit} />
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
@@ -89,10 +91,10 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         </div>
       </TabsContent>
       <TabsContent value="visa">
-        <StudentVisaTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} canEdit={p.detail.canEdit} visaFiles={p.studentFilesBundle.visaFiles} availableVisaTypes={p.studentFilesBundle.availableVisaTypes} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} />
+        <StudentVisaTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} canEdit={p.detail.canEdit} isAdmin={p.detail.isAdmin} visaFiles={p.studentFilesBundle.visaFiles} availableVisaTypes={p.studentFilesBundle.availableVisaTypes} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} allDocumentTypes={p.allDocumentTypes} />
       </TabsContent>
       <TabsContent value="scholarships">
-        <StudentScholarshipsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentLevelCode={p.detail.levelCode} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} scholarshipFiles={p.studentFilesBundle.scholarshipFiles} availableScholarships={p.studentFilesBundle.availableScholarships} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} />
+        <StudentScholarshipsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentLevelCode={p.detail.levelCode} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} isAdmin={p.detail.isAdmin} scholarshipFiles={p.studentFilesBundle.scholarshipFiles} availableScholarships={p.studentFilesBundle.availableScholarships} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} allDocumentTypes={p.allDocumentTypes} />
       </TabsContent>
       <TabsContent value="applications">
         <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />

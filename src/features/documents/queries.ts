@@ -13,6 +13,7 @@ import {
 } from "./queries-helpers";
 import type {
   ChecklistDocumentItem,
+  DocumentTypeOption,
   OnePerYearTypeOption,
   StudentFileKind,
 } from "./types";
@@ -34,7 +35,7 @@ async function fetchAllChecklistContext(
     supabase
       .from("student_documents")
       .select(
-        "id, student_id, student_file_id, document_type_id, year_label, is_required, needs_translation, status, rejection_reason, status_changed_at, note",
+        "id, student_id, student_file_id, document_type_id, year_label, is_required, needs_translation, status, rejection_reason, status_changed_at, note, origin, manual_override, excluded_at, excluded_by, excluded_reason",
       )
       .eq("student_id", studentId),
     supabase
@@ -87,12 +88,25 @@ function groupDocsAndBuildChecklist(opts: {
       docTypes: opts.docTypes,
       filesByDoc,
       reuseByType,
+      profileNames,
       col: opts.col,
       locale: opts.locale,
       countryCode: fileCountryCodeById.get(fileId) ?? opts.studentCountryCode,
     });
   }
   return itemsByFileId;
+}
+
+function toAllDocTypeOptions(docTypes: RawDocTypeRow[], col: "name_fr" | "name_en" | "name_ar"): DocumentTypeOption[] {
+  return docTypes
+    .filter((dt) => dt.is_active)
+    .map((dt) => ({
+      id: dt.id,
+      code: dt.code,
+      name: dt[col],
+      onePerYear: Boolean(dt.one_per_year),
+      isSensitive: Boolean(dt.is_sensitive),
+    }));
 }
 
 function buildCountryCodeMap(
@@ -118,8 +132,17 @@ export async function getStudentChecklistsBundle(
   applicationItems: ChecklistDocumentItem[];
   itemsByFileId: Record<string, ChecklistDocumentItem[]>;
   onePerYearTypes: OnePerYearTypeOption[];
+  allDocumentTypes: DocumentTypeOption[];
+  isAdmin: boolean;
 }> {
-  const empty = { applicationFileId: null, applicationItems: [], itemsByFileId: {}, onePerYearTypes: [] };
+  const empty = {
+    applicationFileId: null,
+    applicationItems: [],
+    itemsByFileId: {},
+    onePerYearTypes: [],
+    allDocumentTypes: [],
+    isAdmin: false,
+  };
   const session = await requireUser({ locale });
   if (!uuidSchema.safeParse(studentId).success) return empty;
 
@@ -149,6 +172,8 @@ export async function getStudentChecklistsBundle(
     applicationItems: applicationFileId ? itemsByFileId[applicationFileId] ?? [] : [],
     itemsByFileId,
     onePerYearTypes: toOnePerYearOptions(docTypes, col),
+    allDocumentTypes: toAllDocTypeOptions(docTypes, col),
+    isAdmin: session.profile.role === "admin",
   };
 }
 

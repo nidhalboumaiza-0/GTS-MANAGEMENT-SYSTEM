@@ -17,8 +17,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
   - Verified `git pull` (`Already up to date`), committed & pushed pending verified UI polish (`f59bb4e` on top of `ab1b6db`) per owner's choice, confirmed `git status` clean.
   - Read `AGENTS.md`, `docs/SPEC.md` (rules 7–9, 15, 21, 22), `design-system/MASTER.md`, all feature `README.md` files, and skill `SKILL.md` instructions.
 - [x] **Stage 1 — Stop tests from damaging real data, then clean up** *(done)*
-- [ ] **Stage 2 — The agency's required documents are always there (`base_requirements` + `effective_requirements` + per-student overrides)** *(in progress)*
-- [ ] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)**
+- [x] **Stage 2 — The agency's required documents are always there (`base_requirements` + `effective_requirements` + per-student overrides)** *(done)*
+- [ ] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)** *(in progress)*
 - [ ] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)**
 - [ ] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)**
 - [ ] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)**
@@ -60,4 +60,40 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 2 — The agency's required documents are always there
+- Status: Completed & pushed
+- Migrations applied to `qefnicuuhtnakbuiujuq` (target verified via dry-run before push):
+  - `supabase/migrations/20261229211500_stage2_base_and_effective_requirements.sql`
+    - Created `public.base_requirements` (unique `NULLS NOT DISTINCT (document_type_id, level_id)`, RLS: active staff read / admin write, explicit `GRANT`s, audit trigger) seeded with `baccalaureate`, `id_card`, `passport` (`needs_translation = false`, `level_id = null`) and marked `"À confirmer"` (`verified_at = null`) in `public.requirement_list_verifications`.
+    - Added `note`, `sort_order` to `public.requirements` and `origin`, `manual_override`, `excluded_at`, `excluded_by`, `excluded_reason` (with check constraint & FK index) to `public.student_documents`.
+    - Added single canonical `public.effective_requirements(p_country_id, p_level_id)` merging `base_requirements` + `requirements`, deduplicated by `document_type_id`, country+level winning for `needs_translation` and `note`.
+    - Wired `sync_application_file_to_effective()`, `sync_student_checklist_from_student()`, `sync_open_files_on_requirement_change()`, `sync_open_files_on_base_requirement_change()`, updated `recompute_student_file_status()`, `search_students()`, and `_dashboard_core_payload()` so excluded rows never count as missing or block completion.
+    - Updated Rule 8 in `docs/SPEC.md` and DB sync: removed list item still `missing` + `0` files + not manual -> deleted; with file or other status -> kept optional (`is_required = false`, `"Plus demandé"`). Completed and archived files untouched.
+    - Added DB guard trigger `prevent_deleting_student_document_with_files()` + RLS delete rule + 5 audited RPCs (`add_manual_student_document`, `update_student_document_settings`, `set_student_document_excluded`, `delete_manual_student_document`, `create_inline_document_type`).
+  - `supabase/migrations/20261230021500_fix_student_doc_delete_cascade_guard.sql`
+    - Fixed real cascade deletion bug caught by `stage2-effective-requirements.test.ts` teardown: deleting a parent `students` row cascaded `student_documents` before `student_files` was removed; guard now blocks direct deletion when BOTH `students` and `student_files` still exist and allows parent cascade deletion.
+- Backfill counts (before -> after on `qefnicuuhtnakbuiujuq`):
+  - `students_total`: `46` (`open: 42`, `completed: 1`, `archived: 3`) -> unchanged
+  - `open_active_application_files`: `42` -> unchanged
+  - `completed_application_files`: `1` (`3` docs) -> unchanged (`3` docs)
+  - `archived_student_application_files`: `3` (`4` docs) -> unchanged (`4` docs)
+  - `open_active_application_documents`: `67` -> `136` (`+69`)
+  - `student_documents_total`: `160` -> `229` (`+69`)
+  - `"Nour Zouari"` (`Germany / Master`, `22775da0-e277-4d94-91e6-5a0fd5e1c25e`): `[]` (`0` application docs) -> `["baccalaureate", "id_card", "passport"]` (`3` application docs)
+- App wiring:
+  - Regenerated `src/lib/supabase/database.types.ts` directly via pooler URL (`107856` bytes, CLI 403 on Management API bypassed cleanly).
+  - Updated `src/features/documents/` (`types.ts`, `queries.ts`, `queries-helpers.ts`, `schemas.ts`, `override-schemas.ts`, `override-actions.ts`, `index.ts`, `document-checklist.tsx`, `checklist-sections.tsx`, `document-row.tsx`, `use-checklist-actions.ts`, `add-student-document-dialog.tsx`, `adjust-student-document-dialog.tsx`, `excluded-documents-section.tsx`).
+  - Wired `allDocumentTypes` & `isAdmin` into Application, Visa, and Scholarship checklists (`student-detail-view.tsx`, `student-visa-tab.tsx`, `student-scholarships-tab.tsx`, `students/[id]/page.tsx`).
+  - Wired `effective_requirements` into `src/features/applications/queries.ts` and Stage 2 fields into `src/features/assistant/tools/student-tools.ts` + `src/features/activity/constants.ts`.
+  - Added FR/EN/AR translations & placeholders in `messages/{fr,en,ar}.json`.
+- Verification commands & real results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - Unit tests (`sql-audit-regression`, `translation-namespaces`, `placeholders`, `documents-helpers`, `messages`): `5/5` files, `16/16` tests passed
+  - `tests/rls/stage2-effective-requirements.test.ts`: `4/4` passed (`12.7s`, clean teardown)
+  - `tests/rls/zz-verify-zero-leftovers.test.ts`: `1/1` passed (`0` leftovers)
+- Skipped: None.
+
+---
+
+### Stage 3 — One place where the admin controls every document list
 - Status: In progress

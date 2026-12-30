@@ -39,6 +39,33 @@ export const studentIdInput = z.object({
   studentId: z.string().uuid(),
 });
 
+function formatSafeDocumentRow(d: {
+  status: string;
+  year_label: string | null;
+  is_required: boolean;
+  needs_translation: boolean;
+  origin: string;
+  excluded_at: string | null;
+  excluded_reason: string | null;
+  student_files: unknown;
+  document_types: unknown;
+}) {
+  const dt = d.document_types as { code?: string; name_fr?: string } | null;
+  const sf = d.student_files as { kind?: string } | null;
+  return {
+    code: dt?.code ?? "",
+    label: dt?.name_fr ?? "",
+    fileKind: sf?.kind ?? "application",
+    origin: d.origin,
+    isRequired: d.is_required,
+    needsTranslation: d.needs_translation,
+    excluded: Boolean(d.excluded_at),
+    excludedReason: d.excluded_reason ?? null,
+    status: d.excluded_at ? "not_asked" : d.status,
+    yearLabel: d.year_label,
+  };
+}
+
 export async function getStudentFileTool(ctx: AssistantToolContext, input: z.infer<typeof studentIdInput>) {
   const [stuRes, docsRes, appsRes, tasksRes] = await Promise.all([
     ctx.supabase
@@ -48,7 +75,7 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
       .maybeSingle(),
     ctx.supabase
       .from("student_documents")
-      .select("status, year_label, document_types!inner(code, name_fr, is_sensitive)")
+      .select("status, year_label, is_required, needs_translation, origin, excluded_at, excluded_reason, student_files(kind), document_types!inner(code, name_fr, is_sensitive)")
       .eq("student_id", input.studentId),
     ctx.supabase
       .from("applications")
@@ -69,18 +96,9 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
   // Never include sensitive documents (Rule 22), passport_number, photo_path, fee receipts, or credentials
   const safeDocs = (docsRes.data ?? [])
     .filter((d) => !(d.document_types as { is_sensitive?: boolean } | null)?.is_sensitive)
-    .map((d) => {
-      const dt = d.document_types as { code?: string; name_fr?: string } | null;
-      return { code: dt?.code ?? "", label: dt?.name_fr ?? "", status: d.status, yearLabel: d.year_label };
-    });
+    .map(formatSafeDocumentRow);
 
-  return {
-    found: true,
-    student: stuRes.data,
-    documents: safeDocs,
-    applications: appsRes.data ?? [],
-    tasks: tasksRes.data ?? [],
-  };
+  return { found: true, student: stuRes.data, documents: safeDocs, applications: appsRes.data ?? [], tasks: tasksRes.data ?? [] };
 }
 
 export async function getStudentNotesTool(ctx: AssistantToolContext, input: z.infer<typeof studentIdInput>) {

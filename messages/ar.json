@@ -633,7 +633,14 @@
       "catalog_contact_updated": "تحديث جهة اتصال للجامعة",
       "catalog_contact_deactivated": "تعطيل جهة اتصال للجامعة",
       "catalog_suggestion_accepted": "قبول تحديث الدليل",
-      "catalog_suggestion_refused": "رفض تحديث الدليل"
+      "catalog_suggestion_refused": "رفض تحديث الدليل",
+      "base_requirement_insert": "إضافة وثيقة أساسية",
+      "base_requirement_update": "تعديل وثيقة أساسية",
+      "base_requirement_delete": "حذف وثيقة أساسية",
+      "student_document_added": "إضافة وثيقة يدويًا",
+      "student_document_excluded": "تحديد وثيقة كغير مطلوبة",
+      "student_document_restored": "استعادة وثيقة",
+      "student_document_removed": "حذف سطر وثيقة"
     },
     "fields": {
       "first_name": "الاسم الشخصي",
@@ -679,7 +686,9 @@
       "task": "مهمة",
       "ai_status_note": "ملاحظة التأشيرة",
       "contact": "جهة الاتصال",
-      "email_domains": "نطاقات البريد"
+      "email_domains": "نطاقات البريد",
+      "excluded": "غير مطلوبة",
+      "excluded_reason": "سبب الاستثناء"
     },
     "messages": {
       "document_status_changed": "غيّر {actor} حالة {document} للطالب {student}:",
@@ -1376,7 +1385,10 @@
       "optional": "اختياري",
       "translationNeeded": "يتطلب ترجمة",
       "sensitive": "وثيقة مالية حساسة",
-      "reused": "معاد استخدامها"
+      "reused": "معاد استخدامها",
+      "noLongerAsked": "لم يعد مطلوبًا",
+      "base": "أساسي",
+      "manual": "مضاف"
     },
     "files": {
       "fileLabel": "ملف {index}",
@@ -1403,7 +1415,13 @@
       "reuse": "إعادة استخدام وثيقة موجودة",
       "addYear": "إضافة سنة",
       "cancel": "إلغاء",
-      "addFile": "إضافة ملف"
+      "addFile": "إضافة ملف",
+      "addDocument": "إضافة وثيقة",
+      "adjust": "تعديل",
+      "save": "حفظ",
+      "markNotAsked": "غير مطلوب لهذا الطالب",
+      "removeLine": "حذف السطر",
+      "restore": "استعادة"
     },
     "upload": {
       "pickerAria": "رفع ملفات لـ {name}",
@@ -1441,6 +1459,37 @@
         "yearLabel": "السنة الجامعية",
         "yearPlaceholder": "مثال: 2024-2025",
         "typePlaceholder": "اختر وثيقة..."
+      },
+      "addManual": {
+        "title": "إضافة وثيقة إلى الملف",
+        "description": "لن يُلغى هذا الاختيار اليدوي عند أي تحديث تلقائي للقائمة.",
+        "typeLabel": "نوع الوثيقة",
+        "typePlaceholder": "اختر وثيقة...",
+        "typeSearchPlaceholder": "ابحث عن نوع وثيقة...",
+        "newTypeButton": "إنشاء نوع جديد",
+        "inlineTypeTitle": "نوع وثيقة جديد",
+        "inlineNameFr": "الاسم (FR)",
+        "inlineNameFrPlaceholder": "مثال: Attestation d'inscription",
+        "inlineNameEn": "الاسم (EN)",
+        "inlineNameEnPlaceholder": "مثال: Enrollment certificate",
+        "inlineNameAr": "الاسم (AR)",
+        "inlineNameArPlaceholder": "مثال: شهادة تسجيل",
+        "inlineOnePerYear": "واحدة لكل سنة (كشوف)",
+        "inlineSensitive": "بيانات مالية سرية",
+        "inlineCancel": "إغلاق",
+        "inlineCreate": "إنشاء هذا النوع",
+        "requiredLabel": "إلزامية",
+        "translationLabel": "الترجمة مطلوبة",
+        "noteLabel": "ملاحظة لهذا الملف (اختياري)",
+        "notePlaceholder": "مثال: طلب نسخة مصادق عليها..."
+      },
+      "adjust": {
+        "title": "تعديل: {name}",
+        "description": "تبقى تعديلاتك اليدوية محفوظة لهذا الطالب.",
+        "excludeReasonLabel": "لماذا هذه الوثيقة غير مطلوبة؟",
+        "excludeReasonPlaceholder": "مثال: معفى، برنامج باللغة الفرنسية...",
+        "excludeCancel": "إلغاء",
+        "excludeConfirm": "تأكيد: غير مطلوبة"
       }
     },
     "toasts": {
@@ -1449,7 +1498,12 @@
       "removedTitle": "تم حذف الملف",
       "statusUpdatedTitle": "تم تحديث حالة الوثيقة",
       "reusedTitle": "تمت إعادة استخدام الوثيقة دون إعادة رفعها",
-      "yearAddedTitle": "تمت إضافة كشف أعداد سنوي"
+      "yearAddedTitle": "تمت إضافة كشف أعداد سنوي",
+      "manualAddedTitle": "تمت إضافة الوثيقة إلى الملف",
+      "settingsSavedTitle": "تم حفظ إعدادات الوثيقة",
+      "excludedTitle": "تم تحديد الوثيقة كغير مطلوبة",
+      "restoredTitle": "تمت استعادة الوثيقة إلى القائمة",
+      "lineRemovedTitle": "تم حذف السطر من الملف"
     },
     "errors": {
       "invalidInput": "طلب غير صالح.",
@@ -1463,7 +1517,11 @@
       "heicNotSupported": "صور HEIC غير مدعومة هنا: قم بتصديرها بصيغة JPG أو PDF، أو ارفعها مباشرة من الآيفون.",
       "fileTooLarge": "حجم الملف يتجاوز حد 10 م.ب حتى بعد الضغط.",
       "storageError": "خطأ في خدمة التخزين. يرجى المحاولة مرة أخرى.",
-      "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى."
+      "actionFailed": "تعذر إتمام العملية. يرجى المحاولة مرة أخرى.",
+      "exclusionReasonRequired": "يرجى ذكر سبب عدم طلب هذه الوثيقة.",
+      "hasFilesCannotDelete": "لا يمكن حذف سطر يحتوي على ملفات.",
+      "requiredCannotDelete": "لا يمكن حذف وثيقة من القائمة: حدّدها كغير مطلوبة بدلاً من ذلك.",
+      "adminRequired": "يمكن للمسؤول فقط إنشاء نوع وثيقة جديد."
     },
     "groups": {
       "missing": {
@@ -1490,6 +1548,12 @@
         "title": "معتمدة",
         "hint": "لا يوجد ما يجب فعله."
       }
+    },
+    "excluded": {
+      "title": "غير مطلوبة لهذا الطالب",
+      "hint": "مستثناة يدويًا من هذا الملف ولا تمنع اكتماله.",
+      "reason": "السبب: {reason}",
+      "meta": "بواسطة {name} في {date}"
     }
   },
   "universities": {

@@ -4,6 +4,7 @@ import type {
   ChecklistDocumentItem,
   DocumentChecklistStatus,
   DocumentFileItem,
+  DocumentOrigin,
   DocumentReuseSource,
   StudentFileKind,
 } from "./types";
@@ -20,6 +21,11 @@ export interface RawDocRow {
   rejection_reason: string | null;
   status_changed_at: string;
   note: string | null;
+  origin?: string | null;
+  manual_override?: boolean | null;
+  excluded_at?: string | null;
+  excluded_by?: string | null;
+  excluded_reason?: string | null;
 }
 
 export interface RawFileRow {
@@ -110,21 +116,32 @@ function findReusableSource(
   return candidates.find((c) => c.sourceFileId !== d.student_file_id && c.sourceDocumentId !== d.id) ?? null;
 }
 
+function extractOverrideFields(d: RawDocRow, profileNames: Map<string, string>) {
+  return {
+    origin: (d.origin ?? "country_level") as DocumentOrigin,
+    manualOverride: Boolean(d.manual_override),
+    excludedAt: d.excluded_at ?? null,
+    excludedById: d.excluded_by ?? null,
+    excludedByName: d.excluded_by ? (profileNames.get(d.excluded_by) ?? null) : null,
+    excludedReason: d.excluded_reason ?? null,
+  };
+}
+
 function buildSingleChecklistItem(
   d: RawDocRow,
   dt: RawDocTypeRow | undefined,
   filesByDoc: Map<string, DocumentFileItem[]>,
   reuseByType: Map<string, DocumentReuseSource[]>,
+  profileNames: Map<string, string>,
   col: "name_fr" | "name_en" | "name_ar",
   locale: AppLocale,
   countryCode?: string | null,
 ): { sortOrder: number; yearLabel: string; item: ChecklistDocumentItem } {
   const docFiles = filesByDoc.get(d.id) ?? [];
   const reusableFrom = findReusableSource(docFiles, reuseByType.get(d.document_type_id) ?? [], d);
-  const code = dt ? dt.code : "";
-  const rawName = dt ? dt[col] : "";
+  const code = dt?.code ?? "";
   return {
-    sortOrder: dt ? dt.sort_order : 0,
+    sortOrder: dt?.sort_order ?? 0,
     yearLabel: d.year_label ?? "",
     item: {
       id: d.id,
@@ -132,7 +149,7 @@ function buildSingleChecklistItem(
       studentFileId: d.student_file_id,
       documentTypeId: d.document_type_id,
       documentCode: code,
-      documentName: resolveDocumentDisplayName(code, rawName, locale, countryCode),
+      documentName: resolveDocumentDisplayName(code, dt?.[col] ?? "", locale, countryCode),
       yearLabel: d.year_label,
       onePerYear: Boolean(dt?.one_per_year),
       isSensitive: Boolean(dt?.is_sensitive),
@@ -142,6 +159,7 @@ function buildSingleChecklistItem(
       rejectionReason: d.rejection_reason,
       statusChangedAt: d.status_changed_at,
       note: d.note,
+      ...extractOverrideFields(d, profileNames),
       files: docFiles,
       reusableFrom,
     },
@@ -153,13 +171,25 @@ export function assembleChecklistItems(opts: {
   docTypes: RawDocTypeRow[];
   filesByDoc: Map<string, DocumentFileItem[]>;
   reuseByType: Map<string, DocumentReuseSource[]>;
+  profileNames: Map<string, string>;
   col: "name_fr" | "name_en" | "name_ar";
   locale: AppLocale;
   countryCode?: string | null;
 }): ChecklistDocumentItem[] {
   const typeMap = new Map(opts.docTypes.map((dt) => [dt.id, dt]));
   return opts.docs
-    .map((d) => buildSingleChecklistItem(d, typeMap.get(d.document_type_id), opts.filesByDoc, opts.reuseByType, opts.col, opts.locale, opts.countryCode))
+    .map((d) =>
+      buildSingleChecklistItem(
+        d,
+        typeMap.get(d.document_type_id),
+        opts.filesByDoc,
+        opts.reuseByType,
+        opts.profileNames,
+        opts.col,
+        opts.locale,
+        opts.countryCode,
+      ),
+    )
     .sort((a, b) => a.sortOrder - b.sortOrder || a.yearLabel.localeCompare(b.yearLabel))
     .map((entry) => entry.item);
 }

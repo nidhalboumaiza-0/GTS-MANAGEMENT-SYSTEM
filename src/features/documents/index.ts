@@ -8,6 +8,13 @@ export {
   updateDocumentStatusAction,
 } from "./actions";
 export { addYearlyDocumentAction, reuseDocumentFilesAction } from "./file-extra-actions";
+export {
+  addManualStudentDocumentAction,
+  createInlineDocumentTypeAction,
+  deleteManualStudentDocumentAction,
+  setStudentDocumentExcludedAction,
+  updateStudentDocumentSettingsAction,
+} from "./override-actions";
 export { prepareFileForUpload, type PreparedUploadFile } from "./client-image";
 export { uploadFileToSignedUrl } from "./signed-upload";
 export {
@@ -37,7 +44,9 @@ export type {
   DocumentFileItem,
   DocumentFileKind,
   DocumentMutationResult,
+  DocumentOrigin,
   DocumentReuseSource,
+  DocumentTypeOption,
   FinalizeUploadResult,
   OnePerYearTypeOption,
   PrepareUploadResult,

@@ -9,8 +9,10 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBand } from "@/components/ui/status-band";
 import { TONE_FILL } from "@/components/ui/tone";
 import { cn } from "@/lib/utils";
-import type { ChecklistDocumentItem, ChecklistGroup, OnePerYearTypeOption } from "../types";
+import type { ChecklistDocumentItem, ChecklistGroup, DocumentTypeOption, OnePerYearTypeOption } from "../types";
+import { AddStudentDocumentDialog } from "./add-student-document-dialog";
 import { AddYearDialog } from "./add-year-dialog";
+import { AdjustStudentDocumentDialog } from "./adjust-student-document-dialog";
 import { FilePreviewDialog, RejectDocumentDialog } from "./document-dialogs";
 import { DocumentRow, type DocumentRowProps } from "./document-row";
 import type { useChecklistActions } from "./use-checklist-actions";
@@ -69,6 +71,8 @@ export function ChecklistHeader({
   actions,
   canAddYear,
   onOpenAddYear,
+  canAddDoc,
+  onOpenAddDoc,
   children,
 }: {
   eyebrow?: React.ReactNode;
@@ -77,6 +81,8 @@ export function ChecklistHeader({
   actions?: React.ReactNode;
   canAddYear: boolean;
   onOpenAddYear: () => void;
+  canAddDoc?: boolean;
+  onOpenAddDoc?: () => void;
   children: React.ReactNode;
 }) {
   const t = useTranslations("documents");
@@ -89,6 +95,12 @@ export function ChecklistHeader({
           {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {canAddDoc && onOpenAddDoc ? (
+            <Button type="button" size="sm" variant="outline" data-testid="open-add-student-doc" onClick={onOpenAddDoc}>
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span>{t("actions.addDocument")}</span>
+            </Button>
+          ) : null}
           {canAddYear ? (
             <Button type="button" size="sm" variant="outline" onClick={onOpenAddYear}>
               <Plus className="size-3.5" aria-hidden="true" />
@@ -142,16 +154,41 @@ export function ChecklistGroupSection({ group, rowProps }: { group: ChecklistGro
   );
 }
 
-export function ChecklistDialogs({
+function ChecklistExtraDialogs({
   actions,
   studentFileId,
   onePerYearTypes,
+  allDocumentTypes,
+  isAdmin,
 }: {
   actions: ReturnType<typeof useChecklistActions>;
   studentFileId?: string;
   onePerYearTypes?: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
+  isAdmin?: boolean;
+}) {
+  return (
+    <>
+      {studentFileId && onePerYearTypes?.length ? (
+        <AddYearDialog open={actions.addYearOpen} types={onePerYearTypes} pending={actions.addingYear} onOpenChange={actions.setAddYearOpen} onConfirm={(typeId, yearLabel) => void actions.handleAddYear(studentFileId, typeId, yearLabel)} />
+      ) : null}
+      {studentFileId && allDocumentTypes?.length ? (
+        <AddStudentDocumentDialog open={actions.addDocOpen} studentFileId={studentFileId} documentTypes={allDocumentTypes} isAdmin={Boolean(isAdmin)} onOpenChange={actions.setAddDocOpen} />
+      ) : null}
+      <AdjustStudentDocumentDialog item={actions.adjustTarget} onClose={() => actions.setAdjustTarget(null)} />
+    </>
+  );
+}
+
+export function ChecklistDialogs(props: {
+  actions: ReturnType<typeof useChecklistActions>;
+  studentFileId?: string;
+  onePerYearTypes?: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
+  isAdmin?: boolean;
 }) {
   const t = useTranslations("documents");
+  const { actions } = props;
   const { rejectTarget, removeTarget, previewTarget } = actions;
 
   return (
@@ -161,9 +198,7 @@ export function ChecklistDialogs({
         documentName={rejectTarget?.documentName ?? ""}
         pending={rejectTarget !== null && actions.busyDocId === rejectTarget.id}
         onOpenChange={(open) => { if (!open) actions.setRejectTarget(null); }}
-        onConfirm={(reason) => {
-          if (rejectTarget) void actions.handleStatusChange(rejectTarget.id, "rejected", reason);
-        }}
+        onConfirm={(reason) => { if (rejectTarget) void actions.handleStatusChange(rejectTarget.id, "rejected", reason); }}
       />
       <ConfirmDialog
         open={removeTarget !== null}
@@ -175,15 +210,7 @@ export function ChecklistDialogs({
         onConfirm={actions.handleConfirmRemove}
       />
       <FilePreviewDialog preview={previewTarget} onClose={() => actions.setPreviewTarget(null)} />
-      {studentFileId && onePerYearTypes && onePerYearTypes.length > 0 ? (
-        <AddYearDialog
-          open={actions.addYearOpen}
-          types={onePerYearTypes}
-          pending={actions.addingYear}
-          onOpenChange={actions.setAddYearOpen}
-          onConfirm={(typeId, yearLabel) => void actions.handleAddYear(studentFileId, typeId, yearLabel)}
-        />
-      ) : null}
+      <ChecklistExtraDialogs {...props} />
     </>
   );
 }

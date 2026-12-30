@@ -55,19 +55,30 @@ function useDocMutationRunner() {
   return { busyDocId, runForDoc, t, router, toast };
 }
 
-export function useChecklistActions() {
-  const locale = useLocale() as AppLocale;
-  const { busyDocId, runForDoc, t, router, toast } = useDocMutationRunner();
-  const [busyFileId, setBusyFileId] = React.useState<string | null>(null);
+function useChecklistDialogState() {
   const [rejectTarget, setRejectTarget] = React.useState<ChecklistDocumentItem | null>(null);
   const [removeTarget, setRemoveTarget] = React.useState<DocumentFileItem | null>(null);
   const [previewTarget, setPreviewTarget] = React.useState<PreviewTarget | null>(null);
   const [addYearOpen, setAddYearOpen] = React.useState(false);
+  const [addDocOpen, setAddDocOpen] = React.useState(false);
+  const [adjustTarget, setAdjustTarget] = React.useState<ChecklistDocumentItem | null>(null);
+  return {
+    rejectTarget, setRejectTarget, removeTarget, setRemoveTarget,
+    previewTarget, setPreviewTarget, addYearOpen, setAddYearOpen,
+    addDocOpen, setAddDocOpen, adjustTarget, setAdjustTarget,
+  };
+}
+
+export function useChecklistActions() {
+  const locale = useLocale() as AppLocale;
+  const { busyDocId, runForDoc, t, router, toast } = useDocMutationRunner();
+  const [busyFileId, setBusyFileId] = React.useState<string | null>(null);
   const [addingYear, setAddingYear] = React.useState(false);
+  const dialogs = useChecklistDialogState();
 
   const handleStatusChange = async (docId: string, status: ChecklistTargetStatus, reason?: string) => {
     const ok = await runForDoc(docId, () => updateDocumentStatusAction({ studentDocumentId: docId, targetStatus: status, rejectionReason: reason, locale }), "toasts.statusUpdatedTitle");
-    if (ok) setRejectTarget(null);
+    if (ok) dialogs.setRejectTarget(null);
   };
 
   const handleSignedAccess = async (file: DocumentFileItem, mode: "preview" | "download") => {
@@ -75,16 +86,16 @@ export function useChecklistActions() {
     const res = await createDocumentFileSignedUrlAction({ fileId: file.id, mode, locale });
     setBusyFileId(null);
     if (!res.ok || !res.signedUrl) return toast({ title: t(`errors.${res.errorKey ?? "storageError"}`), tone: "danger" });
-    if (mode === "preview") setPreviewTarget({ signedUrl: res.signedUrl, mimeType: res.mimeType ?? file.mimeType, fileName: res.fileName ?? "document" });
+    if (mode === "preview") dialogs.setPreviewTarget({ signedUrl: res.signedUrl, mimeType: res.mimeType ?? file.mimeType, fileName: res.fileName ?? "document" });
     else triggerBrowserDownload(res.signedUrl, res.fileName ?? "document");
   };
 
   const handleConfirmRemove = async () => {
-    if (!removeTarget) return;
-    setBusyFileId(removeTarget.id);
-    const res = await removeDocumentFileAction({ fileId: removeTarget.id, locale });
+    if (!dialogs.removeTarget) return;
+    setBusyFileId(dialogs.removeTarget.id);
+    const res = await removeDocumentFileAction({ fileId: dialogs.removeTarget.id, locale });
     setBusyFileId(null);
-    setRemoveTarget(null);
+    dialogs.setRemoveTarget(null);
     if (!res.ok) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
     toast({ title: t("toasts.removedTitle"), tone: "success" });
     router.refresh();
@@ -98,14 +109,10 @@ export function useChecklistActions() {
     const res = await addYearlyDocumentAction({ studentFileId, documentTypeId, yearLabel, locale });
     setAddingYear(false);
     if (!res.ok) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
-    setAddYearOpen(false);
+    dialogs.setAddYearOpen(false);
     toast({ title: t("toasts.yearAddedTitle"), tone: "success" });
     router.refresh();
   };
 
-  return {
-    busyDocId, busyFileId, rejectTarget, setRejectTarget, removeTarget, setRemoveTarget,
-    previewTarget, setPreviewTarget, addYearOpen, setAddYearOpen, addingYear,
-    handleStatusChange, handleSignedAccess, handleConfirmRemove, handleReuse, handleAddYear,
-  };
+  return { busyDocId, busyFileId, addingYear, ...dialogs, handleStatusChange, handleSignedAccess, handleConfirmRemove, handleReuse, handleAddYear };
 }

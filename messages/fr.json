@@ -633,7 +633,14 @@
       "catalog_contact_updated": "Contact université modifié",
       "catalog_contact_deactivated": "Contact université désactivé",
       "catalog_suggestion_accepted": "Suggestion catalogue acceptée",
-      "catalog_suggestion_refused": "Suggestion catalogue refusée"
+      "catalog_suggestion_refused": "Suggestion catalogue refusée",
+      "base_requirement_insert": "Document de base ajouté",
+      "base_requirement_update": "Document de base modifié",
+      "base_requirement_delete": "Document de base retiré",
+      "student_document_added": "Document ajouté manuellement",
+      "student_document_excluded": "Document marqué non demandé",
+      "student_document_restored": "Document rétabli",
+      "student_document_removed": "Ligne de document retirée"
     },
     "fields": {
       "first_name": "Prénom",
@@ -679,7 +686,9 @@
       "task": "Tâche",
       "ai_status_note": "Note visa IA",
       "contact": "Contact",
-      "email_domains": "Domaines e-mail"
+      "email_domains": "Domaines e-mail",
+      "excluded": "Non demandé",
+      "excluded_reason": "Motif d'exclusion"
     },
     "messages": {
       "document_status_changed": "{actor} a modifié {document} de {student} :",
@@ -1376,7 +1385,10 @@
       "optional": "Optionnel",
       "translationNeeded": "Traduction requise",
       "sensitive": "Document financier confidentiel",
-      "reused": "Réutilisé"
+      "reused": "Réutilisé",
+      "noLongerAsked": "Plus demandé",
+      "base": "Base",
+      "manual": "Ajouté"
     },
     "files": {
       "fileLabel": "Fichier {index}",
@@ -1403,7 +1415,13 @@
       "reuse": "Réutiliser un document existant",
       "addYear": "Ajouter une année",
       "cancel": "Annuler",
-      "addFile": "Ajouter un fichier"
+      "addFile": "Ajouter un fichier",
+      "addDocument": "Ajouter un document",
+      "adjust": "Ajuster",
+      "save": "Enregistrer",
+      "markNotAsked": "Non demandé pour cet étudiant",
+      "removeLine": "Supprimer la ligne",
+      "restore": "Rétablir"
     },
     "upload": {
       "pickerAria": "Téléverser des fichiers pour {name}",
@@ -1441,6 +1459,37 @@
         "yearLabel": "Année universitaire",
         "yearPlaceholder": "ex. 2024-2025",
         "typePlaceholder": "Choisir un document..."
+      },
+      "addManual": {
+        "title": "Ajouter un document au dossier",
+        "description": "Ce choix manuel ne sera jamais annulé par une mise à jour automatique de la liste.",
+        "typeLabel": "Type de document",
+        "typePlaceholder": "Choisir un document...",
+        "typeSearchPlaceholder": "Rechercher un type de document...",
+        "newTypeButton": "Créer un nouveau type",
+        "inlineTypeTitle": "Nouveau type de document",
+        "inlineNameFr": "Nom (FR)",
+        "inlineNameFrPlaceholder": "Ex. Attestation d'inscription",
+        "inlineNameEn": "Nom (EN)",
+        "inlineNameEnPlaceholder": "Ex. Enrollment certificate",
+        "inlineNameAr": "Nom (AR)",
+        "inlineNameArPlaceholder": "مثال: شهادة تسجيل",
+        "inlineOnePerYear": "Un par année (relevés)",
+        "inlineSensitive": "Donnée financière confidentielle",
+        "inlineCancel": "Fermer",
+        "inlineCreate": "Créer ce type",
+        "requiredLabel": "Obligatoire",
+        "translationLabel": "Traduction demandée",
+        "noteLabel": "Note pour ce dossier (optionnel)",
+        "notePlaceholder": "Ex. Demander une copie certifiée conforme..."
+      },
+      "adjust": {
+        "title": "Ajuster : {name}",
+        "description": "Vos modifications manuelles restent enregistrées pour cet étudiant.",
+        "excludeReasonLabel": "Pourquoi ce document n'est-il pas demandé ?",
+        "excludeReasonPlaceholder": "Ex. Déjà dispensé, cursus en français...",
+        "excludeCancel": "Annuler",
+        "excludeConfirm": "Confirmer : non demandé"
       }
     },
     "toasts": {
@@ -1449,7 +1498,12 @@
       "removedTitle": "Fichier supprimé",
       "statusUpdatedTitle": "Statut du document mis à jour",
       "reusedTitle": "Document réutilisé sans nouveau téléversement",
-      "yearAddedTitle": "Relevé annuel ajouté"
+      "yearAddedTitle": "Relevé annuel ajouté",
+      "manualAddedTitle": "Document ajouté au dossier",
+      "settingsSavedTitle": "Réglages du document enregistrés",
+      "excludedTitle": "Document marqué comme non demandé",
+      "restoredTitle": "Document rétabli dans la liste",
+      "lineRemovedTitle": "Ligne supprimée du dossier"
     },
     "errors": {
       "invalidInput": "Requête invalide.",
@@ -1463,7 +1517,11 @@
       "heicNotSupported": "Les photos HEIC ne sont pas prises en charge ici : exportez-les en JPG ou PDF, ou téléversez directement depuis l'iPhone.",
       "fileTooLarge": "Le fichier dépasse la limite de 10 Mo même après compression.",
       "storageError": "Erreur du service de stockage. Veuillez réessayer.",
-      "actionFailed": "Impossible de terminer l'action. Veuillez réessayer."
+      "actionFailed": "Impossible de terminer l'action. Veuillez réessayer.",
+      "exclusionReasonRequired": "Veuillez indiquer pourquoi ce document n'est pas demandé.",
+      "hasFilesCannotDelete": "Une ligne contenant des fichiers ne peut pas être supprimée.",
+      "requiredCannotDelete": "Un document de la liste ne peut pas être supprimé : marquez-le comme non demandé.",
+      "adminRequired": "Seul un administrateur peut créer un nouveau type de document."
     },
     "groups": {
       "missing": {
@@ -1490,6 +1548,12 @@
         "title": "Validés",
         "hint": "Rien à faire."
       }
+    },
+    "excluded": {
+      "title": "Non demandés pour cet étudiant",
+      "hint": "Retirés manuellement de ce dossier. Ils ne bloquent pas la complétion.",
+      "reason": "Motif : {reason}",
+      "meta": "Par {name} le {date}"
     }
   },
   "universities": {

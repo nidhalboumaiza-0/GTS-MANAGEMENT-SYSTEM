@@ -64,7 +64,7 @@ An internal web app for a Tunisian agency that helps students study abroad (Fran
    - `rejected` → `received` (new file uploaded)
    - `validated` → `rejected`
 7. A file becomes `completed` automatically when every required document is `validated`. If a required document stops being validated (rejection, country or level change), it returns to `open` automatically.
-8. Configuration changes (requirement added or removed) apply to `open` files only. A removed requirement makes the document optional; its files are kept.
+8. Agency-wide base documents (`base_requirements`) combine with country + level lists (`requirements`) through one canonical function, `effective_requirements(country_id, level_id)`. Configuration changes apply to `open` files only (completed and archived files never change). When a document is removed from a list: a line still `missing` with no file and no manual override is deleted from open files; a line with a file or another status stays, marked optional (`is_required = false`) under "Plus demandé". No file is ever deleted. Manual per-student overrides (add, required/optional, translation, note, exclude with reason, restore) are never undone by a later sync.
 9. Changing a student's country or level rebuilds the checklist and keeps the files and statuses of documents that are still required.
 10. Students are grouped by year and month of `registered_on`, which defaults to today in Tunis. When entering an existing paper file, the real date can be typed at creation. Afterwards only the admin can change it.
 11. Countries, levels and document types are deactivated, never deleted.

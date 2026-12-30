@@ -14,6 +14,22 @@ export type StudentFileStatus = "open" | "completed" | "archived";
 
 export type StudentFileKind = "application" | "visa" | "scholarship";
 
+export type DocumentOrigin =
+  | "base"
+  | "country_level"
+  | "visa"
+  | "scholarship"
+  | "university"
+  | "manual";
+
+export interface DocumentTypeOption {
+  id: string;
+  code: string;
+  name: string;
+  onePerYear: boolean;
+  isSensitive: boolean;
+}
+
 export interface DocumentReuseSource {
   sourceDocumentId: string;
   sourceFileId: string;
@@ -58,6 +74,12 @@ export interface ChecklistDocumentItem {
   rejectionReason: string | null;
   statusChangedAt: string;
   note: string | null;
+  origin?: DocumentOrigin;
+  manualOverride?: boolean;
+  excludedAt?: string | null;
+  excludedById?: string | null;
+  excludedByName?: string | null;
+  excludedReason?: string | null;
   files: DocumentFileItem[];
   reusableFrom?: DocumentReuseSource | null;
 }
@@ -75,6 +97,10 @@ export type DocumentActionErrorKey =
   | "missingOriginalFile"
   | "missingTranslationFile"
   | "rejectionReasonRequired"
+  | "exclusionReasonRequired"
+  | "hasFilesCannotDelete"
+  | "requiredCannotDelete"
+  | "adminRequired"
   | "unsupportedFileType"
   | "heicNotSupported"
   | "fileTooLarge"

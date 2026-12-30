@@ -11,6 +11,7 @@ import { TabHeading } from "@/components/ui/tab-heading";
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
+  type DocumentTypeOption,
   type OnePerYearTypeOption,
 } from "@/features/documents";
 import { Link } from "@/i18n/navigation";
@@ -25,10 +26,12 @@ interface StudentVisaTabProps {
   studentCountryId: string;
   studentCountryCode: string;
   canEdit: boolean;
+  isAdmin?: boolean;
   visaFiles: StudentFileRecord[];
   availableVisaTypes: VisaTypeOption[];
   itemsByFileId: Record<string, ChecklistDocumentItem[]>;
   onePerYearTypes: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
 }
 
 /** "VLS-TS étudiant (long-stay visa…)" reads better as a title and a line under it. */
@@ -75,14 +78,18 @@ function VisaFilesOverviewStrip({
 function VisaFilePanel({
   vf,
   canEdit,
+  isAdmin,
   items,
   onePerYearTypes,
+  allDocumentTypes,
   onDelete,
 }: {
   vf: StudentFileRecord;
   canEdit: boolean;
+  isAdmin?: boolean;
   items: ChecklistDocumentItem[];
   onePerYearTypes: OnePerYearTypeOption[];
+  allDocumentTypes?: DocumentTypeOption[];
   onDelete: () => void;
 }) {
   const t = useTranslations("visaScholarships");
@@ -99,6 +106,8 @@ function VisaFilePanel({
         fileStatus={vf.status}
         studentFileId={vf.id}
         onePerYearTypes={onePerYearTypes}
+        allDocumentTypes={allDocumentTypes}
+        isAdmin={isAdmin}
         items={items}
         canEdit={canEdit}
         emptyTitle={t("studentVisa.noDocsTitle")}
@@ -150,7 +159,7 @@ export function StudentVisaTab(props: StudentVisaTabProps) {
         <EmptyState icon={<Stamp className="size-5" aria-hidden="true" />} title={t("studentVisa.emptyTitle")} description={t("studentVisa.emptyDescription")} />
       ) : null}
       {props.visaFiles.map((vf) => (
-        <VisaFilePanel key={vf.id} vf={vf} canEdit={props.canEdit} items={props.itemsByFileId[vf.id] ?? []} onePerYearTypes={props.onePerYearTypes} onDelete={() => del.setDeleteTarget(vf)} />
+        <VisaFilePanel key={vf.id} vf={vf} canEdit={props.canEdit} isAdmin={props.isAdmin} items={props.itemsByFileId[vf.id] ?? []} onePerYearTypes={props.onePerYearTypes} allDocumentTypes={props.allDocumentTypes} onDelete={() => del.setDeleteTarget(vf)} />
       ))}
       <CreateVisaFileDialog open={createOpen} studentId={props.studentId} defaultCountryId={props.studentCountryId} existingVisaTypeIds={existingIds} availableVisaTypes={props.availableVisaTypes} onOpenChange={setCreateOpen} />
       <ConfirmDialog open={del.deleteTarget !== null} onOpenChange={(o) => { if (!o) del.setDeleteTarget(null); }} title={t("dialogs.deleteFile.title")} description={t("dialogs.deleteFile.description")} confirmLabel={t("actions.deleteFile")} pending={del.deleting} onConfirm={() => void del.confirmDelete()} />

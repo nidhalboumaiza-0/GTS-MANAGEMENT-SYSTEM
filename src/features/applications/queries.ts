@@ -183,11 +183,12 @@ export async function getStudentApplicationsData(
   const session = await requireUser({ locale });
   const refs = await fetchRefs(session.supabase, locale);
 
-  const [appsRes, feesRes, paymentsRes, studentDocsRes, platforms, preCountry] = await Promise.all([
+  const [appsRes, feesRes, paymentsRes, studentDocsRes, effectiveRes, platforms, preCountry] = await Promise.all([
     session.supabase.from("applications").select(APP_COLUMNS).eq("student_id", studentId).order("applied_on", { ascending: false }).order("created_at", { ascending: false }),
     session.supabase.from("application_fees").select(FEE_COLUMNS).eq("student_id", studentId).order("paid_on", { ascending: false }),
     session.supabase.from("student_payments").select(PAYMENT_COLUMNS).eq("student_id", studentId).order("received_on", { ascending: false }).order("created_at", { ascending: false }),
-    session.supabase.from("student_documents").select("document_type_id, status").eq("student_id", studentId),
+    session.supabase.from("student_documents").select("document_type_id, status, excluded_at").eq("student_id", studentId),
+    session.supabase.rpc("effective_requirements", { p_country_id: studentMeta.countryId, p_level_id: studentMeta.levelId }),
     fetchPlatforms(session.supabase, refs.countryCodeById),
     fetchPreselectedCountryId(session.supabase, preselectedUniversityId),
   ]);
@@ -205,8 +206,16 @@ export async function getStudentApplicationsData(
     id: p.id, studentId: p.student_id, amount: p.amount, currency: p.currency, receivedOn: p.received_on,
     note: p.note, recordedByName: refs.profilesMap.get(p.recorded_by) ?? "", createdAt: p.created_at,
   }));
-  const hasDocSet = new Set((studentDocsRes.data ?? []).filter((d) => HAVE_DOC_STATUSES.has(d.status)).map((d) => d.document_type_id));
-  const usedDocTypeIds = new Set(applications.flatMap((a) => a.documents.map((d) => d.documentTypeId)));
+  const hasDocSet = new Set(
+    (studentDocsRes.data ?? [])
+      .filter((d) => !d.excluded_at && HAVE_DOC_STATUSES.has(d.status))
+      .map((d) => d.document_type_id),
+  );
+  const effectiveDocIds = new Set((effectiveRes.data ?? []).map((r) => r.document_type_id));
+  const usedDocTypeIds = new Set([
+    ...applications.flatMap((a) => a.documents.map((d) => d.documentTypeId)),
+    ...effectiveDocIds,
+  ]);
 
   return {
     applications, payments, financeByCurrency: computeStudentFinanceTotals(feesRes.data ?? [], paymentsRes.data ?? []),

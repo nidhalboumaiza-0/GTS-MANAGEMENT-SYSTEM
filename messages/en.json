@@ -633,7 +633,14 @@
       "catalog_contact_updated": "University contact updated",
       "catalog_contact_deactivated": "University contact deactivated",
       "catalog_suggestion_accepted": "Catalog suggestion accepted",
-      "catalog_suggestion_refused": "Catalog suggestion refused"
+      "catalog_suggestion_refused": "Catalog suggestion refused",
+      "base_requirement_insert": "Base document added",
+      "base_requirement_update": "Base document updated",
+      "base_requirement_delete": "Base document removed",
+      "student_document_added": "Document added manually",
+      "student_document_excluded": "Document marked not asked",
+      "student_document_restored": "Document restored",
+      "student_document_removed": "Document line removed"
     },
     "fields": {
       "first_name": "First name",
@@ -679,7 +686,9 @@
       "task": "Task",
       "ai_status_note": "AI visa note",
       "contact": "Contact",
-      "email_domains": "Email domains"
+      "email_domains": "Email domains",
+      "excluded": "Not asked",
+      "excluded_reason": "Exclusion reason"
     },
     "messages": {
       "document_status_changed": "{actor} changed {document} of {student}:",
@@ -1376,7 +1385,10 @@
       "optional": "Optional",
       "translationNeeded": "Translation required",
       "sensitive": "Sensitive financial document",
-      "reused": "Reused"
+      "reused": "Reused",
+      "noLongerAsked": "No longer asked",
+      "base": "Base",
+      "manual": "Added"
     },
     "files": {
       "fileLabel": "File {index}",
@@ -1403,7 +1415,13 @@
       "reuse": "Reuse existing document",
       "addYear": "Add year",
       "cancel": "Cancel",
-      "addFile": "Add a file"
+      "addFile": "Add a file",
+      "addDocument": "Add document",
+      "adjust": "Adjust",
+      "save": "Save",
+      "markNotAsked": "Not asked for this student",
+      "removeLine": "Remove line",
+      "restore": "Restore"
     },
     "upload": {
       "pickerAria": "Upload files for {name}",
@@ -1441,6 +1459,37 @@
         "yearLabel": "Academic year",
         "yearPlaceholder": "e.g. 2024-2025",
         "typePlaceholder": "Select a document..."
+      },
+      "addManual": {
+        "title": "Add a document to the file",
+        "description": "This manual choice will never be undone by an automatic list update.",
+        "typeLabel": "Document type",
+        "typePlaceholder": "Choose a document...",
+        "typeSearchPlaceholder": "Search a document type...",
+        "newTypeButton": "Create a new type",
+        "inlineTypeTitle": "New document type",
+        "inlineNameFr": "Name (FR)",
+        "inlineNameFrPlaceholder": "E.g. Attestation d'inscription",
+        "inlineNameEn": "Name (EN)",
+        "inlineNameEnPlaceholder": "E.g. Enrollment certificate",
+        "inlineNameAr": "Name (AR)",
+        "inlineNameArPlaceholder": "مثال: شهادة تسجيل",
+        "inlineOnePerYear": "One per year (transcripts)",
+        "inlineSensitive": "Sensitive financial document",
+        "inlineCancel": "Close",
+        "inlineCreate": "Create this type",
+        "requiredLabel": "Required",
+        "translationLabel": "Translation required",
+        "noteLabel": "Note for this file (optional)",
+        "notePlaceholder": "E.g. Ask for a certified copy..."
+      },
+      "adjust": {
+        "title": "Adjust: {name}",
+        "description": "Your manual changes stay saved for this student.",
+        "excludeReasonLabel": "Why is this document not asked?",
+        "excludeReasonPlaceholder": "E.g. Exempted, French-taught programme...",
+        "excludeCancel": "Cancel",
+        "excludeConfirm": "Confirm: not asked"
       }
     },
     "toasts": {
@@ -1449,7 +1498,12 @@
       "removedTitle": "File removed",
       "statusUpdatedTitle": "Document status updated",
       "reusedTitle": "Document reused without re-uploading",
-      "yearAddedTitle": "Yearly transcript entry added"
+      "yearAddedTitle": "Yearly transcript entry added",
+      "manualAddedTitle": "Document added to file",
+      "settingsSavedTitle": "Document settings saved",
+      "excludedTitle": "Document marked as not asked",
+      "restoredTitle": "Document restored to the list",
+      "lineRemovedTitle": "Line removed from file"
     },
     "errors": {
       "invalidInput": "Invalid request.",
@@ -1463,7 +1517,11 @@
       "heicNotSupported": "HEIC photos are not supported here: export them as JPG or PDF, or upload directly from the iPhone.",
       "fileTooLarge": "File exceeds the 10 MB limit even after compression.",
       "storageError": "Storage service error. Please try again.",
-      "actionFailed": "Unable to complete the action. Please try again."
+      "actionFailed": "Unable to complete the action. Please try again.",
+      "exclusionReasonRequired": "Please explain why this document is not asked.",
+      "hasFilesCannotDelete": "A line that has files cannot be deleted.",
+      "requiredCannotDelete": "A list document cannot be deleted: mark it as not asked instead.",
+      "adminRequired": "Only an administrator can create a new document type."
     },
     "groups": {
       "missing": {
@@ -1490,6 +1548,12 @@
         "title": "Validated",
         "hint": "Nothing to do."
       }
+    },
+    "excluded": {
+      "title": "Not asked for this student",
+      "hint": "Manually excluded from this file. They do not block completion.",
+      "reason": "Reason: {reason}",
+      "meta": "By {name} on {date}"
     }
   },
   "universities": {

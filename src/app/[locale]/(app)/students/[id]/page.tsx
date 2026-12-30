@@ -79,6 +79,7 @@ export default async function StudentDetailPage({
       checklist={checklistsBundle.applicationItems}
       itemsByFileId={checklistsBundle.itemsByFileId}
       onePerYearTypes={checklistsBundle.onePerYearTypes}
+      allDocumentTypes={checklistsBundle.allDocumentTypes}
       studentFilesBundle={studentFilesBundle}
       applicationsBundle={applicationsBundle}
       credentialSummary={credentialSummary}
