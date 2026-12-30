@@ -3867,6 +3867,19 @@
         "application": "Dossier",
         "visa": "Visa",
         "scholarship": "Bourse"
+      },
+      "rejectedShort": "{count, plural, one {# à corriger} other {# à corriger}}",
+      "validatedRatio": "{validated}/{total} validés",
+      "emptyFiltered": "Aucun document ne correspond à ce filtre.",
+      "categories": {
+        "personal": "Informations personnelles",
+        "baccalaureate": "Baccalauréat",
+        "licence": "Licence",
+        "engineering": "Ingénierie",
+        "master": "Master",
+        "academic": "Parcours et candidature",
+        "visa": "Visa et séjour",
+        "other": "Autres documents"
       }
     },
     "applications": {

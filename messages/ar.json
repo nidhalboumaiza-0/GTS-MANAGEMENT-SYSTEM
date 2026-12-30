@@ -3867,6 +3867,19 @@
         "application": "الملف",
         "visa": "التأشيرة",
         "scholarship": "المنحة"
+      },
+      "rejectedShort": "{count, plural, one {وثيقة للتصحيح} other {# للتصحيح}}",
+      "validatedRatio": "{validated}/{total} مقبولة",
+      "emptyFiltered": "لا توجد وثائق مطابقة لهذا التصفية.",
+      "categories": {
+        "personal": "المعلومات الشخصية",
+        "baccalaureate": "البكالوريا",
+        "licence": "الإجازة",
+        "engineering": "الهندسة",
+        "master": "الماجستير",
+        "academic": "المسار والترشح",
+        "visa": "التأشيرة والإقامة",
+        "other": "وثائق أخرى"
       }
     },
     "applications": {

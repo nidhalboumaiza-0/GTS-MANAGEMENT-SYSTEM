@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Clock, FileCheck2, FileDown, FileText, FileWarning, Languages } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { Award, BookOpen, Briefcase, ChevronDown, ChevronUp, Cpu, FileText, FolderOpen, GraduationCap, Stamp, User } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,59 +11,60 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { TONE_FILL } from "@/components/ui/tone";
 import { cn } from "@/lib/utils";
 import type { z } from "zod";
+import { DOCUMENT_CATEGORY_ORDER, categorizeDocumentCode, type DocumentCategory } from "../document-categories";
 import type { portalDocumentsResponseSchema } from "../schemas";
+import { PortalDocRow, STATUS_META, STATUS_ORDER, bucketOf, normalizeDocFileKind, type PortalDocItem, type StatusBucket } from "./portal-doc-row";
 
 type DocsPayload = z.infer<typeof portalDocumentsResponseSchema>;
-type DocItem = DocsPayload["documents"][number];
-type GroupKey = "rejected" | "in_progress" | "missing" | "validated";
 type FileKindFilter = "all" | "application" | "visa" | "scholarship";
 
-const GROUP_ORDER: GroupKey[] = ["rejected", "in_progress", "missing", "validated"];
-
-const GROUP_META = {
-  rejected: { tone: "danger" as const, icon: FileWarning, labelKey: "status.rejected" as const },
-  in_progress: { tone: "info" as const, icon: Clock, labelKey: "groupInProgress" as const },
-  missing: { tone: "warning" as const, icon: FileWarning, labelKey: "status.missing" as const },
-  validated: { tone: "success" as const, icon: CheckCircle2, labelKey: "status.validated" as const },
-};
-
-const pickLocaleName = (locale: string, fr: string, en: string, ar: string) =>
-  locale === "ar" ? ar : locale === "en" ? en : fr;
-
-function bucketOf(status: string): GroupKey {
-  if (status === "rejected") return "rejected";
-  if (status === "missing") return "missing";
-  if (status === "validated") return "validated";
-  return "in_progress";
+function CategoryIcon({ category }: { category: DocumentCategory }) {
+  if (category === "personal") return <User className="size-4 shrink-0" aria-hidden="true" />;
+  if (category === "baccalaureate") return <BookOpen className="size-4 shrink-0" aria-hidden="true" />;
+  if (category === "licence") return <GraduationCap className="size-4 shrink-0" aria-hidden="true" />;
+  if (category === "engineering") return <Cpu className="size-4 shrink-0" aria-hidden="true" />;
+  if (category === "master") return <Award className="size-4 shrink-0" aria-hidden="true" />;
+  if (category === "academic") return <Briefcase className="size-4 shrink-0" aria-hidden="true" />;
+  if (category === "visa") return <Stamp className="size-4 shrink-0" aria-hidden="true" />;
+  return <FolderOpen className="size-4 shrink-0" aria-hidden="true" />;
 }
 
-function DocStatusIcon({ status }: { status: string }) {
-  if (status === "validated") return <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />;
-  if (status === "rejected") return <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />;
-  if (status === "to_translate") return <Languages className="size-3.5 shrink-0" aria-hidden="true" />;
-  if (status === "translated") return <FileCheck2 className="size-3.5 shrink-0" aria-hidden="true" />;
-  if (status === "received") return <Clock className="size-3.5 shrink-0" aria-hidden="true" />;
-  return <FileWarning className="size-3.5 shrink-0" aria-hidden="true" />;
+function StatusFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; active: StatusBucket | null; onChange: (next: StatusBucket | null) => void }) {
+  const t = useTranslations("portal.documents");
+  const counts = STATUS_ORDER.map((k) => ({ key: k, count: docs.filter((d) => bucketOf(d.status) === k).length })).filter((s) => s.count > 0);
+  if (counts.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {counts.map(({ key, count }) => {
+        const { tone, icon: Icon, labelKey } = STATUS_META[key];
+        const selected = active === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(selected ? null : key)}
+            className={cn(
+              "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              TONE_FILL[tone],
+              selected ? "ring-2 ring-ring" : "hover:opacity-85",
+            )}
+          >
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{t(labelKey)}</span>
+            <span className="font-semibold tabular-nums">{count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
-function normalizeKind(fileKind: string): Exclude<FileKindFilter, "all"> {
-  if (fileKind === "visa") return "visa";
-  if (fileKind === "scholarship") return "scholarship";
-  return "application";
-}
-
-function FileKindFilterBar({
-  docs,
-  active,
-  onChange,
-}: {
-  docs: DocItem[];
-  active: FileKindFilter;
-  onChange: (next: FileKindFilter) => void;
-}) {
+function FileKindFilterBar({ docs, active, onChange }: { docs: PortalDocItem[]; active: FileKindFilter; onChange: (next: FileKindFilter) => void }) {
   const tKind = useTranslations("portal.documents.fileKinds");
   const kinds = (["application", "visa", "scholarship"] as const)
-    .map((k) => ({ key: k, count: docs.filter((d) => normalizeKind(d.fileKind) === k).length }))
+    .map((k) => ({ key: k, count: docs.filter((d) => normalizeDocFileKind(d.fileKind) === k).length }))
     .filter((k) => k.count > 0);
   if (kinds.length <= 1) return null;
 
@@ -97,69 +98,27 @@ function FileKindFilterBar({
   );
 }
 
-function PortalDocRow({ doc, allowFiles, showKindBadge }: { doc: DocItem; allowFiles: boolean; showKindBadge: boolean }) {
-  const t = useTranslations("portal.documents");
-  const locale = useLocale();
-  const key = bucketOf(doc.status);
-  const { tone } = GROUP_META[key];
-  const label = pickLocaleName(locale, doc.nameFr, doc.nameEn, doc.nameAr);
-
-  return (
-    <li className="space-y-2 px-4 py-3 sm:px-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">{doc.yearLabel ? `${label} (${doc.yearLabel})` : label}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-          {showKindBadge ? <Badge tone="neutral">{t(`fileKinds.${normalizeKind(doc.fileKind)}`)}</Badge> : null}
-          {doc.needsTranslation ? (
-            <Badge tone="neutral" className="gap-1">
-              <Languages className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{t("translationNeeded")}</span>
-            </Badge>
-          ) : null}
-          <Badge tone={tone} className="gap-1">
-            <DocStatusIcon status={doc.status} />
-            <span>{t(`status.${doc.status}`)}</span>
-          </Badge>
-          {allowFiles && doc.files.length > 0 ? doc.files.map((f) => (
-            <Button key={f.id} asChild variant="outline" size="sm" className="min-h-touch sm:min-h-control-sm">
-              <a href={`/api/portal/files/${f.id}`} target="_blank" rel="noopener noreferrer">
-                <FileDown className="size-3.5" aria-hidden="true" />
-                <span className="max-w-36 truncate">{f.originalName || t("openFile")}</span>
-              </a>
-            </Button>
-          )) : null}
-        </div>
-      </div>
-      {doc.rejectionReason ? (
-        <p className="flex max-w-prose items-start gap-2 rounded-control border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-fg sm:text-sm">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span dir="auto">{doc.rejectionReason}</span>
-        </p>
-      ) : null}
-    </li>
-  );
-}
-
-function DocGroupSection({ groupKey, items, allowFiles, showKindBadge }: { groupKey: GroupKey; items: DocItem[]; allowFiles: boolean; showKindBadge: boolean }) {
+function CategorySection({ category, items, allowFiles, showKindBadge }: { category: DocumentCategory; items: PortalDocItem[]; allowFiles: boolean; showKindBadge: boolean }) {
   const t = useTranslations("portal.documents");
   const [collapsed, setCollapsed] = React.useState(false);
-  const { tone, icon: Icon, labelKey } = GROUP_META[groupKey];
-  const canToggle = items.length >= 2;
+  const rejectedCount = items.filter((d) => d.status === "rejected").length;
+  const validatedCount = items.filter((d) => d.status === "validated").length;
+  const sorted = [...items].sort((a, b) => STATUS_ORDER.indexOf(bucketOf(a.status)) - STATUS_ORDER.indexOf(bucketOf(b.status)));
 
   return (
     <section className="border-t border-border first:border-t-0">
-      <div className={cn("flex items-center justify-between gap-3 bg-surface-subtle px-4 py-2.5 sm:px-6", !collapsed && "border-b border-border")}>
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-control border", TONE_FILL[tone])}>
-            <Icon className="size-3.5" aria-hidden="true" />
+      <div className={cn("flex items-center justify-between gap-3 bg-surface-subtle px-4 py-3 sm:px-6", !collapsed && "border-b border-border")}>
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-control border border-primary-border bg-primary-subtle text-primary">
+            <CategoryIcon category={category} />
           </span>
           <h2 className="text-sm font-semibold text-foreground">
-            {t(labelKey)} <span className="font-normal tabular-nums text-muted-foreground">({items.length})</span>
+            {t(`categories.${category}`)} <span className="font-normal tabular-nums text-muted-foreground">({items.length})</span>
           </h2>
+          {rejectedCount > 0 ? <Badge tone="danger" className="tabular-nums">{t("rejectedShort", { count: rejectedCount })}</Badge> : null}
+          {validatedCount > 0 ? <Badge tone="success" className="tabular-nums">{t("validatedRatio", { validated: validatedCount, total: items.length })}</Badge> : null}
         </div>
-        {canToggle ? (
+        {items.length >= 2 ? (
           <Button type="button" variant="ghost" size="sm" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)}>
             <span className="hidden text-xs sm:inline">{t(collapsed ? "show" : "hide")}</span>
             {collapsed ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronUp className="size-4" aria-hidden="true" />}
@@ -168,7 +127,7 @@ function DocGroupSection({ groupKey, items, allowFiles, showKindBadge }: { group
       </div>
       {!collapsed ? (
         <ul className="divide-y divide-border">
-          {items.map((doc, idx) => <PortalDocRow key={`${doc.fileKind}-${doc.code}-${idx}`} doc={doc} allowFiles={allowFiles} showKindBadge={showKindBadge} />)}
+          {sorted.map((doc, idx) => <PortalDocRow key={`${doc.fileKind}-${doc.code}-${idx}`} doc={doc} allowFiles={allowFiles} showKindBadge={showKindBadge} />)}
         </ul>
       ) : null}
     </section>
@@ -177,11 +136,15 @@ function DocGroupSection({ groupKey, items, allowFiles, showKindBadge }: { group
 
 export function PortalDocumentsView({ data }: { data: DocsPayload }) {
   const t = useTranslations("portal.documents");
-  const [filter, setFilter] = React.useState<FileKindFilter>("all");
-  const kindCount = new Set(data.documents.map((d) => normalizeKind(d.fileKind))).size;
-  const visibleDocs = filter === "all" ? data.documents : data.documents.filter((d) => normalizeKind(d.fileKind) === filter);
-  const groups = GROUP_ORDER.map((k) => ({ key: k, items: visibleDocs.filter((d) => bucketOf(d.status) === k) })).filter((g) => g.items.length > 0);
-  const validatedCount = visibleDocs.filter((d) => d.status === "validated").length;
+  const [kindFilter, setKindFilter] = React.useState<FileKindFilter>("all");
+  const [statusFilter, setStatusFilter] = React.useState<StatusBucket | null>(null);
+  const kindCount = new Set(data.documents.map((d) => normalizeDocFileKind(d.fileKind))).size;
+  const byKind = kindFilter === "all" ? data.documents : data.documents.filter((d) => normalizeDocFileKind(d.fileKind) === kindFilter);
+  const visibleDocs = statusFilter ? byKind.filter((d) => bucketOf(d.status) === statusFilter) : byKind;
+  const validatedCount = byKind.filter((d) => d.status === "validated").length;
+  const sections = DOCUMENT_CATEGORY_ORDER
+    .map((cat) => ({ category: cat, items: visibleDocs.filter((d) => categorizeDocumentCode(d.code) === cat) }))
+    .filter((sec) => sec.items.length > 0);
 
   return (
     <div className="space-y-5">
@@ -194,22 +157,15 @@ export function PortalDocumentsView({ data }: { data: DocsPayload }) {
       ) : (
         <Card className="overflow-hidden">
           <div className="space-y-3 px-4 py-4 sm:px-6 sm:py-5">
-            <ProgressBar value={validatedCount} max={visibleDocs.length} label={t("status.validated")} tone={validatedCount === visibleDocs.length && visibleDocs.length > 0 ? "success" : "primary"} />
-            <div className="flex flex-wrap gap-1.5">
-              {groups.map((g) => {
-                const { tone, icon: Icon, labelKey } = GROUP_META[g.key];
-                return (
-                  <span key={g.key} className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", TONE_FILL[tone])}>
-                    <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t(labelKey)}</span>
-                    <span className="font-semibold tabular-nums">{g.items.length}</span>
-                  </span>
-                );
-              })}
-            </div>
-            <FileKindFilterBar docs={data.documents} active={filter} onChange={setFilter} />
+            <ProgressBar value={validatedCount} max={byKind.length} label={t("status.validated")} tone={validatedCount === byKind.length && byKind.length > 0 ? "success" : "primary"} />
+            <StatusFilterBar docs={byKind} active={statusFilter} onChange={setStatusFilter} />
+            <FileKindFilterBar docs={data.documents} active={kindFilter} onChange={(next) => { setKindFilter(next); setStatusFilter(null); }} />
           </div>
-          {groups.map((g) => <DocGroupSection key={g.key} groupKey={g.key} items={g.items} allowFiles={data.allowFiles} showKindBadge={filter === "all" && kindCount > 1} />)}
+          {sections.length === 0 ? (
+            <div className="border-t border-border px-6 py-8 text-center text-sm text-muted-foreground">{t("emptyFiltered")}</div>
+          ) : (
+            sections.map((s) => <CategorySection key={s.category} category={s.category} items={s.items} allowFiles={data.allowFiles} showKindBadge={kindFilter === "all" && kindCount > 1} />)
+          )}
         </Card>
       )}
     </div>
