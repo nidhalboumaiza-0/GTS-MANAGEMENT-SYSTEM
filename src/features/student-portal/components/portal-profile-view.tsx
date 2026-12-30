@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, MessageCircle } from "lucide-react";
+import { CalendarDays, Lock, Mail, MapPin, MessageCircle, Phone, Shield } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { StudentAvatar } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,14 +24,46 @@ function ProfileHeroHeader({ profile, fullName }: { profile: ProfileData; fullNa
       <StudentAvatar name={fullName} size="lg" className="border-primary-border" />
       <div className="min-w-0 space-y-1">
         <h2 className="truncate text-xl font-bold text-foreground">{fullName}</h2>
-        {profile.nameAr ? <p dir="rtl" className="text-sm text-muted-foreground">{profile.nameAr}</p> : null}
+        {profile.nameAr ? <p dir="auto" className="w-fit text-sm text-muted-foreground">{profile.nameAr}</p> : null}
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <CountryLabel code={profile.countryCode} name={country} size="sm" />
           <span aria-hidden="true">•</span>
-          <span>{level}</span>
+          <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground">{level}</span>
         </div>
       </div>
     </div>
+  );
+}
+
+function IconValue({ icon: Icon, children }: { icon: typeof Mail; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span className="min-w-0 break-words">{children}</span>
+    </span>
+  );
+}
+
+function ProfileContactCard({ agencyContactText }: { agencyContactText: string }) {
+  const t = useTranslations("portal.profile");
+  return (
+    <Card className="bg-surface-subtle">
+      <CardHeader className="flex flex-row items-center gap-2.5 pb-2">
+        <span className="flex size-8 items-center justify-center rounded-control bg-surface text-primary" aria-hidden="true">
+          <MessageCircle className="size-4" />
+        </span>
+        <CardTitle className="text-base">{t("correctionTitle")}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm text-muted-foreground">
+        <p>{t("correctionDescription")}</p>
+        {agencyContactText ? (
+          <div className="flex items-start gap-2.5 rounded-control border border-border bg-surface px-3.5 py-2.5 text-foreground">
+            <Shield className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <p dir="auto" className="text-sm font-medium">{agencyContactText}</p>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -41,7 +73,7 @@ export function PortalProfileView({ profile }: { profile: ProfileData }) {
   const fullName = `${profile.firstName} ${profile.lastName}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t("title")}</h1>
         <p className="text-sm text-muted-foreground sm:text-base">{t("subtitle")}</p>
@@ -49,22 +81,16 @@ export function PortalProfileView({ profile }: { profile: ProfileData }) {
       <Card className="overflow-hidden">
         <ProfileHeroHeader profile={profile} fullName={fullName} />
         <CardContent className="p-5 sm:p-6">
-          <DetailList className="grid-cols-1 gap-4 sm:grid-cols-2">
-            <DetailItem label={t("email")}><span dir="ltr">{profile.email ?? "—"}</span></DetailItem>
-            <DetailItem label={t("phone")}><span dir="ltr">{profile.phone ?? "—"}</span></DetailItem>
-            <DetailItem label={t("address")}>{profile.address ?? "—"}</DetailItem>
-            <DetailItem label={t("passport")}><span dir="ltr" className="inline-flex items-center gap-1.5 tabular-nums"><Lock className="size-3.5 text-muted-foreground" aria-hidden="true" /><span>{profile.passportLast3 ? `••••••${profile.passportLast3}` : "—"}</span></span></DetailItem>
-            {profile.passportExpiry ? <DetailItem label={t("passportExpiry")}>{format.dateTime(new Date(`${profile.passportExpiry}T12:00:00Z`), { dateStyle: "medium" })}</DetailItem> : null}
+          <DetailList className="grid-cols-1 gap-5 sm:grid-cols-2">
+            <DetailItem label={t("email")}><IconValue icon={Mail}><span dir="ltr">{profile.email ?? "—"}</span></IconValue></DetailItem>
+            <DetailItem label={t("phone")}><IconValue icon={Phone}><span dir="ltr">{profile.phone ?? "—"}</span></IconValue></DetailItem>
+            <DetailItem label={t("address")}><IconValue icon={MapPin}>{profile.address ?? "—"}</IconValue></DetailItem>
+            <DetailItem label={t("passport")}><IconValue icon={Lock}><span dir="ltr" className="tabular-nums">{profile.passportLast3 ? `••••••${profile.passportLast3}` : "—"}</span></IconValue></DetailItem>
+            {profile.passportExpiry ? <DetailItem label={t("passportExpiry")}><IconValue icon={CalendarDays}>{format.dateTime(new Date(`${profile.passportExpiry}T12:00:00Z`), { dateStyle: "medium" })}</IconValue></DetailItem> : null}
           </DetailList>
         </CardContent>
       </Card>
-      <Card className="bg-surface-subtle">
-        <CardHeader className="flex flex-row items-center gap-2.5 pb-2"><MessageCircle className="size-4 text-primary" aria-hidden="true" /><CardTitle className="text-base">{t("correctionTitle")}</CardTitle></CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>{t("correctionDescription")}</p>
-          {profile.agencyContactText ? <p dir="auto" className="font-medium text-foreground">{profile.agencyContactText}</p> : null}
-        </CardContent>
-      </Card>
+      <ProfileContactCard agencyContactText={profile.agencyContactText} />
     </div>
   );
 }

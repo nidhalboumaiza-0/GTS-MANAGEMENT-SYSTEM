@@ -22,9 +22,10 @@ test.describe("Stage 8: Student space mobile-first multilingual UI, RTL & screen
   test.beforeAll(async () => {
     fs.mkdirSync(SHOTS_DIR, { recursive: true });
     adminService = createServiceClient();
-    const prev = await adminService.from("app_settings").select("value").eq("key", "student_portal_enabled").maybeSingle();
+    const GTS_AGENCY_ID = "00000000-0000-4000-8000-000000000001";
+    const prev = await adminService.from("app_settings").select("value").eq("agency_id", GTS_AGENCY_ID).eq("key", "student_portal_enabled").maybeSingle();
     origEnabled = prev.data?.value ?? false;
-    await adminService.from("app_settings").update({ value: true }).eq("key", "student_portal_enabled");
+    await adminService.from("app_settings").upsert({ agency_id: GTS_AGENCY_ID, key: "student_portal_enabled", value: true }, { onConflict: "agency_id,key" });
 
     const { data: fr } = await adminService.from("countries").select("id").eq("code", "fr").single();
     const { data: lic } = await adminService.from("levels").select("id").eq("code", "licence").single();
@@ -102,7 +103,8 @@ test.describe("Stage 8: Student space mobile-first multilingual UI, RTL & screen
   });
 
   test.afterAll(async () => {
-    await adminService.from("app_settings").update({ value: origEnabled as never }).eq("key", "student_portal_enabled");
+    const GTS_AGENCY_ID = "00000000-0000-4000-8000-000000000001";
+    await adminService.from("app_settings").upsert({ agency_id: GTS_AGENCY_ID, key: "student_portal_enabled", value: origEnabled as never }, { onConflict: "agency_id,key" });
     if (stuUserId) await adminService.auth.admin.deleteUser(stuUserId);
     if (studentId) await adminService.from("students").delete().eq("id", studentId);
     if (empId) await adminService.auth.admin.deleteUser(empId);

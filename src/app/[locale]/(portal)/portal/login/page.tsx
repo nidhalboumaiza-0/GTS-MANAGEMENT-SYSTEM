@@ -19,12 +19,24 @@ export default async function PortalLoginPage({ params }: { params: Promise<{ lo
   const activeLocale: AppLocale = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
   setRequestLocale(activeLocale);
   const t = await getTranslations({ locale: activeLocale, namespace: "portal.login" });
+  const tBrand = await getTranslations({ locale: activeLocale, namespace: "portal.login.brandPanel" });
 
   return (
     <AuthShell
       title={t("title")}
       subtitle={t("subtitle")}
       restrictedLabel={t("restrictedLabel")}
+      brandCopy={{
+        tagline: tBrand("tagline"),
+        headline: tBrand("headline"),
+        description: tBrand("description"),
+        destinations: tBrand("destinations"),
+        features: {
+          files: { title: tBrand("features.files.title"), text: tBrand("features.files.text") },
+          universities: { title: tBrand("features.universities.title"), text: tBrand("features.universities.text") },
+          trace: { title: tBrand("features.trace.title"), text: tBrand("features.trace.text") },
+        },
+      }}
       headerRight={
         <>
           <ThemeSwitcher />

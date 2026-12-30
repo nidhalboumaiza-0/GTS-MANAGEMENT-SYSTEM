@@ -3780,7 +3780,27 @@
         "invalidCredentials": "بيانات الدخول غير صحيحة أو الوصول غير متاح.",
         "tooManyAttempts": "محاولات كثيرة جداً. يرجى المحاولة بعد دقائق."
       },
-      "restrictedLabel": "فضاء طالب خاص وآمن"
+      "restrictedLabel": "فضاء طالب خاص وآمن",
+      "brandPanel": {
+        "tagline": "فضاء الطالب",
+        "headline": "مشروعك الدراسي واضح في كل مرحلة.",
+        "description": "تابع وثائقك وترشحاتك وتأشيرتك ومدفوعاتك في مكان واحد.",
+        "destinations": "الوجهات المتاحة",
+        "features": {
+          "files": {
+            "title": "وثائق محدّثة",
+            "text": "اعرف فوراً ما تم قبوله وما هو مطلوب أو يحتاج إلى تصحيح."
+          },
+          "universities": {
+            "title": "ترشحات مباشرة",
+            "text": "تابع كل جامعة وكل قرار في الوقت الفعلي."
+          },
+          "trace": {
+            "title": "تأشيرة ومدفوعات واضحة",
+            "text": "اطّلع على مراحل التأشيرة وأرصدتك حسب العملة."
+          }
+        }
+      }
     },
     "home": {
       "welcome": "مرحباً {name}",
@@ -3790,7 +3810,8 @@
         "applications": "الترشحات",
         "response": "الرد",
         "visa": "التأشيرة",
-        "departure": "السفر"
+        "departure": "السفر",
+        "inProgress": "قيد الإنجاز"
       },
       "todo": {
         "title": "ما تبقى عليك",
@@ -3799,12 +3820,28 @@
         "missing": "يرجى إرسالها للوكالة",
         "toCorrect": "تحتاج تصحيحاً",
         "allGoodTitle": "كل شيء جاهز!",
-        "allGoodDescription": "لا توجد وثائق ناقصة حالياً. سنخبرك فور بدء المرحلة التالية."
+        "allGoodDescription": "لا توجد وثائق ناقصة حالياً. سنخبرك فور بدء المرحلة التالية.",
+        "badgeRejected": "للتصحيح",
+        "badgeMissing": "ناقصة"
       },
       "contactTitle": "هل تحتاج مساعدة؟",
       "paymentsCardTitle": "مدفوعاتي",
       "paymentsCardDesc": "اطلع على الرسوم المدفوعة ودفعاتك والمبلغ المتبقي.",
-      "paymentsCardOpen": "عرض"
+      "paymentsCardOpen": "عرض",
+      "heroActionRejected": "{count, plural, one {وثيقة واحدة للتصحيح} two {وثيقتان للتصحيح} few {# وثائق للتصحيح} other {# وثيقة للتصحيح}}",
+      "heroActionMissing": "{count, plural, one {وثيقة واحدة ناقصة} two {وثيقتان ناقصتان} few {# وثائق ناقصة} other {# وثيقة ناقصة}}",
+      "heroActionDone": "ملف مكتمل",
+      "quick": {
+        "done": "مكتمل",
+        "allReady": "كل الوثائق مقبولة",
+        "remaining": "للاستكمال",
+        "rejectedShort": "{count, plural, one {منها واحدة للتصحيح} other {منها # للتصحيح}}",
+        "active": "قيد المتابعة",
+        "opened": "مفتوح",
+        "pending": "قادم",
+        "openApplications": "عرض ترشحاتي",
+        "openVisa": "عرض ملف التأشيرة"
+      }
     },
     "documents": {
       "title": "وثائقي",
@@ -3820,6 +3857,16 @@
         "translated": "قيد التحقق",
         "validated": "مقبولة",
         "rejected": "للتصحيح"
+      },
+      "groupInProgress": "قيد المعالجة",
+      "show": "إظهار",
+      "hide": "إخفاء",
+      "fileKinds": {
+        "filterLabel": "تصفية حسب نوع الملف",
+        "all": "الكل",
+        "application": "الملف",
+        "visa": "التأشيرة",
+        "scholarship": "المنحة"
       }
     },
     "applications": {
@@ -3835,7 +3882,8 @@
         "accepted": "مقبول",
         "refused": "مرفوض",
         "withdrawn": "مسحوب"
-      }
+      },
+      "totalCount": "{count, plural, one {ترشح واحد} two {ترشحان} few {# ترشحات} other {# ترشحاً}}"
     },
     "visa": {
       "title": "تأشيرتي",
@@ -3881,7 +3929,13 @@
       "passwordSaved": "تم حفظ كلمة المرور.",
       "signOutTitle": "تسجيل الخروج",
       "signOutHere": "خروج من هذا الجهاز",
-      "signOutAll": "خروج من جميع الأجهزة"
+      "signOutAll": "خروج من جميع الأجهزة",
+      "rulesTitle": "متطلبات الأمان",
+      "ruleMinLength": "12 حرفاً على الأقل",
+      "ruleMatch": "كلمتا المرور متطابقتان",
+      "signOutHint": "سجّل الخروج من هذا الجهاز أو أغلق جميع جلساتك النشطة.",
+      "signOutAllConfirmTitle": "تسجيل الخروج من كل الأجهزة؟",
+      "signOutAllConfirmDesc": "سيتم إغلاق جميع جلساتك المفتوحة على الهاتف والحاسوب فوراً."
     },
     "staffCard": {
       "title": "فضاء الطالب",
@@ -3918,7 +3972,8 @@
       "feesListTitle": "الرسوم المدفوعة لترشحاتك",
       "paymentsListTitle": "دفعاتك المسجلة",
       "disabledNotice": "عرض المدفوعات معطّل حاليًا من طرف وكالتك.",
-      "emptyState": "لم يتم تسجيل أي رسوم أو دفعات في ملفك بعد."
+      "emptyState": "لم يتم تسجيل أي رسوم أو دفعات في ملفك بعد.",
+      "progressLabel": "تقدم السداد ({percent}%)"
     }
   },
   "branding": {

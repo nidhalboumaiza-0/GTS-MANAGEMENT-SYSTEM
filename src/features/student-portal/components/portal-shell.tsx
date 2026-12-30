@@ -58,7 +58,7 @@ export function PortalLanguageSwitch() {
           onClick={() => router.replace(pathname, { locale: loc })}
           aria-pressed={locale === loc}
           className={cn(
-            "min-h-8 min-w-8 rounded-full px-2.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "min-h-10 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-8 md:min-w-8",
             locale === loc ? "bg-surface text-primary shadow-sm" : "text-muted-foreground hover:text-foreground",
           )}
         >

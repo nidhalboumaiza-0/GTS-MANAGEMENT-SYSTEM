@@ -1,7 +1,7 @@
 import * as React from "react";
 import { GraduationCap, Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { AuthBrandPanel } from "./auth-brand-panel";
+import { AuthBrandPanel, type AuthBrandCopy } from "./auth-brand-panel";
 
 /**
  * Split layout shared by the login and change-password screens: brand panel on large
@@ -27,6 +27,7 @@ export async function AuthShell({
   headerRight,
   footer,
   restrictedLabel,
+  brandCopy,
   children,
 }: {
   title: string;
@@ -35,6 +36,7 @@ export async function AuthShell({
   headerRight?: React.ReactNode;
   footer?: React.ReactNode;
   restrictedLabel?: string;
+  brandCopy?: AuthBrandCopy;
   children: React.ReactNode;
 }) {
   const t = await getTranslations("auth.shell");
@@ -43,7 +45,7 @@ export async function AuthShell({
 
   return (
     <main className="grid min-h-dvh flex-1 bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <AuthBrandPanel />
+      <AuthBrandPanel copy={brandCopy} />
       <section className="flex min-w-0 flex-col px-5 py-6 sm:px-10 sm:py-8">
         <MobileBrandBar appName={tShell("appName")} headerRight={headerRight} />
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10 sm:py-14">

@@ -3780,7 +3780,27 @@
         "invalidCredentials": "Identifiants invalides ou accès indisponible.",
         "tooManyAttempts": "Trop de tentatives. Veuillez réessayer dans quelques minutes."
       },
-      "restrictedLabel": "Espace étudiant privé et sécurisé"
+      "restrictedLabel": "Espace étudiant privé et sécurisé",
+      "brandPanel": {
+        "tagline": "Espace étudiant",
+        "headline": "Votre projet d'études, clair à chaque étape.",
+        "description": "Suivez vos documents, vos candidatures, votre visa et vos paiements au même endroit.",
+        "destinations": "Destinations accompagnées",
+        "features": {
+          "files": {
+            "title": "Documents à jour",
+            "text": "Voyez immédiatement ce qui est validé, attendu ou à corriger."
+          },
+          "universities": {
+            "title": "Candidatures en direct",
+            "text": "Suivez chaque université et chaque réponse en temps réel."
+          },
+          "trace": {
+            "title": "Visa & paiements clairs",
+            "text": "Consultez les étapes du visa et vos soldes par devise."
+          }
+        }
+      }
     },
     "home": {
       "welcome": "Bonjour {name}",
@@ -3790,7 +3810,8 @@
         "applications": "Candidatures",
         "response": "Réponse",
         "visa": "Visa",
-        "departure": "Départ"
+        "departure": "Départ",
+        "inProgress": "En cours"
       },
       "todo": {
         "title": "Ce qu'il vous reste à faire",
@@ -3799,12 +3820,28 @@
         "missing": "À fournir à l'agence",
         "toCorrect": "À corriger",
         "allGoodTitle": "Tout est en ordre !",
-        "allGoodDescription": "Aucun document ne manque pour le moment. Nous vous préviendrons dès la prochaine étape."
+        "allGoodDescription": "Aucun document ne manque pour le moment. Nous vous préviendrons dès la prochaine étape.",
+        "badgeRejected": "À corriger",
+        "badgeMissing": "Manquant"
       },
       "contactTitle": "Besoin d’aide ?",
       "paymentsCardTitle": "Mes paiements",
       "paymentsCardDesc": "Consultez les frais réglés, vos paiements et le solde restant.",
-      "paymentsCardOpen": "Voir"
+      "paymentsCardOpen": "Voir",
+      "heroActionRejected": "{count, plural, one {# à corriger} other {# à corriger}}",
+      "heroActionMissing": "{count, plural, one {# à fournir} other {# à fournir}}",
+      "heroActionDone": "Dossier à jour",
+      "quick": {
+        "done": "OK",
+        "allReady": "Tout est validé",
+        "remaining": "À compléter",
+        "rejectedShort": "{count, plural, one {Dont # à corriger} other {Dont # à corriger}}",
+        "active": "En cours",
+        "opened": "Ouvert",
+        "pending": "À venir",
+        "openApplications": "Voir mes candidatures",
+        "openVisa": "Voir mon dossier visa"
+      }
     },
     "documents": {
       "title": "Mes documents",
@@ -3820,6 +3857,16 @@
         "translated": "En vérification",
         "validated": "Validé",
         "rejected": "À corriger"
+      },
+      "groupInProgress": "En cours",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "fileKinds": {
+        "filterLabel": "Filtrer par type de dossier",
+        "all": "Tout",
+        "application": "Dossier",
+        "visa": "Visa",
+        "scholarship": "Bourse"
       }
     },
     "applications": {
@@ -3835,7 +3882,8 @@
         "accepted": "Acceptée",
         "refused": "Refusée",
         "withdrawn": "Retirée"
-      }
+      },
+      "totalCount": "{count, plural, one {# candidature} other {# candidatures}}"
     },
     "visa": {
       "title": "Mon visa",
@@ -3881,7 +3929,13 @@
       "passwordSaved": "Mot de passe enregistré.",
       "signOutTitle": "Déconnexion",
       "signOutHere": "Me déconnecter ici",
-      "signOutAll": "Me déconnecter partout"
+      "signOutAll": "Me déconnecter partout",
+      "rulesTitle": "Exigences de sécurité",
+      "ruleMinLength": "12 caractères minimum",
+      "ruleMatch": "Les deux mots de passe correspondent",
+      "signOutHint": "Déconnectez cet appareil ou fermez toutes vos sessions actives.",
+      "signOutAllConfirmTitle": "Me déconnecter partout ?",
+      "signOutAllConfirmDesc": "Toutes vos sessions ouvertes sur téléphone et ordinateur seront fermées immédiatement."
     },
     "staffCard": {
       "title": "Espace étudiant",
@@ -3918,7 +3972,8 @@
       "feesListTitle": "Frais payés pour vos candidatures",
       "paymentsListTitle": "Vos paiements enregistrés",
       "disabledNotice": "L’affichage des paiements est actuellement désactivé par votre agence.",
-      "emptyState": "Aucun frais ni paiement n’a encore été enregistré pour votre dossier."
+      "emptyState": "Aucun frais ni paiement n’a encore été enregistré pour votre dossier.",
+      "progressLabel": "Avancement du règlement ({percent}%)"
     }
   },
   "branding": {

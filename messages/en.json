@@ -3780,7 +3780,27 @@
         "invalidCredentials": "Invalid credentials or access unavailable.",
         "tooManyAttempts": "Too many attempts. Please try again in a few minutes."
       },
-      "restrictedLabel": "Private and secure student space"
+      "restrictedLabel": "Private and secure student space",
+      "brandPanel": {
+        "tagline": "Student space",
+        "headline": "Your study project, clear at every step.",
+        "description": "Follow your documents, applications, visa and payments in one calm place.",
+        "destinations": "Supported destinations",
+        "features": {
+          "files": {
+            "title": "Up-to-date documents",
+            "text": "See immediately what is approved, expected or needs correction."
+          },
+          "universities": {
+            "title": "Live applications",
+            "text": "Track every university and every decision in real time."
+          },
+          "trace": {
+            "title": "Clear visa & payments",
+            "text": "Check your visa steps and balances by currency."
+          }
+        }
+      }
     },
     "home": {
       "welcome": "Hello {name}",
@@ -3790,7 +3810,8 @@
         "applications": "Applications",
         "response": "Response",
         "visa": "Visa",
-        "departure": "Departure"
+        "departure": "Departure",
+        "inProgress": "In progress"
       },
       "todo": {
         "title": "What is left for you to do",
@@ -3799,12 +3820,28 @@
         "missing": "To send to the agency",
         "toCorrect": "Needs correction",
         "allGoodTitle": "Everything looks good!",
-        "allGoodDescription": "No document is missing right now. We will let you know about the next step."
+        "allGoodDescription": "No document is missing right now. We will let you know about the next step.",
+        "badgeRejected": "To fix",
+        "badgeMissing": "Missing"
       },
       "contactTitle": "Need help?",
       "paymentsCardTitle": "My payments",
       "paymentsCardDesc": "View fees paid, your received payments, and remaining balance.",
-      "paymentsCardOpen": "Open"
+      "paymentsCardOpen": "Open",
+      "heroActionRejected": "{count, plural, one {# to fix} other {# to fix}}",
+      "heroActionMissing": "{count, plural, one {# to provide} other {# to provide}}",
+      "heroActionDone": "All set",
+      "quick": {
+        "done": "OK",
+        "allReady": "All approved",
+        "remaining": "To complete",
+        "rejectedShort": "{count, plural, one {Incl. # to fix} other {Incl. # to fix}}",
+        "active": "Active",
+        "opened": "Opened",
+        "pending": "Upcoming",
+        "openApplications": "View my applications",
+        "openVisa": "View my visa file"
+      }
     },
     "documents": {
       "title": "My documents",
@@ -3820,6 +3857,16 @@
         "translated": "Being checked",
         "validated": "Approved",
         "rejected": "To correct"
+      },
+      "groupInProgress": "In progress",
+      "show": "Show",
+      "hide": "Hide",
+      "fileKinds": {
+        "filterLabel": "Filter by file type",
+        "all": "All",
+        "application": "File",
+        "visa": "Visa",
+        "scholarship": "Scholarship"
       }
     },
     "applications": {
@@ -3835,7 +3882,8 @@
         "accepted": "Accepted",
         "refused": "Refused",
         "withdrawn": "Withdrawn"
-      }
+      },
+      "totalCount": "{count, plural, one {# application} other {# applications}}"
     },
     "visa": {
       "title": "My visa",
@@ -3881,7 +3929,13 @@
       "passwordSaved": "Password saved.",
       "signOutTitle": "Sign out",
       "signOutHere": "Sign out here",
-      "signOutAll": "Sign out everywhere"
+      "signOutAll": "Sign out everywhere",
+      "rulesTitle": "Security requirements",
+      "ruleMinLength": "At least 12 characters",
+      "ruleMatch": "Both passwords match",
+      "signOutHint": "Sign out of this device or close every active session.",
+      "signOutAllConfirmTitle": "Sign out everywhere?",
+      "signOutAllConfirmDesc": "All your open sessions on phone and desktop will be closed immediately."
     },
     "staffCard": {
       "title": "Student space",
@@ -3918,7 +3972,8 @@
       "feesListTitle": "Fees paid for your applications",
       "paymentsListTitle": "Your recorded payments",
       "disabledNotice": "Payments visibility is currently turned off by your agency.",
-      "emptyState": "No fees or payments have been recorded on your file yet."
+      "emptyState": "No fees or payments have been recorded on your file yet.",
+      "progressLabel": "Payment progress ({percent}%)"
     }
   },
   "branding": {
