@@ -51,7 +51,7 @@ export function PortalProfileView({ profile }: { profile: ProfileData }) {
         <CardHeader><CardTitle className="text-base">{t("correctionTitle")}</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>{t("correctionDescription")}</p>
-          {profile.agencyContactText ? <p className="font-medium text-foreground">{profile.agencyContactText}</p> : null}
+          {profile.agencyContactText ? <p dir="auto" className="font-medium text-foreground">{profile.agencyContactText}</p> : null}
         </CardContent>
       </Card>
     </div>

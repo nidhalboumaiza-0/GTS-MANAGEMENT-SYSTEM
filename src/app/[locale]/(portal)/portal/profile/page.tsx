@@ -19,7 +19,7 @@ export default async function PortalProfilePage({ params }: { params: Promise<{ 
   setRequestLocale(activeLocale);
   const { session, profile } = await getPortalProfile(activeLocale);
   return (
-    <PortalShell firstName={session.firstName}>
+    <PortalShell firstName={session.firstName} allowPayments={session.allowPayments}>
       {profile ? <PortalProfileView profile={profile} /> : null}
     </PortalShell>
   );

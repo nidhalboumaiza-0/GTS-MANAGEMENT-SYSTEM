@@ -19,7 +19,7 @@ export default async function PortalAccountPage({ params }: { params: Promise<{ 
   setRequestLocale(activeLocale);
   const session = await getPortalSession(activeLocale, true);
   return (
-    <PortalShell firstName={session.firstName}>
+    <PortalShell firstName={session.firstName} allowPayments={session.allowPayments}>
       <PortalAccountView mustChangePassword={session.mustChangePassword} />
     </PortalShell>
   );

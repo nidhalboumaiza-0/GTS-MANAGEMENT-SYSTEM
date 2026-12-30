@@ -28,7 +28,8 @@ test.describe("Stage 8: Student space mobile-first multilingual UI, RTL & screen
 
     const { data: fr } = await adminService.from("countries").select("id").eq("code", "fr").single();
     const { data: lic } = await adminService.from("levels").select("id").eq("code", "licence").single();
-    if (!fr || !lic) throw new Error("Missing seeded fr/licence");
+    const { data: univ } = await adminService.from("universities").select("id").limit(1).single();
+    if (!fr || !lic || !univ) throw new Error("Missing seeded fr/licence/univ");
 
     const emp = await adminService.auth.admin.createUser({ email: empEmail, password: `Emp!${runId}Pass`, email_confirm: true });
     if (emp.error || !emp.data.user) throw new Error(emp.error?.message ?? "emp create failed");
@@ -52,6 +53,40 @@ test.describe("Stage 8: Student space mobile-first multilingual UI, RTL & screen
       .single();
     if (stu.error || !stu.data) throw new Error(stu.error?.message ?? "student create failed");
     studentId = stu.data.id;
+
+    // Add realistic application + fee + payment so mobile screenshots show real populated states
+    const appRes = await adminService
+      .from("applications")
+      .insert({
+        student_id: studentId,
+        university_id: univ.id,
+        applied_on: "2026-12-15",
+        is_free: false,
+        expected_fee_amount: 8500,
+        expected_fee_currency: "EUR",
+        status: "submitted",
+        created_by: empId,
+      })
+      .select("id")
+      .single();
+    if (appRes.data) {
+      await adminService.from("application_fees").insert({
+        application_id: appRes.data.id,
+        student_id: studentId,
+        amount: 8500,
+        currency: "EUR",
+        paid_on: "2026-12-16",
+        recorded_by: empId,
+      });
+    }
+    await adminService.from("student_payments").insert({
+      student_id: studentId,
+      amount: 5000,
+      currency: "EUR",
+      received_on: "2026-12-18",
+      note: "INTERNAL SECRET NOTE — must never leak",
+      recorded_by: empId,
+    });
 
     const u = await adminService.auth.admin.createUser({ email: stuEmail, password: tempPassword, email_confirm: true });
     if (u.error || !u.data.user) throw new Error(u.error?.message ?? "student auth failed");
@@ -93,25 +128,35 @@ test.describe("Stage 8: Student space mobile-first multilingual UI, RTL & screen
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await page.waitForURL("**/fr/portal");
 
-    // 3. Visit all 6 pages across FR/EN/AR and verify zero horizontal overflow + masked passport
+    // 3. Visit all 7 pages across phone 360px/390px, FR/EN/AR and verify zero overflow + masked passport + zero leaked internal notes
     const routes = [
       { path: "/portal", shot: "home" },
       { path: "/portal/documents", shot: "documents" },
       { path: "/portal/applications", shot: "applications" },
       { path: "/portal/visa", shot: "visa" },
+      { path: "/portal/payments", shot: "payments" },
       { path: "/portal/profile", shot: "profile" },
       { path: "/portal/account", shot: "account" },
     ];
 
     for (const r of routes) {
-      await page.setViewportSize({ width: 360, height: 740 });
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/fr${r.path}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2), `fr 390 ${r.path}`).toBe(false);
+      await page.screenshot({ path: path.join(SHOTS_DIR, `${r.shot}-fr-390.png`), fullPage: true });
+
+      await page.setViewportSize({ width: 360, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2), `fr 360 ${r.path}`).toBe(false);
       await page.screenshot({ path: path.join(SHOTS_DIR, `${r.shot}-fr-360.png`), fullPage: true });
 
       if (r.shot === "profile") {
         await expect(page.getByText("••••••543")).toBeVisible();
         expect(await page.locator("body").textContent()).not.toContain("TN9876543");
+      }
+      if (r.shot === "payments") {
+        await expect(page.getByText("85.00 EUR").first()).toBeVisible();
+        await expect(page.getByText("35.00 EUR").first()).toBeVisible();
+        expect(await page.locator("body").textContent()).not.toContain("INTERNAL SECRET NOTE");
       }
     }
 

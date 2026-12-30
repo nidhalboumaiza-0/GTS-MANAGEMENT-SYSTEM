@@ -3761,7 +3761,8 @@
         "visa": "Visa",
         "profile": "Profil",
         "account": "Compte"
-      }
+      },
+      "payments": "Paiements"
     },
     "login": {
       "brand": "GTS Management",
@@ -3796,7 +3797,11 @@
         "toCorrect": "À corriger",
         "allGoodTitle": "Tout est en ordre !",
         "allGoodDescription": "Aucun document ne manque pour le moment. Nous vous préviendrons dès la prochaine étape."
-      }
+      },
+      "contactTitle": "Besoin d’aide ?",
+      "paymentsCardTitle": "Mes paiements",
+      "paymentsCardDesc": "Consultez les frais réglés, vos paiements et le solde restant.",
+      "paymentsCardOpen": "Voir"
     },
     "documents": {
       "title": "Mes documents",
@@ -3898,6 +3903,19 @@
       "previewHint": "Vue en lecture seule construite avec exactement les mêmes règles que l'espace étudiant.",
       "previewCounts": "{docs} document(s) visible(s), {apps} candidature(s), {visas} dossier(s) visa.",
       "close": "Fermer"
+    },
+    "payments": {
+      "title": "Mes paiements",
+      "subtitle": "Suivez les frais réglés pour vos candidatures et vos paiements reçus.",
+      "settled": "Soldé",
+      "remaining": "Reste à régler",
+      "feesPaidByAgency": "Frais payés par l’agence",
+      "yourPayments": "Vos paiements reçus",
+      "balanceOwed": "Solde restant",
+      "feesListTitle": "Frais payés pour vos candidatures",
+      "paymentsListTitle": "Vos paiements enregistrés",
+      "disabledNotice": "L’affichage des paiements est actuellement désactivé par votre agence.",
+      "emptyState": "Aucun frais ni paiement n’a encore été enregistré pour votre dossier."
     }
   }
 }

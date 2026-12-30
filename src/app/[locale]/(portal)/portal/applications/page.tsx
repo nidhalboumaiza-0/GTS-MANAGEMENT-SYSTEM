@@ -19,7 +19,7 @@ export default async function PortalApplicationsPage({ params }: { params: Promi
   setRequestLocale(activeLocale);
   const { session, applications } = await getPortalApplications(activeLocale);
   return (
-    <PortalShell firstName={session.firstName}>
+    <PortalShell firstName={session.firstName} allowPayments={session.allowPayments}>
       <PortalApplicationsView applications={applications} />
     </PortalShell>
   );

@@ -188,3 +188,38 @@ export const portalProfileResponseSchema = z
     agencyContactText: z.string(),
   })
   .strict();
+
+export const portalPaymentsResponseSchema = z
+  .object({
+    allowPayments: z.boolean(),
+    balances: z.array(
+      z
+        .object({
+          currency: z.string(),
+          totalPaid: z.number(),
+          totalReceived: z.number(),
+          balanceOwed: z.number(),
+        })
+        .strict(),
+    ),
+    fees: z.array(
+      z
+        .object({
+          universityName: z.string(),
+          amount: z.number(),
+          currency: z.string(),
+          paidOn: z.string(),
+        })
+        .strict(),
+    ),
+    payments: z.array(
+      z
+        .object({
+          amount: z.number(),
+          currency: z.string(),
+          receivedOn: z.string(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();

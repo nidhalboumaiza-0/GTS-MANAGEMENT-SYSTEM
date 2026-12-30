@@ -19,8 +19,8 @@ export default async function PortalHomePage({ params }: { params: Promise<{ loc
   setRequestLocale(activeLocale);
   const { session, home } = await getPortalHome(activeLocale);
   return (
-    <PortalShell firstName={session.firstName}>
-      {home ? <PortalHomeView home={home} /> : null}
+    <PortalShell firstName={session.firstName} allowPayments={session.allowPayments}>
+      {home ? <PortalHomeView home={home} allowPayments={session.allowPayments} /> : null}
     </PortalShell>
   );
 }

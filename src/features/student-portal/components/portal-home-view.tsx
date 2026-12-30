@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, Circle, FileWarning, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Circle, CreditCard, FileWarning, MessageCircle, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,7 +93,56 @@ function TodoCard({ missingDocs }: { missingDocs: HomeData["missingDocs"] }) {
   );
 }
 
-export function PortalHomeView({ home }: { home: HomeData }) {
+function PaymentsAndContactCards({
+  allowPayments,
+  agencyContactText,
+}: {
+  allowPayments: boolean;
+  agencyContactText: string;
+}) {
+  const t = useTranslations("portal.home");
+  if (!allowPayments && !agencyContactText) return null;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {allowPayments ? (
+        <Card className="transition-colors duration-fast hover:border-primary-border">
+          <CardContent className="flex items-center justify-between gap-3 p-5">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-subtle text-primary" aria-hidden="true">
+                <CreditCard className="size-5" />
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <h2 className="text-base font-semibold text-foreground">{t("paymentsCardTitle")}</h2>
+                <p className="text-sm text-muted-foreground">{t("paymentsCardDesc")}</p>
+              </div>
+            </div>
+            <Button asChild variant="outline" size="sm" className="min-h-touch shrink-0 sm:min-h-0">
+              <Link href="/portal/payments">
+                <span>{t("paymentsCardOpen")}</span>
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+      {agencyContactText ? (
+        <Card className="bg-surface-subtle">
+          <CardContent className="flex items-start gap-3 p-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface text-primary" aria-hidden="true">
+              <MessageCircle className="size-5" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <h2 className="text-base font-semibold text-foreground">{t("contactTitle")}</h2>
+              <p dir="auto" className="text-sm text-muted-foreground">{agencyContactText}</p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+    </div>
+  );
+}
+
+export function PortalHomeView({ home, allowPayments = false }: { home: HomeData; allowPayments?: boolean }) {
   const t = useTranslations("portal.home");
   const locale = useLocale();
   const country = pickLocaleName(locale, home.countryNameFr, home.countryNameEn, home.countryNameAr);
@@ -111,6 +160,7 @@ export function PortalHomeView({ home }: { home: HomeData }) {
       </div>
       <ProgressStepsCard progress={home.progress} />
       <TodoCard missingDocs={home.missingDocs} />
+      <PaymentsAndContactCards allowPayments={allowPayments} agencyContactText={home.agencyContactText} />
     </div>
   );
 }

@@ -1513,6 +1513,9 @@ isOneToOne: false
 "_build_portal_home_payload":
 { Args: { "p_student_id": string }; Returns: Json
                            },
+"_build_portal_payments_payload":
+{ Args: { "p_allow_payments": boolean,"p_student_id": string }; Returns: Json
+                           },
 "_build_portal_profile_payload":
 { Args: { "p_student_id": string }; Returns: Json
                            },
@@ -1741,6 +1744,9 @@ isOneToOne: false
 { Args: { "p_file_id": string,"p_user_id": string }; Returns: Json
                            },
 "portal_get_home":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"portal_get_payments":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "portal_get_profile":

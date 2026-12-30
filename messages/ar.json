@@ -3761,7 +3761,8 @@
         "visa": "تأشيرة",
         "profile": "ملفي",
         "account": "الحساب"
-      }
+      },
+      "payments": "المدفوعات"
     },
     "login": {
       "brand": "GTS Management",
@@ -3796,7 +3797,11 @@
         "toCorrect": "تحتاج تصحيحاً",
         "allGoodTitle": "كل شيء جاهز!",
         "allGoodDescription": "لا توجد وثائق ناقصة حالياً. سنخبرك فور بدء المرحلة التالية."
-      }
+      },
+      "contactTitle": "هل تحتاج مساعدة؟",
+      "paymentsCardTitle": "مدفوعاتي",
+      "paymentsCardDesc": "اطلع على الرسوم المدفوعة ودفعاتك والمبلغ المتبقي.",
+      "paymentsCardOpen": "عرض"
     },
     "documents": {
       "title": "وثائقي",
@@ -3898,6 +3903,19 @@
       "previewHint": "عرض للقراءة فقط بنفس قواعد فضاء الطالب تماماً.",
       "previewCounts": "{docs} وثيقة ظاهرة، {apps} ترشح، {visas} ملف تأشيرة.",
       "close": "إغلاق"
+    },
+    "payments": {
+      "title": "مدفوعاتي",
+      "subtitle": "تابع رسوم الترشحات المدفوعة والدفعات المستلمة.",
+      "settled": "خالص",
+      "remaining": "متبقي",
+      "feesPaidByAgency": "رسوم دفعتها الوكالة",
+      "yourPayments": "دفعاتك المستلمة",
+      "balanceOwed": "المبلغ المتبقي",
+      "feesListTitle": "الرسوم المدفوعة لترشحاتك",
+      "paymentsListTitle": "دفعاتك المسجلة",
+      "disabledNotice": "عرض المدفوعات معطّل حاليًا من طرف وكالتك.",
+      "emptyState": "لم يتم تسجيل أي رسوم أو دفعات في ملفك بعد."
     }
   }
 }

@@ -2,6 +2,7 @@ export {
   portalApplicationsResponseSchema,
   portalDocumentsResponseSchema,
   portalHomeResponseSchema,
+  portalPaymentsResponseSchema,
   portalProfileResponseSchema,
   portalSessionResponseSchema,
   portalVisaResponseSchema,

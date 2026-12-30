@@ -6,6 +6,7 @@ import {
   portalApplicationsResponseSchema,
   portalDocumentsResponseSchema,
   portalHomeResponseSchema,
+  portalPaymentsResponseSchema,
   portalProfileResponseSchema,
   portalSessionResponseSchema,
   portalVisaResponseSchema,
@@ -75,4 +76,12 @@ export async function getPortalProfile(locale: AppLocale) {
   if (error) return { session, profile: null };
   const parsed = portalProfileResponseSchema.safeParse(data);
   return { session, profile: parsed.success ? parsed.data : null };
+}
+
+export async function getPortalPayments(locale: AppLocale) {
+  const { supabase, session } = await requirePortalClient(locale);
+  const { data, error } = await supabase.rpc("portal_get_payments");
+  if (error) return { session, payments: null };
+  const parsed = portalPaymentsResponseSchema.safeParse(data);
+  return { session, payments: parsed.success ? parsed.data : null };
 }

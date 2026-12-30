@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Briefcase, FileText, GraduationCap, Home, Stamp, User, Settings } from "lucide-react";
+import { Briefcase, CreditCard, FileText, GraduationCap, Home, Settings, Stamp, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ const NAV_ITEMS = [
   { href: "/portal/profile", key: "profile", icon: User },
   { href: "/portal/account", key: "account", icon: Settings },
 ] as const;
+
+const PAYMENTS_NAV = { href: "/portal/payments", key: "payments", icon: CreditCard } as const;
 
 const LOCALE_LABELS: Record<AppLocale, string> = { fr: "FR", en: "EN", ar: "ع" };
 
@@ -49,18 +52,19 @@ function isNavActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function PortalDesktopSidebar({ pathname }: { pathname: string }) {
+function PortalDesktopSidebar({ pathname, allowPayments }: { pathname: string; allowPayments: boolean }) {
   const t = useTranslations("portal.nav");
+  const items = allowPayments ? [...NAV_ITEMS.slice(0, 4), PAYMENTS_NAV, ...NAV_ITEMS.slice(4)] : [...NAV_ITEMS];
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-e border-border bg-surface md:flex">
       <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
         <span className="flex size-9 items-center justify-center rounded-control bg-primary text-primary-foreground">
           <GraduationCap className="size-5" aria-hidden="true" />
         </span>
-        <span className="text-base font-semibold tracking-tight text-foreground">{t("brand")}</span>
+        <span className="truncate text-base font-semibold tracking-tight text-foreground">{t("brand")}</span>
       </div>
       <nav aria-label={t("ariaLabel")} className="flex-1 space-y-1 p-3">
-        {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+        {items.map(({ href, key, icon: Icon }) => {
           const active = isNavActive(pathname, href);
           return (
             <Link
@@ -108,22 +112,33 @@ function PortalMobileBottomBar({ pathname }: { pathname: string }) {
   );
 }
 
-export function PortalShell({ firstName, children }: { firstName: string; children: React.ReactNode }) {
+export function PortalShell({
+  firstName,
+  allowPayments = false,
+  children,
+}: {
+  firstName: string;
+  allowPayments?: boolean;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const t = useTranslations("portal.nav");
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <PortalDesktopSidebar pathname={pathname} />
+      <PortalDesktopSidebar pathname={pathname} allowPayments={allowPayments} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
               <GraduationCap className="size-4" aria-hidden="true" />
             </span>
-            <span className="truncate text-sm font-semibold text-foreground">{t("brand")}</span>
+            <span className="hidden truncate text-sm font-semibold text-foreground sm:inline">{t("brand")}</span>
           </div>
           <p className="hidden truncate text-sm text-muted-foreground md:block">{t("greetingShort", { name: firstName })}</p>
-          <PortalLanguageSwitch />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ThemeSwitcher />
+            <PortalLanguageSwitch />
+          </div>
         </header>
         <main id="portal-main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10">
           {children}

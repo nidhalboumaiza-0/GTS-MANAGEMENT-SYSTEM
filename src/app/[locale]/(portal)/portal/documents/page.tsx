@@ -19,7 +19,7 @@ export default async function PortalDocumentsPage({ params }: { params: Promise<
   setRequestLocale(activeLocale);
   const { session, docs } = await getPortalDocuments(activeLocale);
   return (
-    <PortalShell firstName={session.firstName}>
+    <PortalShell firstName={session.firstName} allowPayments={session.allowPayments}>
       {docs ? <PortalDocumentsView data={docs} /> : null}
     </PortalShell>
   );

@@ -3761,7 +3761,8 @@
         "visa": "Visa",
         "profile": "Details",
         "account": "Account"
-      }
+      },
+      "payments": "Payments"
     },
     "login": {
       "brand": "GTS Management",
@@ -3796,7 +3797,11 @@
         "toCorrect": "Needs correction",
         "allGoodTitle": "Everything looks good!",
         "allGoodDescription": "No document is missing right now. We will let you know about the next step."
-      }
+      },
+      "contactTitle": "Need help?",
+      "paymentsCardTitle": "My payments",
+      "paymentsCardDesc": "View fees paid, your received payments, and remaining balance.",
+      "paymentsCardOpen": "Open"
     },
     "documents": {
       "title": "My documents",
@@ -3898,6 +3903,19 @@
       "previewHint": "Read-only view built with the exact same rules as the student space.",
       "previewCounts": "{docs} visible document(s), {apps} application(s), {visas} visa file(s).",
       "close": "Close"
+    },
+    "payments": {
+      "title": "My payments",
+      "subtitle": "Track application fees paid and your received payments.",
+      "settled": "Settled",
+      "remaining": "Remaining",
+      "feesPaidByAgency": "Fees paid by agency",
+      "yourPayments": "Your payments received",
+      "balanceOwed": "Balance remaining",
+      "feesListTitle": "Fees paid for your applications",
+      "paymentsListTitle": "Your recorded payments",
+      "disabledNotice": "Payments visibility is currently turned off by your agency.",
+      "emptyState": "No fees or payments have been recorded on your file yet."
     }
   }
 }

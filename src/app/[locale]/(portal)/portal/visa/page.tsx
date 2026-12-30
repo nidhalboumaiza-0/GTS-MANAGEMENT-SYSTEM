@@ -19,7 +19,7 @@ export default async function PortalVisaPage({ params }: { params: Promise<{ loc
   setRequestLocale(activeLocale);
   const { session, visaFiles } = await getPortalVisa(activeLocale);
   return (
-    <PortalShell firstName={session.firstName}>
+    <PortalShell firstName={session.firstName} allowPayments={session.allowPayments}>
       <PortalVisaView visaFiles={visaFiles} />
     </PortalShell>
   );
