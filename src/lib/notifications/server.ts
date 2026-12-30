@@ -12,7 +12,9 @@ export type NotificationType =
   | "ai_paused_100"
   | "daily_digest"
   | "role_changed"
-  | "student_document_uploaded";
+  | "student_document_uploaded"
+  | "file_completed"
+  | "document_rejected";
 
 export interface NotificationInsertPayload {
   userId: string;
