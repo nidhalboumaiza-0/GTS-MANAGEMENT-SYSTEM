@@ -1055,6 +1055,19 @@
         "aiBudgetDesc": "Plafonds de coût mensuel et limites quotidiennes par employé.",
         "assistantTitle": "Mémoire de l’assistant & catalogue",
         "assistantDesc": "Paramètres de l’assistant conversationnel et vérification des sites officiels."
+      },
+      "portal": {
+        "title": "Espace étudiant",
+        "description": "Contrôlez l’ouverture de l’espace étudiant et ce que chaque étudiant peut consulter. Tout reste désactivé par défaut.",
+        "enabledLabel": "Activer l’espace étudiant",
+        "enabledHint": "Quand cette option est désactivée, aucun étudiant ne peut se connecter, même si son compte existe déjà.",
+        "allowFilesLabel": "Autoriser le téléchargement des documents",
+        "allowFilesHint": "Permet à l’étudiant de voir et télécharger ses fichiers PDF et images (liens sécurisés de 60 secondes).",
+        "allowPaymentsLabel": "Afficher l’onglet Paiements",
+        "allowPaymentsHint": "Montre les montants déjà payés, reçus et restants. Désactivez si vous préférez gérer la facturation hors portail.",
+        "contactTextLabel": "Texte de contact affiché à l’étudiant",
+        "contactTextHint": "Visible sur la page d’accueil et d’aide de l’espace étudiant (téléphone, WhatsApp, horaires).",
+        "contactTextPlaceholder": "Ex. : Contactez votre conseiller GTS au +216 20 000 000 ou par WhatsApp du lundi au vendredi (9h–17h)."
       }
     },
     "health": {
@@ -1591,7 +1604,9 @@
         "reasonLabel": "Motif du refus",
         "reasonPlaceholder": "Ex. : scan flou, passeport expiré, page manquante...",
         "confirm": "Confirmer le refus",
-        "submitting": "Enregistrement..."
+        "submitting": "Enregistrement...",
+        "visibleToStudentLabel": "L’étudiant verra ce texte",
+        "visibleToStudentHint": "Si coché, ce motif sera affiché dans l’espace étudiant. Décochez pour garder la note interne à l’équipe."
       },
       "remove": {
         "title": "Supprimer ce fichier ?",
@@ -2227,7 +2242,8 @@
       "createProgramInline": "Créer un programme",
       "website": "Site web",
       "portal": "Portail",
-      "changeStatus": "Changer le statut"
+      "changeStatus": "Changer le statut",
+      "confirmDecision": "Confirmer"
     },
     "fields": {
       "country": "Pays",
@@ -2386,7 +2402,8 @@
       "feeRecorded": "Frais payé enregistré",
       "receiptUploaded": "Reçu téléversé",
       "paymentRecorded": "Paiement étudiant enregistré",
-      "documentsUpdated": "Documents envoyés mis à jour"
+      "documentsUpdated": "Documents envoyés mis à jour",
+      "decisionConfirmed": "Décision confirmée"
     },
     "errors": {
       "invalidInput": "Saisie invalide.",
@@ -2418,6 +2435,10 @@
         "waitingResponse": "En attente de la réponse",
         "acceptedDone": "Accepté"
       }
+    },
+    "aiDecision": {
+      "banner": "Statut proposé automatiquement par l’IA — en attente de confirmation par l’équipe",
+      "confirming": "Confirmation..."
     }
   },
   "visaScholarships": {

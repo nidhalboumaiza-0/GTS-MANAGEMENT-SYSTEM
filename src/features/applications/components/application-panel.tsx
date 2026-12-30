@@ -14,6 +14,7 @@ import { ApplicationFeeValue, type FeeHandlers } from "./application-fee-value";
 import { ApplicationDocumentsSection } from "./application-documents-section";
 import { APPLICATION_STATUS_CONFIG } from "./application-status-badge";
 import { ApplicationStatusSelect } from "./application-status-select";
+import { ConfirmAiDecisionButton } from "./confirm-ai-decision-button";
 
 export interface ApplicationPanelHandlers extends FeeHandlers {
   applicationFileId?: string | null;
@@ -94,6 +95,7 @@ export function ApplicationPanel({ app, ...handlers }: { app: ApplicationListIte
       <StatusBand tone={tone} icon={icon} label={tStatus(app.status)} className="py-2">
         {handlers.canEdit ? <ApplicationStatusSelect app={app} /> : null}
       </StatusBand>
+      <ConfirmAiDecisionButton app={app} canEdit={handlers.canEdit} />
       <PanelSubject app={app} canEdit={handlers.canEdit} onRequestDelete={handlers.onRequestDelete} />
       <DetailList className="grid-cols-2 px-4 py-3.5 sm:grid-cols-3 sm:px-6">
         <DetailItem label={t("appliedOn")}>

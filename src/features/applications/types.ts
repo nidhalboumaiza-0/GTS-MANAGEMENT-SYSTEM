@@ -59,6 +59,8 @@ export interface ApplicationListItem {
   expectedFeeAmount: number | null;
   expectedFeeCurrency: string | null;
   status: ApplicationStatus;
+  statusSetByAi?: boolean;
+  statusConfirmedAt?: string | null;
   note: string | null;
   documents: ApplicationDocumentItem[];
   requiredDocs?: ApplicationRequiredDocItem[];

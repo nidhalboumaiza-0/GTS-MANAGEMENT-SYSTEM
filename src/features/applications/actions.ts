@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import {
+  confirmApplicationDecisionSchema,
   createApplicationSchema,
   deleteApplicationSchema,
   updateApplicationDocumentsSchema,
@@ -103,8 +104,47 @@ export async function updateApplicationStatusAction(input: unknown): Promise<{
   const res = await loadEditableApplication(session, parsed.data.applicationId);
   if (!res.ok) return { errorKey: res.errorKey };
 
-  const { error } = await session.supabase.from("applications").update({ status: parsed.data.status }).eq("id", res.app.id);
+  const { error } = await session.supabase
+    .from("applications")
+    .update({
+      status: parsed.data.status,
+      status_confirmed_at: new Date().toISOString(),
+      status_confirmed_by: session.user.id,
+    })
+    .eq("id", res.app.id);
   if (error) return { errorKey: "actionFailed" };
+
+  revalidateAppPaths(res.app.student_id, res.app.university_id);
+  return { ok: true };
+}
+
+export async function confirmApplicationDecisionAction(input: unknown): Promise<{
+  ok?: boolean;
+  errorKey?: ApplicationActionErrorKey;
+}> {
+  const parsed = confirmApplicationDecisionSchema.safeParse(input);
+  if (!parsed.success) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const res = await loadEditableApplication(session, parsed.data.applicationId);
+  if (!res.ok) return { errorKey: res.errorKey };
+
+  const { error } = await session.supabase
+    .from("applications")
+    .update({
+      status_confirmed_at: new Date().toISOString(),
+      status_confirmed_by: session.user.id,
+    })
+    .eq("id", res.app.id);
+  if (error) return { errorKey: "actionFailed" };
+
+  await session.supabase.rpc("log_activity", {
+    p_action: "application_decision_confirmed",
+    p_entity: "applications",
+    p_entity_id: res.app.id,
+    p_student_id: res.app.student_id,
+    p_details: { university_id: res.app.university_id },
+  });
 
   revalidateAppPaths(res.app.student_id, res.app.university_id);
   return { ok: true };

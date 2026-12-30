@@ -51,6 +51,31 @@ function RejectReasonTextarea({
   );
 }
 
+function RejectVisibilityCheckbox({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const t = useTranslations("documents");
+  return (
+    <div className="space-y-1 rounded-control border border-border bg-surface-subtle/60 p-3">
+      <label htmlFor="reject-visible-student" className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+        <input
+          id="reject-visible-student"
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="size-4 shrink-0 rounded border-border accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <span>{t("dialogs.reject.visibleToStudentLabel")}</span>
+      </label>
+      <p className="ps-6 text-xs text-muted-foreground">{t("dialogs.reject.visibleToStudentHint")}</p>
+    </div>
+  );
+}
+
 function RejectDocumentForm({
   pending,
   onCancel,
@@ -58,11 +83,12 @@ function RejectDocumentForm({
 }: {
   pending: boolean;
   onCancel: () => void;
-  onConfirm: (reason: string) => void | Promise<void>;
+  onConfirm: (reason: string, visibleToStudent: boolean) => void | Promise<void>;
 }) {
   const t = useTranslations("documents");
   const tCommon = useTranslations("common");
   const [reason, setReason] = React.useState("");
+  const [visibleToStudent, setVisibleToStudent] = React.useState(true);
   const [validationError, setValidationError] = React.useState(false);
 
   function handleSubmit(e: React.FormEvent) {
@@ -73,7 +99,7 @@ function RejectDocumentForm({
       return;
     }
     setValidationError(false);
-    void onConfirm(trimmed);
+    void onConfirm(trimmed, visibleToStudent);
   }
 
   return (
@@ -86,6 +112,7 @@ function RejectDocumentForm({
           if (validationError && val.trim()) setValidationError(false);
         }}
       />
+      <RejectVisibilityCheckbox checked={visibleToStudent} onChange={setVisibleToStudent} />
       <DialogFooter>
         <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
           {tCommon("cancel")}
@@ -109,7 +136,7 @@ export function RejectDocumentDialog({
   documentName: string;
   pending: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (reason: string) => void | Promise<void>;
+  onConfirm: (reason: string, visibleToStudent: boolean) => void | Promise<void>;
 }) {
   const t = useTranslations("documents");
 

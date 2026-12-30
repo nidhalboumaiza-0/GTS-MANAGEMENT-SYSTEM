@@ -46,6 +46,11 @@ export const updateApplicationStatusSchema = z.object({
   locale: localeEnum,
 });
 
+export const confirmApplicationDecisionSchema = z.object({
+  applicationId: z.string().uuid(),
+  locale: localeEnum,
+});
+
 export const updateApplicationDocumentsSchema = z.object({
   applicationId: z.string().uuid(),
   documentTypeIds: z.array(z.string().uuid()),

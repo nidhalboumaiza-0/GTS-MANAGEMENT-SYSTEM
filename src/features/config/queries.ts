@@ -154,6 +154,16 @@ function parseLocaleSetting(raw: unknown): AppLocale {
   return "ar";
 }
 
+function parseBoolSetting(raw: unknown): boolean {
+  if (raw === true) return true;
+  if (typeof raw === "string") return raw.trim().toLowerCase() === "true";
+  return false;
+}
+
+function parseTextSetting(raw: unknown, max = 500): string {
+  return typeof raw === "string" ? raw.trim().slice(0, max) : "";
+}
+
 export async function getAgencySettings(
   locale: AppLocale,
 ): Promise<AgencySettings> {
@@ -180,5 +190,9 @@ export async function getAgencySettings(
     aiChatMaxDraftTokens: parseIntSetting(map.get("ai_chat_max_draft_tokens"), 1500),
     aiChatMemoryLimitTokens: parseIntSetting(map.get("ai_chat_memory_limit_tokens"), 30000),
     catalogWebsiteCheckEnabled: map.get("catalog_website_check_enabled") === true,
+    studentPortalEnabled: parseBoolSetting(map.get("student_portal_enabled")),
+    studentPortalAllowFiles: parseBoolSetting(map.get("student_portal_allow_files")),
+    studentPortalAllowPayments: parseBoolSetting(map.get("student_portal_allow_payments")),
+    studentPortalContactText: parseTextSetting(map.get("student_portal_contact_text")),
   };
 }

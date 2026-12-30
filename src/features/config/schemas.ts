@@ -96,6 +96,10 @@ export const updateSettingsSchema = z.object({
   aiChatMaxDraftTokens: z.coerce.number().int().min(300).max(6000),
   aiChatMemoryLimitTokens: z.coerce.number().int().min(8000).max(120000),
   catalogWebsiteCheckEnabled: z.boolean().default(false),
+  studentPortalEnabled: z.boolean().default(false),
+  studentPortalAllowFiles: z.boolean().default(false),
+  studentPortalAllowPayments: z.boolean().default(false),
+  studentPortalContactText: z.string().trim().max(500).default(""),
   locale: localeSchema,
 });
 

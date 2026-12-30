@@ -101,6 +101,10 @@ export async function updateAgencySettingsAction(
     aiChatMaxDraftTokens,
     aiChatMemoryLimitTokens,
     catalogWebsiteCheckEnabled,
+    studentPortalEnabled,
+    studentPortalAllowFiles,
+    studentPortalAllowPayments,
+    studentPortalContactText,
     locale,
   } = parsed.data;
   const session = await requireAdmin({ locale, mode: "action" });
@@ -118,6 +122,10 @@ export async function updateAgencySettingsAction(
     { key: "ai_chat_max_draft_tokens", value: aiChatMaxDraftTokens, updated_at: now },
     { key: "ai_chat_memory_limit_tokens", value: aiChatMemoryLimitTokens, updated_at: now },
     { key: "catalog_website_check_enabled", value: catalogWebsiteCheckEnabled, updated_at: now },
+    { key: "student_portal_enabled", value: studentPortalEnabled, updated_at: now },
+    { key: "student_portal_allow_files", value: studentPortalAllowFiles, updated_at: now },
+    { key: "student_portal_allow_payments", value: studentPortalAllowPayments, updated_at: now },
+    { key: "student_portal_contact_text", value: studentPortalContactText, updated_at: now },
   ];
 
   const { error } = await session.supabase

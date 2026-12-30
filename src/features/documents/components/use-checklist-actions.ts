@@ -76,8 +76,8 @@ export function useChecklistActions() {
   const [addingYear, setAddingYear] = React.useState(false);
   const dialogs = useChecklistDialogState();
 
-  const handleStatusChange = async (docId: string, status: ChecklistTargetStatus, reason?: string) => {
-    const ok = await runForDoc(docId, () => updateDocumentStatusAction({ studentDocumentId: docId, targetStatus: status, rejectionReason: reason, locale }), "toasts.statusUpdatedTitle");
+  const handleStatusChange = async (docId: string, status: ChecklistTargetStatus, reason?: string, visibleToStudent?: boolean) => {
+    const ok = await runForDoc(docId, () => updateDocumentStatusAction({ studentDocumentId: docId, targetStatus: status, rejectionReason: reason, rejectionVisibleToStudent: visibleToStudent, locale }), "toasts.statusUpdatedTitle");
     if (ok) dialogs.setRejectTarget(null);
   };
 

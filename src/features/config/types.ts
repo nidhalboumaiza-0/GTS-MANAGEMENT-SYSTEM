@@ -91,6 +91,10 @@ export interface AgencySettings {
   aiChatMaxDraftTokens: number;
   aiChatMemoryLimitTokens: number;
   catalogWebsiteCheckEnabled: boolean;
+  studentPortalEnabled: boolean;
+  studentPortalAllowFiles: boolean;
+  studentPortalAllowPayments: boolean;
+  studentPortalContactText: string;
 }
 
 export function getConfigLocalizedName(

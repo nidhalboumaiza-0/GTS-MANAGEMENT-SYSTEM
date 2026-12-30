@@ -12,6 +12,7 @@ import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { updateAgencySettingsAction } from "../matrix-actions";
 import type { AgencySettings } from "../types";
+import { StudentPortalSettingsSection, type PortalSettingsState } from "./student-portal-settings-section";
 
 interface ChatSettingsState {
   dailyLimit: string;
@@ -51,11 +52,17 @@ function useSettingsState(initial: AgencySettings) {
     memoryLimitTokens: String(initial.aiChatMemoryLimitTokens),
   });
   const [catalogWebsiteCheck, setCatalogWebsiteCheck] = React.useState(initial.catalogWebsiteCheckEnabled);
+  const [portal, setPortal] = React.useState<PortalSettingsState>({
+    enabled: initial.studentPortalEnabled,
+    allowFiles: initial.studentPortalAllowFiles,
+    allowPayments: initial.studentPortalAllowPayments,
+    contactText: initial.studentPortalContactText,
+  });
   return {
     summaryLanguage, setSummaryLanguage, passportMonths, setPassportMonths,
     retentionMonths, setRetentionMonths, syncStartDays, setSyncStartDays,
     aiLimit, setAiLimit, aiBudget, setAiBudget, chat, setChat,
-    catalogWebsiteCheck, setCatalogWebsiteCheck,
+    catalogWebsiteCheck, setCatalogWebsiteCheck, portal, setPortal,
   };
 }
 
@@ -92,6 +99,7 @@ function SettingsFormSections({ s }: { s: ReturnType<typeof useSettingsState> })
         </FormField>
       </SettingsSectionCard>
       <AssistantCatalogSection s={s} />
+      <StudentPortalSettingsSection portal={s.portal} onChange={s.setPortal} />
     </>
   );
 }
@@ -139,7 +147,12 @@ export function SettingsConfigView({ initial }: { initial: AgencySettings }) {
       emailSyncStartDays: Number(s.syncStartDays), aiDailyLimitPerUser: Number(s.aiLimit), aiMonthlyBudgetUsd: Number(s.aiBudget),
       aiChatDailyLimitPerUser: Number(s.chat.dailyLimit), aiChatMaxAnswerTokens: Number(s.chat.maxAnswerTokens),
       aiChatMaxDraftTokens: Number(s.chat.maxDraftTokens), aiChatMemoryLimitTokens: Number(s.chat.memoryLimitTokens),
-      catalogWebsiteCheckEnabled: s.catalogWebsiteCheck, locale,
+      catalogWebsiteCheckEnabled: s.catalogWebsiteCheck,
+      studentPortalEnabled: s.portal.enabled,
+      studentPortalAllowFiles: s.portal.allowFiles,
+      studentPortalAllowPayments: s.portal.allowPayments,
+      studentPortalContactText: s.portal.contactText,
+      locale,
     });
     setSaving(false);
     if (res.errorKey) { setErrorKey(res.errorKey); return; }

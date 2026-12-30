@@ -22,11 +22,11 @@ export { getStartApplicationStudents, getUniversityAgencyHistory } from "./explo
 
 const uuidSchema = z.string().uuid();
 const HAVE_DOC_STATUSES = new Set(["received", "to_translate", "translated", "validated"]);
-const APP_COLUMNS = "id, student_id, university_id, program_id, platform_id, applied_on, is_free, expected_fee_amount, expected_fee_currency, status, note";
+const APP_COLUMNS = "id, student_id, university_id, program_id, platform_id, applied_on, is_free, expected_fee_amount, expected_fee_currency, status, status_set_by_ai, status_confirmed_at, note";
 const FEE_COLUMNS = "id, application_id, student_id, amount, currency, paid_on, paid_by, receipt_path, recorded_by, created_at";
 const APP_DOC_COLUMNS = "application_id, document_type_id, sent_on";
 const PAYMENT_COLUMNS = "id, student_id, amount, currency, received_on, note, recorded_by, created_at";
-type AppRow = Pick<Database["public"]["Tables"]["applications"]["Row"], "id" | "student_id" | "university_id" | "program_id" | "platform_id" | "applied_on" | "is_free" | "expected_fee_amount" | "expected_fee_currency" | "status" | "note">;
+type AppRow = Pick<Database["public"]["Tables"]["applications"]["Row"], "id" | "student_id" | "university_id" | "program_id" | "platform_id" | "applied_on" | "is_free" | "expected_fee_amount" | "expected_fee_currency" | "status" | "status_set_by_ai" | "status_confirmed_at" | "note">;
 type FeeRow = Pick<Database["public"]["Tables"]["application_fees"]["Row"], "id" | "application_id" | "student_id" | "amount" | "currency" | "paid_on" | "paid_by" | "receipt_path" | "recorded_by" | "created_at">;
 type AppDocRow = Pick<Database["public"]["Tables"]["application_documents"]["Row"], "application_id" | "document_type_id" | "sent_on">;
 
@@ -107,7 +107,9 @@ function toApplicationListItem(
     programId: a.program_id, programName: a.program_id ? (progMap.get(a.program_id) ?? null) : null,
     platformId: a.platform_id, platformName: a.platform_id ? (univMap.get(a.platform_id)?.name ?? null) : null,
     appliedOn: a.applied_on, isFree: a.is_free, expectedFeeAmount: a.expected_fee_amount,
-    expectedFeeCurrency: a.expected_fee_currency, status: a.status as ApplicationStatus, note: a.note,
+    expectedFeeCurrency: a.expected_fee_currency, status: a.status as ApplicationStatus,
+    statusSetByAi: a.status_set_by_ai, statusConfirmedAt: a.status_confirmed_at,
+    note: a.note,
     documents: docsByApp.get(a.id) ?? [], requiredDocs: requiredByApp.get(a.id) ?? [], fees: feesByApp.get(a.id) ?? [],
   };
 }

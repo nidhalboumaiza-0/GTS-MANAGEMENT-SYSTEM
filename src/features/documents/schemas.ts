@@ -62,6 +62,7 @@ export const updateDocumentStatusSchema = z
     studentDocumentId: z.string().uuid(),
     targetStatus: z.enum(["validated", "to_translate", "rejected"]),
     rejectionReason: z.string().trim().max(500).optional(),
+    rejectionVisibleToStudent: z.boolean().optional(),
     locale: localeEnum,
   })
   .superRefine((val, ctx) => {

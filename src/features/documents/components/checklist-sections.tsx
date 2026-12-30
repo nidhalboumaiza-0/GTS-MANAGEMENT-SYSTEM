@@ -198,7 +198,9 @@ export function ChecklistDialogs(props: {
         documentName={rejectTarget?.documentName ?? ""}
         pending={rejectTarget !== null && actions.busyDocId === rejectTarget.id}
         onOpenChange={(open) => { if (!open) actions.setRejectTarget(null); }}
-        onConfirm={(reason) => { if (rejectTarget) void actions.handleStatusChange(rejectTarget.id, "rejected", reason); }}
+        onConfirm={(reason, visibleToStudent) => {
+          if (rejectTarget) void actions.handleStatusChange(rejectTarget.id, "rejected", reason, visibleToStudent);
+        }}
       />
       <ConfirmDialog
         open={removeTarget !== null}

@@ -144,6 +144,7 @@ export async function updateDocumentStatusAction(input: {
   studentDocumentId: string;
   targetStatus: ChecklistTargetStatus;
   rejectionReason?: string;
+  rejectionVisibleToStudent?: boolean;
   locale: AppLocale;
 }): Promise<DocumentMutationResult> {
   const parsed = updateDocumentStatusSchema.safeParse(input);
@@ -161,14 +162,17 @@ export async function updateDocumentStatusAction(input: {
   );
   if (!access.ok) return { errorKey: access.errorKey };
 
-  const reason =
-    parsed.data.targetStatus === "rejected"
-      ? (parsed.data.rejectionReason ?? "").trim()
-      : null;
+  const isReject = parsed.data.targetStatus === "rejected";
+  const reason = isReject ? (parsed.data.rejectionReason ?? "").trim() : null;
+  const visibleToStudent = isReject ? (parsed.data.rejectionVisibleToStudent ?? false) : false;
 
   const { error } = await session.supabase
     .from("student_documents")
-    .update({ status: parsed.data.targetStatus, rejection_reason: reason })
+    .update({
+      status: parsed.data.targetStatus,
+      rejection_reason: reason,
+      rejection_visible_to_student: visibleToStudent,
+    })
     .eq("id", access.doc.id);
 
   if (error) return { errorKey: mapStatusDbError(error.message) };

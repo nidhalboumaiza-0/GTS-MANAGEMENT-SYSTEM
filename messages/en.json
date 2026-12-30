@@ -1055,6 +1055,19 @@
         "aiBudgetDesc": "Monthly spend cap and daily request limits per employee.",
         "assistantTitle": "Assistant memory & catalog",
         "assistantDesc": "Chat assistant limits and automatic official website checks."
+      },
+      "portal": {
+        "title": "Student space",
+        "description": "Control whether the student portal is open and what each student can view. Everything stays off by default.",
+        "enabledLabel": "Enable student space",
+        "enabledHint": "When turned off, no student can sign in even if their account already exists.",
+        "allowFilesLabel": "Allow document downloads",
+        "allowFilesHint": "Lets students view and download their PDF and image files via 60-second signed links.",
+        "allowPaymentsLabel": "Show Payments tab",
+        "allowPaymentsHint": "Shows amounts paid, received, and remaining balances. Leave off if you prefer handling billing outside the portal.",
+        "contactTextLabel": "Contact message shown to students",
+        "contactTextHint": "Displayed on the student home and help pages (phone, WhatsApp, office hours).",
+        "contactTextPlaceholder": "Example: Reach your GTS advisor at +216 20 000 000 or on WhatsApp, Monday to Friday (9am–5pm)."
       }
     },
     "health": {
@@ -1591,7 +1604,9 @@
         "reasonLabel": "Rejection reason",
         "reasonPlaceholder": "For example: blurry scan, expired document, missing page...",
         "confirm": "Reject document",
-        "submitting": "Saving..."
+        "submitting": "Saving...",
+        "visibleToStudentLabel": "The student will see this text",
+        "visibleToStudentHint": "When checked, this reason appears in the student space. Uncheck to keep it internal to staff."
       },
       "remove": {
         "title": "Remove this file?",
@@ -2227,7 +2242,8 @@
       "createProgramInline": "Create program",
       "website": "Website",
       "portal": "Portal",
-      "changeStatus": "Change status"
+      "changeStatus": "Change status",
+      "confirmDecision": "Confirm"
     },
     "fields": {
       "country": "Country",
@@ -2386,7 +2402,8 @@
       "feeRecorded": "Agency fee recorded",
       "receiptUploaded": "Receipt uploaded",
       "paymentRecorded": "Student payment recorded",
-      "documentsUpdated": "Sent documents updated"
+      "documentsUpdated": "Sent documents updated",
+      "decisionConfirmed": "Decision confirmed"
     },
     "errors": {
       "invalidInput": "Invalid input.",
@@ -2418,6 +2435,10 @@
         "waitingResponse": "Waiting for response",
         "acceptedDone": "Accepted"
       }
+    },
+    "aiDecision": {
+      "banner": "Status set automatically by AI — awaiting staff confirmation",
+      "confirming": "Confirming..."
     }
   },
   "visaScholarships": {
