@@ -73,10 +73,13 @@ export const getStaffSession = cache(
       .maybeSingle();
 
     if (profileError || !profile || !profile.is_active) {
-      // Do not sign out a valid student_accounts user hitting a staff URL accidentally.
+      // Do not sign out valid student_accounts or super_admins users who have no profiles row.
       if (!profile) {
-        const { data: studentAcc } = await supabase.rpc("portal_get_session");
-        if (studentAcc) return null;
+        const [{ data: studentAcc }, { data: superAdminRow }] = await Promise.all([
+          supabase.rpc("portal_get_session"),
+          supabase.from("super_admins").select("user_id").eq("user_id", user.id).maybeSingle(),
+        ]);
+        if (studentAcc || superAdminRow) return null;
       }
       await safeSignOut(supabase);
       return null;
