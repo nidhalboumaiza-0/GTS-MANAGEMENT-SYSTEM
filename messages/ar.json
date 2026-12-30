@@ -3720,5 +3720,163 @@
       "useVerifiedMappingConfirm": "سيتم استبدال تعديلاتك اليدوية على هذا القالب بالمخطط الرسمي الموثق.",
       "presetOwnerOrAdminOnly": "يوجد مخطط رسمي موثق. يمكن فقط لمنشئ القالب أو المدير استبدال المخطط اليدوي."
     }
+  },
+  "portal": {
+    "nav": {
+      "brand": "فضاء الطالب",
+      "ariaLabel": "التنقل في فضاء الطالب",
+      "languageLabel": "اللغة",
+      "greetingShort": "مرحباً، {name}",
+      "home": "الرئيسية",
+      "documents": "وثائقي",
+      "applications": "ترشحاتي",
+      "visa": "تأشيرتي",
+      "profile": "معلوماتي",
+      "account": "الحساب",
+      "short": {
+        "home": "الرئيسية",
+        "documents": "وثائق",
+        "applications": "ترشحات",
+        "visa": "تأشيرة",
+        "profile": "ملفي",
+        "account": "الحساب"
+      }
+    },
+    "login": {
+      "brand": "GTS Management",
+      "title": "دخول الطالب",
+      "subtitle": "تابع ملفك ووثائقك وترشحاتك بهدوء في مكان واحد.",
+      "emailLabel": "البريد الإلكتروني",
+      "emailPlaceholder": "name@email.com",
+      "passwordLabel": "كلمة المرور",
+      "passwordPlaceholder": "أدخل كلمة المرور",
+      "submit": "تسجيل الدخول",
+      "submitting": "جارٍ الدخول...",
+      "errors": {
+        "invalidCredentials": "بيانات الدخول غير صحيحة أو الوصول غير متاح.",
+        "tooManyAttempts": "محاولات كثيرة جداً. يرجى المحاولة بعد دقائق."
+      }
+    },
+    "home": {
+      "welcome": "مرحباً {name}",
+      "steps": {
+        "title": "مسارك",
+        "dossier": "الملف",
+        "applications": "الترشحات",
+        "response": "الرد",
+        "visa": "التأشيرة",
+        "departure": "السفر"
+      },
+      "todo": {
+        "title": "ما تبقى عليك",
+        "subtitle": "{count, plural, one {وثيقة واحدة للإرسال أو التصحيح} other {# وثائق للإرسال أو التصحيح}}",
+        "viewAll": "عرض وثائقي",
+        "missing": "يرجى إرسالها للوكالة",
+        "toCorrect": "تحتاج تصحيحاً",
+        "allGoodTitle": "كل شيء جاهز!",
+        "allGoodDescription": "لا توجد وثائق ناقصة حالياً. سنخبرك فور بدء المرحلة التالية."
+      }
+    },
+    "documents": {
+      "title": "وثائقي",
+      "subtitle": "هذه حالة كل وثيقة مطلوبة لمشروعك الدراسي.",
+      "emptyTitle": "لا توجد وثائق بعد",
+      "emptyDescription": "سيضيف مستشارك قائمة وثائقك قريباً.",
+      "translationNeeded": "مطلوب ترجمة",
+      "openFile": "فتح الملف",
+      "status": {
+        "missing": "ناقصة",
+        "received": "مستلمة",
+        "to_translate": "للترجمة",
+        "translated": "قيد التحقق",
+        "validated": "مقبولة",
+        "rejected": "للتصحيح"
+      }
+    },
+    "applications": {
+      "title": "ترشحاتي",
+      "subtitle": "تابع تقدم كل طلب جامعي.",
+      "emptyTitle": "لا توجد ترشحات بعد",
+      "emptyDescription": "بمجرد إرسال ملفاتك ستظهر هنا.",
+      "appliedOn": "أُرسل في {date}",
+      "status": {
+        "preparing": "قيد الإعداد",
+        "submitted": "أُرسل — في الانتظار",
+        "inReview": "قيد التحقق",
+        "accepted": "مقبول",
+        "refused": "مرفوض",
+        "withdrawn": "مسحوب"
+      }
+    },
+    "visa": {
+      "title": "تأشيرتي",
+      "subtitle": "وثائق ومراحل ملف التأشيرة الخاص بك.",
+      "emptyTitle": "لا يوجد ملف تأشيرة بعد",
+      "emptyDescription": "سيفتح مستشارك هذا القسم عندما يحين الوقت.",
+      "defaultVisaTitle": "ملف التأشيرة",
+      "verified": "قائمة مؤكدة",
+      "confirmWithAgency": "للتأكيد مع الوكالة",
+      "fees": "الرسوم التقديرية",
+      "processingTime": "المدة التقديرية",
+      "steps": "المراحل"
+    },
+    "profile": {
+      "title": "معلوماتي",
+      "subtitle": "المعلومات المسجّلة لدى الوكالة.",
+      "fullName": "الاسم الكامل",
+      "nameAr": "الاسم بالعربية",
+      "destination": "الوجهة",
+      "level": "المستوى",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "address": "العنوان",
+      "passport": "جواز السفر",
+      "passportExpiry": "انتهاء جواز السفر",
+      "correctionTitle": "هل وجدت خطأ؟",
+      "correctionDescription": "تواصل مع مستشارك لطلب تصحيح معلوماتك."
+    },
+    "account": {
+      "title": "الحساب",
+      "subtitle": "أدر كلمة المرور وجلسات الدخول.",
+      "firstLoginNotice": "أول تسجيل دخول: يرجى اختيار كلمة مرور شخصية جديدة من 12 حرفاً على الأقل.",
+      "passwordTitle": "تغيير كلمة المرور",
+      "passwordHint": "12 حرفاً على الأقل.",
+      "newPassword": "كلمة المرور الجديدة",
+      "newPasswordPlaceholder": "12 حرفاً على الأقل",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "confirmPasswordPlaceholder": "أعد كتابة كلمة المرور",
+      "savePassword": "حفظ",
+      "saving": "جارٍ الحفظ...",
+      "passwordRuleError": "استخدم 12 حرفاً على الأقل ومتطابقين في الحقلين.",
+      "saveError": "تعذّر تحديث كلمة المرور.",
+      "passwordSaved": "تم حفظ كلمة المرور.",
+      "signOutTitle": "تسجيل الخروج",
+      "signOutHere": "خروج من هذا الجهاز",
+      "signOutAll": "خروج من جميع الأجهزة"
+    },
+    "staffCard": {
+      "title": "فضاء الطالب",
+      "previewButton": "معاينة كطالب",
+      "emailLabel": "بريد الدخول",
+      "emailPlaceholder": "student@email.com",
+      "create": "إنشاء وصول",
+      "none": "لم يُنشأ حساب طالب بعد.",
+      "active": "نشط",
+      "inactive": "معطّل",
+      "lastSignIn": "آخر دخول: {date}",
+      "never": "أبداً",
+      "resetPassword": "كلمة مرور جديدة",
+      "disable": "تعطيل",
+      "enable": "تفعيل",
+      "enabled": "تم تفعيل الوصول.",
+      "disabled": "تم تعطيل الوصول.",
+      "error": "تعذّر تنفيذ هذا الإجراء.",
+      "tempPasswordTitle": "كلمة مرور مؤقتة",
+      "tempPasswordHint": "تظهر كلمة المرور هذه مرة واحدة فقط. سيجب على الطالب تغييرها عند أول دخول.",
+      "previewTitle": "معاينة فضاء الطالب",
+      "previewHint": "عرض للقراءة فقط بنفس قواعد فضاء الطالب تماماً.",
+      "previewCounts": "{docs} وثيقة ظاهرة، {apps} ترشح، {visas} ملف تأشيرة.",
+      "close": "إغلاق"
+    }
   }
 }

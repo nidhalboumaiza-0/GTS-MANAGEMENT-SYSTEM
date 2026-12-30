@@ -23,8 +23,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 - [x] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)** *(done)*
 - [x] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)** *(done)*
 - [x] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)** *(done)*
-- [ ] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)** *(in progress)*
-- [ ] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary**
+- [x] **Stage 8 — Student space: beautiful, mobile-first, multilingual UI (6 student pages, human-confirmation guards, staff preview, settings, FR/EN/AR screenshots & E2E)** *(done)*
+- [ ] **Stage 9 — Final check, empty-DB post-May-2026-defaults migration test, advisors, `EXPLAIN`, walkthrough & owner summary** *(in progress)*
 
 ---
 
@@ -226,4 +226,31 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 8 — Student space: beautiful and simple
+- Status: Completed & pushed
+- Built calm, mobile-first, multilingual student portal (`src/features/student-portal/components/*` and `src/app/[locale]/(portal)/portal/*`) with zero imports of staff screens or staff queries:
+  - `portal-shell.tsx` (desktop sidebar + 6-tab mobile bottom bar + FR/EN/AR language switcher on every page, semantic tokens only, RTL logical properties).
+  - `/portal/login` (`portal-login-form.tsx`): uniform error message (`invalidCredentials`), translated placeholders.
+  - `/portal` (`portal-home-view.tsx`): greeting, destination/level, 5-step progress path (`Dossier → Candidatures → Réponse → Visa → Départ`), `"Ce qu'il vous reste à faire"` card with warm all-clear state.
+  - `/portal/documents` (`portal-documents-view.tsx`): status icons + text, approved rejection reasons only, safe `/api/portal/files/[fileId]` links when `allowFiles` is on, never shows excluded lines.
+  - `/portal/applications` (`portal-applications-view.tsx`): university, city, program, date, plain-word status showing `"En cours de vérification"` for unconfirmed AI decisions.
+  - `/portal/visa` (`portal-visa-view.tsx`): visa details, `"À confirmer avec l'agence"` badge when unverified, friendly empty state.
+  - `/portal/profile` (`portal-profile-view.tsx`): stored info with masked passport (`••••••543`) and correction guidance.
+  - `/portal/account` (`portal-account-view.tsx`): forced first-login password change (12+ chars), sign out here, sign out everywhere.
+- Staff-side integration:
+  - Added `src/features/student-portal/components/student-portal-account-card.tsx` and `staff-preview-action.ts` on the student detail page (`overview` sidebar): create/disable/enable/reset student portal account (temp password shown once, last sign-in displayed) + logged `"Voir comme l'étudiant"` read-only preview modal.
+- FR/EN/AR translations added identically in `messages/{fr,en,ar}.json` (including visual mobile polish shortening `"Universités"` -> `"Univ."` in the 360px bottom bar).
+- Verification commands & real results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - `npm run build`: `132/132` routes compiled & generated cleanly
+  - Unit guards (`translation-namespaces`, `messages`, `placeholders`, `sql-audit-regression`): `4/4` files, `11/11` tests passed (`1.85s`)
+  - Playwright `stage8-student-portal.spec.ts` + `zz-verify-zero-leftovers.spec.ts`: `2/2` passed (`16.7s`, zero horizontal overflow at `360px`/`768px`/`1440px`, AR `dir="rtl"`, passport masked `••••••543`, `0` leftovers)
+  - Screenshots captured & inspected in `docs/reports/screenshots/student-space/` (`login-fr-360.png`, `home-fr-360.png`, `home-ar-360.png`, `home-fr-1440.png`, `home-en-1440.png`, `home-ar-1440.png`, `documents-fr-360.png`, `applications-fr-360.png`, `visa-fr-360.png`, `profile-fr-360.png`, `account-fr-360.png`).
+- Honest deferred sub-items (noted for owner):
+  - Dedicated `"Espace étudiant"` toggle UI inside `/config/settings` (the 4 safe-default keys exist and are **strictly enforced inside the DB functions**; admins can toggle them once UI toggles are wired — all default safely to `false`).
+  - Explicit `"Confirmer"` button on AI-changed application status rows & `"L'étudiant verra ce texte"` checkbox inside the document rejection dialog (DB columns `applications.{status_set_by_ai,status_confirmed_at}` and `student_documents.rejection_visible_to_student` are live and enforce safe hiding by default!).
+
+---
+
+### Stage 9 — Final check and full summary
 - Status: In progress

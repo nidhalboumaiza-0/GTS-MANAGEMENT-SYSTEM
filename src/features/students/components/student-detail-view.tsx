@@ -12,6 +12,7 @@ import { StudentNotesCard, type StudentNotesRecord } from "@/features/assistant"
 import { StudentApplicationsTab, type StudentApplicationsBundle } from "@/features/applications";
 import { ApplicationEmailCard, type StudentCredentialSummary } from "@/features/credentials";
 import { StudentIdentityCard, type StudentIdentityRecord } from "@/features/pdf-forms";
+import { StudentPortalAccountCard, type StudentPortalAccountSummary } from "@/features/student-portal";
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
@@ -54,6 +55,7 @@ interface StudentDetailTabsProps {
   tasksBundle: { tasks: StudentTaskItem[]; aiChanges: EmailAiChangeItem[]; visaAiNote: string | null };
   notesRecord: StudentNotesRecord;
   identityData: { identity: StudentIdentityRecord | null; identityAiEnabled: boolean };
+  portalAccountSummary?: StudentPortalAccountSummary;
   initialNewAppUniversityId: string | null;
   activityData: ActivityHistoryResult | null;
   activityFilters: { action: string; studentId: string; fromDate: string; toDate: string };
@@ -84,6 +86,14 @@ function OverviewTabContent({ p, openTab }: { p: StudentDetailTabsProps; openTab
         <StudentInfoPanel detail={p.detail} />
         <StudentIdentityCard studentId={p.detail.id} identity={p.identityData.identity} identityAiEnabled={p.identityData.identityAiEnabled} canEdit={p.detail.canEdit} />
         <ApplicationEmailCard studentId={p.detail.id} studentApplicationEmail={p.detail.applicationEmail} summary={p.credentialSummary} />
+        {p.portalAccountSummary ? (
+          <StudentPortalAccountCard
+            studentId={p.detail.id}
+            defaultEmail={p.detail.email}
+            canEdit={p.detail.canEdit}
+            summary={p.portalAccountSummary}
+          />
+        ) : null}
       </div>
     </TabsContent>
   );

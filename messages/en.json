@@ -3720,5 +3720,163 @@
       "useVerifiedMappingConfirm": "Your manual changes on this template will be replaced by the verified official mapping.",
       "presetOwnerOrAdminOnly": "A verified official mapping exists. Only the template creator or an admin can replace the manual mapping."
     }
+  },
+  "portal": {
+    "nav": {
+      "brand": "Student space",
+      "ariaLabel": "Student space navigation",
+      "languageLabel": "Language",
+      "greetingShort": "Hello, {name}",
+      "home": "Home",
+      "documents": "My documents",
+      "applications": "My applications",
+      "visa": "My visa",
+      "profile": "My details",
+      "account": "Account",
+      "short": {
+        "home": "Home",
+        "documents": "Docs",
+        "applications": "Apps",
+        "visa": "Visa",
+        "profile": "Details",
+        "account": "Account"
+      }
+    },
+    "login": {
+      "brand": "GTS Management",
+      "title": "Student sign in",
+      "subtitle": "Follow your file, documents, and applications calmly in one place.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "first.last@email.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "errors": {
+        "invalidCredentials": "Invalid credentials or access unavailable.",
+        "tooManyAttempts": "Too many attempts. Please try again in a few minutes."
+      }
+    },
+    "home": {
+      "welcome": "Hello {name}",
+      "steps": {
+        "title": "Your journey",
+        "dossier": "File",
+        "applications": "Applications",
+        "response": "Response",
+        "visa": "Visa",
+        "departure": "Departure"
+      },
+      "todo": {
+        "title": "What is left for you to do",
+        "subtitle": "{count, plural, one {# document to send or correct} other {# documents to send or correct}}",
+        "viewAll": "View my documents",
+        "missing": "To send to the agency",
+        "toCorrect": "Needs correction",
+        "allGoodTitle": "Everything looks good!",
+        "allGoodDescription": "No document is missing right now. We will let you know about the next step."
+      }
+    },
+    "documents": {
+      "title": "My documents",
+      "subtitle": "Here is the status of each document requested for your plan.",
+      "emptyTitle": "No documents yet",
+      "emptyDescription": "Your advisor will add your document list soon.",
+      "translationNeeded": "Translation requested",
+      "openFile": "Open file",
+      "status": {
+        "missing": "Missing",
+        "received": "Received",
+        "to_translate": "To translate",
+        "translated": "Being checked",
+        "validated": "Approved",
+        "rejected": "To correct"
+      }
+    },
+    "applications": {
+      "title": "My applications",
+      "subtitle": "Track the progress of each university application.",
+      "emptyTitle": "No applications yet",
+      "emptyDescription": "Once your applications are submitted, they will appear here.",
+      "appliedOn": "Submitted on {date}",
+      "status": {
+        "preparing": "Preparing",
+        "submitted": "Submitted — waiting",
+        "inReview": "Being verified",
+        "accepted": "Accepted",
+        "refused": "Refused",
+        "withdrawn": "Withdrawn"
+      }
+    },
+    "visa": {
+      "title": "My visa",
+      "subtitle": "Documents and steps for your visa file.",
+      "emptyTitle": "No visa file yet",
+      "emptyDescription": "Your advisor will open this section when it is time.",
+      "defaultVisaTitle": "Visa file",
+      "verified": "Verified list",
+      "confirmWithAgency": "To confirm with the agency",
+      "fees": "Estimated fees",
+      "processingTime": "Estimated time",
+      "steps": "Steps"
+    },
+    "profile": {
+      "title": "My details",
+      "subtitle": "Information held about you by your agency.",
+      "fullName": "Full name",
+      "nameAr": "Arabic name",
+      "destination": "Destination",
+      "level": "Level",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "passport": "Passport",
+      "passportExpiry": "Passport expiry",
+      "correctionTitle": "Spot a mistake?",
+      "correctionDescription": "Contact your advisor to request a correction to your details."
+    },
+    "account": {
+      "title": "Account",
+      "subtitle": "Manage your password and sign-ins.",
+      "firstLoginNotice": "First sign-in: please choose a new personal password of at least 12 characters.",
+      "passwordTitle": "Change password",
+      "passwordHint": "At least 12 characters.",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "At least 12 characters",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat the password",
+      "savePassword": "Save",
+      "saving": "Saving...",
+      "passwordRuleError": "Use at least 12 matching characters in both fields.",
+      "saveError": "Could not update the password.",
+      "passwordSaved": "Password saved.",
+      "signOutTitle": "Sign out",
+      "signOutHere": "Sign out here",
+      "signOutAll": "Sign out everywhere"
+    },
+    "staffCard": {
+      "title": "Student space",
+      "previewButton": "View as student",
+      "emailLabel": "Sign-in email",
+      "emailPlaceholder": "student@email.com",
+      "create": "Create access",
+      "none": "No student account created yet.",
+      "active": "Active",
+      "inactive": "Disabled",
+      "lastSignIn": "Last sign-in: {date}",
+      "never": "Never",
+      "resetPassword": "New password",
+      "disable": "Disable",
+      "enable": "Enable",
+      "enabled": "Access enabled.",
+      "disabled": "Access disabled.",
+      "error": "Could not perform this action.",
+      "tempPasswordTitle": "Temporary password",
+      "tempPasswordHint": "This password is shown only once. The student must change it on first sign-in.",
+      "previewTitle": "Student space preview",
+      "previewHint": "Read-only view built with the exact same rules as the student space.",
+      "previewCounts": "{docs} visible document(s), {apps} application(s), {visas} visa file(s).",
+      "close": "Close"
+    }
   }
 }

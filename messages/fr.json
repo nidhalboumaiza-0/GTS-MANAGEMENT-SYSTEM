@@ -3720,5 +3720,163 @@
       "useVerifiedMappingConfirm": "Vos modifications manuelles sur ce modèle seront remplacées par le mappage officiel vérifié.",
       "presetOwnerOrAdminOnly": "Un mappage officiel vérifié existe. Seul le créateur du modèle ou un administrateur peut remplacer le mappage manuel."
     }
+  },
+  "portal": {
+    "nav": {
+      "brand": "Espace étudiant",
+      "ariaLabel": "Navigation espace étudiant",
+      "languageLabel": "Langue",
+      "greetingShort": "Bonjour, {name}",
+      "home": "Accueil",
+      "documents": "Mes documents",
+      "applications": "Mes candidatures",
+      "visa": "Mon visa",
+      "profile": "Mes informations",
+      "account": "Compte",
+      "short": {
+        "home": "Accueil",
+        "documents": "Docs",
+        "applications": "Univ.",
+        "visa": "Visa",
+        "profile": "Profil",
+        "account": "Compte"
+      }
+    },
+    "login": {
+      "brand": "GTS Management",
+      "title": "Connexion étudiant",
+      "subtitle": "Suivez votre dossier, vos documents et vos candidatures en toute sérénité.",
+      "emailLabel": "Adresse e-mail",
+      "emailPlaceholder": "prenom.nom@email.com",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Saisissez votre mot de passe",
+      "submit": "Se connecter",
+      "submitting": "Connexion...",
+      "errors": {
+        "invalidCredentials": "Identifiants invalides ou accès indisponible.",
+        "tooManyAttempts": "Trop de tentatives. Veuillez réessayer dans quelques minutes."
+      }
+    },
+    "home": {
+      "welcome": "Bonjour {name}",
+      "steps": {
+        "title": "Votre parcours",
+        "dossier": "Dossier",
+        "applications": "Candidatures",
+        "response": "Réponse",
+        "visa": "Visa",
+        "departure": "Départ"
+      },
+      "todo": {
+        "title": "Ce qu'il vous reste à faire",
+        "subtitle": "{count, plural, one {# document à compléter ou corriger} other {# documents à compléter ou corriger}}",
+        "viewAll": "Voir mes documents",
+        "missing": "À fournir à l'agence",
+        "toCorrect": "À corriger",
+        "allGoodTitle": "Tout est en ordre !",
+        "allGoodDescription": "Aucun document ne manque pour le moment. Nous vous préviendrons dès la prochaine étape."
+      }
+    },
+    "documents": {
+      "title": "Mes documents",
+      "subtitle": "Voici l'état de chaque document demandé pour votre projet.",
+      "emptyTitle": "Aucun document pour le moment",
+      "emptyDescription": "Votre conseiller ajoutera bientôt la liste de vos documents.",
+      "translationNeeded": "Traduction demandée",
+      "openFile": "Ouvrir le fichier",
+      "status": {
+        "missing": "Manquant",
+        "received": "Reçu",
+        "to_translate": "À traduire",
+        "translated": "En vérification",
+        "validated": "Validé",
+        "rejected": "À corriger"
+      }
+    },
+    "applications": {
+      "title": "Mes candidatures",
+      "subtitle": "Suivez l'avancement de chaque demande universitaire.",
+      "emptyTitle": "Aucune candidature envoyée",
+      "emptyDescription": "Dès que vos dossiers seront déposés, ils apparaîtront ici.",
+      "appliedOn": "Déposée le {date}",
+      "status": {
+        "preparing": "En préparation",
+        "submitted": "Envoyée — en attente",
+        "inReview": "En cours de vérification",
+        "accepted": "Acceptée",
+        "refused": "Refusée",
+        "withdrawn": "Retirée"
+      }
+    },
+    "visa": {
+      "title": "Mon visa",
+      "subtitle": "Les pièces et étapes de votre dossier de visa.",
+      "emptyTitle": "Pas encore de dossier visa",
+      "emptyDescription": "Votre conseiller ouvrira cette section dès que le moment sera venu.",
+      "defaultVisaTitle": "Dossier de visa",
+      "verified": "Liste vérifiée",
+      "confirmWithAgency": "À confirmer avec l'agence",
+      "fees": "Frais indicatifs",
+      "processingTime": "Délai indicatif",
+      "steps": "Étapes"
+    },
+    "profile": {
+      "title": "Mes informations",
+      "subtitle": "Les informations enregistrées par votre agence.",
+      "fullName": "Nom complet",
+      "nameAr": "Nom en arabe",
+      "destination": "Destination",
+      "level": "Niveau",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "passport": "Passeport",
+      "passportExpiry": "Expiration du passeport",
+      "correctionTitle": "Une erreur à signaler ?",
+      "correctionDescription": "Contactez votre conseiller pour demander une correction de vos informations."
+    },
+    "account": {
+      "title": "Compte",
+      "subtitle": "Gérez votre mot de passe et vos connexions.",
+      "firstLoginNotice": "Première connexion : veuillez choisir un nouveau mot de passe personnel d'au moins 12 caractères.",
+      "passwordTitle": "Changer le mot de passe",
+      "passwordHint": "12 caractères minimum.",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Au moins 12 caractères",
+      "confirmPassword": "Confirmer le mot de passe",
+      "confirmPasswordPlaceholder": "Répétez le mot de passe",
+      "savePassword": "Enregistrer",
+      "saving": "Enregistrement...",
+      "passwordRuleError": "Utilisez au moins 12 caractères identiques dans les deux champs.",
+      "saveError": "Impossible de modifier le mot de passe.",
+      "passwordSaved": "Mot de passe enregistré.",
+      "signOutTitle": "Déconnexion",
+      "signOutHere": "Me déconnecter ici",
+      "signOutAll": "Me déconnecter partout"
+    },
+    "staffCard": {
+      "title": "Espace étudiant",
+      "previewButton": "Voir comme l'étudiant",
+      "emailLabel": "E-mail de connexion",
+      "emailPlaceholder": "etudiant@email.com",
+      "create": "Créer l'accès",
+      "none": "Aucun compte étudiant créé.",
+      "active": "Actif",
+      "inactive": "Désactivé",
+      "lastSignIn": "Dernière connexion : {date}",
+      "never": "Jamais",
+      "resetPassword": "Nouveau mot de passe",
+      "disable": "Désactiver",
+      "enable": "Activer",
+      "enabled": "Accès activé.",
+      "disabled": "Accès désactivé.",
+      "error": "Impossible d'effectuer cette action.",
+      "tempPasswordTitle": "Mot de passe temporaire",
+      "tempPasswordHint": "Ce mot de passe n'est affiché qu'une seule fois. L'étudiant devra le changer à sa première connexion.",
+      "previewTitle": "Aperçu espace étudiant",
+      "previewHint": "Vue en lecture seule construite avec exactement les mêmes règles que l'espace étudiant.",
+      "previewCounts": "{docs} document(s) visible(s), {apps} candidature(s), {visas} dossier(s) visa.",
+      "close": "Fermer"
+    }
   }
 }

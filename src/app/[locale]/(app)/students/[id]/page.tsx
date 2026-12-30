@@ -11,6 +11,7 @@ import { parseStudentMailParams } from "@/features/emails/mail-params";
 import { getStudentTasksAndAiChanges } from "@/features/emails/queries-to-check";
 import { getStudentChecklistsBundle } from "@/features/documents/queries";
 import { getStudentIdentityData } from "@/features/pdf-forms/queries";
+import { getStudentPortalAccountSummary } from "@/features/student-portal/staff-account-queries";
 import { StudentDetailView } from "@/features/students";
 import { getStudentDetail } from "@/features/students/queries";
 import { getStudentFilesBundle } from "@/features/visa-scholarships/queries";
@@ -60,36 +61,24 @@ export default async function StudentDetailPage({
   const parsed = parsePageParams(query);
   const activityFilters = { ...parsed.activityFilters, studentId: detail.id };
   const mailParams = query.tab === "emails" ? parseStudentMailParams(query) : {};
-  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, notesRecord, identityData, activityData] = await Promise.all([
-    getStudentChecklistsBundle(activeLocale, detail.id),
-    getStudentFilesBundle(activeLocale, detail.id),
+  const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, notesRecord, identityData, portalAccountSummary, activityData] = await Promise.all([
+    getStudentChecklistsBundle(activeLocale, detail.id), getStudentFilesBundle(activeLocale, detail.id),
     getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
-    getStudentCredentialSummary(activeLocale, detail.id),
-    getStudentEmailsData(activeLocale, detail.id, mailParams),
-    getStudentTasksAndAiChanges(activeLocale, detail.id),
-    getStudentNotesData(activeLocale, detail.id),
-    getStudentIdentityData(activeLocale, detail.id),
+    getStudentCredentialSummary(activeLocale, detail.id), getStudentEmailsData(activeLocale, detail.id, mailParams),
+    getStudentTasksAndAiChanges(activeLocale, detail.id), getStudentNotesData(activeLocale, detail.id),
+    getStudentIdentityData(activeLocale, detail.id), getStudentPortalAccountSummary(activeLocale, detail.id),
     detail.isAdmin ? getActivityHistory(activeLocale, activityFilters) : Promise.resolve(null),
   ]);
 
   return (
     <StudentDetailView
-      detail={detail}
-      applicationFileId={checklistsBundle.applicationFileId}
-      checklist={checklistsBundle.applicationItems}
-      itemsByFileId={checklistsBundle.itemsByFileId}
-      onePerYearTypes={checklistsBundle.onePerYearTypes}
-      allDocumentTypes={checklistsBundle.allDocumentTypes}
-      studentFilesBundle={studentFilesBundle}
-      applicationsBundle={applicationsBundle}
-      credentialSummary={credentialSummary}
-      emailsBundle={emailsBundle}
-      tasksBundle={tasksBundle}
-      notesRecord={notesRecord}
-      identityData={identityData}
-      initialNewAppUniversityId={parsed.initialNewAppUniversityId}
-      activityData={activityData}
-      activityFilters={activityFilters}
+      detail={detail} applicationFileId={checklistsBundle.applicationFileId} checklist={checklistsBundle.applicationItems}
+      itemsByFileId={checklistsBundle.itemsByFileId} onePerYearTypes={checklistsBundle.onePerYearTypes}
+      allDocumentTypes={checklistsBundle.allDocumentTypes} studentFilesBundle={studentFilesBundle}
+      applicationsBundle={applicationsBundle} credentialSummary={credentialSummary} emailsBundle={emailsBundle}
+      tasksBundle={tasksBundle} notesRecord={notesRecord} identityData={identityData}
+      portalAccountSummary={portalAccountSummary} initialNewAppUniversityId={parsed.initialNewAppUniversityId}
+      activityData={activityData} activityFilters={activityFilters}
     />
   );
 }
