@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CountryFlag, CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TabHeading } from "@/components/ui/tab-heading";
+import { useToast } from "@/components/ui/toast";
+import { useLocale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
+import { assignVisaTypeToFileAction } from "../actions";
 import {
   DocumentChecklist,
   type ChecklistDocumentItem,
@@ -75,43 +81,73 @@ function VisaFilesOverviewStrip({
   );
 }
 
-function VisaFilePanel({
+function UnassignedVisaTypePicker({
   vf,
-  canEdit,
-  isAdmin,
-  items,
-  onePerYearTypes,
-  allDocumentTypes,
-  onDelete,
+  studentId,
+  availableVisaTypes,
 }: {
   vf: StudentFileRecord;
-  canEdit: boolean;
-  isAdmin?: boolean;
-  items: ChecklistDocumentItem[];
-  onePerYearTypes: OnePerYearTypeOption[];
-  allDocumentTypes?: DocumentTypeOption[];
-  onDelete: () => void;
+  studentId: string;
+  availableVisaTypes: VisaTypeOption[];
 }) {
   const t = useTranslations("visaScholarships");
-  const { title, detail } = splitVisaName(vf.visaName || t(`visaTypes.${vf.visaType ?? ""}`, { defaultValue: vf.visaType ?? "" }));
+  const locale = useLocale() as AppLocale;
+  const router = useRouter();
+  const { toast } = useToast();
+  const matching = availableVisaTypes.filter((vt) => !vf.countryId || vt.countryId === vf.countryId);
+  const options = matching.length > 0 ? matching : availableVisaTypes;
+  const [selectedId, setSelectedId] = React.useState(options[0]?.id ?? "");
+  const [saving, setSaving] = React.useState(false);
 
+  async function handleAssign() {
+    if (!selectedId) return;
+    setSaving(true);
+    const res = await assignVisaTypeToFileAction({ studentFileId: vf.id, studentId, visaTypeId: selectedId, locale });
+    setSaving(false);
+    if (!res.ok) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
+    toast({ title: t("studentVisa.visaTypeAssigned"), tone: "success" });
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-3 rounded-card border border-warning-border bg-warning-bg p-4">
+      <p className="text-sm font-semibold text-warning-fg">{t("studentVisa.chooseVisaTypeTitle")}</p>
+      <p className="text-xs text-warning-fg">{t("studentVisa.chooseVisaTypeDesc")}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={selectedId} onValueChange={setSelectedId}>
+          <SelectTrigger className="w-full sm:w-80"><SelectValue placeholder={t("studentVisa.chooseVisaTypePlaceholder")} /></SelectTrigger>
+          <SelectContent>{options.map((vt) => <SelectItem key={vt.id} value={vt.id}>{vt.visaName || vt.visaType}</SelectItem>)}</SelectContent>
+        </Select>
+        <Button type="button" size="sm" disabled={saving || !selectedId} onClick={() => void handleAssign()}>{t("studentVisa.chooseVisaTypeButton")}</Button>
+      </div>
+    </div>
+  );
+}
+
+function VisaFilePanel(p: {
+  vf: StudentFileRecord; studentId: string; availableVisaTypes: VisaTypeOption[];
+  canEdit: boolean; isAdmin?: boolean; items: ChecklistDocumentItem[];
+  onePerYearTypes: OnePerYearTypeOption[]; allDocumentTypes?: DocumentTypeOption[]; onDelete: () => void;
+}) {
+  const t = useTranslations("visaScholarships");
+  const { vf } = p;
+  if ((!vf.visaTypeId || !vf.visaType) && p.items.length === 0 && p.canEdit) {
+    return (
+      <div className="space-y-2" data-testid={`visa-file-unassigned-${vf.id}`}>
+        <UnassignedVisaTypePicker vf={vf} studentId={p.studentId} availableVisaTypes={p.availableVisaTypes} />
+      </div>
+    );
+  }
+  const { title, detail } = splitVisaName(vf.visaName || t(`visaTypes.${vf.visaType ?? ""}`, { defaultValue: vf.visaType ?? "" }));
   return (
     <div data-testid={`visa-file-${vf.visaType ?? vf.id}`}>
       <DocumentChecklist
         id={`visa-card-${vf.id}`}
         eyebrow={vf.countryCode && vf.countryName ? <CountryLabel code={vf.countryCode} name={vf.countryName} size="sm" /> : null}
-        title={title}
-        description={detail}
-        actions={canEdit ? <DeleteFileButton onClick={onDelete} /> : null}
-        fileStatus={vf.status}
-        studentFileId={vf.id}
-        onePerYearTypes={onePerYearTypes}
-        allDocumentTypes={allDocumentTypes}
-        isAdmin={isAdmin}
-        items={items}
-        canEdit={canEdit}
-        emptyTitle={t("studentVisa.noDocsTitle")}
-        emptyDescription={t("studentVisa.noDocsDescription")}
+        title={title} description={detail} actions={p.canEdit ? <DeleteFileButton onClick={p.onDelete} /> : null}
+        fileStatus={vf.status} studentFileId={vf.id} onePerYearTypes={p.onePerYearTypes}
+        allDocumentTypes={p.allDocumentTypes} isAdmin={p.isAdmin} items={p.items} canEdit={p.canEdit}
+        emptyTitle={t("studentVisa.noDocsTitle")} emptyDescription={t("studentVisa.noDocsDescription")}
       />
     </div>
   );
@@ -159,7 +195,7 @@ export function StudentVisaTab(props: StudentVisaTabProps) {
         <EmptyState icon={<Stamp className="size-5" aria-hidden="true" />} title={t("studentVisa.emptyTitle")} description={t("studentVisa.emptyDescription")} />
       ) : null}
       {props.visaFiles.map((vf) => (
-        <VisaFilePanel key={vf.id} vf={vf} canEdit={props.canEdit} isAdmin={props.isAdmin} items={props.itemsByFileId[vf.id] ?? []} onePerYearTypes={props.onePerYearTypes} allDocumentTypes={props.allDocumentTypes} onDelete={() => del.setDeleteTarget(vf)} />
+        <VisaFilePanel key={vf.id} vf={vf} studentId={props.studentId} availableVisaTypes={props.availableVisaTypes} canEdit={props.canEdit} isAdmin={props.isAdmin} items={props.itemsByFileId[vf.id] ?? []} onePerYearTypes={props.onePerYearTypes} allDocumentTypes={props.allDocumentTypes} onDelete={() => del.setDeleteTarget(vf)} />
       ))}
       <CreateVisaFileDialog open={createOpen} studentId={props.studentId} defaultCountryId={props.studentCountryId} existingVisaTypeIds={existingIds} availableVisaTypes={props.availableVisaTypes} onOpenChange={setCreateOpen} />
       <ConfirmDialog open={del.deleteTarget !== null} onOpenChange={(o) => { if (!o) del.setDeleteTarget(null); }} title={t("dialogs.deleteFile.title")} description={t("dialogs.deleteFile.description")} confirmLabel={t("actions.deleteFile")} pending={del.deleting} onConfirm={() => void del.confirmDelete()} />

@@ -91,12 +91,23 @@ async function updateExistingScholarship(opts: {
   existingReqs: MappedReqRow[];
   payload: ReturnType<typeof buildScholarshipPayload>;
   mappedReqs: MappedReqRow[];
+  protectedIds: Set<string>;
   dryRun: boolean;
   summary: VisaScholarshipImportSummary;
 }) {
   const reqDiff = reqsChanged(opts.existingReqs, opts.mappedReqs);
-  if (!scholarshipPayloadChanged(opts.existing, opts.payload) && !reqDiff) {
+  const metaDiff = scholarshipPayloadChanged(opts.existing, opts.payload);
+  if (!metaDiff && !reqDiff) {
     opts.summary.scholarshipsUnchanged += 1;
+    return;
+  }
+  if (opts.protectedIds.has(opts.existing.id)) {
+    opts.summary.scholarshipsUnchanged += 1;
+    opts.summary.protectedListsSkipped.push({
+      scope: "scholarship",
+      key: opts.existing.name,
+      reason: reqDiff ? "edited_or_verified_by_human (requirements differ)" : "edited_or_verified_by_human (metadata differs)",
+    });
     return;
   }
   opts.summary.scholarshipsUpdated += 1;
@@ -129,7 +140,7 @@ async function syncScholarshipRecord(opts: {
     payload.levels,
   );
   if (opts.existing) {
-    await updateExistingScholarship({ sb: opts.sb, existing: opts.existing, existingReqs: opts.existingReqs, payload, mappedReqs, dryRun: opts.dryRun, summary: opts.summary });
+    await updateExistingScholarship({ sb: opts.sb, existing: opts.existing, existingReqs: opts.existingReqs, payload, mappedReqs, protectedIds: opts.ctx.protectedScholarshipIds, dryRun: opts.dryRun, summary: opts.summary });
     return;
   }
   opts.summary.scholarshipsCreated += 1;

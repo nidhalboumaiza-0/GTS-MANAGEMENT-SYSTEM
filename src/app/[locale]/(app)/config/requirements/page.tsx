@@ -1,14 +1,16 @@
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { RequirementsMatrixView } from "@/features/config";
-import { getRequirementsMatrixData } from "@/features/config/queries";
+import { RequirementsHubView } from "@/features/config";
+import { getRequirementsHubData } from "@/features/config/requirements-hub-queries";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireAdmin } from "@/lib/auth";
 
 export default async function ConfigRequirementsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
   const activeLocale: AppLocale = hasLocale(routing.locales, locale)
@@ -17,6 +19,8 @@ export default async function ConfigRequirementsPage({
   setRequestLocale(activeLocale);
   await requireAdmin({ locale: activeLocale });
 
-  const data = await getRequirementsMatrixData(activeLocale);
-  return <RequirementsMatrixView data={data} />;
+  const sp = await searchParams;
+  const initialTab = typeof sp.tab === "string" ? sp.tab : undefined;
+  const data = await getRequirementsHubData(activeLocale);
+  return <RequirementsHubView data={data} initialTab={initialTab} />;
 }

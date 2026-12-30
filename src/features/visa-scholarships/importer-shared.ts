@@ -14,6 +14,7 @@ export interface VisaScholarshipImportSummary {
   scholarshipsUnchanged: number;
   unmappedDocumentNames: string[];
   unmatchedUniversities: string[];
+  protectedListsSkipped: Array<{ scope: "visa" | "scholarship"; key: string; reason: string }>;
   problems: Array<{ scope: "visa" | "scholarship"; key: string; reason: string }>;
 }
 
@@ -22,6 +23,8 @@ export interface ImportRefContext {
   docTypeIdByCode: Map<string, string>;
   fieldIdByCode: Map<string, string>;
   universityIdByName: Map<string, string>;
+  protectedVisaIds: Set<string>;
+  protectedScholarshipIds: Set<string>;
 }
 
 export interface MappedReqRow {
@@ -33,12 +36,27 @@ export interface MappedReqRow {
   notes: string | null;
 }
 
+function collectProtectedIds(rows: Array<{ list_kind: string; visa_type_id: string | null; scholarship_id: string | null; verified_at: string | null; edited_by_human: boolean }>) {
+  const protectedVisaIds = new Set<string>();
+  const protectedScholarshipIds = new Set<string>();
+  for (const v of rows) {
+    if (!v.edited_by_human && !v.verified_at) continue;
+    if (v.list_kind === "visa" && v.visa_type_id) protectedVisaIds.add(v.visa_type_id);
+    if (v.list_kind === "scholarship" && v.scholarship_id) protectedScholarshipIds.add(v.scholarship_id);
+  }
+  return { protectedVisaIds, protectedScholarshipIds };
+}
+
 export async function loadImportRefContext(sb: SupabaseClient<Database>): Promise<ImportRefContext> {
-  const [countriesRes, docTypesRes, fieldsRes, unisRes] = await Promise.all([
+  const [countriesRes, docTypesRes, fieldsRes, unisRes, verifRes] = await Promise.all([
     sb.from("countries").select("id, name_en, name_fr"),
     sb.from("document_types").select("id, code"),
     sb.from("study_fields").select("id, code"),
     sb.from("universities").select("id, name"),
+    sb
+      .from("requirement_list_verifications")
+      .select("list_kind, visa_type_id, scholarship_id, verified_at, edited_by_human")
+      .in("list_kind", ["visa", "scholarship"]),
   ]);
 
   const countryByName = new Map<string, string>();
@@ -46,11 +64,14 @@ export async function loadImportRefContext(sb: SupabaseClient<Database>): Promis
     countryByName.set(c.name_en.toLowerCase(), c.id);
     countryByName.set(c.name_fr.toLowerCase(), c.id);
   }
+  const { protectedVisaIds, protectedScholarshipIds } = collectProtectedIds(verifRes.data ?? []);
   return {
     countryByName,
     docTypeIdByCode: new Map((docTypesRes.data ?? []).map((d) => [d.code, d.id])),
     fieldIdByCode: new Map((fieldsRes.data ?? []).map((f) => [f.code, f.id])),
     universityIdByName: new Map((unisRes.data ?? []).map((u) => [u.name.toLowerCase(), u.id])),
+    protectedVisaIds,
+    protectedScholarshipIds,
   };
 }
 

@@ -86,12 +86,23 @@ async function updateExistingVisa(opts: {
   payload: ReturnType<typeof buildVisaPayload>;
   mappedReqs: MappedReqRow[];
   sourceName: string;
+  protectedIds: Set<string>;
   dryRun: boolean;
   summary: VisaScholarshipImportSummary;
 }) {
   const reqDiff = reqsChanged(opts.existingReqs, opts.mappedReqs);
-  if (!visaPayloadChanged(opts.existing, opts.payload) && !reqDiff) {
+  const metaDiff = visaPayloadChanged(opts.existing, opts.payload);
+  if (!metaDiff && !reqDiff) {
     opts.summary.visasUnchanged += 1;
+    return;
+  }
+  if (opts.protectedIds.has(opts.existing.id)) {
+    opts.summary.visasUnchanged += 1;
+    opts.summary.protectedListsSkipped.push({
+      scope: "visa",
+      key: `${opts.entry.country}::${opts.entry.visa_type}`,
+      reason: reqDiff ? "edited_or_verified_by_human (requirements differ)" : "edited_or_verified_by_human (metadata differs)",
+    });
     return;
   }
   opts.summary.visasUpdated += 1;
@@ -143,7 +154,7 @@ async function syncVisaRecord(opts: {
   const mappedReqs = linked ? [] : mapRequiredDocuments(opts.entry.required_documents, opts.ctx, opts.unmappedDocs);
   const existing = opts.byKey.get(`${countryId}::${opts.entry.visa_type}`);
   if (existing) {
-    await updateExistingVisa({ sb: opts.sb, existing, existingReqs: opts.reqsByVisa.get(existing.id) ?? [], countryId, entry: opts.entry, payload, mappedReqs, sourceName: opts.sourceName, dryRun: opts.dryRun, summary: opts.summary });
+    await updateExistingVisa({ sb: opts.sb, existing, existingReqs: opts.reqsByVisa.get(existing.id) ?? [], countryId, entry: opts.entry, payload, mappedReqs, sourceName: opts.sourceName, protectedIds: opts.ctx.protectedVisaIds, dryRun: opts.dryRun, summary: opts.summary });
     return;
   }
   await insertNewVisa({ sb: opts.sb, countryId, entry: opts.entry, payload, mappedReqs, sourceName: opts.sourceName, dryRun: opts.dryRun, byKey: opts.byKey, summary: opts.summary });
@@ -190,7 +201,7 @@ export async function runVisaScholarshipImport(opts: {
   const summary: VisaScholarshipImportSummary = {
     visasTotal: visas.length, visasCreated: 0, visasUpdated: 0, visasUnchanged: 0,
     scholarshipsTotal: scholarships.length, scholarshipsCreated: 0, scholarshipsUpdated: 0, scholarshipsUnchanged: 0,
-    unmappedDocumentNames: [], unmatchedUniversities: [], problems: [],
+    unmappedDocumentNames: [], unmatchedUniversities: [], protectedListsSkipped: [], problems: [],
   };
   const sourceName = opts.sourceName ?? "tunisian_student_visa_scholarships.json + additions_2026-12-18";
   await upsertVisas({ sb: opts.supabase, visas, ctx, sourceName, dryRun: Boolean(opts.dryRun), unmappedDocs, summary });

@@ -18,8 +18,8 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
   - Read `AGENTS.md`, `docs/SPEC.md` (rules 7–9, 15, 21, 22), `design-system/MASTER.md`, all feature `README.md` files, and skill `SKILL.md` instructions.
 - [x] **Stage 1 — Stop tests from damaging real data, then clean up** *(done)*
 - [x] **Stage 2 — The agency's required documents are always there (`base_requirements` + `effective_requirements` + per-student overrides)** *(done)*
-- [ ] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)** *(in progress)*
-- [ ] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)**
+- [x] **Stage 3 — One place where the admin controls every document list (`/config/requirements` 4-tab rebuild + 5 visa/import bug fixes)** *(done)*
+- [ ] **Stage 4 — Make "Candidature" make sense (`Documents du dossier` + `Candidatures universités (n)` + university per-level documents editor)** *(in progress)*
 - [ ] **Stage 5 — Employees and admin role (explicit promote/demote UI + concurrency-safe last-admin DB lock)**
 - [ ] **Stage 6 — Deep AI & employee testing (`getStudentFileTool` fix, 130+ fake-model CI cases, 40-case live run, full employee lifecycle E2E/RLS)**
 - [ ] **Stage 7 — Student space: zero-trust security base (threat model, `student_accounts`, `portal_*` RPCs, `/api/portal/files/[id]`, DB login rate limit, exhaustive security suite)**
@@ -96,4 +96,31 @@ Target Development Database: `qefnicuuhtnakbuiujuq` (development only, fake data
 ---
 
 ### Stage 3 — One place where the admin controls every document list
+- Status: Completed & pushed
+- Migration applied to `qefnicuuhtnakbuiujuq`:
+  - `supabase/migrations/20261230030000_stage3_requirements_admin_and_visa_fixes.sql`
+    - Extended `visa_requirements` (`applies_to_levels text[]`, `sort_order`) and `scholarship_requirements` (`sort_order`).
+    - Added `visa_requirement_level_mode()` (normalising `doctorat`/`doctorate`; treating unmatched level-specific rows as `optional` for `ingenieur`).
+    - **Bug 3.1**: Updated `create_visa_student_file()` to filter by student level, and cleaned existing open visa files using Stage 2 rules BEFORE inserting newly unmerged Bug 3.2 lines (so a Licence student going to Italy no longer gets Licence/Master diplomas required).
+    - **Bug 3.2**: Added 10 missing document types (`study_plan`, `departure_declaration`, `doctoral_supervisor_confirmation`, `research_authorisation`, `nie_certificate`, `sworn_declaration`, `consular_residence_proof`, `hosting_agreement`, `invitation_letter`, `aima_criminal_record_request`) with FR/EN/AR names; unmerged/inserted all 10 dropped/merged lines across all 19 visa types (`ch/long_stay_student`: 15/15, `es/doctorate`: 12/12, `es/long_stay_student`: 10/10, `fr/doctorate`: 8/8, `it/long_stay_student`: 17/17, `pt/long_stay_student`: 9/9 — **0 unmapped/dropped lines across all 19 visa types**). Left unverified and NOT pushed to open student files until admin clicks `"Appliquer aux dossiers visa ouverts"`.
+    - Added admin RPCs: `save_base_requirements`, updated `save_country_level_requirements` (with `note`, `sort_order`, `edited_by_human`), `save_visa_requirements_list`, `split_visa_shared_document_list`, `apply_visa_requirements_to_open_files` (with `p_dry_run`), `save_scholarship_requirements_list`, `apply_scholarship_requirements_to_open_files` (with `p_dry_run`), `mark_requirement_list_verified`, `assign_visa_type_to_student_file`, `safe_delete_document_type`.
+    - Regenerated `src/lib/supabase/database.types.ts` (`109428` bytes).
+- **Bug 3.3**: Updated `src/features/visa-scholarships/importer-shared.ts`, `importer.ts`, and `importer-scholarships.ts` to skip any visa/scholarship list marked `edited_by_human` or `verified_at` and report it in `summary.protectedListsSkipped`.
+- **Bug 3.4**: Found real cause on Swiss demo visa file (`68adcf16-1324-4e5f-9a39-789cae6f79f4`): `visa_type` text is `null` and `visa_type_id` links to `ch / doctorate` (linked to `long_stay_student` via `docs_source_visa_type_id`) with 0 rows. Added `assignVisaTypeToFileAction` + inline `UnassignedVisaTypePicker` in `student-visa-tab.tsx`.
+- **Bug 3.5**: Added explicit `"Visa cours de langue — Non renseigné"` card in `explorer-visa-view.tsx` when a country has no `language_course` visa.
+- Rebuilt `/config/requirements` as 4-tab `"Documents demandés"` hub (`Candidature`, `Visa`, `Bourses`, `Types de documents`):
+  - `src/features/config/requirements-hub-types.ts`, `requirements-hub-queries.ts`, `requirements-hub-actions.ts`
+  - `src/features/config/components/requirements-hub-view.tsx`, `hub-verification-bar.tsx`, `hub-base-card.tsx`, `hub-cell-editor.tsx`, `hub-candidature-tab.tsx`, `hub-visa-tab.tsx`, `hub-visa-editor.tsx`, `hub-visa-facts-card.tsx`, `hub-scholarships-tab.tsx`, `hub-doc-types-tab.tsx`
+  - Scholarships count verified: `65` total (`42` with docs, `23` showing `"Aucun document renseigné"`).
+  - FR/EN/AR translations added in `messages/{fr,en,ar}.json`.
+- Full Stage 3 verification suite results:
+  - `npm run lint` (`--max-warnings 0`): `0` errors, `0` warnings
+  - `npm run typecheck`: `0` errors
+  - `npm run test` (unit + AI-eval + RLS): `94/94` files, `279/279` tests passed (`375.32s`), `0` leftovers
+  - `npm run build`: `111/111` routes compiled & generated cleanly
+- Skipped: Playwright E2E re-run (not required at Stage 3; runs at Stages 6, 8, 9).
+
+---
+
+### Stage 4 — Make "Candidature" make sense
 - Status: In progress

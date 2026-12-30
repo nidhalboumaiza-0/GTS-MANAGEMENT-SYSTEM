@@ -27,6 +27,25 @@ function mapFileError(message: string): VisaScholarshipActionResult["errorKey"] 
   return "actionFailed";
 }
 
+export async function assignVisaTypeToFileAction(input: {
+  studentFileId: string;
+  studentId: string;
+  visaTypeId: string;
+  locale: AppLocale;
+}): Promise<VisaScholarshipActionResult> {
+  const parsed = createVisaFileSchema.safeParse({ studentId: input.studentId, visaTypeId: input.visaTypeId, locale: input.locale });
+  if (!parsed.success || !/^[0-9a-f-]{36}$/i.test(input.studentFileId)) return { errorKey: "invalidInput" };
+
+  const session = await requireUser({ mode: "action", locale: parsed.data.locale });
+  const { error } = await session.supabase.rpc("assign_visa_type_to_student_file", {
+    p_student_file_id: input.studentFileId,
+    p_visa_type_id: parsed.data.visaTypeId,
+  });
+  if (error) return { errorKey: mapFileError(error.message) };
+  revalidateVisaScholarshipPaths(parsed.data.studentId);
+  return { ok: true, fileId: input.studentFileId };
+}
+
 export async function createVisaFileAction(input: {
   studentId: string;
   visaTypeId: string;

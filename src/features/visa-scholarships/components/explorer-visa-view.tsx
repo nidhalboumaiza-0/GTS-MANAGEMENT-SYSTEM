@@ -116,6 +116,21 @@ function VisaGuideCard({ guide, pendingSuggestions, onReport }: { guide: VisaGui
   );
 }
 
+function MissingLanguageCourseCard() {
+  const t = useTranslations("visaScholarships");
+  return (
+    <Card className="border-dashed bg-surface-subtle">
+      <CardHeader className="py-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle className="text-base">{t("visaTypes.language_course")}</CardTitle>
+          <Badge tone="neutral">{t("visaGuide.notSpecified")}</Badge>
+        </div>
+        <p className="text-sm text-muted-foreground">{t("visaGuide.languageCourseNotSpecifiedDesc")}</p>
+      </CardHeader>
+    </Card>
+  );
+}
+
 export function ExplorerVisaView({
   country,
   guides,
@@ -127,6 +142,7 @@ export function ExplorerVisaView({
 }) {
   const t = useTranslations("visaScholarships");
   const [reportTarget, setReportTarget] = React.useState<{ kind: "visa" | "scholarship"; id: string; label: string } | null>(null);
+  const missingLang = !guides.some((g) => g.visaType === "language_course");
 
   return (
     <div className="space-y-5">
@@ -157,6 +173,7 @@ export function ExplorerVisaView({
           {guides.map((g) => (
             <VisaGuideCard key={g.id} guide={g} pendingSuggestions={pendingSuggestionCounts?.[g.id] ?? 0} onReport={() => setReportTarget({ kind: "visa", id: g.id, label: `${country.name} — ${g.visaName ?? g.visaType}` })} />
           ))}
+          {missingLang ? <MissingLanguageCourseCard /> : null}
         </div>
       )}
 

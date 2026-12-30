@@ -2,6 +2,7 @@ export { CatalogConfigView } from "./components/catalog-config-view";
 export { ConfigSectionNav } from "./components/config-section-nav";
 export { CountriesConfigView } from "./components/countries-config-view";
 export { RequirementsMatrixView } from "./components/requirements-matrix-view";
+export { RequirementsHubView } from "./components/requirements-hub-view";
 export { SettingsConfigView } from "./components/settings-config-view";
 export {
   addCountryAction,

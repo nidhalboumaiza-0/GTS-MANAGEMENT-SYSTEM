@@ -670,14 +670,14 @@ isOneToOne: false
                   ]
                 },"scholarship_requirements": {
                   Row: {
-                    "applies_to": string | null,"created_at": string,"document_type_id": string,"id": string,"legalisation_or_apostille": boolean | null,"needs_translation": boolean,"notes": string | null,"scholarship_id": string,"source_label": string | null,"updated_at": string
+                    "applies_to": string | null,"created_at": string,"document_type_id": string,"id": string,"legalisation_or_apostille": boolean | null,"needs_translation": boolean,"notes": string | null,"scholarship_id": string,"sort_order": number,"source_label": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "applies_to"?: string | null,"created_at"?: string,"document_type_id": string,"id"?: string,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"scholarship_id": string,"source_label"?: string | null,"updated_at"?: string
+                    "applies_to"?: string | null,"created_at"?: string,"document_type_id": string,"id"?: string,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"scholarship_id": string,"sort_order"?: number,"source_label"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "applies_to"?: string | null,"created_at"?: string,"document_type_id"?: string,"id"?: string,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"scholarship_id"?: string,"source_label"?: string | null,"updated_at"?: string
+                    "applies_to"?: string | null,"created_at"?: string,"document_type_id"?: string,"id"?: string,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"scholarship_id"?: string,"sort_order"?: number,"source_label"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1346,14 +1346,14 @@ isOneToOne: false
                   ]
                 },"visa_requirements": {
                   Row: {
-                    "applies_to": string | null,"country_id": string,"created_at": string,"document_type_id": string,"id": string,"last_checked_at": string | null,"legalisation_or_apostille": boolean | null,"needs_translation": boolean,"notes": string | null,"source": string | null,"source_label": string | null,"updated_at": string,"visa_type": string,"visa_type_id": string
+                    "applies_to": string | null,"applies_to_levels": (string)[] | null,"country_id": string,"created_at": string,"document_type_id": string,"id": string,"last_checked_at": string | null,"legalisation_or_apostille": boolean | null,"needs_translation": boolean,"notes": string | null,"sort_order": number,"source": string | null,"source_label": string | null,"updated_at": string,"visa_type": string,"visa_type_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "applies_to"?: string | null,"country_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"last_checked_at"?: string | null,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"source"?: string | null,"source_label"?: string | null,"updated_at"?: string,"visa_type": string,"visa_type_id": string
+                    "applies_to"?: string | null,"applies_to_levels"?: (string)[] | null,"country_id": string,"created_at"?: string,"document_type_id": string,"id"?: string,"last_checked_at"?: string | null,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"sort_order"?: number,"source"?: string | null,"source_label"?: string | null,"updated_at"?: string,"visa_type": string,"visa_type_id": string
                   }
                   Update: {
-                    "applies_to"?: string | null,"country_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"last_checked_at"?: string | null,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"source"?: string | null,"source_label"?: string | null,"updated_at"?: string,"visa_type"?: string,"visa_type_id"?: string
+                    "applies_to"?: string | null,"applies_to_levels"?: (string)[] | null,"country_id"?: string,"created_at"?: string,"document_type_id"?: string,"id"?: string,"last_checked_at"?: string | null,"legalisation_or_apostille"?: boolean | null,"needs_translation"?: boolean,"notes"?: string | null,"sort_order"?: number,"source"?: string | null,"source_label"?: string | null,"updated_at"?: string,"visa_type"?: string,"visa_type_id"?: string
                   }
                   Relationships: [
                     {
@@ -1485,6 +1485,15 @@ isOneToOne: false
 "ai_apply_application_status":
 { Args: { "p_application_id": string,"p_confidence": number,"p_email_id": string,"p_model": string,"p_new_status": string }; Returns: string
                            },
+"apply_scholarship_requirements_to_open_files":
+{ Args: { "p_dry_run"?: boolean,"p_scholarship_id": string }; Returns: Json
+                           },
+"apply_visa_requirements_to_open_files":
+{ Args: { "p_dry_run"?: boolean,"p_visa_type_id": string }; Returns: Json
+                           },
+"assign_visa_type_to_student_file":
+{ Args: { "p_student_file_id": string,"p_visa_type_id": string }; Returns: undefined
+                           },
 "assistant_agency_stats":
 { Args: { "p_country_code"?: string,"p_field_code"?: string,"p_from"?: string,"p_group_by"?: string,"p_level_code"?: string,"p_status"?: string,"p_to"?: string }; Returns: Json
                            },
@@ -1598,6 +1607,9 @@ isOneToOne: false
 "log_activity":
 { Args: { "p_action": string,"p_details"?: Json,"p_entity": string,"p_entity_id"?: string,"p_student_id"?: string }; Returns: undefined
                            },
+"mark_requirement_list_verified":
+{ Args: { "p_country_id"?: string,"p_level_id"?: string,"p_list_kind": string,"p_scholarship_id"?: string,"p_verified"?: boolean,"p_visa_type_id"?: string }; Returns: undefined
+                           },
 "mask_sensitive_text":
 { Args: { "p_val": string }; Returns: string
                            },
@@ -1654,14 +1666,26 @@ isOneToOne: false
 "reuse_student_document_files":
 { Args: { "p_source_student_document_id": string,"p_target_student_document_id": string }; Returns: number
                            },
+"safe_delete_document_type":
+{ Args: { "p_document_type_id": string }; Returns: undefined
+                           },
 "save_application_documents":
 { Args: { "p_application_id": string,"p_document_type_ids": (string)[] }; Returns: undefined
+                           },
+"save_base_requirements":
+{ Args: { "p_items": Json }; Returns: Json
                            },
 "save_country_level_requirements":
 { Args: { "p_country_id": string,"p_items": Json,"p_level_id": string }; Returns: Json
                            },
+"save_scholarship_requirements_list":
+{ Args: { "p_items": Json,"p_scholarship_id": string }; Returns: Json
+                           },
 "save_student_notes_ai_merge":
 { Args: { "p_ai_items": Json,"p_last_email_activity_at": string,"p_last_email_received_at": string,"p_student_id": string }; Returns: number
+                           },
+"save_visa_requirements_list":
+{ Args: { "p_items": Json,"p_visa_type_id": string }; Returns: Json
                            },
 "search_catalog_for_assistant":
 { Args: { "p_country_code"?: string,"p_field_code"?: string,"p_level_code"?: string,"p_limit"?: number,"p_offers_doctorate"?: boolean,"p_program_query"?: string,"p_query"?: string,"p_teaching_language"?: string }; Returns: {
@@ -1682,6 +1706,9 @@ isOneToOne: false
 "set_student_document_excluded":
 { Args: { "p_excluded": boolean,"p_reason"?: string,"p_student_document_id": string }; Returns: undefined
                            },
+"split_visa_shared_document_list":
+{ Args: { "p_visa_type_id": string }; Returns: Json
+                           },
 "sync_application_file_to_effective":
 { Args: { "p_country_id": string,"p_level_id": string,"p_student_file_id": string,"p_student_id": string }; Returns: undefined
                            },
@@ -1696,6 +1723,9 @@ isOneToOne: false
                            },
 "upsert_student_credential":
 { Args: { "p_auth_tag": string,"p_email": string,"p_encrypted_password": string,"p_iv": string,"p_student_id": string }; Returns: string
+                           },
+"visa_requirement_level_mode":
+{ Args: { "p_applies_to": string,"p_applies_to_levels": (string)[],"p_level_code": string }; Returns: string
                            }
           }
           Enums: {
