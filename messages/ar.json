@@ -4095,7 +4095,19 @@
       "title": "الوكالات",
       "subtitle": "لكل وكالة فضاء معزول ودليل قابل للتخصيص.",
       "backToList": "العودة إلى الوكالات",
-      "counts": "{dirs} مدير • {emps} موظف • {students} طالب"
+      "counts": "{dirs} مدير • {emps} موظف • {students} طالب",
+      "richCounts": "{dirs} مدير • {emps} موظف • {students} طالب • {apps} ترشح",
+      "completionRate": "نسبة الإكمال",
+      "completionRateValue": "{rate}% ملفات مكتملة",
+      "createdOn": "أُنشئت في {date}",
+      "searchPlaceholder": "مثال: اسم الوكالة أو المعرّف...",
+      "visaAndScholarships": "التأشيرات والمنح",
+      "visaScholarshipMeta": "{visa} تأشيرة • {scholarships} منحة",
+      "filters": {
+        "all": "الكل",
+        "configured": "جاهزة",
+        "pending": "بانتظار الإعداد"
+      }
     },
     "directors": {
       "title": "المديرون",
@@ -4107,7 +4119,10 @@
     },
     "students": {
       "title": "الطلاب",
-      "subtitle": "جميع الطلاب في جميع الوكالات (للقراءة فقط بدون أي تعديل)."
+      "subtitle": "جميع الطلاب في جميع الوكالات (للقراءة فقط بدون أي تعديل).",
+      "countSummary": "{count} طالب معروض",
+      "appsCount": "{count} ترشح",
+      "searchPlaceholder": "مثال: الاسم أو الوكالة أو البلد..."
     },
     "createDirector": {
       "trigger": "إنشاء مدير",
@@ -4126,6 +4141,97 @@
         "passwordTooShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
         "emailExists": "هذا البريد الإلكتروني مستخدم مسبقًا.",
         "actionFailed": "تعذر إنشاء الحساب."
+      }
+    },
+    "kpis": {
+      "agenciesMeta": "{active} نشطة • {pending} بانتظار الإعداد",
+      "activeCount": "{count} نشط",
+      "studentsMeta": "{open} مفتوح • {completed} مكتمل",
+      "applications": "الترشحات",
+      "applicationsMeta": "{accepted} مقبول • {visa} تأشيرة",
+      "acceptedCount": "{count} مقبول",
+      "portalAccounts": "حسابات البوابة",
+      "portalMeta": "{active} نشط • {scholarships} منحة"
+    },
+    "health": {
+      "uploadsTitle": "الوثائق المرفوعة",
+      "studentUploadShare": "حصة الملفات المرفوعة من الطلاب",
+      "uploadsBreakdown": "{student} طالب • {staff} فريق",
+      "catalogTitle": "الدليل المشترك",
+      "universities": "الجامعات",
+      "scholarships": "المنح",
+      "visaRules": "قواعد التأشيرة",
+      "aiTitle": "استدعاءات الذكاء الاصطناعي",
+      "tokensCount": "{count} رمز"
+    },
+    "finance": {
+      "title": "الملخص المالي للمنصة",
+      "separateCurrenciesNote": "تُعرض كل عملة على حدة دون تحويل أو دمج.",
+      "empty": "لا توجد رسوم أو مدفوعات مسجلة بعد.",
+      "recoveryRate": "{rate}% محصل",
+      "feesPaidByAgency": "الرسوم المدفوعة من الوكالة",
+      "receivedFromStudents": "المبالغ المستلمة من الطلاب",
+      "stillOwed": "المتبقي المستحق",
+      "surplus": "فائض"
+    },
+    "charts": {
+      "registrationsTrend": "تسجيلات الطلاب (12 شهرًا)",
+      "applicationsTrend": "الترشحات المرسلة (12 شهرًا)",
+      "studentsByAgency": "الطلاب حسب الوكالة",
+      "topCountries": "أكثر الوجهات طلبًا",
+      "studentsByStatus": "الطلاب حسب الحالة",
+      "applicationsByStatus": "الترشحات حسب الحالة",
+      "studentsByLevel": "الطلاب حسب المستوى الدراسي",
+      "documentsHealth": "حالة الوثائق العامة",
+      "documentsCount": "الوثائق",
+      "filesByKind": "الملفات حسب النوع",
+      "filesCount": "الملفات"
+    },
+    "leaderboard": {
+      "agency": "الوكالة",
+      "status": "الحالة",
+      "visa": "التأشيرات"
+    },
+    "activity": {
+      "title": "آخر نشاطات المنصة",
+      "empty": "لا يوجد نشاط حديث.",
+      "systemActor": "النظام"
+    },
+    "statuses": {
+      "student": {
+        "open": "مفتوح",
+        "completed": "مكتمل",
+        "archived": "مؤرشف"
+      },
+      "application": {
+        "preparing": "قيد التحضير",
+        "submitted": "مقدمة",
+        "accepted": "مقبولة",
+        "refused": "مرفوضة",
+        "withdrawn": "منسحبة"
+      },
+      "document": {
+        "missing": "ناقص",
+        "received": "مستلم",
+        "to_translate": "للترجمة",
+        "translated": "مترجم",
+        "validated": "مؤكد",
+        "rejected": "مرفوض"
+      },
+      "fileKind": {
+        "application": "ترشح",
+        "visa": "تأشيرة",
+        "scholarship": "منحة"
+      }
+    },
+    "people": {
+      "summary": "{total} إجمالاً • {active} نشط",
+      "assignedCount": "{count} طالب",
+      "searchPlaceholder": "مثال: الاسم أو الوكالة...",
+      "filters": {
+        "all": "الكل",
+        "active": "نشط",
+        "inactive": "معطل"
       }
     }
   }

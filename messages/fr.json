@@ -4095,7 +4095,19 @@
       "title": "Agences clientes",
       "subtitle": "Chaque agence dispose de son propre espace isolé et de son catalogue personnalisable.",
       "backToList": "Retour aux agences",
-      "counts": "{dirs} directeur(s) • {emps} employé(s) • {students} étudiant(s)"
+      "counts": "{dirs} directeur(s) • {emps} employé(s) • {students} étudiant(s)",
+      "richCounts": "{dirs} dir. • {emps} emp. • {students} étud. • {apps} cand.",
+      "completionRate": "Taux de complétion",
+      "completionRateValue": "{rate}% de dossiers complets",
+      "createdOn": "Créée le {date}",
+      "searchPlaceholder": "Ex. nom d'agence ou slug...",
+      "visaAndScholarships": "Visas & bourses",
+      "visaScholarshipMeta": "{visa} visa(s) • {scholarships} bourse(s)",
+      "filters": {
+        "all": "Toutes",
+        "configured": "Configurées",
+        "pending": "À configurer"
+      }
     },
     "directors": {
       "title": "Directeurs",
@@ -4107,7 +4119,10 @@
     },
     "students": {
       "title": "Étudiants",
-      "subtitle": "Tous les étudiants de toutes les agences (lecture seule, aucune modification possible)."
+      "subtitle": "Tous les étudiants de toutes les agences (lecture seule, aucune modification possible).",
+      "countSummary": "{count} étudiant(s) affiché(s)",
+      "appsCount": "{count} cand.",
+      "searchPlaceholder": "Ex. nom, agence ou pays..."
     },
     "createDirector": {
       "trigger": "Créer un directeur",
@@ -4126,6 +4141,97 @@
         "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
         "emailExists": "Cet e-mail est déjà utilisé.",
         "actionFailed": "Impossible de créer le compte."
+      }
+    },
+    "kpis": {
+      "agenciesMeta": "{active} active(s) • {pending} à configurer",
+      "activeCount": "{count} actif(s)",
+      "studentsMeta": "{open} ouvert(s) • {completed} complet(s)",
+      "applications": "Candidatures",
+      "applicationsMeta": "{accepted} acceptée(s) • {visa} visa(s)",
+      "acceptedCount": "{count} acceptée(s)",
+      "portalAccounts": "Comptes portail",
+      "portalMeta": "{active} actif(s) • {scholarships} bourse(s)"
+    },
+    "health": {
+      "uploadsTitle": "Documents téléversés",
+      "studentUploadShare": "Part envoyée par les étudiants",
+      "uploadsBreakdown": "{student} étudiant • {staff} équipe",
+      "catalogTitle": "Catalogue partagé",
+      "universities": "Universités",
+      "scholarships": "Bourses",
+      "visaRules": "Règles visa",
+      "aiTitle": "Appels IA (cumul)",
+      "tokensCount": "{count} jetons"
+    },
+    "finance": {
+      "title": "Suivi financier plateforme",
+      "separateCurrenciesNote": "Chaque devise est affichée séparément sans conversion ni mélange.",
+      "empty": "Aucun frais ni paiement enregistré pour le moment.",
+      "recoveryRate": "{rate}% encaissé",
+      "feesPaidByAgency": "Frais avancés par l'agence",
+      "receivedFromStudents": "Reçu des étudiants",
+      "stillOwed": "Reste dû",
+      "surplus": "Excédent"
+    },
+    "charts": {
+      "registrationsTrend": "Inscriptions d'étudiants (12 mois)",
+      "applicationsTrend": "Candidatures déposées (12 mois)",
+      "studentsByAgency": "Étudiants par agence",
+      "topCountries": "Destinations les plus demandées",
+      "studentsByStatus": "Étudiants par statut",
+      "applicationsByStatus": "Candidatures par statut",
+      "studentsByLevel": "Étudiants par niveau d'études",
+      "documentsHealth": "État global des documents",
+      "documentsCount": "Documents",
+      "filesByKind": "Dossiers par type",
+      "filesCount": "Dossiers"
+    },
+    "leaderboard": {
+      "agency": "Agence",
+      "status": "Statut",
+      "visa": "Visas"
+    },
+    "activity": {
+      "title": "Activité récente plateforme",
+      "empty": "Aucune activité récente enregistrée.",
+      "systemActor": "Système"
+    },
+    "statuses": {
+      "student": {
+        "open": "Ouvert",
+        "completed": "Complet",
+        "archived": "Archivé"
+      },
+      "application": {
+        "preparing": "En préparation",
+        "submitted": "Soumise",
+        "accepted": "Acceptée",
+        "refused": "Refusée",
+        "withdrawn": "Retirée"
+      },
+      "document": {
+        "missing": "Manquant",
+        "received": "Reçu",
+        "to_translate": "À traduire",
+        "translated": "Traduit",
+        "validated": "Validé",
+        "rejected": "Rejeté"
+      },
+      "fileKind": {
+        "application": "Candidature",
+        "visa": "Visa",
+        "scholarship": "Bourse"
+      }
+    },
+    "people": {
+      "summary": "{total} au total • {active} actif(s)",
+      "assignedCount": "{count} étudiant(s)",
+      "searchPlaceholder": "Ex. nom ou agence...",
+      "filters": {
+        "all": "Tous",
+        "active": "Actifs",
+        "inactive": "Inactifs"
       }
     }
   }

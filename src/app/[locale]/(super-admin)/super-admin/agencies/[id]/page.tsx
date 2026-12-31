@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { getSuperAdminAgencyDetail, SuperAdminAgencyDetailView } from "@/features/super-admin";
+import { getSuperAdminAgencyAnalytics, SuperAdminAgencyDetailView } from "@/features/super-admin";
 import { routing, type AppLocale } from "@/i18n/routing";
 
 export default async function SuperAdminAgencyDetailPage({
@@ -12,14 +12,7 @@ export default async function SuperAdminAgencyDetailPage({
   const { locale, id } = await params;
   const activeLocale: AppLocale = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
   setRequestLocale(activeLocale);
-  const detail = await getSuperAdminAgencyDetail(activeLocale, id);
+  const detail = await getSuperAdminAgencyAnalytics(activeLocale, id);
   if (!detail) notFound();
-  return (
-    <SuperAdminAgencyDetailView
-      agency={detail.agency}
-      directors={detail.directors}
-      employees={detail.employees}
-      students={detail.students}
-    />
-  );
+  return <SuperAdminAgencyDetailView detail={detail} />;
 }

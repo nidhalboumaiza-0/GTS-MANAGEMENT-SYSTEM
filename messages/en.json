@@ -4095,7 +4095,19 @@
       "title": "Agencies",
       "subtitle": "Each agency has its own isolated workspace and customizable catalog.",
       "backToList": "Back to agencies",
-      "counts": "{dirs} director(s) • {emps} employee(s) • {students} student(s)"
+      "counts": "{dirs} director(s) • {emps} employee(s) • {students} student(s)",
+      "richCounts": "{dirs} dir. • {emps} emp. • {students} stu. • {apps} app.",
+      "completionRate": "Completion rate",
+      "completionRateValue": "{rate}% completed files",
+      "createdOn": "Created {date}",
+      "searchPlaceholder": "e.g. agency name or slug...",
+      "visaAndScholarships": "Visas & scholarships",
+      "visaScholarshipMeta": "{visa} visa • {scholarships} scholarship",
+      "filters": {
+        "all": "All",
+        "configured": "Ready",
+        "pending": "Pending setup"
+      }
     },
     "directors": {
       "title": "Directors",
@@ -4107,7 +4119,10 @@
     },
     "students": {
       "title": "Students",
-      "subtitle": "All students across all agencies (read-only, no editing allowed)."
+      "subtitle": "All students across all agencies (read-only, no editing allowed).",
+      "countSummary": "{count} student(s) shown",
+      "appsCount": "{count} app.",
+      "searchPlaceholder": "e.g. name, agency, or country..."
     },
     "createDirector": {
       "trigger": "Create director",
@@ -4126,6 +4141,97 @@
         "passwordTooShort": "Password must be at least 8 characters.",
         "emailExists": "This email is already registered.",
         "actionFailed": "Could not create account."
+      }
+    },
+    "kpis": {
+      "agenciesMeta": "{active} active • {pending} pending setup",
+      "activeCount": "{count} active",
+      "studentsMeta": "{open} open • {completed} completed",
+      "applications": "Applications",
+      "applicationsMeta": "{accepted} accepted • {visa} visa",
+      "acceptedCount": "{count} accepted",
+      "portalAccounts": "Portal accounts",
+      "portalMeta": "{active} active • {scholarships} scholarships"
+    },
+    "health": {
+      "uploadsTitle": "Uploaded documents",
+      "studentUploadShare": "Uploaded by students",
+      "uploadsBreakdown": "{student} student • {staff} staff",
+      "catalogTitle": "Shared catalog",
+      "universities": "Universities",
+      "scholarships": "Scholarships",
+      "visaRules": "Visa rules",
+      "aiTitle": "AI calls (total)",
+      "tokensCount": "{count} tokens"
+    },
+    "finance": {
+      "title": "Platform finance overview",
+      "separateCurrenciesNote": "Each currency is tracked separately with no conversion or mixing.",
+      "empty": "No fees or payments recorded yet.",
+      "recoveryRate": "{rate}% collected",
+      "feesPaidByAgency": "Fees paid by agency",
+      "receivedFromStudents": "Received from students",
+      "stillOwed": "Still owed",
+      "surplus": "Surplus"
+    },
+    "charts": {
+      "registrationsTrend": "Student registrations (12 months)",
+      "applicationsTrend": "Applications submitted (12 months)",
+      "studentsByAgency": "Students per agency",
+      "topCountries": "Top destination countries",
+      "studentsByStatus": "Students by status",
+      "applicationsByStatus": "Applications by status",
+      "studentsByLevel": "Students by study level",
+      "documentsHealth": "Overall documents health",
+      "documentsCount": "Documents",
+      "filesByKind": "Files by type",
+      "filesCount": "Files"
+    },
+    "leaderboard": {
+      "agency": "Agency",
+      "status": "Status",
+      "visa": "Visas"
+    },
+    "activity": {
+      "title": "Recent platform activity",
+      "empty": "No recent activity recorded.",
+      "systemActor": "System"
+    },
+    "statuses": {
+      "student": {
+        "open": "Open",
+        "completed": "Completed",
+        "archived": "Archived"
+      },
+      "application": {
+        "preparing": "Preparing",
+        "submitted": "Submitted",
+        "accepted": "Accepted",
+        "refused": "Refused",
+        "withdrawn": "Withdrawn"
+      },
+      "document": {
+        "missing": "Missing",
+        "received": "Received",
+        "to_translate": "To translate",
+        "translated": "Translated",
+        "validated": "Validated",
+        "rejected": "Rejected"
+      },
+      "fileKind": {
+        "application": "Application",
+        "visa": "Visa",
+        "scholarship": "Scholarship"
+      }
+    },
+    "people": {
+      "summary": "{total} total • {active} active",
+      "assignedCount": "{count} student(s)",
+      "searchPlaceholder": "e.g. name or agency...",
+      "filters": {
+        "all": "All",
+        "active": "Active",
+        "inactive": "Inactive"
       }
     }
   }
