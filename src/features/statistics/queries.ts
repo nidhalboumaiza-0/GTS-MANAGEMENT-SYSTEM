@@ -1,5 +1,6 @@
 import "server-only";
 import { getTodayInTunis } from "@/features/students";
+import { FORMATION_PRO_LEVEL_CODE } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
@@ -22,7 +23,7 @@ import type {
 async function fetchFilterOptions(supabase: StaffSession["supabase"], isAdmin: boolean, col: "name_fr" | "name_en" | "name_ar"): Promise<StatisticsFilterOptions> {
   const [countriesRes, levelsRes, staffRes] = await Promise.all([
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }),
-    supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }),
+    supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).neq("code", FORMATION_PRO_LEVEL_CODE).order("sort_order", { ascending: true }),
     isAdmin ? supabase.from("profiles").select("id, full_name").order("full_name", { ascending: true }) : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }> }),
   ]);
   return {

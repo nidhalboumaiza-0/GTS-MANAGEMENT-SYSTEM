@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { FORMATION_PRO_LEVEL_CODE } from "@/features/universities";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 import { fetchCascadeCountryCatalog, localeNameCol } from "./queries-helpers";
@@ -22,7 +23,7 @@ export async function getCascadeCatalogAction(input: {
   const session = await requireUser({ mode: "action", locale: parsed.data.locale });
   const col = localeNameCol(parsed.data.locale);
   const [levelsRes, fieldsRes] = await Promise.all([
-    session.supabase.from("levels").select("id, name_fr, name_en, name_ar").eq("is_active", true),
+    session.supabase.from("levels").select("id, name_fr, name_en, name_ar").eq("is_active", true).neq("code", FORMATION_PRO_LEVEL_CODE),
     session.supabase.from("study_fields").select("id, name_fr, name_en, name_ar").eq("is_active", true),
   ]);
 

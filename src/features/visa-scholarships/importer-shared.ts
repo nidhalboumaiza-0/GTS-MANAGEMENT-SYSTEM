@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { TRAINING_CENTER_KIND } from "@/features/universities";
 import type { Database } from "../../lib/supabase/database.types";
 import { resolveDocumentTypeCode } from "./importer-mappings";
 import type { RawRequirementDoc } from "./importer-merge";
@@ -52,7 +53,7 @@ export async function loadImportRefContext(sb: SupabaseClient<Database>): Promis
     sb.from("countries").select("id, name_en, name_fr"),
     sb.from("document_types").select("id, code"),
     sb.from("study_fields").select("id, code"),
-    sb.from("universities").select("id, name"),
+    sb.from("universities").select("id, name").neq("kind", TRAINING_CENTER_KIND),
     sb
       .from("requirement_list_verifications")
       .select("list_kind, visa_type_id, scholarship_id, verified_at, edited_by_human")

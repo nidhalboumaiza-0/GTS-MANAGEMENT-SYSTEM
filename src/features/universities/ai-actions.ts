@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 import { AiBudgetPausedError, AiDailyLimitError, AiNotConfiguredError } from "@/lib/ai";
+import { FORMATION_PRO_LEVEL_CODE } from "./catalog-kinds";
 import { findUniversityDuplicates } from "./ai/duplicate-check";
 import { extractUniversityDraftFromText } from "./ai/extract-university";
 import {
@@ -34,7 +35,7 @@ export async function extractUniversityFromTextAction(raw: unknown): Promise<{
   const session = await requireUser({ locale: parsed.data.locale, mode: "action" });
   const [cRes, lRes, fRes] = await Promise.all([
     session.supabase.from("countries").select("id, code, name_fr, name_en, name_ar").eq("is_active", true),
-    session.supabase.from("levels").select("id, code, name_fr, name_en").eq("is_active", true),
+    session.supabase.from("levels").select("id, code, name_fr, name_en").eq("is_active", true).neq("code", FORMATION_PRO_LEVEL_CODE),
     session.supabase.from("study_fields").select("id, code, name_fr, name_en").eq("is_active", true),
   ]);
   if (cRes.error || lRes.error || fRes.error) return { errorKey: "actionFailed" };

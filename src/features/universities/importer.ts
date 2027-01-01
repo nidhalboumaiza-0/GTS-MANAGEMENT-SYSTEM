@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "../../lib/supabase/database.types";
+import { TRAINING_CENTER_KIND } from "./catalog-kinds";
 
 export const DEFAULT_SOURCE_NAME = "universities_tunisian_students.json";
 export const DEFAULT_SOURCE_CHECKED_AT = "2026-12-17T00:00:00.000Z";
@@ -110,7 +111,7 @@ async function loadImportContext(sb: SupabaseClient<Database>): Promise<ImportCo
     sb.from("countries").select("id, code, name_en, name_fr"),
     sb.from("levels").select("id, code"),
     sb.from("study_field_aliases").select("label, study_field_id"),
-    fetchAllRows((from, to) => sb.from("universities").select("id, source_key, country_id, name, city, region, website_url, contact_email, phone, accepts_tunisian, how_to_apply, language_requirement, teaching_languages, offers_doctorate, doctorate_how_to_apply, doctorate_language_requirement, required_documents").not("source_key", "is", null).range(from, to)),
+    fetchAllRows((from, to) => sb.from("universities").select("id, source_key, country_id, name, city, region, website_url, contact_email, phone, accepts_tunisian, how_to_apply, language_requirement, teaching_languages, offers_doctorate, doctorate_how_to_apply, doctorate_language_requirement, required_documents").not("source_key", "is", null).neq("kind", TRAINING_CENTER_KIND).range(from, to)),
     fetchAllRows((from, to) => sb.from("university_levels").select("university_id, level_id").range(from, to)),
     fetchAllRows((from, to) => sb.from("university_study_fields").select("university_id, study_field_id").range(from, to)),
   ]);

@@ -279,6 +279,8 @@ The model remembers nothing by itself. For each question the server collects onl
 - Whether Phase 1 should go into production before the AI features (see Module 19).
 - The confidence threshold for automatic updates (default 0.85) and which events notify the admin.
 - The monthly AI budget.
+- Which documents are required for vocational training in each country? Is the baccalaureate always required?
+- For a student who wants both, is the document list the union of the two lists? (default used: yes)
 
 ---
 
@@ -872,6 +874,16 @@ Task: go to production.
 - Restore a backup on a test project.
 Done when: emails are processed by themselves during the day and the digest is ready at 08:00; a backup was restored; no fake data is in production.
 ```
+
+## Module 20: Training centres (centres de formation)
+
+Goal: let the agency also send students to vocational training centres alongside universities, without creating a parallel catalog or applications system. A training centre is a row in `public.universities` with `kind = 'training_center'`.
+
+- **Module 20A (database, import, isolation):** extend `universities.kind` check with `'training_center'`; add `public.training_center_details` (1:1 with `universities`, trigger enforcing `kind = 'training_center'`, RLS mirroring parent); add nullable vocational columns on `university_programs` (`diploma_name`, `tuition_text`, `duration_months`, `eqf_level`, `is_apprenticeship`, `intake_months`, `application_deadline_text`, `source_key`); add level `formation_pro` (no seeded requirements yet, shown as "À confirmer"); add 6 vocational study fields (`culinary_arts`, `beauty_hairdressing`, `logistics_transport`, `construction_trades`, `automotive_mechanics`, `aviation_airport`); import `supabase/data/training_centers_all_countries.json` idempotently (243 centres, 870 programmes, tuition strictly in `tuition_text` never in application fee columns); isolate every existing university screen/query/SQL function and hide `formation_pro` in university and student forms until 20C.
+- **Module 20B (Explorer):** dedicated browsing, filters (ownership, visa possibility, non-EU acceptance, apprenticeship, EQF level, intake month), detail page showing `training_center_details` and programme metadata, compare, favourites, and admin editing.
+- **Module 20C (students and applications):** expose `formation_pro` and vocational track choice on students, cascade training centres in new application creation, and handle vocational document requirements (default union when a student targets both tracks).
+- **Module 20D (portal, statistics, emails and assistant):** surface training centres in student portal, dashboard/statistics breakdowns, email matching & catalog updates, and assistant read-only tools.
+- **Module 20E (final checks):** end-to-end regression, accessibility, FR/EN/AR RTL, light/dark, and mobile verification across university and training-centre flows.
 
 ---
 

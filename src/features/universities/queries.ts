@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { AppLocale } from "@/i18n/routing";
 import { requireAdmin, requireUser, type StaffSession } from "@/lib/auth";
+import { TRAINING_CENTER_KIND } from "./catalog-kinds";
 import type { TeachingLanguage } from "./importer";
 import {
   fetchAllPaged,
@@ -63,7 +64,7 @@ export async function getUniversityDetail(
   const refs = await fetchCatalogReferences(session.supabase, locale);
 
   const [univRes, uLevelsRes, uFieldsRes, favRes, programs, reportsRes] = await Promise.all([
-    session.supabase.from("universities").select("id, kind, source_key, name, country_id, city, region, website_url, application_url, contact_email, phone, accepts_tunisian, how_to_apply, language_requirement, teaching_languages, offers_doctorate, doctorate_how_to_apply, doctorate_language_requirement, required_documents, source, last_checked_at, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active").eq("id", universityId).maybeSingle(),
+    session.supabase.from("universities").select("id, kind, source_key, name, country_id, city, region, website_url, application_url, contact_email, phone, accepts_tunisian, how_to_apply, language_requirement, teaching_languages, offers_doctorate, doctorate_how_to_apply, doctorate_language_requirement, required_documents, source, last_checked_at, is_free, default_fee_amount, fee_currency, email_domains, notes, is_active").eq("id", universityId).neq("kind", TRAINING_CENTER_KIND).maybeSingle(),
     session.supabase.from("university_levels").select("level_id").eq("university_id", universityId),
     session.supabase.from("university_study_fields").select("study_field_id, source_label").eq("university_id", universityId),
     session.supabase.from("university_favourites").select("university_id").eq("university_id", universityId).eq("user_id", session.user.id).maybeSingle(),
@@ -117,6 +118,7 @@ export async function getFavouriteUniversities(locale: AppLocale): Promise<Unive
     .from("universities")
     .select("id, kind, name, country_id, city, region, website_url, application_url, accepts_tunisian, offers_doctorate, teaching_languages, is_active")
     .in("id", ids)
+    .neq("kind", TRAINING_CENTER_KIND)
     .order("name", { ascending: true });
   return hydrateUniversityListItems(session.supabase, session.user.id, (rows ?? []) as RawUnivRow[], refs);
 }
@@ -130,7 +132,7 @@ export async function getCompareUniversitiesData(
   const validIds = [...new Set(ids.filter((id) => uuidSchema.safeParse(id).success))].slice(0, 3);
   const [selectedRaw, allActive] = await Promise.all([
     Promise.all(validIds.map((id) => getUniversityDetail(locale, id))),
-    fetchAllPaged((from, to) => session.supabase.from("universities").select("id, name, country_id, city").eq("is_active", true).order("name", { ascending: true }).range(from, to)),
+    fetchAllPaged((from, to) => session.supabase.from("universities").select("id, name, country_id, city").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND).order("name", { ascending: true }).range(from, to)),
   ]);
   const pickerOptions = allActive.map((u) => {
     const country = refs.countryById.get(u.country_id);
@@ -143,7 +145,7 @@ export async function getUniversityPickerOptions(locale: AppLocale): Promise<Uni
   const session = await requireUser({ locale });
   const [refs, allActive] = await Promise.all([
     fetchCatalogReferences(session.supabase, locale),
-    fetchAllPaged((from, to) => session.supabase.from("universities").select("id, name, country_id, city").eq("is_active", true).order("name", { ascending: true }).range(from, to)),
+    fetchAllPaged((from, to) => session.supabase.from("universities").select("id, name, country_id, city").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND).order("name", { ascending: true }).range(from, to)),
   ]);
   return allActive.map((u) => {
     const country = refs.countryById.get(u.country_id);

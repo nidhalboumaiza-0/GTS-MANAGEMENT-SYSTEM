@@ -1,5 +1,6 @@
 import "server-only";
 import { requireSuperAdmin } from "@/lib/auth/super-admin";
+import { TRAINING_CENTER_KIND } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import {
   buildAgencySummaries,
@@ -129,7 +130,7 @@ async function fetchExtraPlatformRows(supabase: SaClient) {
     supabase.from("student_payments").select("student_id, amount, currency"),
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar"),
     supabase.from("levels").select("id, code, name_fr, name_en, name_ar"),
-    supabase.from("universities").select("id", { count: "exact", head: true }),
+    supabase.from("universities").select("id", { count: "exact", head: true }).neq("kind", TRAINING_CENTER_KIND),
     supabase.from("scholarships").select("id", { count: "exact", head: true }),
     supabase.from("visa_requirements").select("id", { count: "exact", head: true }),
     supabase.from("ai_usage").select("input_tokens, output_tokens, cost_usd, off_topic"),

@@ -1,3 +1,13 @@
+export {
+  ALL_CATALOG_KINDS,
+  APPLICATION_UNIVERSITY_KINDS,
+  FORMATION_PRO_LEVEL_CODE,
+  isTrainingCenterKind,
+  isUniversityLevelCode,
+  TRAINING_CENTER_KIND,
+  UNIVERSITY_CATALOG_KINDS,
+  type CatalogKind,
+} from "./catalog-kinds";
 export { AdminImportView } from "./components/admin-import-view";
 export { AdminReportsView } from "./components/admin-reports-view";
 export { AdminStudyFieldsView } from "./components/admin-study-fields-view";

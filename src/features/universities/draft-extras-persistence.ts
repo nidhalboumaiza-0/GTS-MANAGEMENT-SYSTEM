@@ -1,5 +1,6 @@
 import "server-only";
 import type { StaffSession } from "@/lib/auth";
+import { FORMATION_PRO_LEVEL_CODE } from "./catalog-kinds";
 import { normalizeUniversitySearchText, parseRequiredDocumentsJson, type universityFormSchema } from "./schemas";
 
 type RequiredDocBucket = "licence" | "master" | "doctorate";
@@ -122,7 +123,8 @@ export async function persistDraftExtras(
   const { data: levelRows } = await supabase
     .from("levels")
     .select("id, code, name_fr, name_en, name_ar")
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .neq("code", FORMATION_PRO_LEVEL_CODE);
   const levels = levelRows ?? [];
 
   const targetBuckets = Array.from(

@@ -2,6 +2,7 @@ import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import type { StaffSession } from "@/lib/auth";
 import type { TeachingLanguage } from "./importer";
+import { FORMATION_PRO_LEVEL_CODE } from "./catalog-kinds";
 import type {
   UniversityCountryOption,
   UniversityFieldOption,
@@ -52,6 +53,7 @@ export async function fetchCatalogReferences(
       .from("levels")
       .select("id, code, name_fr, name_en, name_ar")
       .eq("is_active", true)
+      .neq("code", FORMATION_PRO_LEVEL_CODE)
       .order("sort_order", { ascending: true }),
     supabase
       .from("study_fields")

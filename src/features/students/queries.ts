@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { FORMATION_PRO_LEVEL_CODE } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
@@ -53,7 +54,7 @@ export async function getStudentFormOptions(locale: AppLocale): Promise<StudentF
 
   const [countriesRes, levelsRes, studyFieldsRes, lastStudentRes, staffMembers, passportWarningMonths] = await Promise.all([
     session.supabase.from("countries").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
-    session.supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
+    session.supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).neq("code", FORMATION_PRO_LEVEL_CODE).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     session.supabase.from("study_fields").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     session.supabase.from("students").select("country_id").eq("created_by", session.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     isAdmin ? fetchActiveStaff(session.supabase) : Promise.resolve([]),

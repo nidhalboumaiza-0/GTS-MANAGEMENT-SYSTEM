@@ -1,6 +1,7 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
+import { TRAINING_CENTER_KIND } from "./catalog-kinds";
 import { normalizeUniversitySearchText } from "./schemas";
 import {
   fetchAllPaged,
@@ -61,7 +62,7 @@ export async function getExplorerHome(
   const isAdmin = session.profile.role === "admin";
   const [refs, univRows, fieldLinks, openReports] = await Promise.all([
     fetchCatalogReferences(session.supabase, locale),
-    fetchAllPaged((from, to) => session.supabase.from("universities").select("id, country_id, offers_doctorate, is_active").eq("is_active", true).range(from, to)),
+    fetchAllPaged((from, to) => session.supabase.from("universities").select("id, country_id, offers_doctorate, is_active").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND).range(from, to)),
     fetchAllPaged((from, to) => session.supabase.from("university_study_fields").select("university_id, study_field_id").range(from, to)),
     isAdmin
       ? session.supabase.from("university_reports").select("id", { count: "exact", head: true }).eq("status", "open")
@@ -118,7 +119,8 @@ function buildFilteredCountryQuery(
       "id, kind, name, country_id, city, region, website_url, application_url, accepts_tunisian, offers_doctorate, teaching_languages, is_active",
       { count: "exact" },
     )
-    .eq("country_id", countryId);
+    .eq("country_id", countryId)
+    .neq("kind", TRAINING_CENTER_KIND);
   if (!includeInactive) q = q.eq("is_active", true);
   if (idFilter) q = q.in("id", idFilter);
   if (filters.doctorate === "yes") q = q.eq("offers_doctorate", true);
@@ -146,7 +148,7 @@ export async function getCountryUniversities(
 
   const [idFilter, locRows] = await Promise.all([
     resolveFilteredUniversityIds(session.supabase, refs, filters),
-    session.supabase.from("universities").select("city, region").eq("country_id", country.id).eq("is_active", true),
+    session.supabase.from("universities").select("city, region").eq("country_id", country.id).eq("is_active", true).neq("kind", TRAINING_CENTER_KIND),
   ]);
   const locSet = new Set<string>();
   for (const r of locRows.data ?? []) { if (r.city) locSet.add(r.city); if (r.region) locSet.add(r.region); }
@@ -168,7 +170,7 @@ export async function getStudyFieldsIndex(locale: AppLocale): Promise<SpecialtyS
   const [refs, links, activeUnivs] = await Promise.all([
     fetchCatalogReferences(session.supabase, locale),
     fetchAllPaged((from, to) => session.supabase.from("university_study_fields").select("university_id, study_field_id").range(from, to)),
-    fetchAllPaged((from, to) => session.supabase.from("universities").select("id").eq("is_active", true).range(from, to)),
+    fetchAllPaged((from, to) => session.supabase.from("universities").select("id").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND).range(from, to)),
   ]);
   const activeSet = new Set(activeUnivs.map((u) => u.id));
   const counts = new Map<string, number>();
@@ -189,7 +191,7 @@ export async function getSpecialtyCatalog(
   const ids = links.map((l) => l.university_id);
   if (ids.length === 0) return { field, groups: [], totalCount: 0 };
 
-  const rows = await fetchAllPaged((from, to) => session.supabase.from("universities").select("id, kind, name, country_id, city, region, website_url, application_url, accepts_tunisian, offers_doctorate, teaching_languages, is_active").eq("is_active", true).in("id", ids).order("name", { ascending: true }).range(from, to));
+  const rows = await fetchAllPaged((from, to) => session.supabase.from("universities").select("id, kind, name, country_id, city, region, website_url, application_url, accepts_tunisian, offers_doctorate, teaching_languages, is_active").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND).in("id", ids).order("name", { ascending: true }).range(from, to));
   const items = await hydrateUniversityListItems(session.supabase, session.user.id, rows as RawUnivRow[], refs);
   const byCountry = new Map<string, UniversityListItem[]>();
   for (const item of items) {

@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { TRAINING_CENTER_KIND } from "@/features/universities";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
@@ -70,6 +71,7 @@ async function runUniversitiesHitQuery(session: StaffSession, query: string): Pr
       .from("universities")
       .select("id, name, city, country_id")
       .eq("is_active", true)
+      .neq("kind", TRAINING_CENTER_KIND)
       .or(`name.ilike.${pattern},city.ilike.${pattern}`)
       .order("name", { ascending: true })
       .limit(5),

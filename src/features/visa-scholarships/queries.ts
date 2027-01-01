@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { TRAINING_CENTER_KIND } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import {
@@ -25,7 +26,7 @@ async function fetchCommonRefs(sb: StaffSession["supabase"]) {
   const [countriesRes, docTypesRes, unisRes] = await Promise.all([
     sb.from("countries").select("id, code, name_fr, name_en, name_ar").order("sort_order"),
     sb.from("document_types").select("id, code, name_fr, name_en, name_ar").order("sort_order"),
-    sb.from("universities").select("id, name"),
+    sb.from("universities").select("id, name").neq("kind", TRAINING_CENTER_KIND),
   ]);
   return {
     countries: (countriesRes.data ?? []) as RawRefCountry[],

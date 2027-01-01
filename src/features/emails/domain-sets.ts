@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { extractUrlDomain } from "@/features/universities";
+import { extractUrlDomain, TRAINING_CENTER_KIND } from "@/features/universities";
 import type { Database } from "@/lib/supabase/database.types";
 
 /**
@@ -13,7 +13,7 @@ export async function loadUniversityDomainSets(supabase: SupabaseClient<Database
   dismissedDomains: Set<string>;
 }> {
   const [uniRes, disRes] = await Promise.all([
-    supabase.from("universities").select("website_url, email_domains"),
+    supabase.from("universities").select("website_url, email_domains").neq("kind", TRAINING_CENTER_KIND),
     supabase.from("dismissed_university_domains").select("domain"),
   ]);
   const knownDomains = new Set<string>();

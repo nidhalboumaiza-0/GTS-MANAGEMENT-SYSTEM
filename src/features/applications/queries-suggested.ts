@@ -1,5 +1,6 @@
 import "server-only";
 import type { StaffSession } from "@/lib/auth";
+import { APPLICATION_UNIVERSITY_KINDS } from "@/features/universities";
 import { fetchAllPaged } from "./queries-helpers";
 import type { SuggestedUniversityItem } from "./types";
 
@@ -20,7 +21,7 @@ export async function buildSuggestedUniversities(
     .select("id, name, city, country_id, offers_doctorate, teaching_languages")
     .eq("country_id", studentMeta.countryId)
     .eq("is_active", true)
-    .neq("kind", "platform");
+    .in("kind", [...APPLICATION_UNIVERSITY_KINDS]);
 
   if (!univs || univs.length === 0) return [];
   const uIds = univs.map((u) => u.id);

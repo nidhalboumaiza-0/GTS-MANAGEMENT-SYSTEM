@@ -1,6 +1,7 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import type { StaffSession } from "@/lib/auth";
+import { APPLICATION_UNIVERSITY_KINDS } from "@/features/universities";
 import type {
   CascadeProgramOption,
   CascadeUniversityOption,
@@ -85,7 +86,7 @@ export async function fetchCascadeCountryCatalog(
   const { data: rows } = await supabase
     .from("universities")
     .select("id, kind, name, country_id, city, website_url, application_url, offers_doctorate, how_to_apply, language_requirement, doctorate_how_to_apply, doctorate_language_requirement, required_documents, is_free, default_fee_amount, fee_currency")
-    .eq("country_id", countryId).eq("is_active", true).neq("kind", "platform").order("name", { ascending: true });
+    .eq("country_id", countryId).eq("is_active", true).in("kind", [...APPLICATION_UNIVERSITY_KINDS]).order("name", { ascending: true });
   if (!rows || rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
 

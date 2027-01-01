@@ -1,3 +1,4 @@
+import { FORMATION_PRO_LEVEL_CODE, TRAINING_CENTER_KIND } from "@/features/universities";
 import type { StaffSession } from "@/lib/auth";
 import type { AppLocale } from "@/i18n/routing";
 import { getPassportExpiryState } from "./passport-expiry";
@@ -68,7 +69,7 @@ export async function fetchStudentsSearchBundle(
       : Promise.resolve({ data: [] as Array<{ id: string; code: string; name_fr: string; name_en: string; name_ar: string; sort_order: number; is_active: boolean }> }),
     supabase.from("profiles").select("id, full_name, is_active").order("full_name", { ascending: true }),
     includeFilterCatalog
-      ? supabase.from("universities").select("id, name").order("name", { ascending: true })
+      ? supabase.from("universities").select("id, name").neq("kind", TRAINING_CENTER_KIND).order("name", { ascending: true })
       : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
     includeFilterCatalog
       ? supabase.from("scholarships").select("id, name").order("name", { ascending: true })
@@ -86,7 +87,7 @@ export function buildStudentsFilterOptions(
   const col = localeNameCol(locale);
   return {
     countries: (countriesRes.data ?? []).filter((c) => c.is_active).map((c) => ({ id: c.id, code: c.code, name: c[col] })),
-    levels: (levelsRes.data ?? []).filter((l) => l.is_active).map((l) => ({ id: l.id, code: l.code, name: l[col] })),
+    levels: (levelsRes.data ?? []).filter((l) => l.is_active && l.code !== FORMATION_PRO_LEVEL_CODE).map((l) => ({ id: l.id, code: l.code, name: l[col] })),
     studyFields: (fieldsRes.data ?? []).filter((f) => f.is_active).map((f) => ({ id: f.id, code: f.code, name: f[col] })),
     staffMembers: (profilesRes.data ?? []).filter((p) => p.is_active).map((p) => ({ id: p.id, fullName: p.full_name })),
     universities: (universitiesRes.data ?? []).map((u) => ({ id: u.id, name: u.name })),

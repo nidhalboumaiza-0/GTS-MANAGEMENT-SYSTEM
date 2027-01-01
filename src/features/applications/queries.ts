@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { resolveDocumentDisplayName } from "@/features/documents";
+import { FORMATION_PRO_LEVEL_CODE } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
@@ -34,7 +35,7 @@ async function fetchRefs(supabase: StaffSession["supabase"], locale: AppLocale) 
   const col = localeNameCol(locale);
   const [countriesRes, levelsRes, fieldsRes, docTypesRes, profilesRes] = await Promise.all([
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
-    supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }),
+    supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).neq("code", FORMATION_PRO_LEVEL_CODE).order("sort_order", { ascending: true }),
     supabase.from("study_fields").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }).order("name_en", { ascending: true }),
     supabase.from("document_types").select("id, code, name_fr, name_en, name_ar, sort_order").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("profiles").select("id, full_name"),
