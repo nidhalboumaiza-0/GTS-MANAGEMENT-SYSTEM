@@ -240,7 +240,8 @@
       "replyTemplates": "Reply templates",
       "assistant": "AI Assistant",
       "systemHealth": "System health",
-      "branding": "Branding & colors"
+      "branding": "Branding & colors",
+      "trainingCentres": "Training centres"
     },
     "palette": {
       "recentSearches": "Recent searches",
@@ -4233,6 +4234,199 @@
         "active": "Active",
         "inactive": "Inactive"
       }
+    }
+  },
+  "trainingCentres": {
+    "home": {
+      "title": "Training centres",
+      "subtitle": "Explore {count} vocational training centres by country, domain, and visa status.",
+      "centresCount": "{count} centre(s)",
+      "visaYesCount": "{count} visa possible"
+    },
+    "list": {
+      "resultsSummary": "{count} centre(s) found",
+      "empty": "No training centres match your filters.",
+      "programmesCount": "{count} programme(s)",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "pageOf": "Page {page} of {total}"
+    },
+    "actions": {
+      "backToHome": "Back to training centres",
+      "backToCountry": "Back to {country}",
+      "newCentre": "Add centre",
+      "search": "Search",
+      "reset": "Reset",
+      "clear": "Clear",
+      "compare": "Compare",
+      "compareNow": "Compare selected",
+      "website": "Official website",
+      "open": "Open",
+      "report": "Report",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "activate": "Activate"
+    },
+    "badges": {
+      "apprenticeship": "Apprenticeship",
+      "stateRecognised": "State recognised",
+      "englishSource": "English source",
+      "inactive": "Inactive"
+    },
+    "ownership": {
+      "public": "Public",
+      "private": "Private",
+      "public_private": "Public-private"
+    },
+    "status": {
+      "visa": {
+        "yes": "Student visa possible",
+        "unclear": "Visa not confirmed",
+        "no": "Student visa not possible"
+      },
+      "nonEu": {
+        "yes": "Non-EU accepted",
+        "unclear": "Non-EU not confirmed",
+        "no": "Non-EU not accepted"
+      }
+    },
+    "languages": {
+      "french": "French",
+      "english": "English",
+      "german": "German",
+      "italian": "Italian",
+      "spanish": "Spanish",
+      "portuguese": "Portuguese",
+      "romanian": "Romanian"
+    },
+    "warnings": {
+      "visaNoShort": "Student visa not possible — explain clearly to the family.",
+      "visaNoBannerTitle": "Warning: a student visa is not possible at this centre.",
+      "visaNoBannerBody": "This centre remains visible so staff can inform families, but it cannot be used for a standard student visa track.",
+      "unconfirmedNotice": "To be confirmed with the centre before enrolling a student."
+    },
+    "filters": {
+      "searchLabel": "Search centres or programmes",
+      "searchPlaceholder": "e.g. centre or programme name...",
+      "domainLabel": "Domain",
+      "allDomains": "All domains",
+      "locationLabel": "City or region",
+      "allLocations": "All locations",
+      "languageLabel": "Teaching language",
+      "allLanguages": "All languages",
+      "visaLabel": "Student visa",
+      "allVisa": "Any visa status",
+      "nonEuLabel": "Non-EU students",
+      "allNonEu": "Any non-EU status",
+      "ownershipLabel": "Type",
+      "allOwnership": "All types",
+      "apprenticeshipLabel": "Apprenticeship",
+      "allApprenticeship": "Apprenticeship: all",
+      "apprenticeshipYes": "With apprenticeship",
+      "apprenticeshipNo": "Without apprenticeship",
+      "showInactive": "Show inactive"
+    },
+    "detail": {
+      "visaHeading": "Visa and non-EU eligibility",
+      "admissionHeading": "Admission requirements",
+      "visaType": "Visa type",
+      "visaNotes": "Visa notes",
+      "minimumDiploma": "Minimum diploma",
+      "languageLevel": "Language level required",
+      "ageRequirement": "Age requirement",
+      "entranceSelection": "Selection / interview / exam",
+      "accommodationHelp": "Accommodation help",
+      "stateRecognised": "State recognised",
+      "notesHeading": "Notes",
+      "sourcesHeading": "Sources and verification",
+      "verifyNotice": "Information to verify directly with the centre.",
+      "checkedOn": "Checked on {date}",
+      "noSources": "No sources listed.",
+      "agencyHistoryHeading": "Agency history",
+      "relatedUniversity": "Related university: {name}",
+      "yes": "Yes",
+      "no": "No",
+      "notSpecified": "Not specified"
+    },
+    "programmes": {
+      "heading": "Programmes ({count})",
+      "empty": "No programmes recorded for this centre.",
+      "colName": "Programme & diploma",
+      "colEqf": "EQF level",
+      "colDuration": "Duration",
+      "colLanguage": "Language",
+      "colApprenticeship": "Apprenticeship",
+      "colIntake": "Intakes & deadline",
+      "colTuition": "Tuition",
+      "eqfBadge": "EQF {level}",
+      "durationMonths": "{months} mo",
+      "apprenticeshipYes": "Yes (apprenticeship)",
+      "apprenticeshipNo": "No",
+      "apprenticeshipNote": "Usually requires a contract with an employer.",
+      "deadline": "Deadline",
+      "tuitionUnknown": "Not disclosed"
+    },
+    "compare": {
+      "title": "Compare training centres",
+      "subtitle": "Compare up to 3 centres side by side.",
+      "addPlaceholder": "Add a centre to compare...",
+      "remove": "Remove from comparison",
+      "empty": "Select up to 3 centres above to compare.",
+      "selectedBar": "{count} centre(s) selected to compare"
+    },
+    "form": {
+      "newTitle": "New training centre",
+      "editTitle": "Edit training centre",
+      "save": "Save",
+      "saving": "Saving...",
+      "identityHeading": "Identity & contact",
+      "countryLabel": "Country",
+      "namePlaceholder": "e.g. Lyon Technical Institute",
+      "nameEnPlaceholder": "e.g. English name (optional)",
+      "cityPlaceholder": "e.g. Lyon",
+      "regionPlaceholder": "e.g. Auvergne-Rhône-Alpes",
+      "websitePlaceholder": "https://www.example.org",
+      "emailPlaceholder": "admissions@example.org",
+      "phonePlaceholder": "+33 1 23 45 67 89",
+      "checkedPlaceholder": "YYYY-MM-DD",
+      "visaTypePlaceholder": "e.g. Type D student visa",
+      "recognitionPlaceholder": "e.g. State recognised diploma",
+      "minDiplomaPlaceholder": "e.g. High school diploma",
+      "langLevelPlaceholder": "e.g. B2 French",
+      "agePlaceholder": "e.g. Minimum age 18",
+      "selectionPlaceholder": "e.g. File review and interview",
+      "visaNotesPlaceholder": "Notes about the student visa process...",
+      "notesPlaceholder": "Additional internal notes...",
+      "sourcesPlaceholder": "One https:// URL per line...",
+      "programmesHeading": "Programmes",
+      "addProgramme": "Add programme",
+      "noProgrammes": "No programmes added.",
+      "programmeLabel": "Programme #{index}",
+      "removeProgramme": "Remove programme",
+      "progNamePlaceholder": "e.g. Diploma in IT",
+      "progDiplomaPlaceholder": "e.g. Higher Technical Diploma",
+      "progDomainLabel": "Domain",
+      "progLanguagePlaceholder": "e.g. English",
+      "progDurationPlaceholder": "Duration (months, e.g. 24)",
+      "progEqfPlaceholder": "EQF (1 to 8)",
+      "progApprenticeshipLabel": "Apprenticeship",
+      "progIntakePlaceholder": "Months (e.g. 2, 9)",
+      "progDeadlinePlaceholder": "e.g. May 15",
+      "progTuitionPlaceholder": "Tuition text (leave empty if not disclosed)",
+      "unknownOption": "Not specified",
+      "yesOption": "Yes",
+      "noOption": "No"
+    },
+    "toasts": {
+      "saved": "Training centre saved",
+      "activated": "Centre activated",
+      "deactivated": "Centre deactivated"
+    },
+    "errors": {
+      "invalidInput": "Please check the entered fields.",
+      "forbidden": "You do not have permission for this action.",
+      "notFound": "Centre not found.",
+      "actionFailed": "Action failed."
     }
   }
 }

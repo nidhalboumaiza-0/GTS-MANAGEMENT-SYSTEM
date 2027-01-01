@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  Briefcase,
   Building2,
   CalendarDays,
   FileText,
@@ -26,9 +27,9 @@ import { cn } from "@/lib/utils";
 export type NavSectionKey = "overview" | "files" | "communications" | "admin";
 
 export interface NavItem {
-  key: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "branding" | "aiUsage" | "systemHealth" | "assistant";
+  key: "students" | "registrations" | "universities" | "trainingCentres" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "myStatistics" | "config" | "branding" | "aiUsage" | "systemHealth" | "assistant";
   href: string;
-  icon: "students" | "registrations" | "universities" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "branding" | "aiUsage" | "systemHealth" | "assistant";
+  icon: "students" | "registrations" | "universities" | "trainingCentres" | "catalogUpdates" | "digest" | "emails" | "emailsToCheck" | "inboxSync" | "replyTemplates" | "staff" | "dashboard" | "statistics" | "config" | "branding" | "aiUsage" | "systemHealth" | "assistant";
   active?: boolean;
   subItem?: boolean;
   badge?: number;
@@ -39,6 +40,7 @@ const iconMap = {
   students: Users,
   registrations: CalendarDays,
   universities: Building2,
+  trainingCentres: Briefcase,
   catalogUpdates: RefreshCw,
   digest: Inbox,
   emails: Mail,

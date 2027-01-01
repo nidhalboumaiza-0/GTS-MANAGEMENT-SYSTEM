@@ -240,7 +240,8 @@
       "replyTemplates": "Modèles de réponse",
       "assistant": "Assistant IA",
       "systemHealth": "Santé du système",
-      "branding": "Marque & couleurs"
+      "branding": "Marque & couleurs",
+      "trainingCentres": "Centres de formation"
     },
     "palette": {
       "recentSearches": "Recherches récentes",
@@ -4233,6 +4234,199 @@
         "active": "Actifs",
         "inactive": "Inactifs"
       }
+    }
+  },
+  "trainingCentres": {
+    "home": {
+      "title": "Centres de formation",
+      "subtitle": "Explorez {count} centres de formation professionnelle par pays, domaine et statut de visa.",
+      "centresCount": "{count} centre(s)",
+      "visaYesCount": "{count} visa possible"
+    },
+    "list": {
+      "resultsSummary": "{count} centre(s) trouvé(s)",
+      "empty": "Aucun centre de formation ne correspond à vos filtres.",
+      "programmesCount": "{count} programme(s)",
+      "prevPage": "Précédent",
+      "nextPage": "Suivant",
+      "pageOf": "Page {page} sur {total}"
+    },
+    "actions": {
+      "backToHome": "Retour aux centres de formation",
+      "backToCountry": "Retour à {country}",
+      "newCentre": "Ajouter un centre",
+      "search": "Rechercher",
+      "reset": "Réinitialiser",
+      "clear": "Effacer",
+      "compare": "Comparer",
+      "compareNow": "Comparer la sélection",
+      "website": "Site officiel",
+      "open": "Ouvrir",
+      "report": "Signaler",
+      "edit": "Modifier",
+      "deactivate": "Désactiver",
+      "activate": "Activer"
+    },
+    "badges": {
+      "apprenticeship": "Alternance",
+      "stateRecognised": "Reconnu par l'État",
+      "englishSource": "Source en anglais",
+      "inactive": "Inactif"
+    },
+    "ownership": {
+      "public": "Public",
+      "private": "Privé",
+      "public_private": "Public-privé"
+    },
+    "status": {
+      "visa": {
+        "yes": "Visa étudiant possible",
+        "unclear": "Visa non confirmé",
+        "no": "Visa étudiant non possible"
+      },
+      "nonEu": {
+        "yes": "Hors UE acceptés",
+        "unclear": "Hors UE non confirmé",
+        "no": "Hors UE refusés"
+      }
+    },
+    "languages": {
+      "french": "Français",
+      "english": "Anglais",
+      "german": "Allemand",
+      "italian": "Italien",
+      "spanish": "Espagnol",
+      "portuguese": "Portugais",
+      "romanian": "Roumain"
+    },
+    "warnings": {
+      "visaNoShort": "Visa étudiant non possible — à expliquer à la famille.",
+      "visaNoBannerTitle": "Attention : ce centre ne permet pas de visa étudiant.",
+      "visaNoBannerBody": "Le centre reste affiché pour informer et conseiller les familles, mais ne convient pas à une démarche de visa étudiant classique.",
+      "unconfirmedNotice": "À confirmer avec le centre avant d'inscrire un étudiant."
+    },
+    "filters": {
+      "searchLabel": "Rechercher un centre ou un programme",
+      "searchPlaceholder": "Ex. nom du centre ou du programme...",
+      "domainLabel": "Domaine",
+      "allDomains": "Tous les domaines",
+      "locationLabel": "Ville ou région",
+      "allLocations": "Toutes les villes",
+      "languageLabel": "Langue d'enseignement",
+      "allLanguages": "Toutes les langues",
+      "visaLabel": "Visa étudiant",
+      "allVisa": "Tout statut visa",
+      "nonEuLabel": "Étudiants hors UE",
+      "allNonEu": "Tout statut hors UE",
+      "ownershipLabel": "Type",
+      "allOwnership": "Tous les types",
+      "apprenticeshipLabel": "Alternance",
+      "allApprenticeship": "Alternance : tous",
+      "apprenticeshipYes": "Avec alternance",
+      "apprenticeshipNo": "Sans alternance",
+      "showInactive": "Afficher les inactifs"
+    },
+    "detail": {
+      "visaHeading": "Visa et étudiants hors UE",
+      "admissionHeading": "Conditions d'admission",
+      "visaType": "Type de visa",
+      "visaNotes": "Notes visa",
+      "minimumDiploma": "Diplôme minimum",
+      "languageLevel": "Niveau de langue requis",
+      "ageRequirement": "Conditions d'âge",
+      "entranceSelection": "Sélection / entretien / examen",
+      "accommodationHelp": "Aide au logement",
+      "stateRecognised": "Reconnu par l'État",
+      "notesHeading": "Notes",
+      "sourcesHeading": "Sources et vérification",
+      "verifyNotice": "Informations à vérifier auprès du centre.",
+      "checkedOn": "Vérifié le {date}",
+      "noSources": "Aucune source enregistrée.",
+      "agencyHistoryHeading": "Historique de l'agence",
+      "relatedUniversity": "Établissement universitaire lié : {name}",
+      "yes": "Oui",
+      "no": "Non",
+      "notSpecified": "Non précisé"
+    },
+    "programmes": {
+      "heading": "Programmes ({count})",
+      "empty": "Aucun programme enregistré pour ce centre.",
+      "colName": "Programme & diplôme",
+      "colEqf": "Niveau CEC",
+      "colDuration": "Durée",
+      "colLanguage": "Langue",
+      "colApprenticeship": "Alternance",
+      "colIntake": "Rentrées & date limite",
+      "colTuition": "Frais de scolarité",
+      "eqfBadge": "CEC {level}",
+      "durationMonths": "{months} mois",
+      "apprenticeshipYes": "Oui (alternance)",
+      "apprenticeshipNo": "Non",
+      "apprenticeshipNote": "Nécessite généralement un contrat avec un employeur.",
+      "deadline": "Date limite",
+      "tuitionUnknown": "Non communiqué"
+    },
+    "compare": {
+      "title": "Comparer des centres de formation",
+      "subtitle": "Comparez jusqu'à 3 centres côte à côte.",
+      "addPlaceholder": "Ajouter un centre à comparer...",
+      "remove": "Retirer de la comparaison",
+      "empty": "Sélectionnez jusqu'à 3 centres ci-dessus pour les comparer.",
+      "selectedBar": "{count} centre(s) sélectionné(s) pour comparaison"
+    },
+    "form": {
+      "newTitle": "Nouveau centre de formation",
+      "editTitle": "Modifier le centre de formation",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "identityHeading": "Identité et coordonnées",
+      "countryLabel": "Pays",
+      "namePlaceholder": "Ex. Institut Technique de Lyon",
+      "nameEnPlaceholder": "Ex. Lyon Technical Institute (optionnel)",
+      "cityPlaceholder": "Ex. Lyon",
+      "regionPlaceholder": "Ex. Auvergne-Rhône-Alpes",
+      "websitePlaceholder": "https://www.exemple.org",
+      "emailPlaceholder": "admissions@exemple.org",
+      "phonePlaceholder": "+33 1 23 45 67 89",
+      "checkedPlaceholder": "AAAA-MM-JJ",
+      "visaTypePlaceholder": "Ex. Visa D études",
+      "recognitionPlaceholder": "Ex. RNCP niveau 5",
+      "minDiplomaPlaceholder": "Ex. Baccalauréat ou CAP",
+      "langLevelPlaceholder": "Ex. Français B2",
+      "agePlaceholder": "Ex. 18 ans minimum",
+      "selectionPlaceholder": "Ex. Étude de dossier et entretien",
+      "visaNotesPlaceholder": "Notes sur la procédure de visa...",
+      "notesPlaceholder": "Notes internes complémentaires...",
+      "sourcesPlaceholder": "Une URL https:// par ligne...",
+      "programmesHeading": "Programmes",
+      "addProgramme": "Ajouter un programme",
+      "noProgrammes": "Aucun programme ajouté.",
+      "programmeLabel": "Programme #{index}",
+      "removeProgramme": "Supprimer le programme",
+      "progNamePlaceholder": "Ex. BTS Informatique",
+      "progDiplomaPlaceholder": "Ex. BTS (Bac+2)",
+      "progDomainLabel": "Domaine",
+      "progLanguagePlaceholder": "Ex. Français",
+      "progDurationPlaceholder": "Durée (mois, ex. 24)",
+      "progEqfPlaceholder": "CEC (1 à 8)",
+      "progApprenticeshipLabel": "Alternance",
+      "progIntakePlaceholder": "Mois (ex. 2, 9)",
+      "progDeadlinePlaceholder": "Ex. 15 mai",
+      "progTuitionPlaceholder": "Frais de scolarité (laisser vide si non communiqué)",
+      "unknownOption": "Non précisé",
+      "yesOption": "Oui",
+      "noOption": "Non"
+    },
+    "toasts": {
+      "saved": "Centre de formation enregistré",
+      "activated": "Centre activé",
+      "deactivated": "Centre désactivé"
+    },
+    "errors": {
+      "invalidInput": "Veuillez vérifier les champs saisis.",
+      "forbidden": "Vous n'avez pas les droits nécessaires.",
+      "notFound": "Centre introuvable.",
+      "actionFailed": "L'opération a échoué."
     }
   }
 }

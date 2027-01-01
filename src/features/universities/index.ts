@@ -30,6 +30,9 @@ export {
   SpecialtyIndexView,
 } from "./components/specialty-explorer-view";
 export { UniversityContactsCard } from "./components/university-contacts-card";
+export { UniversityTranslationCard } from "./components/university-translation-card";
+export { FavouriteButton } from "./components/university-badges";
+export { ReportOutdatedDialog } from "./components/university-detail-dialogs";
 export { UniversityDetailView } from "./components/university-detail-view";
 export { UniversityFormView } from "./components/university-form-view";
 export {
@@ -47,6 +50,7 @@ export {
   STUDY_FIELD_CATALOG,
   type StudyFieldSeedDef,
 } from "./study-field-catalog";
+export type { UniversityTranslationRecord } from "./ai/schemas";
 export type {
   CatalogSuggestionEntityType,
   CatalogSuggestionItem,

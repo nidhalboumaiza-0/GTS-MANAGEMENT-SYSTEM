@@ -240,7 +240,8 @@
       "replyTemplates": "قوالب الرد",
       "assistant": "المساعد الذكي",
       "systemHealth": "صحة النظام",
-      "branding": "الهوية والألوان"
+      "branding": "الهوية والألوان",
+      "trainingCentres": "مراكز التكوين"
     },
     "palette": {
       "recentSearches": "عمليات البحث الأخيرة",
@@ -4233,6 +4234,199 @@
         "active": "نشط",
         "inactive": "معطل"
       }
+    }
+  },
+  "trainingCentres": {
+    "home": {
+      "title": "مراكز التكوين",
+      "subtitle": "استكشف {count} مركز تكوين مهني حسب البلد والمجال وحالة التأشيرة.",
+      "centresCount": "{count} مركز",
+      "visaYesCount": "{count} تأشيرة ممكنة"
+    },
+    "list": {
+      "resultsSummary": "تم العثور على {count} مركز",
+      "empty": "لا توجد مراكز تكوين مطابقة للفلاتر.",
+      "programmesCount": "{count} برنامج",
+      "prevPage": "السابق",
+      "nextPage": "التالي",
+      "pageOf": "صفحة {page} من {total}"
+    },
+    "actions": {
+      "backToHome": "العودة إلى مراكز التكوين",
+      "backToCountry": "العودة إلى {country}",
+      "newCentre": "إضافة مركز",
+      "search": "بحث",
+      "reset": "إعادة ضبط",
+      "clear": "مسح",
+      "compare": "مقارنة",
+      "compareNow": "مقارنة المختار",
+      "website": "الموقع الرسمي",
+      "open": "فتح",
+      "report": "إبلاغ",
+      "edit": "تعديل",
+      "deactivate": "تعطيل",
+      "activate": "تفعيل"
+    },
+    "badges": {
+      "apprenticeship": "تدريب بالتناوب",
+      "stateRecognised": "معترف به من الدولة",
+      "englishSource": "المصدر بالإنجليزية",
+      "inactive": "غير نشط"
+    },
+    "ownership": {
+      "public": "عمومي",
+      "private": "خاص",
+      "public_private": "عمومي-خاص"
+    },
+    "status": {
+      "visa": {
+        "yes": "تأشيرة طالب ممكنة",
+        "unclear": "التأشيرة غير مؤكدة",
+        "no": "تأشيرة طالب غير ممكنة"
+      },
+      "nonEu": {
+        "yes": "يقبل غير الأوروبيين",
+        "unclear": "غير مؤكد لغير الأوروبيين",
+        "no": "لا يقبل غير الأوروبيين"
+      }
+    },
+    "languages": {
+      "french": "الفرنسية",
+      "english": "الإنجليزية",
+      "german": "الألمانية",
+      "italian": "الإيطالية",
+      "spanish": "الإسبانية",
+      "portuguese": "البرتغالية",
+      "romanian": "الرومانية"
+    },
+    "warnings": {
+      "visaNoShort": "تأشيرة طالب غير ممكنة — يجب توضيح ذلك للعائلة.",
+      "visaNoBannerTitle": "تنبيه: هذا المركز لا يتيح تأشيرة طالب.",
+      "visaNoBannerBody": "يبقى المركز معروضًا لتوضيح المعلومة للعائلات، لكنه غير مناسب لمسار تأشيرة الطالب التقليدي.",
+      "unconfirmedNotice": "يجب التأكيد مع المركز قبل تسجيل الطالب."
+    },
+    "filters": {
+      "searchLabel": "ابحث عن مركز أو برنامج",
+      "searchPlaceholder": "مثال: اسم المركز أو البرنامج...",
+      "domainLabel": "المجال",
+      "allDomains": "كل المجالات",
+      "locationLabel": "المدينة أو الجهة",
+      "allLocations": "كل المدن",
+      "languageLabel": "لغة التدريس",
+      "allLanguages": "كل اللغات",
+      "visaLabel": "تأشيرة الطالب",
+      "allVisa": "كل حالات التأشيرة",
+      "nonEuLabel": "الطلاب غير الأوروبيين",
+      "allNonEu": "كل الحالات",
+      "ownershipLabel": "النوع",
+      "allOwnership": "كل الأنواع",
+      "apprenticeshipLabel": "التناوب",
+      "allApprenticeship": "التناوب: الكل",
+      "apprenticeshipYes": "مع تناوب",
+      "apprenticeshipNo": "بدون تناوب",
+      "showInactive": "عرض المعطل"
+    },
+    "detail": {
+      "visaHeading": "التأشيرة وأهلية غير الأوروبيين",
+      "admissionHeading": "شروط القبول",
+      "visaType": "نوع التأشيرة",
+      "visaNotes": "ملاحظات التأشيرة",
+      "minimumDiploma": "الشهادة الدنيا",
+      "languageLevel": "مستوى اللغة المطلوب",
+      "ageRequirement": "شروط السن",
+      "entranceSelection": "الانتقاء / المقابلة / الامتحان",
+      "accommodationHelp": "المساعدة في السكن",
+      "stateRecognised": "معترف به من الدولة",
+      "notesHeading": "ملاحظات",
+      "sourcesHeading": "المصادر والتحقق",
+      "verifyNotice": "معلومات يجب التحقق منها مباشرة مع المركز.",
+      "checkedOn": "تم التحقق في {date}",
+      "noSources": "لا توجد مصادر مسجلة.",
+      "agencyHistoryHeading": "سجل الوكالة",
+      "relatedUniversity": "المؤسسة الجامعية المرتبطة: {name}",
+      "yes": "نعم",
+      "no": "لا",
+      "notSpecified": "غير محدد"
+    },
+    "programmes": {
+      "heading": "البرامج ({count})",
+      "empty": "لا توجد برامج مسجلة لهذا المركز.",
+      "colName": "البرنامج والشهادة",
+      "colEqf": "المستوى الأوروبي",
+      "colDuration": "المدة",
+      "colLanguage": "اللغة",
+      "colApprenticeship": "التناوب",
+      "colIntake": "مواعيد الدخول وآخر أجل",
+      "colTuition": "الرسوم الدراسية",
+      "eqfBadge": "CEC {level}",
+      "durationMonths": "{months} شهر",
+      "apprenticeshipYes": "نعم (تناوب)",
+      "apprenticeshipNo": "لا",
+      "apprenticeshipNote": "يتطلب عادةً عقدًا مع مشغّل.",
+      "deadline": "آخر أجل",
+      "tuitionUnknown": "غير معلن"
+    },
+    "compare": {
+      "title": "مقارنة مراكز التكوين",
+      "subtitle": "قارن ما يصل إلى 3 مراكز جنبًا إلى جنب.",
+      "addPlaceholder": "أضف مركزًا للمقارنة...",
+      "remove": "إزالة من المقارنة",
+      "empty": "اختر حتى 3 مراكز أعلاه للمقارنة.",
+      "selectedBar": "تم اختيار {count} مركز للمقارنة"
+    },
+    "form": {
+      "newTitle": "مركز تكوين جديد",
+      "editTitle": "تعديل مركز التكوين",
+      "save": "حفظ",
+      "saving": "جاري الحفظ...",
+      "identityHeading": "الهوية ومعلومات الاتصال",
+      "countryLabel": "البلد",
+      "namePlaceholder": "مثال: المعهد التقني بليون",
+      "nameEnPlaceholder": "الاسم بالإنجليزية (اختياري)",
+      "cityPlaceholder": "مثال: Lyon",
+      "regionPlaceholder": "مثال: Auvergne-Rhône-Alpes",
+      "websitePlaceholder": "https://www.example.org",
+      "emailPlaceholder": "admissions@example.org",
+      "phonePlaceholder": "+33 1 23 45 67 89",
+      "checkedPlaceholder": "YYYY-MM-DD",
+      "visaTypePlaceholder": "مثال: تأشيرة طالب D",
+      "recognitionPlaceholder": "مثال: شهادة معترف بها من الدولة",
+      "minDiplomaPlaceholder": "مثال: البكالوريا",
+      "langLevelPlaceholder": "مثال: الفرنسية B2",
+      "agePlaceholder": "مثال: 18 سنة كحد أدنى",
+      "selectionPlaceholder": "مثال: دراسة ملف ومقابلة",
+      "visaNotesPlaceholder": "ملاحظات حول إجراءات التأشيرة...",
+      "notesPlaceholder": "ملاحظات داخلية إضافية...",
+      "sourcesPlaceholder": "رابط https:// واحد في كل سطر...",
+      "programmesHeading": "البرامج",
+      "addProgramme": "إضافة برنامج",
+      "noProgrammes": "لم يتم إضافة برامج.",
+      "programmeLabel": "برنامج #{index}",
+      "removeProgramme": "حذف البرنامج",
+      "progNamePlaceholder": "مثال: دبلوم تقني في الإعلامية",
+      "progDiplomaPlaceholder": "مثال: شهادة تقني سامي",
+      "progDomainLabel": "المجال",
+      "progLanguagePlaceholder": "مثال: الإنجليزية",
+      "progDurationPlaceholder": "المدة (بالأشهر، مثال: 24)",
+      "progEqfPlaceholder": "CEC (من 1 إلى 8)",
+      "progApprenticeshipLabel": "التناوب",
+      "progIntakePlaceholder": "الأشهر (مثال: 2، 9)",
+      "progDeadlinePlaceholder": "مثال: 15 ماي",
+      "progTuitionPlaceholder": "نص الرسوم (اتركه فارغًا إن لم تكن معلنة)",
+      "unknownOption": "غير محدد",
+      "yesOption": "نعم",
+      "noOption": "لا"
+    },
+    "toasts": {
+      "saved": "تم حفظ مركز التكوين",
+      "activated": "تم تفعيل المركز",
+      "deactivated": "تم تعطيل المركز"
+    },
+    "errors": {
+      "invalidInput": "يرجى التحقق من الحقول المدخلة.",
+      "forbidden": "ليست لديك صلاحية لهذا الإجراء.",
+      "notFound": "المركز غير موجود.",
+      "actionFailed": "فشلت العملية."
     }
   }
 }

@@ -32,6 +32,7 @@ function buildNavItems(
     { key: "students", href: "/students", icon: "students", section: "files" },
     { key: "registrations", href: "/students/registrations", icon: "registrations", subItem: true, section: "files" },
     { key: "universities", href: "/universities", icon: "universities", section: "files" },
+    { key: "trainingCentres", href: "/training-centres", icon: "trainingCentres", section: "files" },
     { key: "catalogUpdates", href: "/catalog/updates", icon: "catalogUpdates", subItem: true, badge: catalogUpdatesCount, section: "files" },
     { key: "digest", href: "/digest", icon: "digest", section: "communications" },
     { key: "emailsToCheck", href: "/emails/to-check", icon: "emailsToCheck", badge: toCheckCount, section: "communications" },
