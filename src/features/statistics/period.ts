@@ -1,7 +1,9 @@
 import {
+  STATISTICS_INSTITUTION_KINDS,
   STATISTICS_PRESETS,
   STATISTICS_TABS,
   type StatisticsFilterState,
+  type StatisticsInstitutionKind,
   type StatisticsPeriodRange,
   type StatisticsPreset,
   type StatisticsTab,
@@ -11,6 +13,7 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TAB_SET = new Set<string>(STATISTICS_TABS);
 const PRESET_SET = new Set<string>(STATISTICS_PRESETS);
+const INST_KIND_SET = new Set<string>(STATISTICS_INSTITUTION_KINDS);
 
 function parseUtcDate(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
@@ -80,6 +83,11 @@ export function resolveStatisticsPeriod(
   };
 }
 
+function parseInstitutionKindParam(raw: string): StatisticsInstitutionKind | undefined {
+  if (!raw || raw === "all" || !INST_KIND_SET.has(raw)) return undefined;
+  return raw as StatisticsInstitutionKind;
+}
+
 export function parseStatisticsSearchParams(
   sp: Record<string, string | string[] | undefined>,
   isAdmin: boolean,
@@ -91,19 +99,18 @@ export function parseStatisticsSearchParams(
     : "overview";
   const rawPreset = str(sp.preset);
   const preset: StatisticsPreset = PRESET_SET.has(rawPreset) ? (rawPreset as StatisticsPreset) : "this_month";
-  const start = ISO_DATE_RE.test(str(sp.start)) ? str(sp.start) : undefined;
-  const end = ISO_DATE_RE.test(str(sp.end)) ? str(sp.end) : undefined;
   const assignedRaw = str(sp.assignedTo);
 
   return {
     tab: allowedTab,
     preset,
-    start,
-    end,
+    start: ISO_DATE_RE.test(str(sp.start)) ? str(sp.start) : undefined,
+    end: ISO_DATE_RE.test(str(sp.end)) ? str(sp.end) : undefined,
     compare: str(sp.compare) === "1",
     countryCode: str(sp.country).toLowerCase() || undefined,
     levelCode: str(sp.level).toLowerCase() || undefined,
     assignedTo: isAdmin && UUID_RE.test(assignedRaw) ? assignedRaw : undefined,
+    institutionKind: parseInstitutionKindParam(str(sp.kind)),
   };
 }
 
@@ -129,6 +136,7 @@ export function buildStatisticsHref(next: Partial<StatisticsFilterState>, base?:
     ["country", merged.countryCode],
     ["level", merged.levelCode],
     ["assignedTo", merged.assignedTo],
+    ["kind", merged.institutionKind && merged.institutionKind !== "all" ? merged.institutionKind : undefined],
   ];
   const params = new URLSearchParams();
   for (const [k, v] of entries) {

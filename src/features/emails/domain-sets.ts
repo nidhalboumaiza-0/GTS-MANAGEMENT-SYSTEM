@@ -1,11 +1,11 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { extractUrlDomain, TRAINING_CENTER_KIND } from "@/features/universities";
+import { extractUrlDomain } from "@/features/universities";
 import type { Database } from "@/lib/supabase/database.types";
 
 /**
- * Loads known university domains and dismissed domains in parallel
+ * Loads known university and training-centre domains and dismissed domains in parallel
  * so email reading panes and the daily digest never duplicate suggestions.
  */
 export async function loadUniversityDomainSets(supabase: SupabaseClient<Database>): Promise<{
@@ -13,7 +13,7 @@ export async function loadUniversityDomainSets(supabase: SupabaseClient<Database
   dismissedDomains: Set<string>;
 }> {
   const [uniRes, disRes] = await Promise.all([
-    supabase.from("universities").select("website_url, email_domains").neq("kind", TRAINING_CENTER_KIND),
+    supabase.from("universities").select("website_url, email_domains"),
     supabase.from("dismissed_university_domains").select("domain"),
   ]);
   const knownDomains = new Set<string>();

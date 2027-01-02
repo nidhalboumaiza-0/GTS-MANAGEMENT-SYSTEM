@@ -250,7 +250,8 @@
       "universitiesGroup": "Universities",
       "pagesGroup": "Pages",
       "viewAllStudents": "See all matching students",
-      "empty": "No matching results."
+      "empty": "No matching results.",
+      "trainingCentresGroup": "Training centres"
     },
     "searchSearching": "Searching…",
     "searchEmpty": "No students found",
@@ -2643,7 +2644,10 @@
       "clickToFilter": "Click any bar to open filtered list",
       "last12Months": "Last 12 months (click to filter)",
       "last5Months": "Last 5 months (click a bar to open that month)",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "byStudyPath": "Students by study path",
+      "bothCountedOnceHint": "Students who chose \"Both\" are counted once in totals.",
+      "topTrainingCentres": "Top training centres"
     },
     "attention": {
       "sectionLabel": "Needs attention",
@@ -2871,7 +2875,9 @@
       "funnelTitle": "Conversion funnel",
       "byCountry": "Students by country",
       "byLevel": "Students by level",
-      "byField": "Desired fields of study"
+      "byField": "Desired fields of study",
+      "byStudyPath": "Students by study path",
+      "bothCountedOnceHint": "Students who chose \"Both\" are counted once in totals."
     },
     "applications": {
       "totalApps": "Total applications",
@@ -2886,8 +2892,18 @@
         "university": "University",
         "country": "Country",
         "total": "Applications",
-        "acceptanceRate": "Acceptance"
-      }
+        "acceptanceRate": "Acceptance",
+        "centre": "Training centre"
+      },
+      "kindFilter": {
+        "label": "Institution type",
+        "all": "All",
+        "university": "Universities",
+        "training_center": "Training centres"
+      },
+      "kindBreakdown": "{accepted} accepted · {refused} refused",
+      "topCentres": "Top training centres",
+      "topDomains": "Top training domains"
     },
     "documents": {
       "avgDaysComplete": "Avg days to complete",
@@ -3941,7 +3957,7 @@
     },
     "applications": {
       "title": "My applications",
-      "subtitle": "Track the progress of each university application.",
+      "subtitle": "Track the progress of each application (university or training centre).",
       "emptyTitle": "No applications yet",
       "emptyDescription": "Once your applications are submitted, they will appear here.",
       "appliedOn": "Submitted on {date}",
@@ -3953,7 +3969,11 @@
         "refused": "Refused",
         "withdrawn": "Withdrawn"
       },
-      "totalCount": "{count, plural, one {# application} other {# applications}}"
+      "totalCount": "{count, plural, one {# application} other {# applications}}",
+      "institutionKinds": {
+        "university": "University",
+        "training_center": "Training centre"
+      }
     },
     "visa": {
       "title": "My visa",
@@ -3980,7 +4000,13 @@
       "passport": "Passport",
       "passportExpiry": "Passport expiry",
       "correctionTitle": "Spot a mistake?",
-      "correctionDescription": "Contact your advisor to request a correction to your details."
+      "correctionDescription": "Contact your advisor to request a correction to your details.",
+      "studyPathLabel": "Chosen study path",
+      "studyPathValues": {
+        "university": "University",
+        "training_center": "Training centre",
+        "both": "University and training centre"
+      }
     },
     "account": {
       "title": "Account",
@@ -4029,7 +4055,13 @@
       "previewTitle": "Student space preview",
       "previewHint": "Read-only view built with the exact same rules as the student space.",
       "previewCounts": "{docs} visible document(s), {apps} application(s), {visas} visa file(s).",
-      "close": "Close"
+      "close": "Close",
+      "studyPathValues": {
+        "university": "University",
+        "training_center": "Training centre",
+        "both": "University and training centre"
+      },
+      "previewBreakdown": "Breakdown: {univs} university(ies), {centres} training centre(s)"
     },
     "payments": {
       "title": "My payments",
@@ -4202,7 +4234,8 @@
       "scholarships": "Scholarships",
       "visaRules": "Visa rules",
       "aiTitle": "AI calls (total)",
-      "tokensCount": "{count} tokens"
+      "tokensCount": "{count} tokens",
+      "trainingCentres": "Centres"
     },
     "finance": {
       "title": "Platform finance overview",

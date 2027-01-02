@@ -11,6 +11,7 @@ export interface PalettePageItem {
 export type PaletteFlatAction =
   | { kind: "student"; id: string; hit: GlobalSearchStudentHit }
   | { kind: "university"; id: string; hit: GlobalSearchUniversityHit }
+  | { kind: "trainingCentre"; id: string; hit: GlobalSearchUniversityHit }
   | { kind: "page"; id: string; page: PalettePageItem }
   | { kind: "recentQuery"; id: string; query: string }
   | { kind: "viewAll"; id: string; query: string };
@@ -26,6 +27,7 @@ export function buildPalettePages(isAdmin: boolean, tNav: (key: string) => strin
     { id: "page-students", label: tNav("students"), href: "/students", keywords: "students etudiants طلبة" },
     { id: "page-registrations", label: tNav("registrations"), href: "/students/registrations", keywords: "registrations inscriptions التسجيلات" },
     { id: "page-universities", label: tNav("universities"), href: "/universities", keywords: "universities universites جامعات" },
+    { id: "page-training-centres", label: tNav("trainingCentres"), href: "/training-centres", keywords: "training centres formation centres de formation مراكز التكوين تكوين مهني" },
   ];
   if (!isAdmin) return common;
   return [

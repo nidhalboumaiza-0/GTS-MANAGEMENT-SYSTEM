@@ -1,6 +1,5 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { TRAINING_CENTER_KIND } from "@/features/universities";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { ImapFlowInboxClient, readInboxCredentials, type EmailInboxClient, type ImapMailboxHandle } from "./imap-client";
@@ -51,7 +50,7 @@ async function loadMatchingLookups(admin: SupabaseClient<Database>): Promise<Syn
   const [stuRes, appRes, uniRes] = await Promise.all([
     admin.from("students").select("id, application_email, email"),
     admin.from("applications").select("id, student_id, university_id, status, applied_on"),
-    admin.from("universities").select("id, email_domains").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND),
+    admin.from("universities").select("id, email_domains").eq("is_active", true),
   ]);
   return {
     students: (stuRes.data ?? []).map((s) => ({ id: s.id, applicationEmail: s.application_email, email: s.email })),

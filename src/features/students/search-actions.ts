@@ -30,6 +30,7 @@ export interface GlobalSearchUniversityHit {
   name: string;
   city: string | null;
   countryCode: string;
+  kind?: "university" | "training_center";
 }
 
 async function runStudentsHitQuery(session: StaffSession, query: string, locale: AppLocale): Promise<GlobalSearchStudentHit[]> {
@@ -62,16 +63,23 @@ async function runStudentsHitQuery(session: StaffSession, query: string, locale:
   });
 }
 
-async function runUniversitiesHitQuery(session: StaffSession, query: string): Promise<GlobalSearchUniversityHit[]> {
+async function runCatalogHitQuery(
+  session: StaffSession,
+  query: string,
+  mode: "university" | "training_center",
+): Promise<GlobalSearchUniversityHit[]> {
   const sanitized = query.replace(/[,()%_\\]/g, " ").trim();
   if (!sanitized) return [];
   const pattern = `%${sanitized}%`;
+  const baseQuery = session.supabase
+    .from("universities")
+    .select("id, name, city, country_id")
+    .eq("is_active", true);
+  const filteredQuery = mode === "training_center"
+    ? baseQuery.eq("kind", TRAINING_CENTER_KIND)
+    : baseQuery.neq("kind", TRAINING_CENTER_KIND);
   const [univRes, countriesRes] = await Promise.all([
-    session.supabase
-      .from("universities")
-      .select("id, name, city, country_id")
-      .eq("is_active", true)
-      .neq("kind", TRAINING_CENTER_KIND)
+    filteredQuery
       .or(`name.ilike.${pattern},city.ilike.${pattern}`)
       .order("name", { ascending: true })
       .limit(5),
@@ -84,6 +92,7 @@ async function runUniversitiesHitQuery(session: StaffSession, query: string): Pr
     name: u.name,
     city: u.city,
     countryCode: codeById.get(u.country_id) ?? "",
+    kind: mode,
   }));
 }
 
@@ -101,13 +110,20 @@ export async function globalStudentSearchAction(input: {
 export async function globalCommandSearchAction(input: {
   query: string;
   locale: AppLocale;
-}): Promise<{ ok: boolean; students: GlobalSearchStudentHit[]; universities: GlobalSearchUniversityHit[]; isAdmin: boolean }> {
+}): Promise<{
+  ok: boolean;
+  students: GlobalSearchStudentHit[];
+  universities: GlobalSearchUniversityHit[];
+  trainingCentres: GlobalSearchUniversityHit[];
+  isAdmin: boolean;
+}> {
   const parsed = globalSearchSchema.safeParse(input);
-  if (!parsed.success) return { ok: true, students: [], universities: [], isAdmin: false };
+  if (!parsed.success) return { ok: true, students: [], universities: [], trainingCentres: [], isAdmin: false };
   const session = await requireUser({ mode: "action", locale: parsed.data.locale });
-  const [students, universities] = await Promise.all([
+  const [students, universities, trainingCentres] = await Promise.all([
     runStudentsHitQuery(session, parsed.data.query, parsed.data.locale),
-    runUniversitiesHitQuery(session, parsed.data.query),
+    runCatalogHitQuery(session, parsed.data.query, "university"),
+    runCatalogHitQuery(session, parsed.data.query, "training_center"),
   ]);
-  return { ok: true, students, universities, isAdmin: session.profile.role === "admin" };
+  return { ok: true, students, universities, trainingCentres, isAdmin: session.profile.role === "admin" };
 }

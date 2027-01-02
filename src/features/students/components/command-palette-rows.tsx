@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Building2, Clock, Compass, Search } from "lucide-react";
+import { Briefcase, Building2, Clock, Compass, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StudentAvatar } from "@/components/ui/avatar";
 import { FileStatusBadge } from "@/components/ui/badge";
@@ -60,13 +60,16 @@ function UniversityPaletteRow({
   hit,
   query,
   active,
+  isTrainingCentre,
   onSelect,
 }: {
   hit: GlobalSearchUniversityHit;
   query: string;
   active: boolean;
+  isTrainingCentre?: boolean;
   onSelect: () => void;
 }) {
+  const Icon = isTrainingCentre ? Briefcase : Building2;
   return (
     <button
       type="button"
@@ -77,8 +80,8 @@ function UniversityPaletteRow({
     >
       <span className="inline-flex min-w-0 items-center gap-2.5">
         <CountryFlag code={hit.countryCode} size="sm" />
-        <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="truncate font-medium text-foreground"><HighlightMatch text={hit.name} query={query} /></span>
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span dir="auto" className="truncate font-medium text-foreground"><HighlightMatch text={hit.name} query={query} /></span>
       </span>
       {hit.city ? <span className="shrink-0 text-xs text-muted-foreground">{hit.city}</span> : null}
     </button>
@@ -143,6 +146,7 @@ export function PaletteResultsList(p: {
   recentStudents: GlobalSearchStudentHit[];
   students: GlobalSearchStudentHit[];
   universities: GlobalSearchUniversityHit[];
+  trainingCentres: GlobalSearchUniversityHit[];
   pages: PalettePageItem[];
   onActivate: (item: PaletteFlatAction) => void;
 }) {
@@ -172,6 +176,9 @@ export function PaletteResultsList(p: {
       ) : null}
       {p.universities.length > 0 ? (
         <><GroupHeader title={t("universitiesGroup")} />{p.universities.map((u) => <UniversityPaletteRow key={u.id} hit={u} query={p.query} active={isActive("university", u.id)} onSelect={() => p.onActivate({ kind: "university", id: u.id, hit: u })} />)}</>
+      ) : null}
+      {p.trainingCentres.length > 0 ? (
+        <><GroupHeader title={t("trainingCentresGroup")} />{p.trainingCentres.map((c) => <UniversityPaletteRow key={c.id} hit={c} query={p.query} active={isActive("trainingCentre", c.id)} isTrainingCentre onSelect={() => p.onActivate({ kind: "trainingCentre", id: c.id, hit: c })} />)}</>
       ) : null}
       {p.pages.length > 0 ? (
         <><GroupHeader title={t("pagesGroup")} />{p.pages.map((pg) => <SimpleActionRow key={pg.id} icon={<Compass className="size-4 shrink-0 text-primary" aria-hidden="true" />} label={<HighlightMatch text={pg.label} query={p.query} />} active={isActive("page", pg.id)} onSelect={() => p.onActivate({ kind: "page", id: pg.id, page: pg })} />)}</>

@@ -40,7 +40,7 @@ function UploadsCard({ uploads }: { uploads: SuperAdminUploadsSummary }) {
 function CatalogCard({ catalog }: { catalog: SuperAdminCatalogSummary }) {
   const t = useTranslations("superAdmin.health");
   const format = useFormatter();
-  const total = catalog.universitiesCount + catalog.scholarshipsCount + catalog.visaRulesCount;
+  const total = catalog.universitiesCount + catalog.trainingCentresCount + catalog.scholarshipsCount + catalog.visaRulesCount;
 
   return (
     <Card className="h-full">
@@ -54,10 +54,14 @@ function CatalogCard({ catalog }: { catalog: SuperAdminCatalogSummary }) {
             <BookOpen className="size-4" aria-hidden="true" />
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2 border-t border-border pt-2.5 text-center">
+        <div className="grid grid-cols-2 gap-2 border-t border-border pt-2.5 text-center sm:grid-cols-4">
           <div>
             <p className="text-sm font-semibold tabular-nums text-foreground">{format.number(catalog.universitiesCount)}</p>
             <p className="truncate text-xs text-muted-foreground">{t("universities")}</p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold tabular-nums text-foreground">{format.number(catalog.trainingCentresCount)}</p>
+            <p className="truncate text-xs text-muted-foreground">{t("trainingCentres")}</p>
           </div>
           <div>
             <p className="text-sm font-semibold tabular-nums text-foreground">{format.number(catalog.scholarshipsCount)}</p>

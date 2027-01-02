@@ -250,7 +250,8 @@
       "universitiesGroup": "الجامعات",
       "pagesGroup": "الصفحات",
       "viewAllStudents": "عرض كل الطلبة المطابقين",
-      "empty": "لا توجد نتائج مطابقة."
+      "empty": "لا توجد نتائج مطابقة.",
+      "trainingCentresGroup": "مراكز التكوين"
     },
     "searchSearching": "جاري البحث…",
     "searchEmpty": "لم يتم العثور على أي طالب",
@@ -2643,7 +2644,10 @@
       "clickToFilter": "انقر على أي عمود لتصفية القائمة",
       "last12Months": "آخر 12 شهراً (انقر للتصفية)",
       "last5Months": "آخر 5 أشهر (انقر لفتح قائمة الشهر)",
-      "seeAll": "عرض الكل"
+      "seeAll": "عرض الكل",
+      "byStudyPath": "الطلبة حسب المسار",
+      "bothCountedOnceHint": "يُحتسب الطلبة الذين اختاروا «كليهما» مرة واحدة فقط في الإجماليات.",
+      "topTrainingCentres": "أبرز مراكز التكوين"
     },
     "attention": {
       "sectionLabel": "يتطلب المتابعة",
@@ -2871,7 +2875,9 @@
       "funnelTitle": "مسار التحويل",
       "byCountry": "الطلبة حسب البلد",
       "byLevel": "الطلبة حسب المستوى",
-      "byField": "مجالات الدراسة المطلوبة"
+      "byField": "مجالات الدراسة المطلوبة",
+      "byStudyPath": "الطلبة حسب المسار",
+      "bothCountedOnceHint": "يُحتسب الطلبة الذين اختاروا «كليهما» مرة واحدة فقط في الإجماليات."
     },
     "applications": {
       "totalApps": "إجمالي الترشحات",
@@ -2886,8 +2892,18 @@
         "university": "الجامعة",
         "country": "البلد",
         "total": "الترشحات",
-        "acceptanceRate": "القبول"
-      }
+        "acceptanceRate": "القبول",
+        "centre": "مركز التكوين"
+      },
+      "kindFilter": {
+        "label": "نوع المؤسسة",
+        "all": "الكل",
+        "university": "الجامعات",
+        "training_center": "مراكز التكوين"
+      },
+      "kindBreakdown": "{accepted} مقبول · {refused} مرفوض",
+      "topCentres": "أبرز مراكز التكوين",
+      "topDomains": "أبرز مجالات التكوين"
     },
     "documents": {
       "avgDaysComplete": "متوسط أيام إكمال الملف",
@@ -3941,7 +3957,7 @@
     },
     "applications": {
       "title": "ترشحاتي",
-      "subtitle": "تابع تقدم كل طلب جامعي.",
+      "subtitle": "تابع تقدّم كل ترشح (جامعة أو مركز تكوين).",
       "emptyTitle": "لا توجد ترشحات بعد",
       "emptyDescription": "بمجرد إرسال ملفاتك ستظهر هنا.",
       "appliedOn": "أُرسل في {date}",
@@ -3953,7 +3969,11 @@
         "refused": "مرفوض",
         "withdrawn": "مسحوب"
       },
-      "totalCount": "{count, plural, one {ترشح واحد} two {ترشحان} few {# ترشحات} other {# ترشحاً}}"
+      "totalCount": "{count, plural, one {ترشح واحد} two {ترشحان} few {# ترشحات} other {# ترشحاً}}",
+      "institutionKinds": {
+        "university": "جامعة",
+        "training_center": "مركز تكوين"
+      }
     },
     "visa": {
       "title": "تأشيرتي",
@@ -3980,7 +4000,13 @@
       "passport": "جواز السفر",
       "passportExpiry": "انتهاء جواز السفر",
       "correctionTitle": "هل وجدت خطأ؟",
-      "correctionDescription": "تواصل مع مستشارك لطلب تصحيح معلوماتك."
+      "correctionDescription": "تواصل مع مستشارك لطلب تصحيح معلوماتك.",
+      "studyPathLabel": "المسار المختار",
+      "studyPathValues": {
+        "university": "جامعة",
+        "training_center": "مركز تكوين",
+        "both": "جامعة ومركز تكوين"
+      }
     },
     "account": {
       "title": "الحساب",
@@ -4029,7 +4055,13 @@
       "previewTitle": "معاينة فضاء الطالب",
       "previewHint": "عرض للقراءة فقط بنفس قواعد فضاء الطالب تماماً.",
       "previewCounts": "{docs} وثيقة ظاهرة، {apps} ترشح، {visas} ملف تأشيرة.",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "studyPathValues": {
+        "university": "جامعة",
+        "training_center": "مركز تكوين",
+        "both": "جامعة ومركز تكوين"
+      },
+      "previewBreakdown": "التوزيع: {univs} جامعة، {centres} مركز تكوين"
     },
     "payments": {
       "title": "مدفوعاتي",
@@ -4202,7 +4234,8 @@
       "scholarships": "المنح",
       "visaRules": "قواعد التأشيرة",
       "aiTitle": "استدعاءات الذكاء الاصطناعي",
-      "tokensCount": "{count} رمز"
+      "tokensCount": "{count} رمز",
+      "trainingCentres": "مراكز"
     },
     "finance": {
       "title": "الملخص المالي للمنصة",

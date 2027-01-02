@@ -65,7 +65,7 @@ export async function emitBudgetNotificationsIfNeeded(admin: SupabaseClient<Data
 export async function loadStudentEmailContext(admin: SupabaseClient<Database>, studentId: string) {
   const [studentRes, appsRes, visaRes, docsRes] = await Promise.all([
     admin.from("students").select("id, first_name, last_name, email, application_email").eq("id", studentId).single(),
-    admin.from("applications").select("id, status, university_id, universities!applications_university_id_fkey(name, email_domains), university_programs(name)").eq("student_id", studentId),
+    admin.from("applications").select("id, status, university_id, universities!applications_university_id_fkey(name, kind, email_domains), university_programs(name)").eq("student_id", studentId),
     admin.from("student_files").select("id").eq("student_id", studentId).eq("kind", "visa").limit(1),
     admin.from("document_types").select("code, name_fr").eq("is_active", true).order("sort_order", { ascending: true }),
   ]);
@@ -74,13 +74,14 @@ export async function loadStudentEmailContext(admin: SupabaseClient<Database>, s
   const fullName = student ? `${student.first_name} ${student.last_name}`.trim() : "";
   const universityDomains = new Set<string>();
   const applications = (appsRes.data ?? []).map((a) => {
-    const uni = a.universities as { name?: string; email_domains?: string[] | null } | null;
+    const uni = a.universities as { name?: string; kind?: string; email_domains?: string[] | null } | null;
     for (const d of uni?.email_domains ?? []) universityDomains.add(d);
     const prog = a.university_programs as { name?: string } | null;
     return {
       id: a.id,
       universityId: a.university_id,
-      universityName: uni?.name ?? "University",
+      universityName: uni?.name ?? "Institution",
+      institutionKind: (uni?.kind === "training_center" ? "training_center" : "university") as "university" | "training_center",
       programName: prog?.name ?? null,
       status: a.status,
     };

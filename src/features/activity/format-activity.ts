@@ -116,6 +116,19 @@ function resolveStudentLink(item: ActivityLogItem, studentName: string, helpers:
   return { itemHref: `/students/${item.student_id}${suffix}`, itemLabel: `${helpers.itemLabelStudent}: ${studentName}` };
 }
 
+function catalogEntityLink(item: ActivityLogItem, helpers: FormatActivityHelpers): { itemHref: string | null; itemLabel: string | null } | null {
+  const base = item.details.kind === "training_center" ? "/training-centres" : "/universities";
+  if (item.entity === "universities" && item.entity_id) {
+    return { itemHref: `${base}/${item.entity_id}`, itemLabel: asString(item.details.name) ?? asString(item.details.target_name) ?? helpers.itemLabelConfig };
+  }
+  const uniId = asString(item.details.university_id);
+  if (item.entity === "university_contacts" && uniId) {
+    return { itemHref: `${base}/${uniId}`, itemLabel: helpers.itemLabelConfig };
+  }
+  if (item.entity === "university_reports") return { itemHref: "/universities/reports", itemLabel: helpers.itemLabelConfig };
+  return null;
+}
+
 function resolveItemLink(
   item: ActivityLogItem,
   studentName: string,
@@ -127,13 +140,8 @@ function resolveItemLink(
   if (item.entity === "profiles" && item.entity_id) {
     return { itemHref: `/staff/${item.entity_id}`, itemLabel: `${helpers.itemLabelStaff}: ${targetStaffName}` };
   }
-  if (item.entity === "universities" && item.entity_id) {
-    return { itemHref: `/universities/${item.entity_id}`, itemLabel: asString(item.details.name) ?? asString(item.details.target_name) ?? helpers.itemLabelConfig };
-  }
-  if (item.entity === "university_contacts" && asString(item.details.university_id)) {
-    return { itemHref: `/universities/${asString(item.details.university_id)}`, itemLabel: helpers.itemLabelConfig };
-  }
-  if (item.entity === "university_reports") return { itemHref: "/universities/reports", itemLabel: helpers.itemLabelConfig };
+  const catalogLink = catalogEntityLink(item, helpers);
+  if (catalogLink) return catalogLink;
   const configHref = CONFIG_ENTITY_PATHS[item.entity];
   return configHref ? { itemHref: configHref, itemLabel: helpers.itemLabelConfig } : { itemHref: null, itemLabel: null };
 }

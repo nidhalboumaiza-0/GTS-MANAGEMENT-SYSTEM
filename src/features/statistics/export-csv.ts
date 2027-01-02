@@ -16,13 +16,19 @@ function extractPrimaryTabRows(bundle: StatisticsPageBundle) {
         ...bundle.overview.by_country.map((c) => ["Country", `${c.name} (${c.code.toUpperCase()})`, c.count, ""]),
         ...bundle.overview.by_level.map((l) => ["Level", l.name, l.count, ""]),
         ...bundle.overview.by_field.map((f) => ["Field", f.name, f.count, ""]),
+        ...(bundle.overview.by_study_path ?? []).map((p) => ["StudyPath", p.study_path, p.count, ""]),
       ],
     };
   }
   if (tab === "applications" && bundle.applications) {
     return {
-      headers: ["University", "Country", "Applications", "Accepted", "Decided"],
-      rows: bundle.applications.top_universities.map((u) => [u.university_name, u.country_code.toUpperCase(), u.total_apps, u.accepted_count, u.decided_count]),
+      headers: ["Section", "Name", "Country", "Applications", "Accepted", "Decided"],
+      rows: [
+        ...(bundle.applications.by_kind ?? []).map((k) => ["Type", k.kind, "", k.total_apps, k.accepted_count, k.decided_count]),
+        ...bundle.applications.top_universities.map((u) => ["University", u.university_name, u.country_code.toUpperCase(), u.total_apps, u.accepted_count, u.decided_count]),
+        ...(bundle.applications.top_centres ?? []).map((c) => ["TrainingCentre", c.centre_name, c.country_code.toUpperCase(), c.total_apps, c.accepted_count, c.decided_count]),
+        ...(bundle.applications.top_domains ?? []).map((d) => ["Domain", d.name, "", d.total_apps, d.accepted_count, ""]),
+      ],
     };
   }
   if (tab === "documents" && bundle.documents) {
@@ -90,6 +96,7 @@ export async function generateStatisticsCsvExport(
       tab: bundle.filters.tab,
       start: bundle.range.start,
       end: bundle.range.end,
+      institution_kind: bundle.filters.institutionKind ?? "all",
     },
   });
 

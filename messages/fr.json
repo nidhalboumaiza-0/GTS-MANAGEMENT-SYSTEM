@@ -250,7 +250,8 @@
       "universitiesGroup": "Universités",
       "pagesGroup": "Pages",
       "viewAllStudents": "Voir tous les étudiants correspondants",
-      "empty": "Aucun résultat trouvé."
+      "empty": "Aucun résultat trouvé.",
+      "trainingCentresGroup": "Centres de formation"
     },
     "searchSearching": "Recherche…",
     "searchEmpty": "Aucun étudiant trouvé",
@@ -2643,7 +2644,10 @@
       "clickToFilter": "Cliquez sur une barre pour filtrer la liste",
       "last12Months": "12 derniers mois (cliquez pour filtrer)",
       "last5Months": "5 derniers mois (cliquez pour ouvrir le mois)",
-      "seeAll": "Voir tout"
+      "seeAll": "Voir tout",
+      "byStudyPath": "Étudiants par parcours",
+      "bothCountedOnceHint": "Les étudiants ayant choisi « Les deux » sont comptés une seule fois dans les totaux.",
+      "topTrainingCentres": "Principaux centres de formation"
     },
     "attention": {
       "sectionLabel": "À traiter",
@@ -2871,7 +2875,9 @@
       "funnelTitle": "Entonnoir de conversion",
       "byCountry": "Étudiants par pays",
       "byLevel": "Étudiants par niveau",
-      "byField": "Domaines d'études souhaités"
+      "byField": "Domaines d'études souhaités",
+      "byStudyPath": "Étudiants par parcours",
+      "bothCountedOnceHint": "Les étudiants ayant choisi « Les deux » sont comptés une seule fois dans les totaux."
     },
     "applications": {
       "totalApps": "Total candidatures",
@@ -2886,8 +2892,18 @@
         "university": "Université",
         "country": "Pays",
         "total": "Candidatures",
-        "acceptanceRate": "Acceptation"
-      }
+        "acceptanceRate": "Acceptation",
+        "centre": "Centre de formation"
+      },
+      "kindFilter": {
+        "label": "Type d'établissement",
+        "all": "Tous",
+        "university": "Universités",
+        "training_center": "Centres de formation"
+      },
+      "kindBreakdown": "{accepted} acceptée(s) · {refused} refusée(s)",
+      "topCentres": "Principaux centres de formation",
+      "topDomains": "Principaux domaines de formation"
     },
     "documents": {
       "avgDaysComplete": "Délai moyen de complétion",
@@ -3941,7 +3957,7 @@
     },
     "applications": {
       "title": "Mes candidatures",
-      "subtitle": "Suivez l'avancement de chaque demande universitaire.",
+      "subtitle": "Suivez l'avancement de chaque candidature (université ou centre de formation).",
       "emptyTitle": "Aucune candidature envoyée",
       "emptyDescription": "Dès que vos dossiers seront déposés, ils apparaîtront ici.",
       "appliedOn": "Déposée le {date}",
@@ -3953,7 +3969,11 @@
         "refused": "Refusée",
         "withdrawn": "Retirée"
       },
-      "totalCount": "{count, plural, one {# candidature} other {# candidatures}}"
+      "totalCount": "{count, plural, one {# candidature} other {# candidatures}}",
+      "institutionKinds": {
+        "university": "Université",
+        "training_center": "Centre de formation"
+      }
     },
     "visa": {
       "title": "Mon visa",
@@ -3980,7 +4000,13 @@
       "passport": "Passeport",
       "passportExpiry": "Expiration du passeport",
       "correctionTitle": "Une erreur à signaler ?",
-      "correctionDescription": "Contactez votre conseiller pour demander une correction de vos informations."
+      "correctionDescription": "Contactez votre conseiller pour demander une correction de vos informations.",
+      "studyPathLabel": "Parcours choisi",
+      "studyPathValues": {
+        "university": "Université",
+        "training_center": "Centre de formation",
+        "both": "Université et centre de formation"
+      }
     },
     "account": {
       "title": "Compte",
@@ -4029,7 +4055,13 @@
       "previewTitle": "Aperçu espace étudiant",
       "previewHint": "Vue en lecture seule construite avec exactement les mêmes règles que l'espace étudiant.",
       "previewCounts": "{docs} document(s) visible(s), {apps} candidature(s), {visas} dossier(s) visa.",
-      "close": "Fermer"
+      "close": "Fermer",
+      "studyPathValues": {
+        "university": "Université",
+        "training_center": "Centre de formation",
+        "both": "Université et centre de formation"
+      },
+      "previewBreakdown": "Répartition : {univs} université(s), {centres} centre(s) de formation"
     },
     "payments": {
       "title": "Mes paiements",
@@ -4202,7 +4234,8 @@
       "scholarships": "Bourses",
       "visaRules": "Règles visa",
       "aiTitle": "Appels IA (cumul)",
-      "tokensCount": "{count} jetons"
+      "tokensCount": "{count} jetons",
+      "trainingCentres": "Centres"
     },
     "finance": {
       "title": "Suivi financier plateforme",

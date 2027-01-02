@@ -88,6 +88,7 @@ export interface SuperAdminAiSummary {
 
 export interface SuperAdminCatalogSummary {
   universitiesCount: number;
+  trainingCentresCount: number;
   scholarshipsCount: number;
   visaRulesCount: number;
 }

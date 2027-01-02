@@ -23,6 +23,7 @@ function pickLocaleName(locale: string, fr: string, en: string, ar: string) {
 
 function HeroWelcomeCard({ home, uniqueMissing }: { home: HomeData; uniqueMissing: MergedMissingDoc[] }) {
   const t = useTranslations("portal.home");
+  const tProf = useTranslations("portal.profile");
   const locale = useLocale();
   const country = pickLocaleName(locale, home.countryNameFr, home.countryNameEn, home.countryNameAr);
   const level = pickLocaleName(locale, home.levelNameFr, home.levelNameEn, home.levelNameAr);
@@ -43,6 +44,7 @@ function HeroWelcomeCard({ home, uniqueMissing }: { home: HomeData; uniqueMissin
                 <CountryLabel code={home.countryCode} name={country} size="sm" />
                 <span aria-hidden="true">•</span>
                 <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground">{level}</span>
+                <span className="rounded-full border border-primary-border bg-surface px-2.5 py-0.5 text-xs font-medium text-primary">{tProf(`studyPathValues.${home.studyPath}`)}</span>
                 <Link href="/portal/documents" className="inline-flex min-h-9 items-center rounded-badge focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0">
                   <Badge tone={pillTone} className="transition-opacity hover:opacity-85">
                     {rejectedCount > 0 ? <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" /> : uniqueMissing.length > 0 ? <Clock className="size-3.5 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />}

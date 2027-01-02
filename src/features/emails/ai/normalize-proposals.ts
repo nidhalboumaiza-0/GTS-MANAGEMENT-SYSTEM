@@ -96,7 +96,7 @@ function buildDefaultTitle(classification: EmailClassificationOutput): string {
   const titleMap: Record<string, string> = {
     documents_requested: docs ? `Documents demandés : ${docs}` : "Documents demandés",
     payment_requested: formatPaymentSuffix(classification.extracted.amountMinor, classification.extracted.currency),
-    interview_invitation: "Entretien d'admission",
+    interview_invitation: "Entretien d'admission / formation",
     deadline: "Échéance dossier",
     refund: "Suivi de remboursement",
   };

@@ -53,7 +53,7 @@ function StatisticsTabsNav({ bundle }: { bundle: StatisticsPageBundle }) {
 function renderActiveTab(bundle: StatisticsPageBundle): React.ReactNode {
   const map: Record<StatisticsTab, () => React.ReactNode> = {
     overview: () => bundle.overview ? <StatisticsOverviewTab data={bundle.overview} filters={bundle.filters} isAdmin={bundle.isAdmin} /> : null,
-    applications: () => bundle.applications ? <StatisticsApplicationsTab data={bundle.applications} /> : null,
+    applications: () => bundle.applications ? <StatisticsApplicationsTab data={bundle.applications} filters={bundle.filters} /> : null,
     documents: () => bundle.documents ? <StatisticsDocumentsTab data={bundle.documents} isAdmin={bundle.isAdmin} /> : null,
     finance: () => bundle.finance ? <StatisticsFinanceTab data={bundle.finance} /> : null,
     team: () => bundle.team && bundle.isAdmin ? <StatisticsTeamTab data={bundle.team} /> : null,

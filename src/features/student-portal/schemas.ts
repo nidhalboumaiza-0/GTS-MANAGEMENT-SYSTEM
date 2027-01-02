@@ -70,6 +70,7 @@ export const portalHomeResponseSchema = z
     levelNameFr: z.string(),
     levelNameEn: z.string(),
     levelNameAr: z.string(),
+    studyPath: z.enum(["university", "training_center", "both"]).default("university"),
     fileStatus: z.string(),
     progress: z
       .object({
@@ -127,6 +128,7 @@ export const portalApplicationsResponseSchema = z
       z
         .object({
           universityName: z.string(),
+          institutionKind: z.enum(["university", "training_center"]).default("university"),
           city: z.string().nullable(),
           countryCode: z.string(),
           programName: z.string().nullable(),
@@ -186,6 +188,7 @@ export const portalProfileResponseSchema = z
     levelNameFr: z.string(),
     levelNameEn: z.string(),
     levelNameAr: z.string(),
+    studyPath: z.enum(["university", "training_center", "both"]).default("university"),
     passportLast3: z.string().nullable(),
     passportExpiry: z.string().nullable(),
     agencyContactText: z.string(),

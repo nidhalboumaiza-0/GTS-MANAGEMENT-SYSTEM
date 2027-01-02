@@ -54,14 +54,27 @@ function collectStatsSource(toolName: string, result: unknown, collector: ChatTo
   if (card) collector.cards.push(card);
 }
 
-function collectSourcesAndCards(toolName: string, result: unknown, collector: ChatToolCollector) {
-  if (!result || typeof result !== "object") return;
-  const r = result as { student?: { id?: string; first_name?: string; last_name?: string }; university?: { id?: string; name?: string } };
-  if (toolName === "get_student_file") return collectStudentSource(r, collector);
+function collectCatalogSource(
+  toolName: string,
+  r: { university?: { id?: string; name?: string }; centre?: { id?: string; name?: string } },
+  collector: ChatToolCollector,
+): boolean {
   if (toolName === "get_university" && r.university?.id) {
     collector.sources.push({ label: r.university.name ?? "University", href: `/universities/${r.university.id}`, kind: "university" });
-    return;
+    return true;
   }
+  if (toolName === "get_training_centre" && r.centre?.id) {
+    collector.sources.push({ label: r.centre.name ?? "Training centre", href: `/training-centres/${r.centre.id}`, kind: "university" });
+    return true;
+  }
+  return false;
+}
+
+function collectSourcesAndCards(toolName: string, result: unknown, collector: ChatToolCollector) {
+  if (!result || typeof result !== "object") return;
+  const r = result as { student?: { id?: string; first_name?: string; last_name?: string }; university?: { id?: string; name?: string }; centre?: { id?: string; name?: string } };
+  if (toolName === "get_student_file") return collectStudentSource(r, collector);
+  if (collectCatalogSource(toolName, r, collector)) return;
   if (toolName === "agency_stats" || toolName === "refusal_patterns") return collectStatsSource(toolName, result, collector);
   if (toolName === "find_student") {
     const choiceCard = buildStudentChoicesCard(result);

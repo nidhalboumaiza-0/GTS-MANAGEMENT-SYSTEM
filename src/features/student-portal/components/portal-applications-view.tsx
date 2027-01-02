@@ -1,7 +1,8 @@
 "use client";
 
-import { Briefcase, CalendarDays, CheckCircle2, Clock, Send, XCircle } from "lucide-react";
+import { Briefcase, Building2, CalendarDays, CheckCircle2, Clock, Send, XCircle } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -53,10 +54,44 @@ function ApplicationsSummaryBar({ applications }: { applications: AppsList }) {
   );
 }
 
+function PortalApplicationCard({
+  app,
+  regionNames,
+}: {
+  app: AppsList[number];
+  regionNames: Intl.DisplayNames;
+}) {
+  const t = useTranslations("portal.applications");
+  const format = useFormatter();
+  const { tone, icon } = appStatusMeta(app.status, app.awaitingAgencyConfirmation);
+  const date = format.dateTime(new Date(`${app.appliedOn}T12:00:00Z`), { dateStyle: "medium" });
+  const countryName = app.countryCode ? (regionNames.of(app.countryCode.toUpperCase()) ?? app.countryCode) : "";
+  const location = app.city?.trim() || countryName;
+  const KindIcon = app.institutionKind === "training_center" ? Briefcase : Building2;
+  return (
+    <Card className="flex h-full flex-col overflow-hidden">
+      <StatusBand tone={tone} icon={icon} label={t(app.awaitingAgencyConfirmation ? "status.inReview" : `status.${app.status}`)} className="py-2" />
+      <div className="flex flex-1 flex-col gap-3 px-5 py-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CountryLabel code={app.countryCode} name={location} size="sm" />
+            <Badge tone="neutral"><KindIcon className="size-3 shrink-0" aria-hidden="true" /><span>{t(`institutionKinds.${app.institutionKind}`)}</span></Badge>
+          </div>
+          <h2 dir="auto" className="text-base font-semibold leading-snug text-foreground sm:text-lg">{app.universityName}</h2>
+          {app.programName ? <p dir="auto" className="text-sm font-medium text-muted-foreground">{app.programName}</p> : null}
+        </div>
+        <div className="mt-auto flex items-center gap-1.5 border-t border-border pt-3 text-xs font-medium text-muted-foreground">
+          <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
+          <time dateTime={app.appliedOn} className="tabular-nums">{t("appliedOn", { date })}</time>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export function PortalApplicationsView({ applications }: { applications: AppsList }) {
   const t = useTranslations("portal.applications");
   const locale = useLocale();
-  const format = useFormatter();
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
 
   return (
@@ -71,28 +106,7 @@ export function PortalApplicationsView({ applications }: { applications: AppsLis
         <>
           <ApplicationsSummaryBar applications={applications} />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {applications.map((app, idx) => {
-              const { tone, icon } = appStatusMeta(app.status, app.awaitingAgencyConfirmation);
-              const date = format.dateTime(new Date(`${app.appliedOn}T12:00:00Z`), { dateStyle: "medium" });
-              const countryName = app.countryCode ? (regionNames.of(app.countryCode.toUpperCase()) ?? app.countryCode) : "";
-              const location = app.city?.trim() || countryName;
-              return (
-                <Card key={`${app.universityName}-${idx}`} className="flex h-full flex-col overflow-hidden">
-                  <StatusBand tone={tone} icon={icon} label={t(app.awaitingAgencyConfirmation ? "status.inReview" : `status.${app.status}`)} className="py-2" />
-                  <div className="flex flex-1 flex-col gap-3 px-5 py-4">
-                    <div className="space-y-1.5">
-                      <CountryLabel code={app.countryCode} name={location} size="sm" />
-                      <h2 className="text-base font-semibold leading-snug text-foreground sm:text-lg">{app.universityName}</h2>
-                      {app.programName ? <p className="text-sm font-medium text-muted-foreground">{app.programName}</p> : null}
-                    </div>
-                    <div className="mt-auto flex items-center gap-1.5 border-t border-border pt-3 text-xs font-medium text-muted-foreground">
-                      <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
-                      <time dateTime={app.appliedOn} className="tabular-nums">{t("appliedOn", { date })}</time>
-                    </div>
-                  </div>
-                </Card>
-              );
-            })}
+            {applications.map((app, idx) => <PortalApplicationCard key={`${app.universityName}-${idx}`} app={app} regionNames={regionNames} />)}
           </div>
         </>
       )}

@@ -93,7 +93,11 @@ function usePortalCardActions(studentId: string) {
     toggle: (active: boolean) => void run(() => setStudentPortalAccountActiveAction({ studentId, active, locale }), () => { toast({ title: t(active ? "enabled" : "disabled"), tone: "success" }); router.refresh(); }),
     reset: () => void run(() => resetStudentPortalPasswordAction({ studentId, locale }), (r) => { setTempPwd(r.temporaryPassword ?? null); router.refresh(); }),
     preview: () => void run(() => previewStudentPortalAction({ studentId, locale }), (r) => {
-      if (r.home) setPreviewText(`${r.home.firstName} — ${r.home.countryNameFr} / ${r.home.levelNameFr}\n${t("previewCounts", { docs: r.documents?.documents.length ?? 0, apps: r.applications.length, visas: r.visaFiles.length })}`);
+      if (r.home) {
+        const centres = r.applications.filter((a) => a.institutionKind === "training_center").length;
+        const univs = r.applications.length - centres;
+        setPreviewText(`${r.home.firstName} — ${r.home.countryNameFr} / ${r.home.levelNameFr} (${t(`studyPathValues.${r.home.studyPath}`)})\n${t("previewCounts", { docs: r.documents?.documents.length ?? 0, apps: r.applications.length, visas: r.visaFiles.length })}\n${t("previewBreakdown", { univs, centres })}`);
+      }
     }),
   };
 }

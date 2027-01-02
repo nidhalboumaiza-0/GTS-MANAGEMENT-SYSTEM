@@ -125,12 +125,13 @@ async function fetchCorePlatformRows(supabase: SaClient) {
 }
 
 async function fetchExtraPlatformRows(supabase: SaClient) {
-  const [feesRes, paymentsRes, countriesRes, levelsRes, univCountRes, scholCountRes, visaRuleCountRes, aiRes, activityRes] = await Promise.all([
+  const [feesRes, paymentsRes, countriesRes, levelsRes, univCountRes, centreCountRes, scholCountRes, visaRuleCountRes, aiRes, activityRes] = await Promise.all([
     supabase.from("application_fees").select("student_id, amount, currency"),
     supabase.from("student_payments").select("student_id, amount, currency"),
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar"),
     supabase.from("levels").select("id, code, name_fr, name_en, name_ar"),
     supabase.from("universities").select("id", { count: "exact", head: true }).neq("kind", TRAINING_CENTER_KIND),
+    supabase.from("universities").select("id", { count: "exact", head: true }).eq("kind", TRAINING_CENTER_KIND),
     supabase.from("scholarships").select("id", { count: "exact", head: true }),
     supabase.from("visa_requirements").select("id", { count: "exact", head: true }),
     supabase.from("ai_usage").select("input_tokens, output_tokens, cost_usd, off_topic"),
@@ -142,6 +143,7 @@ async function fetchExtraPlatformRows(supabase: SaClient) {
     countries: (countriesRes.data ?? []) as LocalizedRef[],
     levels: (levelsRes.data ?? []) as LocalizedRef[],
     universitiesCount: univCountRes.count ?? 0,
+    trainingCentresCount: centreCountRes.count ?? 0,
     scholarshipsCount: scholCountRes.count ?? 0,
     visaRulesCount: visaRuleCountRes.count ?? 0,
     aiRows: aiRes.data ?? [],
@@ -180,6 +182,7 @@ export async function getSuperAdminPlatformAnalytics(locale: AppLocale): Promise
     uploads: summarizeUploads(core.docFiles),
     catalog: {
       universitiesCount: extra.universitiesCount,
+      trainingCentresCount: extra.trainingCentresCount,
       scholarshipsCount: extra.scholarshipsCount,
       visaRulesCount: extra.visaRulesCount,
     },

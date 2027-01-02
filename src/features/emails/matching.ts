@@ -84,7 +84,9 @@ export function resolveMatchingApplicationId(params: {
     });
     if (hit) matchingUniIds.add(u.id);
   }
-  if (matchingUniIds.size === 0) return null;
+  // Shared-domain trap guard: if multiple institutions share this domain (e.g. escolas.turismodeportugal.pt,
+  // medac.es, ilerna.es, cordonbleu.edu), NEVER auto-link purely from the domain — require stronger signal.
+  if (matchingUniIds.size !== 1) return null;
 
   const studentApps = params.applications
     .filter((a) => a.studentId === params.studentId && matchingUniIds.has(a.universityId))

@@ -47,6 +47,12 @@ function buildAdminChartData(data: AdminDashboardData, format: ReturnType<typeof
     appStatusSeries: data.applications.by_status.map((row) => ({
       id: row.status, label: tStu(`filters.appStatusValues.${row.status}`), value: row.applications_count, href: buildStudentsHref({ appStatus: row.status }),
     })),
+    studyPathSeries: (data.by_study_path ?? []).map((row) => ({
+      id: row.study_path, label: tStu(`studyPath.${row.study_path}`), value: row.count, href: buildStudentsHref({ studyPath: row.study_path }),
+    })),
+    topCentresSeries: (data.applications.by_training_centre ?? []).slice(0, 6).map((c) => ({
+      id: c.centre_id, label: c.centre_name, value: c.applications_count, href: `/training-centres/${c.centre_id}`,
+    })),
   };
 }
 
@@ -68,6 +74,18 @@ export function DashboardVisualCharts({ data }: { data: AdminDashboardData }) {
       />
       <BarChartCard title={t("charts.filesByStatus")} data={s.fileStatusSeries} seriesLabel={t("kpi.total")} emptyText={t("empty.chart")} />
       <BarChartCard title={t("applications.byStatus")} data={s.appStatusSeries} seriesLabel={t("charts.applicationsLabel")} horizontal emptyText={t("empty.chart")} />
+      <div className="space-y-1.5">
+        <BarChartCard title={t("charts.byStudyPath")} data={s.studyPathSeries} seriesLabel={t("kpi.total")} emptyText={t("empty.chart")} />
+        <p className="px-1 text-xs text-muted-foreground">{t("charts.bothCountedOnceHint")}</p>
+      </div>
+      <BarChartCard
+        title={t("charts.topTrainingCentres")}
+        data={s.topCentresSeries}
+        seriesLabel={t("charts.applicationsLabel")}
+        horizontal
+        emptyText={t("empty.chart")}
+        action={<Link href="/training-centres" className="text-xs font-medium text-primary hover:underline">{t("charts.seeAll")}</Link>}
+      />
     </section>
   );
 }

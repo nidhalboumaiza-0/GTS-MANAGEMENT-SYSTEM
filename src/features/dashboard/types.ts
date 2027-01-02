@@ -168,14 +168,37 @@ export interface EmployeeDashboardData {
   needs_attention: DashboardNeedsAttention;
 }
 
+export interface DashboardStudyPathCount {
+  study_path: "university" | "training_center" | "both";
+  count: number;
+}
+
+export interface DashboardApplicationKindCount {
+  kind: "university" | "training_center";
+  applications_count: number;
+  accepted_count: number;
+  refused_count: number;
+}
+
+export interface DashboardTrainingCentreCount {
+  centre_id: string;
+  centre_name: string;
+  country_code: string;
+  applications_count: number;
+  students_count: number;
+}
+
 export interface AdminDashboardData extends EmployeeDashboardData {
   by_country: DashboardCountryCount[];
   by_level: DashboardLevelCount[];
+  by_study_path?: DashboardStudyPathCount[];
   by_month: DashboardMonthCount[];
   by_employee: DashboardEmployeeCount[];
   applications: {
     by_status: DashboardApplicationStatusCount[];
+    by_kind?: DashboardApplicationKindCount[];
     by_university: DashboardUniversityCount[];
+    by_training_centre?: DashboardTrainingCentreCount[];
     by_month: DashboardApplicationMonthCount[];
     most_used_fields: DashboardFieldCount[];
     fees_paid_by_month: DashboardFeeMonthCurrency[];

@@ -53,15 +53,23 @@ function formatBucketLabel(iso: string, granularity: "week" | "month", format: R
 
 export function StatisticsOverviewTab({ data, filters, isAdmin }: { data: OverviewStatsData; filters: StatisticsFilterState; isAdmin: boolean }) {
   const t = useTranslations("statistics");
+  const tStu = useTranslations("students");
   const format = useFormatter();
   const baseTab = isAdmin ? "all" : "mine";
   const timeRef = React.useRef<HTMLElement>(null);
   const funnelRef = React.useRef<HTMLElement>(null);
   const countryRef = React.useRef<HTMLElement>(null);
   const levelRef = React.useRef<HTMLElement>(null);
+  const pathRef = React.useRef<HTMLElement>(null);
   const fieldRef = React.useRef<HTMLElement>(null);
   const kpis = buildOverviewKpis(data, filters, baseTab, t, (n) => format.number(n));
   const series = data.registrations_series.map((r) => ({ id: r.bucket, label: formatBucketLabel(r.bucket, data.granularity, format), value: r.count, previousValue: r.previous_count ?? undefined }));
+  const studyPathData = (data.by_study_path ?? []).map((p) => ({
+    id: p.study_path,
+    label: tStu(`studyPath.${p.study_path}`),
+    value: p.count,
+    href: buildStudentsHref({ tab: baseTab, studyPath: p.study_path }),
+  }));
 
   return (
     <div className="space-y-6">
@@ -74,7 +82,13 @@ export function StatisticsOverviewTab({ data, filters, isAdmin }: { data: Overvi
         <DonutChartCard figureRef={countryRef} title={t("overview.byCountry")} data={data.by_country.map((c) => ({ id: c.id, label: c.name, value: c.count, href: buildStudentsHref({ tab: baseTab, countryCode: c.code }), icon: <CountryFlag code={c.code} size="sm" /> }))} totalLabel={t("kpi.registered")} emptyText={t("empty")} action={<ChartPngButton figureRef={countryRef} filename="students-by-country.png" />} />
         <BarChartCard figureRef={levelRef} title={t("overview.byLevel")} data={data.by_level.map((l) => ({ id: l.id, label: l.name, value: l.count, href: buildStudentsHref({ tab: baseTab, levelCode: l.code }) }))} seriesLabel={t("kpi.registered")} emptyText={t("empty")} action={<ChartPngButton figureRef={levelRef} filename="students-by-level.png" />} />
       </div>
-      <BarChartCard figureRef={fieldRef} title={t("overview.byField")} data={data.by_field.map((f) => ({ id: f.id, label: f.name, value: f.count, href: buildStudentsHref({ tab: baseTab, fieldId: f.id }) }))} seriesLabel={t("kpi.registered")} horizontal emptyText={t("empty")} action={<ChartPngButton figureRef={fieldRef} filename="students-by-field.png" />} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="space-y-1.5">
+          <BarChartCard figureRef={pathRef} title={t("overview.byStudyPath")} data={studyPathData} seriesLabel={t("kpi.registered")} emptyText={t("empty")} action={<ChartPngButton figureRef={pathRef} filename="students-by-study-path.png" />} />
+          <p className="px-1 text-xs text-muted-foreground">{t("overview.bothCountedOnceHint")}</p>
+        </div>
+        <BarChartCard figureRef={fieldRef} title={t("overview.byField")} data={data.by_field.map((f) => ({ id: f.id, label: f.name, value: f.count, href: buildStudentsHref({ tab: baseTab, fieldId: f.id }) }))} seriesLabel={t("kpi.registered")} horizontal emptyText={t("empty")} action={<ChartPngButton figureRef={fieldRef} filename="students-by-field.png" />} />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import "server-only";
 import { getTodayInTunis } from "@/features/students";
-import { FORMATION_PRO_LEVEL_CODE } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
@@ -23,7 +22,7 @@ import type {
 async function fetchFilterOptions(supabase: StaffSession["supabase"], isAdmin: boolean, col: "name_fr" | "name_en" | "name_ar"): Promise<StatisticsFilterOptions> {
   const [countriesRes, levelsRes, staffRes] = await Promise.all([
     supabase.from("countries").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }),
-    supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).neq("code", FORMATION_PRO_LEVEL_CODE).order("sort_order", { ascending: true }),
+    supabase.from("levels").select("id, code, name_fr, name_en, name_ar").eq("is_active", true).order("sort_order", { ascending: true }),
     isAdmin ? supabase.from("profiles").select("id, full_name").order("full_name", { ascending: true }) : Promise.resolve({ data: [] as Array<{ id: string; full_name: string }> }),
   ]);
   return {
@@ -88,7 +87,11 @@ export async function getStatisticsPageBundle(
   const findId = (list: Array<{ id: string; code: string }>, code?: string) => (code ? list.find((x) => x.code === code)?.id : undefined);
   const effectiveTab = !isAdmin && filters.tab === "team" ? "overview" : filters.tab;
 
-  const { data, error } = await session.supabase.rpc("get_statistics_data", {
+  const rpc = session.supabase.rpc.bind(session.supabase) as unknown as (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data, error } = await rpc("get_statistics_data", {
     p_tab: effectiveTab,
     p_start: range.start,
     p_end: range.end,
@@ -97,6 +100,7 @@ export async function getStatisticsPageBundle(
     p_country_id: findId(filterOptions.countries, filters.countryCode),
     p_level_id: findId(filterOptions.levels, filters.levelCode),
     p_assigned_to: isAdmin ? filters.assignedTo : undefined,
+    p_institution_kind: filters.institutionKind ?? "all",
   });
 
   if (error || !data) throw new Error(`Failed loading statistics: ${error?.message ?? "No data"}`);

@@ -37,6 +37,16 @@ interface VisaCountryRaw {
   completed_count: number;
 }
 
+interface DomainRaw {
+  id: string;
+  code: string;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  total_apps: number;
+  accepted_count: number;
+}
+
 export function pickLocaleCol(locale: AppLocale): "name_fr" | "name_en" | "name_ar" {
   return locale === "fr" ? "name_fr" : locale === "ar" ? "name_ar" : "name_en";
 }
@@ -52,6 +62,7 @@ export function mapOverviewPayload(raw: Record<string, unknown>, col: "name_fr" 
     by_country: byCountry,
     by_level: byLevel,
     by_field: byField,
+    by_study_path: (raw.by_study_path as OverviewStatsData["by_study_path"]) ?? [],
     funnel: raw.funnel as OverviewStatsData["funnel"],
   };
 }
@@ -59,10 +70,15 @@ export function mapOverviewPayload(raw: Record<string, unknown>, col: "name_fr" 
 export function mapApplicationsPayload(raw: Record<string, unknown>, col: "name_fr" | "name_en" | "name_ar"): ApplicationsStatsData {
   return {
     summary: raw.summary as ApplicationsStatsData["summary"],
+    by_kind: (raw.by_kind as ApplicationsStatsData["by_kind"]) ?? [],
     by_country: ((raw.by_country as AppCountryRaw[] | undefined) ?? []).map((r) => ({
       id: r.id, code: r.code, name: r[col], total_apps: r.total_apps, accepted_count: r.accepted_count, decided_count: r.decided_count,
     })),
     top_universities: (raw.top_universities as ApplicationsStatsData["top_universities"]) ?? [],
+    top_centres: (raw.top_centres as ApplicationsStatsData["top_centres"]) ?? [],
+    top_domains: ((raw.top_domains as DomainRaw[] | undefined) ?? []).map((r) => ({
+      id: r.id, code: r.code, name: r[col], total_apps: r.total_apps, accepted_count: r.accepted_count,
+    })),
     by_month: (raw.by_month as ApplicationsStatsData["by_month"]) ?? [],
   };
 }

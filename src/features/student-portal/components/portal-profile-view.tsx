@@ -16,6 +16,7 @@ function pickLocaleName(locale: string, fr: string, en: string, ar: string) {
 }
 
 function ProfileHeroHeader({ profile, fullName }: { profile: ProfileData; fullName: string }) {
+  const t = useTranslations("portal.profile");
   const locale = useLocale();
   const country = pickLocaleName(locale, profile.countryNameFr, profile.countryNameEn, profile.countryNameAr);
   const level = pickLocaleName(locale, profile.levelNameFr, profile.levelNameEn, profile.levelNameAr);
@@ -29,6 +30,7 @@ function ProfileHeroHeader({ profile, fullName }: { profile: ProfileData; fullNa
           <CountryLabel code={profile.countryCode} name={country} size="sm" />
           <span aria-hidden="true">•</span>
           <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground">{level}</span>
+          <span className="rounded-full border border-primary-border bg-surface px-2.5 py-0.5 text-xs font-medium text-primary">{t(`studyPathValues.${profile.studyPath}`)}</span>
         </div>
       </div>
     </div>
@@ -85,6 +87,7 @@ export function PortalProfileView({ profile }: { profile: ProfileData }) {
             <DetailItem label={t("email")}><IconValue icon={Mail}><span dir="ltr">{profile.email ?? "—"}</span></IconValue></DetailItem>
             <DetailItem label={t("phone")}><IconValue icon={Phone}><span dir="ltr">{profile.phone ?? "—"}</span></IconValue></DetailItem>
             <DetailItem label={t("address")}><IconValue icon={MapPin}>{profile.address ?? "—"}</IconValue></DetailItem>
+            <DetailItem label={t("studyPathLabel")}>{t(`studyPathValues.${profile.studyPath}`)}</DetailItem>
             <DetailItem label={t("passport")}><IconValue icon={Lock}><span dir="ltr" className="tabular-nums">{profile.passportLast3 ? `••••••${profile.passportLast3}` : "—"}</span></IconValue></DetailItem>
             {profile.passportExpiry ? <DetailItem label={t("passportExpiry")}><IconValue icon={CalendarDays}>{format.dateTime(new Date(`${profile.passportExpiry}T12:00:00Z`), { dateStyle: "medium" })}</IconValue></DetailItem> : null}
           </DetailList>

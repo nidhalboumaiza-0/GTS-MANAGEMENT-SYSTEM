@@ -112,7 +112,7 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
   const [stuRes, docsRes, appsRes, tasksRes] = await Promise.all([
     ctx.supabase.from("students").select("id, first_name, last_name, name_ar, status, registered_on, passport_expiry, country_id, level_id, study_path, countries(code, name_fr), levels(code, name_fr), study_fields(code, name_fr)" as "id").eq("id", input.studentId).maybeSingle(),
     ctx.supabase.from("student_documents").select("status, year_label, is_required, needs_translation, origin, excluded_at, excluded_reason, student_files(kind), document_types!inner(code, name_fr, is_sensitive)").eq("student_id", input.studentId),
-    ctx.supabase.from("applications").select("id, status, applied_on, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", input.studentId).limit(25),
+    ctx.supabase.from("applications").select("id, status, applied_on, universities!applications_university_id_fkey(name, kind), university_programs(name)").eq("student_id", input.studentId).limit(25),
     ctx.supabase.from("student_tasks").select("id, title, task_type, due_date, done_at").eq("student_id", input.studentId).order("due_date", { ascending: true, nullsFirst: false }).limit(20),
   ]);
   const firstErr = stuRes.error ?? docsRes.error ?? appsRes.error ?? tasksRes.error;
@@ -132,7 +132,13 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
     documents: safeDocs,
     documentSummary: summarizeSafeDocs(safeDocs),
     verification,
-    applications: appsRes.data ?? [],
+    applications: (appsRes.data ?? []).map((a) => {
+      const uni = a.universities as { name?: string; kind?: string } | null;
+      return {
+        ...a,
+        institutionKind: uni?.kind === "training_center" ? "training_center" : "university",
+      };
+    }),
     tasks: tasksRes.data ?? [],
   };
 }
@@ -147,7 +153,15 @@ export async function getStudentNotesTool(ctx: AssistantToolContext, input: z.in
 }
 
 export async function listApplicationsTool(ctx: AssistantToolContext, input: z.infer<typeof studentIdInput>) {
-  const { data, error } = await ctx.supabase.from("applications").select("id, status, applied_on, platform:universities!applications_platform_id_fkey(id, name), universities!applications_university_id_fkey(id, name), university_programs(id, name)").eq("student_id", input.studentId).order("applied_on", { ascending: false }).limit(30);
+  const { data, error } = await ctx.supabase.from("applications").select("id, status, applied_on, platform:universities!applications_platform_id_fkey(id, name), universities!applications_university_id_fkey(id, name, kind), university_programs(id, name)").eq("student_id", input.studentId).order("applied_on", { ascending: false }).limit(30);
   if (error) return { error: `list_applications failed: ${error.message}` };
-  return { items: data ?? [] };
+  return {
+    items: (data ?? []).map((a) => {
+      const uni = a.universities as { id?: string; name?: string; kind?: string } | null;
+      return {
+        ...a,
+        institutionKind: uni?.kind === "training_center" ? "training_center" : "university",
+      };
+    }),
+  };
 }

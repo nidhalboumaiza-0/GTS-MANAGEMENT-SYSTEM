@@ -51,6 +51,7 @@ function buildFlatActions(opts: {
   recentStudents: GlobalSearchStudentHit[];
   students: GlobalSearchStudentHit[];
   universities: GlobalSearchUniversityHit[];
+  trainingCentres: GlobalSearchUniversityHit[];
   pages: ReturnType<typeof buildPalettePages>;
 }): PaletteFlatAction[] {
   const trimmed = opts.query.trim();
@@ -64,6 +65,7 @@ function buildFlatActions(opts: {
   const items: PaletteFlatAction[] = [
     ...opts.students.map((hit): PaletteFlatAction => ({ kind: "student", id: hit.id, hit })),
     ...opts.universities.map((hit): PaletteFlatAction => ({ kind: "university", id: hit.id, hit })),
+    ...opts.trainingCentres.map((hit): PaletteFlatAction => ({ kind: "trainingCentre", id: hit.id, hit })),
     ...opts.pages.map((page): PaletteFlatAction => ({ kind: "page", id: page.id, page })),
   ];
   if (opts.students.length > 0) items.push({ kind: "viewAll", id: "all", query: trimmed });
@@ -100,8 +102,9 @@ function useCommandSearchQuery(open: boolean, query: string, locale: AppLocale, 
     query: string;
     students: GlobalSearchStudentHit[];
     universities: GlobalSearchUniversityHit[];
+    trainingCentres: GlobalSearchUniversityHit[];
     isAdmin: boolean;
-  }>({ query: "", students: [], universities: [], isAdmin: initialIsAdmin });
+  }>({ query: "", students: [], universities: [], trainingCentres: [], isAdmin: initialIsAdmin });
 
   const trimmed = query.trim();
 
@@ -116,10 +119,11 @@ function useCommandSearchQuery(open: boolean, query: string, locale: AppLocale, 
           query: trimmed,
           students: res.students,
           universities: res.universities,
+          trainingCentres: res.trainingCentres,
           isAdmin: res.isAdmin || initialIsAdmin,
         });
       } catch {
-        if (!cancelled) setResult({ query: trimmed, students: [], universities: [], isAdmin: initialIsAdmin });
+        if (!cancelled) setResult({ query: trimmed, students: [], universities: [], trainingCentres: [], isAdmin: initialIsAdmin });
       }
     }, 200);
     return () => { cancelled = true; window.clearTimeout(timer); };
@@ -130,6 +134,7 @@ function useCommandSearchQuery(open: boolean, query: string, locale: AppLocale, 
     loading: open && Boolean(trimmed) && !isFresh,
     students: isFresh ? result.students : [],
     universities: isFresh ? result.universities : [],
+    trainingCentres: isFresh ? result.trainingCentres : [],
     isAdmin: result.isAdmin,
   };
 }
@@ -155,6 +160,7 @@ function usePaletteOpenState(
 function resolveActionHref(item: Exclude<PaletteFlatAction, { kind: "recentQuery" }>): string {
   if (item.kind === "student") return `/students/${item.hit.id}`;
   if (item.kind === "university") return `/universities/${item.hit.id}`;
+  if (item.kind === "trainingCentre") return `/training-centres/${item.hit.id}`;
   if (item.kind === "page") return item.page.href;
   return buildStudentsHref({ tab: "all", q: item.query, page: 1 });
 }
@@ -205,7 +211,7 @@ export function CommandPalette({ isAdmin: initialIsAdmin = false }: { isAdmin?: 
 
   const search = useCommandSearchQuery(open, query, locale, initialIsAdmin);
   const pages = filterPalettePages(buildPalettePages(search.isAdmin, (k) => tShell(`nav.${k}`)), query);
-  const flatItems = buildFlatActions({ query, recentQueries, recentStudents, students: search.students, universities: search.universities, pages });
+  const flatItems = buildFlatActions({ query, recentQueries, recentStudents, students: search.students, universities: search.universities, trainingCentres: search.trainingCentres, pages });
 
   function activateItem(item: PaletteFlatAction) {
     if (item.kind === "recentQuery") { setQuery(item.query); setActiveIndex(0); inputRef.current?.focus(); return; }
@@ -229,7 +235,7 @@ export function CommandPalette({ isAdmin: initialIsAdmin = false }: { isAdmin?: 
           <DialogTitle className="sr-only">{tShell("searchLabel")}</DialogTitle>
           <CommandPaletteSearchBar inputRef={inputRef} open={open} query={query} label={tShell("searchLabel")} placeholder={tShell("searchPlaceholder")} clearLabel={tShell("searchClear")} onChange={(v) => { setQuery(v); setActiveIndex(0); }} onClear={() => setQuery("")} onKeyDown={handleKeyDown} />
           <div id="gts-command-list" role="listbox" aria-label={tShell("searchLabel")} className="max-h-96 overflow-y-auto">
-            <PaletteResultsList query={query} loading={search.loading} flatItems={flatItems} activeIndex={activeIndex} recentQueries={recentQueries} recentStudents={recentStudents} students={search.students} universities={search.universities} pages={pages} onActivate={activateItem} />
+            <PaletteResultsList query={query} loading={search.loading} flatItems={flatItems} activeIndex={activeIndex} recentQueries={recentQueries} recentStudents={recentStudents} students={search.students} universities={search.universities} trainingCentres={search.trainingCentres} pages={pages} onActivate={activateItem} />
           </div>
         </DialogContent>
       </Dialog>

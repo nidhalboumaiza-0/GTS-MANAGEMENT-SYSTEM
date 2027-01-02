@@ -19,6 +19,9 @@ export const STATISTICS_PRESETS = [
 
 export type StatisticsPreset = (typeof STATISTICS_PRESETS)[number];
 
+export const STATISTICS_INSTITUTION_KINDS = ["all", "university", "training_center"] as const;
+export type StatisticsInstitutionKind = (typeof STATISTICS_INSTITUTION_KINDS)[number];
+
 export interface StatisticsFilterState {
   tab: StatisticsTab;
   preset: StatisticsPreset;
@@ -28,6 +31,7 @@ export interface StatisticsFilterState {
   countryCode?: string;
   levelCode?: string;
   assignedTo?: string;
+  institutionKind?: StatisticsInstitutionKind;
 }
 
 export interface StatisticsPeriodRange {
@@ -55,13 +59,17 @@ export interface OverviewStatsData {
   by_country: Array<{ id: string; code: string; name: string; count: number }>;
   by_level: Array<{ id: string; code: string; name: string; count: number }>;
   by_field: Array<{ id: string; code: string; name: string; count: number }>;
+  by_study_path?: Array<{ study_path: "university" | "training_center" | "both"; count: number }>;
   funnel: { registered: number; file_complete: number; applied: number; accepted: number; visa_obtained: number };
 }
 
 export interface ApplicationsStatsData {
   summary: { total_applications: number; accepted_count: number; refused_count: number; decided_count: number; avg_decision_days: number };
+  by_kind?: Array<{ kind: "university" | "training_center"; total_apps: number; accepted_count: number; refused_count: number; decided_count: number }>;
   by_country: Array<{ id: string; code: string; name: string; total_apps: number; accepted_count: number; decided_count: number }>;
   top_universities: Array<{ university_id: string; university_name: string; country_code: string; total_apps: number; accepted_count: number; decided_count: number }>;
+  top_centres?: Array<{ centre_id: string; centre_name: string; country_code: string; total_apps: number; accepted_count: number; decided_count: number }>;
+  top_domains?: Array<{ id: string; code: string; name: string; total_apps: number; accepted_count: number }>;
   by_month: Array<{ month: string; preparing: number; submitted: number; accepted: number; refused: number; withdrawn: number; total: number }>;
 }
 

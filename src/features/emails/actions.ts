@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { TRAINING_CENTER_KIND } from "@/features/universities";
 import { requireAdmin } from "@/lib/auth";
 import { createSupabaseJobLockBackend, withJobLock } from "@/lib/cron/job-lock";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -69,7 +68,7 @@ async function findMatchingAppForAssign(
   if (isRestricted) return null;
   const [{ data: apps }, { data: unis }] = await Promise.all([
     admin.from("applications").select("id, student_id, university_id, status, applied_on").eq("student_id", studentId),
-    admin.from("universities").select("id, email_domains").eq("is_active", true).neq("kind", TRAINING_CENTER_KIND),
+    admin.from("universities").select("id, email_domains").eq("is_active", true),
   ]);
   return resolveMatchingApplicationId({
     studentId,

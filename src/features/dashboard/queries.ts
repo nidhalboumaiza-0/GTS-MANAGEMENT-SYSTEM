@@ -4,6 +4,7 @@ import { requireUser, type StaffSession } from "@/lib/auth";
 import { signStudentPhotoUrls } from "@/lib/supabase/photo-urls";
 import type {
   AdminDashboardData,
+  DashboardApplicationKindCount,
   DashboardApplicationMonthCount,
   DashboardApplicationStatusCount,
   DashboardBundle,
@@ -14,7 +15,9 @@ import type {
   DashboardNeedsAttention,
   DashboardOwedCurrency,
   DashboardScholarshipCount,
+  DashboardStudyPathCount,
   DashboardTotals,
+  DashboardTrainingCentreCount,
   DashboardUniversityCount,
   EmployeeDashboardData,
 } from "./types";
@@ -46,11 +49,14 @@ interface RawAdminRpcPayload {
   needs_attention: DashboardNeedsAttention;
   by_country?: LocalizedRow[];
   by_level?: LocalizedRow[];
+  by_study_path?: DashboardStudyPathCount[];
   by_month?: DashboardMonthCount[];
   by_employee?: DashboardEmployeeCount[];
   applications?: {
     by_status?: DashboardApplicationStatusCount[];
+    by_kind?: DashboardApplicationKindCount[];
     by_university?: DashboardUniversityCount[];
+    by_training_centre?: DashboardTrainingCentreCount[];
     by_month?: DashboardApplicationMonthCount[];
     most_used_fields?: LocalizedFieldRow[];
     fees_paid_by_month?: DashboardFeeMonthCurrency[];
@@ -70,7 +76,9 @@ function mapApplicationsPayload(
   const safe = apps ?? {};
   return {
     by_status: safe.by_status ?? [],
+    by_kind: safe.by_kind ?? [],
     by_university: safe.by_university ?? [],
+    by_training_centre: safe.by_training_centre ?? [],
     by_month: safe.by_month ?? [],
     most_used_fields: (safe.most_used_fields ?? []).map((f) => ({
       field_id: f.field_id,
@@ -94,6 +102,7 @@ function mapAdminPayload(raw: RawAdminRpcPayload, locale: AppLocale): AdminDashb
     needs_attention: raw.needs_attention,
     by_country: (raw.by_country ?? []).map((r) => ({ id: r.id, code: r.code, name: r[col], count: r.count })),
     by_level: (raw.by_level ?? []).map((r) => ({ id: r.id, code: r.code, name: r[col], count: r.count })),
+    by_study_path: raw.by_study_path ?? [],
     by_month: raw.by_month ?? [],
     by_employee: raw.by_employee ?? [],
     applications: mapApplicationsPayload(raw.applications, col),
