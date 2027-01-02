@@ -5,7 +5,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { FormField, Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -71,28 +71,34 @@ function buildInitialDraft(detail: TrainingCentreDetail | undefined, countries: 
   };
 }
 
+const TEXTAREA_CLS = "w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 function IdentitySection({ draft, countries, set }: { draft: FormDraft; countries: TrainingRefOption[]; set: (p: Partial<FormDraft>) => void }) {
   const t = useTranslations("trainingCentres");
   return (
     <Card>
       <CardHeader className="pb-3"><CardTitle className="text-base">{t("form.identityHeading")}</CardTitle></CardHeader>
       <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Input required value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("form.namePlaceholder")} aria-label={t("form.namePlaceholder")} />
-        <Input value={draft.nameEn} onChange={(e) => set({ nameEn: e.target.value })} placeholder={t("form.nameEnPlaceholder")} aria-label={t("form.nameEnPlaceholder")} />
-        <Select value={draft.countryId} onValueChange={(countryId) => set({ countryId })}>
-          <SelectTrigger aria-label={t("form.countryLabel")}><SelectValue placeholder={t("form.countryLabel")} /></SelectTrigger>
-          <SelectContent>{countries.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-        </Select>
-        <Select value={draft.ownership || "none"} onValueChange={(v) => set({ ownership: v === "none" ? "" : v })}>
-          <SelectTrigger aria-label={t("filters.ownershipLabel")}><SelectValue placeholder={t("filters.allOwnership")} /></SelectTrigger>
-          <SelectContent><SelectItem value="none">{t("form.unknownOption")}</SelectItem>{TRAINING_OWNERSHIP_VALUES.map((o) => <SelectItem key={o} value={o}>{t(`ownership.${o}`)}</SelectItem>)}</SelectContent>
-        </Select>
-        <Input value={draft.city} onChange={(e) => set({ city: e.target.value })} placeholder={t("form.cityPlaceholder")} aria-label={t("form.cityPlaceholder")} />
-        <Input value={draft.region} onChange={(e) => set({ region: e.target.value })} placeholder={t("form.regionPlaceholder")} aria-label={t("form.regionPlaceholder")} />
-        <Input value={draft.websiteUrl} onChange={(e) => set({ websiteUrl: e.target.value })} placeholder={t("form.websitePlaceholder")} aria-label={t("form.websitePlaceholder")} dir="ltr" />
-        <Input type="email" value={draft.contactEmail} onChange={(e) => set({ contactEmail: e.target.value })} placeholder={t("form.emailPlaceholder")} aria-label={t("form.emailPlaceholder")} dir="ltr" />
-        <Input value={draft.phone} onChange={(e) => set({ phone: e.target.value })} placeholder={t("form.phonePlaceholder")} aria-label={t("form.phonePlaceholder")} dir="ltr" />
-        <Input value={draft.lastCheckedOn} onChange={(e) => set({ lastCheckedOn: e.target.value })} placeholder={t("form.checkedPlaceholder")} aria-label={t("form.checkedPlaceholder")} dir="ltr" />
+        <FormField id="tc-name" label={t("form.namePlaceholder")}><Input id="tc-name" required value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("form.namePlaceholder")} /></FormField>
+        <FormField id="tc-name-en" label={t("form.nameEnPlaceholder")}><Input id="tc-name-en" value={draft.nameEn} onChange={(e) => set({ nameEn: e.target.value })} placeholder={t("form.nameEnPlaceholder")} /></FormField>
+        <FormField id="tc-country" label={t("form.countryLabel")}>
+          <Select value={draft.countryId} onValueChange={(countryId) => set({ countryId })}>
+            <SelectTrigger id="tc-country"><SelectValue placeholder={t("form.countryLabel")} /></SelectTrigger>
+            <SelectContent>{countries.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+          </Select>
+        </FormField>
+        <FormField id="tc-ownership" label={t("filters.ownershipLabel")}>
+          <Select value={draft.ownership || "none"} onValueChange={(v) => set({ ownership: v === "none" ? "" : v })}>
+            <SelectTrigger id="tc-ownership"><SelectValue placeholder={t("filters.allOwnership")} /></SelectTrigger>
+            <SelectContent><SelectItem value="none">{t("form.unknownOption")}</SelectItem>{TRAINING_OWNERSHIP_VALUES.map((o) => <SelectItem key={o} value={o}>{t(`ownership.${o}`)}</SelectItem>)}</SelectContent>
+          </Select>
+        </FormField>
+        <FormField id="tc-city" label={t("form.cityPlaceholder")}><Input id="tc-city" value={draft.city} onChange={(e) => set({ city: e.target.value })} placeholder={t("form.cityPlaceholder")} /></FormField>
+        <FormField id="tc-region" label={t("form.regionPlaceholder")}><Input id="tc-region" value={draft.region} onChange={(e) => set({ region: e.target.value })} placeholder={t("form.regionPlaceholder")} /></FormField>
+        <FormField id="tc-website" label={t("form.websitePlaceholder")}><Input id="tc-website" value={draft.websiteUrl} onChange={(e) => set({ websiteUrl: e.target.value })} placeholder={t("form.websitePlaceholder")} dir="ltr" /></FormField>
+        <FormField id="tc-email" label={t("form.emailPlaceholder")}><Input id="tc-email" type="email" value={draft.contactEmail} onChange={(e) => set({ contactEmail: e.target.value })} placeholder={t("form.emailPlaceholder")} dir="ltr" /></FormField>
+        <FormField id="tc-phone" label={t("form.phonePlaceholder")}><Input id="tc-phone" value={draft.phone} onChange={(e) => set({ phone: e.target.value })} placeholder={t("form.phonePlaceholder")} dir="ltr" /></FormField>
+        <FormField id="tc-checked" label={t("form.checkedPlaceholder")}><Input id="tc-checked" value={draft.lastCheckedOn} onChange={(e) => set({ lastCheckedOn: e.target.value })} placeholder={t("form.checkedPlaceholder")} dir="ltr" /></FormField>
       </CardContent>
     </Card>
   );
@@ -104,31 +110,39 @@ function VisaAdmissionSection({ draft, set }: { draft: FormDraft; set: (p: Parti
     <Card>
       <CardHeader className="pb-3"><CardTitle className="text-base">{t("detail.visaHeading")}</CardTitle></CardHeader>
       <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Select value={draft.studentVisa} onValueChange={(v) => set({ studentVisa: v as FormDraft["studentVisa"] })}>
-          <SelectTrigger aria-label={t("filters.visaLabel")}><SelectValue placeholder={t("filters.visaLabel")} /></SelectTrigger>
-          <SelectContent>{TRAINING_TRISTATE_VALUES.map((v) => <SelectItem key={v} value={v}>{t(`status.visa.${v}`)}</SelectItem>)}</SelectContent>
-        </Select>
-        <Select value={draft.acceptsNonEu} onValueChange={(v) => set({ acceptsNonEu: v as FormDraft["acceptsNonEu"] })}>
-          <SelectTrigger aria-label={t("filters.nonEuLabel")}><SelectValue placeholder={t("filters.nonEuLabel")} /></SelectTrigger>
-          <SelectContent>{TRAINING_TRISTATE_VALUES.map((v) => <SelectItem key={v} value={v}>{t(`status.nonEu.${v}`)}</SelectItem>)}</SelectContent>
-        </Select>
-        <Input value={draft.visaType} onChange={(e) => set({ visaType: e.target.value })} placeholder={t("form.visaTypePlaceholder")} aria-label={t("form.visaTypePlaceholder")} />
-        <Input value={draft.recognition} onChange={(e) => set({ recognition: e.target.value })} placeholder={t("form.recognitionPlaceholder")} aria-label={t("form.recognitionPlaceholder")} />
-        <Select value={draft.stateRecognised} onValueChange={(v) => set({ stateRecognised: v as TriBool })}>
-          <SelectTrigger aria-label={t("detail.stateRecognised")}><SelectValue placeholder={t("detail.stateRecognised")} /></SelectTrigger>
-          <SelectContent><SelectItem value="unknown">{t("form.unknownOption")}</SelectItem><SelectItem value="yes">{t("form.yesOption")}</SelectItem><SelectItem value="no">{t("form.noOption")}</SelectItem></SelectContent>
-        </Select>
-        <Select value={draft.accommodationHelp} onValueChange={(v) => set({ accommodationHelp: v as TriBool })}>
-          <SelectTrigger aria-label={t("detail.accommodationHelp")}><SelectValue placeholder={t("detail.accommodationHelp")} /></SelectTrigger>
-          <SelectContent><SelectItem value="unknown">{t("form.unknownOption")}</SelectItem><SelectItem value="yes">{t("form.yesOption")}</SelectItem><SelectItem value="no">{t("form.noOption")}</SelectItem></SelectContent>
-        </Select>
-        <Input value={draft.minimumDiploma} onChange={(e) => set({ minimumDiploma: e.target.value })} placeholder={t("form.minDiplomaPlaceholder")} aria-label={t("form.minDiplomaPlaceholder")} />
-        <Input value={draft.languageLevel} onChange={(e) => set({ languageLevel: e.target.value })} placeholder={t("form.langLevelPlaceholder")} aria-label={t("form.langLevelPlaceholder")} />
-        <Input value={draft.ageRequirement} onChange={(e) => set({ ageRequirement: e.target.value })} placeholder={t("form.agePlaceholder")} aria-label={t("form.agePlaceholder")} />
-        <Input value={draft.entranceSelection} onChange={(e) => set({ entranceSelection: e.target.value })} placeholder={t("form.selectionPlaceholder")} aria-label={t("form.selectionPlaceholder")} />
-        <textarea rows={2} value={draft.visaNotes} onChange={(e) => set({ visaNotes: e.target.value })} placeholder={t("form.visaNotesPlaceholder")} aria-label={t("form.visaNotesPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground sm:col-span-2" />
-        <textarea rows={2} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} placeholder={t("form.notesPlaceholder")} aria-label={t("form.notesPlaceholder")} className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground sm:col-span-2" />
-        <textarea rows={2} value={draft.sourceUrlsText} onChange={(e) => set({ sourceUrlsText: e.target.value })} placeholder={t("form.sourcesPlaceholder")} aria-label={t("form.sourcesPlaceholder")} dir="ltr" className="w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground sm:col-span-2" />
+        <FormField id="tc-visa" label={t("filters.visaLabel")}>
+          <Select value={draft.studentVisa} onValueChange={(v) => set({ studentVisa: v as FormDraft["studentVisa"] })}>
+            <SelectTrigger id="tc-visa"><SelectValue placeholder={t("filters.visaLabel")} /></SelectTrigger>
+            <SelectContent>{TRAINING_TRISTATE_VALUES.map((v) => <SelectItem key={v} value={v}>{t(`status.visa.${v}`)}</SelectItem>)}</SelectContent>
+          </Select>
+        </FormField>
+        <FormField id="tc-noneu" label={t("filters.nonEuLabel")}>
+          <Select value={draft.acceptsNonEu} onValueChange={(v) => set({ acceptsNonEu: v as FormDraft["acceptsNonEu"] })}>
+            <SelectTrigger id="tc-noneu"><SelectValue placeholder={t("filters.nonEuLabel")} /></SelectTrigger>
+            <SelectContent>{TRAINING_TRISTATE_VALUES.map((v) => <SelectItem key={v} value={v}>{t(`status.nonEu.${v}`)}</SelectItem>)}</SelectContent>
+          </Select>
+        </FormField>
+        <FormField id="tc-visa-type" label={t("detail.visaType")}><Input id="tc-visa-type" value={draft.visaType} onChange={(e) => set({ visaType: e.target.value })} placeholder={t("form.visaTypePlaceholder")} /></FormField>
+        <FormField id="tc-recognition" label={t("form.recognitionPlaceholder")}><Input id="tc-recognition" value={draft.recognition} onChange={(e) => set({ recognition: e.target.value })} placeholder={t("form.recognitionPlaceholder")} /></FormField>
+        <FormField id="tc-recognised" label={t("detail.stateRecognised")}>
+          <Select value={draft.stateRecognised} onValueChange={(v) => set({ stateRecognised: v as TriBool })}>
+            <SelectTrigger id="tc-recognised"><SelectValue placeholder={t("detail.stateRecognised")} /></SelectTrigger>
+            <SelectContent><SelectItem value="unknown">{t("form.unknownOption")}</SelectItem><SelectItem value="yes">{t("form.yesOption")}</SelectItem><SelectItem value="no">{t("form.noOption")}</SelectItem></SelectContent>
+          </Select>
+        </FormField>
+        <FormField id="tc-accom" label={t("detail.accommodationHelp")}>
+          <Select value={draft.accommodationHelp} onValueChange={(v) => set({ accommodationHelp: v as TriBool })}>
+            <SelectTrigger id="tc-accom"><SelectValue placeholder={t("detail.accommodationHelp")} /></SelectTrigger>
+            <SelectContent><SelectItem value="unknown">{t("form.unknownOption")}</SelectItem><SelectItem value="yes">{t("form.yesOption")}</SelectItem><SelectItem value="no">{t("form.noOption")}</SelectItem></SelectContent>
+          </Select>
+        </FormField>
+        <FormField id="tc-min-diploma" label={t("detail.minimumDiploma")}><Input id="tc-min-diploma" value={draft.minimumDiploma} onChange={(e) => set({ minimumDiploma: e.target.value })} placeholder={t("form.minDiplomaPlaceholder")} /></FormField>
+        <FormField id="tc-lang-level" label={t("detail.languageLevel")}><Input id="tc-lang-level" value={draft.languageLevel} onChange={(e) => set({ languageLevel: e.target.value })} placeholder={t("form.langLevelPlaceholder")} /></FormField>
+        <FormField id="tc-age" label={t("detail.ageRequirement")}><Input id="tc-age" value={draft.ageRequirement} onChange={(e) => set({ ageRequirement: e.target.value })} placeholder={t("form.agePlaceholder")} /></FormField>
+        <FormField id="tc-selection" label={t("detail.entranceSelection")}><Input id="tc-selection" value={draft.entranceSelection} onChange={(e) => set({ entranceSelection: e.target.value })} placeholder={t("form.selectionPlaceholder")} /></FormField>
+        <div className="sm:col-span-2"><FormField id="tc-visa-notes" label={t("detail.visaNotes")}><textarea id="tc-visa-notes" rows={2} value={draft.visaNotes} onChange={(e) => set({ visaNotes: e.target.value })} placeholder={t("form.visaNotesPlaceholder")} className={TEXTAREA_CLS} /></FormField></div>
+        <div className="sm:col-span-2"><FormField id="tc-notes" label={t("detail.notesHeading")}><textarea id="tc-notes" rows={2} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} placeholder={t("form.notesPlaceholder")} className={TEXTAREA_CLS} /></FormField></div>
+        <div className="sm:col-span-2"><FormField id="tc-sources" label={t("detail.sourcesHeading")}><textarea id="tc-sources" rows={2} value={draft.sourceUrlsText} onChange={(e) => set({ sourceUrlsText: e.target.value })} placeholder={t("form.sourcesPlaceholder")} dir="ltr" className={TEXTAREA_CLS} /></FormField></div>
       </CardContent>
     </Card>
   );

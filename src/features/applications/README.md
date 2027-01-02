@@ -1,6 +1,6 @@
 # Applications & Fees Feature
 
-Manages student university applications, cascading catalog selection, inline university/program creation, sent documents tracking, agency fee payments with Storage receipts, student reimbursement payments, per-currency balances, suggested universities, and University Explorer agency history.
+Manages student university and training-centre applications, cascading catalog selection (adapted to `students.study_path`: `university`, `training_center`, or `both`), inline university/centre/program creation, sent documents tracking, agency fee payments with Storage receipts, student reimbursement payments, per-currency balances, suggested institutions, mandatory visa/non-EU risk warnings (`acknowledgedVisaRisk`, logged as `application_visa_risk_acknowledged`), and Explorer agency history.
 
 ## Public Entry Points
 - `index.ts` — exports `StudentApplicationsTab`, `StartApplicationButton`, `UniversityAgencyHistoryPanel`, `ApplicationStatusBadge`, currency & cascade helpers, and types.

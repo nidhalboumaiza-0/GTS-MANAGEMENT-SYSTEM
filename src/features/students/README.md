@@ -1,6 +1,6 @@
 # Students Feature
 
-Manages student registration, editing, duplicate detection, All / My students paginated lists, passport expiry warnings, student checklist summary, and admin actions (reassign, archive/unarchive, permanent delete with Storage cleanup).
+Manages student registration, editing, `study_path` choice (`university`, `training_center`, `both` — DB trigger enforces `training_center` ↔ `formation_pro`), duplicate detection, All / My students paginated lists, command palette (students, universities, training centres), passport expiry warnings, student checklist summary (`effective_requirements` union for `both`), and admin actions (reassign, archive/unarchive, permanent delete with Storage cleanup).
 
 ## Public exports (`index.ts`)
 - Views: `GlobalStudentSearch`, `StudentsListView`, `StudentFormView`, `StudentDetailView`

@@ -155,12 +155,14 @@ describe("Module 19 Part A fixes (A5–A11)", () => {
         if (table === "levels") {
           return {
             select: () => ({
-              eq: async () => ({
-                data: [
-                  { id: "lvl-lic", code: "licence", name_fr: "Licence", name_en: "Bachelor", name_ar: "إجازة" },
-                  { id: "lvl-mas", code: "master", name_fr: "Master", name_en: "Master", name_ar: "ماستر" },
-                ],
-                error: null,
+              eq: () => ({
+                neq: async () => ({
+                  data: [
+                    { id: "lvl-lic", code: "licence", name_fr: "Licence", name_en: "Bachelor", name_ar: "إجازة" },
+                    { id: "lvl-mas", code: "master", name_fr: "Master", name_en: "Master", name_ar: "ماستر" },
+                  ],
+                  error: null,
+                }),
               }),
             }),
           };

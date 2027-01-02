@@ -56,8 +56,8 @@ function ProgrammeRowDesktop({ p }: { p: TrainingProgrammeItem }) {
   return (
     <tr className="align-top transition-colors duration-fast hover:bg-surface-subtle/50">
       <td className="px-4 py-3">
-        <p className="font-medium text-foreground">{p.name}</p>
-        {p.diplomaName ? <p className="text-xs text-muted-foreground">{p.diplomaName}</p> : null}
+        <p dir="auto" className="font-medium text-foreground">{p.name}</p>
+        {p.diplomaName ? <p dir="auto" className="text-xs text-muted-foreground">{p.diplomaName}</p> : null}
         {p.studyFieldName ? <Badge tone="neutral" className="mt-1">{p.studyFieldName}</Badge> : null}
       </td>
       <td className="px-3 py-3 text-xs tabular-nums">{p.eqfLevel ? t("eqfBadge", { level: p.eqfLevel }) : "—"}</td>
