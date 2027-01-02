@@ -1,3 +1,4 @@
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -384,14 +385,14 @@ isOneToOne: false
                   ]
                 },"document_files": {
                   Row: {
-                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name": string | null,"reused_from_file_id": string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name": string | null,"reused_from_file_id": string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string | null,"uploaded_by_student_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name"?: string | null,"reused_from_file_id"?: string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by": string
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type": string,"original_name"?: string | null,"reused_from_file_id"?: string | null,"size": number,"storage_path": string,"student_document_id": string,"student_id": string,"uploaded_by"?: string | null,"uploaded_by_student_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"original_name"?: string | null,"reused_from_file_id"?: string | null,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["document_file_kind"],"mime_type"?: string,"original_name"?: string | null,"reused_from_file_id"?: string | null,"size"?: number,"storage_path"?: string,"student_document_id"?: string,"student_id"?: string,"uploaded_by"?: string | null,"uploaded_by_student_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -411,6 +412,12 @@ isOneToOne: false
       columns: ["uploaded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "document_files_uploaded_by_student_id_fkey"
+      columns: ["uploaded_by_student_id"]
+isOneToOne: false
+      referencedRelation: "students"
       referencedColumns: ["id"]
     }
                   ]
@@ -1154,14 +1161,14 @@ isOneToOne: false
                   ]
                 },"students": {
                   Row: {
-                    "address": string | null,"agency_id": string,"application_email": string | null,"assigned_to": string,"completed_at": string | null,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"updated_at": string
+                    "address": string | null,"agency_id": string,"application_email": string | null,"assigned_to": string,"completed_at": string | null,"country_id": string,"created_at": string,"created_by": string,"desired_study_field_id": string | null,"email": string | null,"first_name": string,"id": string,"last_name": string,"level_id": string,"name_ar": string | null,"note": string | null,"passport_expiry": string | null,"passport_number": string | null,"phone": string | null,"photo_path": string | null,"registered_on": string,"search_text": string | null,"status": Database["public"]['Enums']["student_file_status"],"study_path": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"agency_id"?: string,"application_email"?: string | null,"assigned_to": string,"completed_at"?: string | null,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"agency_id"?: string,"application_email"?: string | null,"assigned_to": string,"completed_at"?: string | null,"country_id": string,"created_at"?: string,"created_by": string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name": string,"id"?: string,"last_name": string,"level_id": string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"study_path"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"agency_id"?: string,"application_email"?: string | null,"assigned_to"?: string,"completed_at"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"updated_at"?: string
+                    "address"?: string | null,"agency_id"?: string,"application_email"?: string | null,"assigned_to"?: string,"completed_at"?: string | null,"country_id"?: string,"created_at"?: string,"created_by"?: string,"desired_study_field_id"?: string | null,"email"?: string | null,"first_name"?: string,"id"?: string,"last_name"?: string,"level_id"?: string,"name_ar"?: string | null,"note"?: string | null,"passport_expiry"?: string | null,"passport_number"?: string | null,"phone"?: string | null,"photo_path"?: string | null,"registered_on"?: string,"search_text"?: never,"status"?: Database["public"]['Enums']["student_file_status"],"study_path"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1279,6 +1286,32 @@ isOneToOne: false
       columns: ["triggered_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_center_details": {
+                  Row: {
+                    "accepts_non_eu": string,"accommodation_help": boolean | null,"age_requirement": string | null,"created_at": string,"edited_by_human": boolean,"entrance_selection": string | null,"language_level": string | null,"last_checked_on": string | null,"minimum_diploma": string | null,"name_en": string | null,"ownership": string | null,"recognition": string | null,"related_university_id": string | null,"source_urls": (string)[],"state_recognised": boolean | null,"student_visa": string,"university_id": string,"updated_at": string,"visa_notes": string | null,"visa_type": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepts_non_eu"?: string,"accommodation_help"?: boolean | null,"age_requirement"?: string | null,"created_at"?: string,"edited_by_human"?: boolean,"entrance_selection"?: string | null,"language_level"?: string | null,"last_checked_on"?: string | null,"minimum_diploma"?: string | null,"name_en"?: string | null,"ownership"?: string | null,"recognition"?: string | null,"related_university_id"?: string | null,"source_urls"?: (string)[],"state_recognised"?: boolean | null,"student_visa"?: string,"university_id": string,"updated_at"?: string,"visa_notes"?: string | null,"visa_type"?: string | null
+                  }
+                  Update: {
+                    "accepts_non_eu"?: string,"accommodation_help"?: boolean | null,"age_requirement"?: string | null,"created_at"?: string,"edited_by_human"?: boolean,"entrance_selection"?: string | null,"language_level"?: string | null,"last_checked_on"?: string | null,"minimum_diploma"?: string | null,"name_en"?: string | null,"ownership"?: string | null,"recognition"?: string | null,"related_university_id"?: string | null,"source_urls"?: (string)[],"state_recognised"?: boolean | null,"student_visa"?: string,"university_id"?: string,"updated_at"?: string,"visa_notes"?: string | null,"visa_type"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_center_details_related_university_id_fkey"
+      columns: ["related_university_id"]
+isOneToOne: false
+      referencedRelation: "universities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_center_details_university_id_fkey"
+      columns: ["university_id"]
+isOneToOne: true
+      referencedRelation: "universities"
       referencedColumns: ["id"]
     }
                   ]
@@ -1444,14 +1477,14 @@ isOneToOne: false
                   ]
                 },"university_programs": {
                   Row: {
-                    "agency_id": string | null,"created_at": string,"fee_amount": number | null,"fee_currency": string | null,"id": string,"is_active": boolean,"is_free": boolean,"level_id": string | null,"name": string,"notes": string | null,"study_field_id": string | null,"teaching_language": string | null,"university_id": string,"updated_at": string,"url": string | null
+                    "agency_id": string | null,"application_deadline_text": string | null,"created_at": string,"diploma_name": string | null,"duration_months": number | null,"eqf_level": number | null,"fee_amount": number | null,"fee_currency": string | null,"id": string,"intake_months": (number)[] | null,"is_active": boolean,"is_apprenticeship": boolean | null,"is_free": boolean,"level_id": string | null,"name": string,"notes": string | null,"source_key": string | null,"study_field_id": string | null,"teaching_language": string | null,"tuition_text": string | null,"university_id": string,"updated_at": string,"url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "agency_id"?: string | null,"created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name": string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id": string,"updated_at"?: string,"url"?: string | null
+                    "agency_id"?: string | null,"application_deadline_text"?: string | null,"created_at"?: string,"diploma_name"?: string | null,"duration_months"?: number | null,"eqf_level"?: number | null,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"intake_months"?: (number)[] | null,"is_active"?: boolean,"is_apprenticeship"?: boolean | null,"is_free"?: boolean,"level_id"?: string | null,"name": string,"notes"?: string | null,"source_key"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"tuition_text"?: string | null,"university_id": string,"updated_at"?: string,"url"?: string | null
                   }
                   Update: {
-                    "agency_id"?: string | null,"created_at"?: string,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"is_active"?: boolean,"is_free"?: boolean,"level_id"?: string | null,"name"?: string,"notes"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"university_id"?: string,"updated_at"?: string,"url"?: string | null
+                    "agency_id"?: string | null,"application_deadline_text"?: string | null,"created_at"?: string,"diploma_name"?: string | null,"duration_months"?: number | null,"eqf_level"?: number | null,"fee_amount"?: number | null,"fee_currency"?: string | null,"id"?: string,"intake_months"?: (number)[] | null,"is_active"?: boolean,"is_apprenticeship"?: boolean | null,"is_free"?: boolean,"level_id"?: string | null,"name"?: string,"notes"?: string | null,"source_key"?: string | null,"study_field_id"?: string | null,"teaching_language"?: string | null,"tuition_text"?: string | null,"university_id"?: string,"updated_at"?: string,"url"?: string | null
                   }
                   Relationships: [
                     {
@@ -1666,7 +1699,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "_build_portal_applications_payload":
+            "_align_sibling_doc_status":
+{ Args: { "p_rejection_reason": string,"p_rejection_visible": boolean,"p_source_status": Database["public"]['Enums']["document_status"],"p_target_doc_id": string }; Returns: undefined
+                           },
+"_build_portal_applications_payload":
 { Args: { "p_student_id": string }; Returns: Json
                            },
 "_build_portal_documents_payload":
@@ -1687,6 +1723,9 @@ isOneToOne: false
 "_check_and_log_ai_budget_thresholds":
 { Args: { "p_actor_id": string }; Returns: undefined
                            },
+"_copy_missing_file_links":
+{ Args: { "p_source_doc_id": string,"p_target_doc_id": string }; Returns: number
+                           },
 "_dashboard_core_payload":
 { Args: { "p_only_uid"?: string }; Returns: Json
                            },
@@ -1696,20 +1735,29 @@ isOneToOne: false
 "_match_filtered_student":
 { Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_student_id": string,"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: boolean
                            },
+"_notify_student_stakeholders":
+{ Args: { "p_body": string,"p_dedupe_prefix": string,"p_exclude_user_id"?: string,"p_is_important": boolean,"p_link": string,"p_student_id": string,"p_title": string,"p_type": string }; Returns: number
+                           },
 "_portal_agency_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "_portal_bool_setting":
 { Args: { "p_key": string }; Returns: boolean
                            },
+"_portal_bool_setting_for_agency":
+{ Args: { "p_agency_id": string,"p_key": string }; Returns: boolean
+                           },
 "_portal_text_setting":
 { Args: { "p_key": string }; Returns: string
+                           },
+"_portal_text_setting_for_agency":
+{ Args: { "p_agency_id": string,"p_key": string }; Returns: string
                            },
 "_read_ai_monthly_budget_usd":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "_stats_applications":
-{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
+{ Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_institution_kind"?: string,"p_level_id": string,"p_start": string }; Returns: Json
                            },
 "_stats_documents":
 { Args: { "p_assigned_to": string,"p_country_id": string,"p_end": string,"p_level_id": string,"p_start": string }; Returns: Json
@@ -1793,13 +1841,13 @@ isOneToOne: false
 { Args: { "p_student_document_id": string }; Returns: undefined
                            },
 "effective_requirements":
-{ Args: { "p_agency_id"?: string,"p_country_id": string,"p_level_id": string }; Returns: {
+{ Args: { "p_agency_id"?: string,"p_country_id": string,"p_level_id": string,"p_study_path"?: string }; Returns: {
               "document_code": string,"document_type_id": string,"is_sensitive": boolean,"name_ar": string,"name_en": string,"name_fr": string,"needs_translation": boolean,"note": string,"one_per_year": boolean,"origin": string,"sort_order": number
             }[]
                            },
 "export_students_csv":
-{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: {
-              "application_email": string,"assigned_to_name": string,"country_code": string,"country_name_ar": string,"country_name_en": string,"country_name_fr": string,"email": string,"field_name_ar": string,"field_name_en": string,"field_name_fr": string,"first_name": string,"id": string,"last_name": string,"level_name_ar": string,"level_name_en": string,"level_name_fr": string,"masked_passport": string,"name_ar": string,"passport_expiry": string,"phone": string,"registered_on": string,"status": Database["public"]['Enums']["student_file_status"]
+{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_study_path"?: string,"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: {
+              "application_email": string,"assigned_to_name": string,"country_code": string,"country_name_ar": string,"country_name_en": string,"country_name_fr": string,"email": string,"field_name_ar": string,"field_name_en": string,"field_name_fr": string,"first_name": string,"id": string,"last_name": string,"level_name_ar": string,"level_name_en": string,"level_name_fr": string,"masked_passport": string,"name_ar": string,"passport_expiry": string,"phone": string,"registered_on": string,"status": Database["public"]['Enums']["student_file_status"],"study_path": string
             }[]
                            },
 "extract_phone_digits":
@@ -1829,12 +1877,15 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_statistics_data":
-{ Args: { "p_assigned_to"?: string,"p_country_id"?: string,"p_end"?: string,"p_level_id"?: string,"p_prev_end"?: string,"p_prev_start"?: string,"p_start"?: string,"p_tab"?: string }; Returns: Json
+{ Args: { "p_assigned_to"?: string,"p_country_id"?: string,"p_end"?: string,"p_institution_kind"?: string,"p_level_id"?: string,"p_prev_end"?: string,"p_prev_start"?: string,"p_start"?: string,"p_tab"?: string }; Returns: Json
                            },
 "get_student_credential_summary":
 { Args: { "p_student_id": string }; Returns: {
               "email": string,"has_credentials": boolean,"updated_at": string,"updated_by": string,"updated_by_name": string
             }[]
+                           },
+"get_training_centres_home":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_university_agency_stats":
 { Args: { "p_university_id": string }; Returns: Json
@@ -1902,6 +1953,9 @@ isOneToOne: false
 "normalize_search_text":
 { Args: { "input": string }; Returns: string
                            },
+"portal_complete_document_upload":
+{ Args: { "p_mime_type": string,"p_original_name": string,"p_size": number,"p_storage_path": string,"p_student_document_id": string,"p_user_id": string }; Returns: Json
+                           },
 "portal_complete_password_change":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1928,6 +1982,9 @@ isOneToOne: false
                            },
 "portal_get_visa":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"portal_prepare_document_upload":
+{ Args: { "p_mime_type": string,"p_size": number,"p_student_document_id": string,"p_user_id": string }; Returns: Json
                            },
 "provision_new_agency_defaults":
 { Args: { "p_agency_id": string }; Returns: undefined
@@ -1996,7 +2053,15 @@ isOneToOne: false
             }[]
                            },
 "search_students":
-{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_page"?: number,"p_page_size"?: number,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: Json
+{ Args: { "p_app_status"?: string,"p_assigned_to"?: string,"p_country_id"?: string,"p_field_id"?: string,"p_has_scholarship"?: boolean,"p_has_visa"?: boolean,"p_level_id"?: string,"p_missing_docs"?: boolean,"p_month"?: number,"p_owed_days"?: number,"p_owed_only"?: boolean,"p_page"?: number,"p_page_size"?: number,"p_passport_expiring"?: boolean,"p_q"?: string,"p_scholarship_id"?: string,"p_status"?: Database["public"]['Enums']["student_file_status"],"p_study_path"?: string,"p_tab"?: string,"p_university_id"?: string,"p_visa_status"?: Database["public"]['Enums']["student_file_status"],"p_year"?: number }; Returns: Json
+                           },
+"search_training_centres":
+{ Args: { "p_accepts_non_eu"?: string,"p_apprenticeship"?: boolean,"p_city_or_region"?: string,"p_country_code"?: string,"p_field_code"?: string,"p_ownership"?: string,"p_page"?: number,"p_page_size"?: number,"p_q"?: string,"p_show_inactive"?: boolean,"p_student_visa"?: string,"p_teaching_lang"?: string }; Returns: Json
+                           },
+"search_training_centres_for_assistant":
+{ Args: { "p_accepts_non_eu"?: string,"p_apprenticeship"?: boolean,"p_country_code"?: string,"p_field_code"?: string,"p_limit"?: number,"p_ownership"?: string,"p_query"?: string,"p_student_visa"?: string,"p_teaching_language"?: string }; Returns: {
+              "accepts_non_eu": string,"agency_accepted": number,"agency_refused": number,"agency_total": number,"city": string,"country_code": string,"country_name_fr": string,"id": string,"language_level": string,"matching_programs": Json,"minimum_diploma": string,"name": string,"ownership": string,"state_recognised": boolean,"student_visa": string,"website_url": string
+            }[]
                            },
 "set_student_archive_state":
 { Args: { "p_archived": boolean,"p_student_id": string }; Returns: Database["public"]['Enums']["student_file_status"]
@@ -2011,7 +2076,7 @@ isOneToOne: false
 { Args: { "p_student_id": string }; Returns: Json
                            },
 "sync_application_file_to_effective":
-{ Args: { "p_country_id": string,"p_level_id": string,"p_student_file_id": string,"p_student_id": string }; Returns: undefined
+{ Args: { "p_country_id": string,"p_level_id": string,"p_student_file_id": string,"p_student_id": string,"p_study_path"?: string }; Returns: undefined
                            },
 "toggle_agency_hidden_catalog_item":
 { Args: { "p_entity_id": string,"p_entity_type": string,"p_hidden": boolean }; Returns: undefined

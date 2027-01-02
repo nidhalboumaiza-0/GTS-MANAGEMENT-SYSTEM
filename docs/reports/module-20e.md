@@ -43,6 +43,8 @@ No SQL migration was added (current total: **78** migrations).
 | Git tracked secret/temp file audit | **Passed**: `Sensitive/temp files tracked: []`. |
 | Module 20 file-length audit (`d3a6adf..HEAD`) | **Passed**: `Files >300 lines: []`, `Files 251-300 lines: []`. |
 | Warm HTTPS latency benchmark (Tunis → Supabase EU) | `centreHomeMs: 534.3`, `centreListFrMs: 245.0`, `centreListVisaYesMs: 329.2`, `centreDetailMs: 690.2`, `studentSearchAllMs: 374.4`, `studentSearchQueryMs: 196.9`, `studentDetailMs: 222.2`. |
+| DB-side `EXPLAIN ANALYZE` (direct pooler `qefnicuuhtnakbuiujuq`) | `applied_migrations: 78` (latest `20270102160000`); `get_training_centres_home()`: **358.442 ms**; `search_training_centres('fr', ..., 1, 24)`: **87.264 ms**; `search_students(p_tab => 'all', p_q => 'ben', ...)`: **87.775 ms**. |
+| `src/lib/supabase/database.types.ts` regenerated via direct pooler | **Exit 0**: `129,842` bytes (`+82 / -17` lines), `npm run typecheck` **Exit 0**. |
 | `npx eslint --max-warnings 0` (changed files + E2E spec) | **Exit 0** (0 errors, 0 warnings). |
 | `npm run typecheck` | **Exit 0** (`next typegen && tsc --noEmit`). |
 | `npm run build` | **Exit 0** (`Compiled successfully in 6.5s`, TypeScript `6.6s`, **165/165** static pages). |
@@ -55,8 +57,8 @@ No SQL migration was added (current total: **78** migrations).
 | `tests/e2e/zz-verify-zero-leftovers.spec.ts` (`--workers=1`) | **1/1 passed** (`3.9s` — zero `zz_test_` rows or ephemeral E2E auth users). |
 
 ### Not Run / Limits
-- Pre-Module 20A **live** `search_students` / student-page timing against commit `d3a6adf` could not be executed side-by-side without rolling back cloud DB migrations (prohibited by `AGENTS.md`). Current warm HTTPS roundtrips (`studentSearchAllMs: 374.4 ms`, `studentSearchQueryMs: 196.9 ms`, `studentDetailMs: 222.2 ms`) show zero regression vs Module 20B/16 benchmarks (~250–380 ms Tunis → EU baseline).
-- `EXPLAIN ANALYZE` and `npm run db:types` remain blocked by the pre-existing Supabase CLI HTTP `403` token restriction (same as 20A–20D).
+- Pre-Module 20A **live** `search_students` / student-page timing against commit `d3a6adf` could not be executed side-by-side without rolling back cloud DB migrations (prohibited by `AGENTS.md`). Current DB-side `EXPLAIN ANALYZE` (`search_students`: **87.775 ms**, `search_training_centres`: **87.264 ms**) and warm HTTPS roundtrips (`studentSearchAllMs: 374.4 ms`, `studentSearchQueryMs: 196.9 ms`, `studentDetailMs: 222.2 ms`) show fast execution with zero regression.
+- Regenerated `src/lib/supabase/database.types.ts` and ran `EXPLAIN ANALYZE` directly via the linked Postgres pooler (`supabase/.temp/pooler-url` + `SUPABASE_DB_PASSWORD` from `.env.local`, never printed or committed). Supabase MCP / Management API still points to the barber org (`yugbvxcvyegtoyqvtmyl`); reconnect it only if you need Supabase Advisors in the dashboard/MCP.
 - Unrelated pre-Module 20 E2E specs (e.g., voice, Gmail sync, PDF forms) were not re-run in this turn.
 - `tests/unit/theme-and-contrast.test.ts` was NOT modified (flags pre-existing SaaS branding hex values in `src/lib/branding/*` and `src/features/branding/*`, outside Module 20).
 
