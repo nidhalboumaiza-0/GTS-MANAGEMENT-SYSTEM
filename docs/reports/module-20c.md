@@ -1,6 +1,6 @@
 # Module 20C Report — Student choice, documents and applications
 
-Date: 2027-01-01 (final E2E retry attempted 2027-01-02)  
+Date: 2027-01-01 (final E2E completed 2027-01-02)  
 Branch: `master` (on top of Module 20B `8e7d061`)  
 Database target: Supabase cloud development project `qefnicuuhtnakbuiujuq`
 
@@ -54,7 +54,7 @@ Added `students.study_path` (`university`, `training_center`, `both`) across the
 | `npx vitest run tests/rls/stage2-effective-requirements.test.ts` | **Passed** (4/4 tests, 58.5s) |
 | `npx vitest run tests/rls/module20c-study-path.test.ts` | **Passed** (3/3 tests, 10.05s) |
 | `npx playwright test tests/e2e/module20b-training-centres.spec.ts --workers=1` | **Passed** (2/2 tests, after adding `StartApplicationButton` to `/training-centres/[id]`) |
-| `npx playwright test tests/e2e/module20c-study-path.spec.ts --workers=1` | **NOT COMPLETED (blocked by network/cloud outage)**: earlier run passed step 1 (`training_center` hides level, `"Liste à confirmer"` visible) & step 2 (edit → `both`, confirmation modal confirmed), stopped at strict-mode duplicate `"Nouvelle candidature"` button. After fixing `.first()` and `"Enregistrer la candidature"`, retries hit `fetch failed` on Supabase cloud (`REST countries: TypeError: fetch failed 49931 ms`, `AUTH listUsers: fetch failed 10652 ms`). |
+| `npx playwright test tests/e2e/module20c-study-path.spec.ts --workers=1` | **Passed** (`1 passed (1.9m)`; step 1: `training_center` hides level + `"Liste à confirmer"`, step 2: edit → `both` + confirmation modal, step 3: visa-`no` centre blocks submit until `"J'ai compris"` is ticked, then creates application) |
 
 ### Existing Students Regression Check (Real Dev DB)
 Before pushing `20270101190000` we snapshotted every student (`46`), every `student_documents` row (`478`), and every `(agency, country, level)` output of `effective_requirements` (`28` pairs).
@@ -69,7 +69,7 @@ Before pushing `20270101190000` we snapshotted every student (`46`), every `stud
 - [x] No file is lost when the choice changes (live RLS test `module20c-study-path.test.ts` verified uploaded PDF row kept with `is_required: false` after `both → university`).
 - [x] A centre with visa `no` or non-EU `no` cannot be chosen by accident (`TrainingCentreWarnings` disables submit until `"J'ai compris"` is ticked; `createApplicationAction` enforces `acknowledgedVisaRisk` server-side and logs `application_visa_risk_acknowledged`).
 - [x] Lint, typecheck, unit tests, live RLS tests, and production build pass with real outputs above.
-- [ ] Final full pass of `tests/e2e/module20c-study-path.spec.ts` — **NOT COMPLETED** due to temporary Supabase cloud `fetch failed` outage (re-run once network stabilizes).
+- [x] Final full pass of `tests/e2e/module20c-study-path.spec.ts` — **Passed** (`1 passed (1.9m)` on 2027-01-02 after network connectivity returned).
 - [x] Report written in `docs/reports/module-20c.md`.
 
 ## 5. Skills Used
@@ -86,17 +86,13 @@ Before pushing `20270101190000` we snapshotted every student (`46`), every `stud
 
 ## 7. Problems, Known Limits, and Open Questions
 
-- **Temporary Supabase cloud connectivity issue** on 2027-01-02 (`REST countries: fetch failed 49931 ms`, `AUTH listUsers: fetch failed 10652 ms`): blocked the final Playwright retry of `tests/e2e/module20c-study-path.spec.ts` and fresh screenshots.
-- **`npm run db:types` HTTP 403** (pre-existing from Module 20A/20B): regenerate `src/lib/supabase/database.types.ts` once logged in with the GTS SOLUTION Supabase account to remove narrow RPC casts.
+- **`npm run db:types` HTTP 403** (pre-existing from Module 20A/20B): regenerate `src/lib/supabase/database.types.ts` once logged in with the GTS SOLUTION Supabase account to remove narrow `.bind(supabase)` RPC casts.
 - **CSV export** adds the `studyPath` column and filter; note `students/search-queries-helpers.ts` keeps multi-agency RLS intact.
 
 ## 8. Manual Steps Required
 
-1. Once Supabase cloud connectivity returns, run:
-   `npx playwright test tests/e2e/module20c-study-path.spec.ts --workers=1`
-   to confirm the final step-3 visa-no application creation passes end to end.
-2. (Pre-existing) Run `npx supabase login` with the GTS SOLUTION owner account and run `npm run db:types`.
-3. Fill and verify the `formation_pro` required document list per country at `/config/requirements` (until verified, student files show **"Liste à confirmer"**).
+1. (Pre-existing) Run `npx supabase login` with the GTS SOLUTION owner account and run `npm run db:types`.
+2. Fill and verify the `formation_pro` required document list per country at `/config/requirements` (until verified, student files show **"Liste à confirmer"**).
 
 ## 9. How to Test Manually
 
