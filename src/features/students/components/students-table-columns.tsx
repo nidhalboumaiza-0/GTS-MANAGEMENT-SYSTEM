@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { buildStudentsHref } from "../search-filters";
 import type { StudentListItem } from "../types";
 import { PassportExpiryBadge } from "./passport-expiry-badge";
+import { StudentStudyPathBadge } from "./student-study-path-badge";
 
 function StudentNameCell({
   r,
@@ -29,6 +30,9 @@ function StudentNameCell({
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/students/${r.id}`} className="font-medium text-foreground hover:text-primary hover:underline">
             {r.fullName}
+          </Link>
+          <Link href={buildStudentsHref({ studyPath: r.studyPath })} className="inline-flex">
+            <StudentStudyPathBadge studyPath={r.studyPath} />
           </Link>
           {!r.canEdit ? (
             <Badge tone="neutral">

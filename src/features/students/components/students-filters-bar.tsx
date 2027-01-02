@@ -8,10 +8,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { useRouter } from "@/i18n/navigation";
 import { buildStudentsHref, hasAdvancedFilters, type StudentsFilterState } from "../search-filters";
-import type { StudentFileStatus, StudentsFilterOptions } from "../types";
+import type { StudentFileStatus, StudentsFilterOptions, StudentStudyPath } from "../types";
 import { AdvancedFilterFields, FilterSelectField } from "./students-advanced-filters";
 
 const FILE_STATUSES: StudentFileStatus[] = ["open", "completed", "archived"];
+const STUDY_PATHS: StudentStudyPath[] = ["university", "training_center", "both"];
 const MONTHS = Array.from({ length: 12 }, (_, idx) => idx + 1);
 
 function SearchQueryForm({ initialQuery, onApply }: { initialQuery: string; onApply: (q?: string) => void }) {
@@ -56,7 +57,12 @@ function PrimaryFilterSelects({
   const format = useFormatter();
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <FilterSelectField
+        id="filter-study-path" label={t("filters.studyPath")} value={filters.studyPath} allLabel={t("filters.allStudyPaths")}
+        items={STUDY_PATHS.map((sp) => ({ value: sp, label: t(`studyPath.${sp}`) }))}
+        onChange={(v) => onPatch({ studyPath: v as StudentStudyPath | undefined })}
+      />
       <FilterSelectField
         id="filter-country" label={t("filters.country")} value={filters.countryCode} allLabel={t("filters.allCountries")}
         items={options.countries.map((c) => ({ value: c.code, label: <CountryLabel code={c.code} name={c.name} size="sm" /> }))}

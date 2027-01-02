@@ -1516,7 +1516,9 @@
       "owedDaysLabel": "Owed > {days} days",
       "scholarship": "Scholarship",
       "missingDocsChip": "Missing or rejected documents",
-      "passportExpiringChip": "Passport expiring soon"
+      "passportExpiringChip": "Passport expiring soon",
+      "studyPath": "Study path",
+      "allStudyPaths": "All study paths"
     },
     "groups": {
       "monthCount": "{count, plural, one {# student} other {# students}}",
@@ -1529,6 +1531,19 @@
       "nextMonth": "Next month",
       "emptyTitle": "No registrations this month",
       "emptyDescription": "No students were registered during the selected month."
+    },
+    "studyPath": {
+      "question": "What is the student looking for?",
+      "university": "University",
+      "training_center": "Training centre",
+      "both": "Both",
+      "trainingCenterAutoLevelHint": "Level is automatically set to Vocational training.",
+      "changeConfirmTitle": "Change the student's study path?",
+      "changeConfirmBody": "The study path will change from \"{from}\" to \"{to}\". Documents that already have files and existing applications are kept and will never be deleted.",
+      "changeConfirmAction": "Confirm change",
+      "listToConfirmTitle": "List to confirm",
+      "listToConfirmBody": "The required documents list for Vocational training in this country is empty or has not been verified yet.",
+      "configureListLink": "Configure list"
     }
   },
   "documents": {
@@ -2305,7 +2320,8 @@
       "kind": "Kind",
       "kinds": {
         "university": "University",
-        "school": "School / Institute"
+        "school": "School / Institute",
+        "training_center": "Training centre"
       },
       "city": "City",
       "website": "Website",
@@ -2366,7 +2382,10 @@
     "suggested": {
       "title": "Suggested universities",
       "usedByAgency": "Used by agency ({count})",
-      "applyButton": "Apply"
+      "applyButton": "Apply",
+      "trainingCentresTitle": "Suggested training centres",
+      "visaPossible": "Visa possible",
+      "visaUnclear": "Visa to confirm"
     },
     "startFromExplorer": {
       "buttonLabel": "Start an application",
@@ -2420,7 +2439,8 @@
       "actionFailed": "Operation failed.",
       "heicNotSupported": "HEIC files are not supported; please choose JPEG, PNG, or PDF.",
       "unsupportedFileType": "Only PDF, JPG, and PNG files are accepted.",
-      "fileTooLarge": "File exceeds the 10 MB limit."
+      "fileTooLarge": "File exceeds the 10 MB limit.",
+      "visaRiskAckRequired": "You must tick \"I understand\" to apply to this centre without a student visa."
     },
     "requiredDocs": {
       "sectionTitle": "Documents for this application ({count})",
@@ -2442,6 +2462,25 @@
     "aiDecision": {
       "banner": "Status set automatically by AI — awaiting staff confirmation",
       "confirming": "Confirming..."
+    },
+    "trainingCentre": {
+      "targetTypeLabel": "Institution type",
+      "typeUniversity": "University",
+      "typeTrainingCenter": "Training centre",
+      "centreLabel": "Training centre",
+      "createCentreInline": "Add a centre",
+      "selectCentre": "Choose a centre ({count})",
+      "searchCentre": "Search a centre...",
+      "noMatchingCentre": "No training centre matches these filters.",
+      "durationShort": "{months} mo",
+      "tuitionUnknown": "Tuition not published",
+      "visaRiskTitle": "Warning: student visa or non-EU admission not possible",
+      "visaRiskBody": "This centre does not support a standard student visa or does not accept non-EU students. Check the notes below before continuing.",
+      "acknowledgeCheckbox": "I understand the risks and want to create this application anyway.",
+      "visaUnclearNotice": "Confirm with the centre before enrolling the student.",
+      "apprenticeshipReminder": "Apprenticeship programme: generally requires a contract with an employer.",
+      "groupUniversities": "Universities ({count})",
+      "groupCentres": "Training centres ({count})"
     }
   },
   "visaScholarships": {

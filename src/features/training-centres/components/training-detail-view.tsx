@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountryLabel } from "@/components/ui/country-flag";
 import { useToast } from "@/components/ui/toast";
-import { UniversityAgencyHistoryPanel, type UniversityAgencyHistory } from "@/features/applications";
+import { StartApplicationButton, UniversityAgencyHistoryPanel, type StartApplicationStudentOption, type UniversityAgencyHistory } from "@/features/applications";
 import {
   FavouriteButton, ReportOutdatedDialog, UniversityContactsCard, UniversityTranslationCard,
   type UniversityContactItem, type UniversityTranslationRecord,
@@ -43,7 +43,7 @@ function DetailField({ label, value }: { label: string; value: string | null | u
   return <div className="min-w-0 space-y-0.5"><dt className="text-xs font-medium text-muted-foreground">{label}</dt><dd className="break-words whitespace-pre-wrap text-sm text-foreground">{value || "—"}</dd></div>;
 }
 
-function DetailHeader({ detail, busy, onReport, onToggleActive }: { detail: TrainingCentreDetail; busy: boolean; onReport: () => void; onToggleActive: () => void }) {
+function DetailHeader({ detail, busy, startAppStudents, onReport, onToggleActive }: { detail: TrainingCentreDetail; busy: boolean; startAppStudents: StartApplicationStudentOption[]; onReport: () => void; onToggleActive: () => void }) {
   const t = useTranslations("trainingCentres");
   const safeSite = safeExternalHref(detail.websiteUrl);
   const location = [detail.city, detail.region].filter(Boolean).join(", ");
@@ -67,6 +67,7 @@ function DetailHeader({ detail, busy, onReport, onToggleActive }: { detail: Trai
         {detail.recognition ? <p className="text-xs text-muted-foreground">{detail.recognition}</p> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        <StartApplicationButton universityId={detail.id} universityName={detail.name} students={startAppStudents} />
         {safeSite ? <Button asChild variant="outline" size="sm"><a href={safeSite} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4 rtl:-scale-x-100" aria-hidden="true" /><span>{t("actions.website")}</span></a></Button> : null}
         <FavouriteButton universityId={detail.id} initialFavourite={detail.isFavourite} universityName={detail.name} />
         <Button type="button" variant="outline" size="sm" onClick={onReport}><Flag className="size-4" aria-hidden="true" /><span>{t("actions.report")}</span></Button>
@@ -126,9 +127,10 @@ function VisaAndAdmissionGrid({ detail }: { detail: TrainingCentreDetail }) {
   );
 }
 
-export function TrainingDetailView({ detail, contacts, translations, agencyHistory }: {
+export function TrainingDetailView({ detail, contacts, translations, agencyHistory, startAppStudents = [] }: {
   detail: TrainingCentreDetail; contacts: UniversityContactItem[];
   translations: UniversityTranslationRecord[]; agencyHistory: UniversityAgencyHistory;
+  startAppStudents?: StartApplicationStudentOption[];
 }) {
   const t = useTranslations("trainingCentres");
   const locale = useLocale() as AppLocale;
@@ -153,7 +155,7 @@ export function TrainingDetailView({ detail, contacts, translations, agencyHisto
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" /><span>{t("actions.backToCountry", { country: detail.countryName })}</span>
         </Link>
         <VisaAlertBanner detail={detail} />
-        <DetailHeader detail={detail} busy={busy} onReport={() => setReportOpen(true)} onToggleActive={() => void toggleActive()} />
+        <DetailHeader detail={detail} busy={busy} startAppStudents={startAppStudents} onReport={() => setReportOpen(true)} onToggleActive={() => void toggleActive()} />
         {detail.relatedUniversity ? (
           <Link href={`/universities/${detail.relatedUniversity.id}`} className="inline-flex items-center gap-1.5 rounded-control border border-primary-border bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:underline">
             <Building2 className="size-3.5" aria-hidden="true" /><span>{t("detail.relatedUniversity", { name: detail.relatedUniversity.name })}</span>

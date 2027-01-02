@@ -1516,7 +1516,9 @@
       "owedDaysLabel": "مستحق منذ > {days} يوماً",
       "scholarship": "المنحة",
       "missingDocsChip": "وثائق ناقصة أو مرفوضة",
-      "passportExpiringChip": "جواز سفر قريب الانتهاء"
+      "passportExpiringChip": "جواز سفر قريب الانتهاء",
+      "studyPath": "المسار",
+      "allStudyPaths": "كل المسارات"
     },
     "groups": {
       "monthCount": "{count, plural, one {طالب واحد} two {طالبان} few {# طلاب} other {# طالب}}",
@@ -1529,6 +1531,19 @@
       "nextMonth": "الشهر التالي",
       "emptyTitle": "لا توجد تسجيلات في هذا الشهر",
       "emptyDescription": "لم يتم تسجيل أي طالب خلال الشهر المحدد."
+    },
+    "studyPath": {
+      "question": "ما الذي يبحث عنه الطالب؟",
+      "university": "جامعة",
+      "training_center": "مركز تكوين",
+      "both": "كلاهما",
+      "trainingCenterAutoLevelHint": "يتم ضبط المستوى تلقائياً على تكوين مهني.",
+      "changeConfirmTitle": "تغيير مسار الطالب؟",
+      "changeConfirmBody": "سيتغير المسار من «{from}» إلى «{to}». يتم الاحتفاظ بجميع الوثائق التي تحتوي على ملفات وبجميع الترشيحات الحالية ولن يتم حذفها أبداً.",
+      "changeConfirmAction": "تأكيد التغيير",
+      "listToConfirmTitle": "قائمة بحاجة إلى تأكيد",
+      "listToConfirmBody": "قائمة الوثائق المطلوبة للتكوين المهني في هذا البلد فارغة أو لم يتم التحقق منها بعد.",
+      "configureListLink": "إعداد القائمة"
     }
   },
   "documents": {
@@ -2305,7 +2320,8 @@
       "kind": "النوع",
       "kinds": {
         "university": "جامعة",
-        "school": "مدرسة / معهد"
+        "school": "مدرسة / معهد",
+        "training_center": "مركز تكوين"
       },
       "city": "المدينة",
       "website": "الموقع الإلكتروني",
@@ -2366,7 +2382,10 @@
     "suggested": {
       "title": "الجامعات المقترحة",
       "usedByAgency": "مُستعملة سابقًا ({count})",
-      "applyButton": "ترشح"
+      "applyButton": "ترشح",
+      "trainingCentresTitle": "مراكز تكوين مقترحة",
+      "visaPossible": "تأشيرة ممكنة",
+      "visaUnclear": "تأشيرة للتأكيد"
     },
     "startFromExplorer": {
       "buttonLabel": "بدء ترشح",
@@ -2420,7 +2439,8 @@
       "actionFailed": "فشلت العملية.",
       "heicNotSupported": "تنسيق HEIC غير مدعوم؛ يرجى اختيار JPEG أو PNG أو PDF.",
       "unsupportedFileType": "يُقبل فقط PDF وJPG وPNG.",
-      "fileTooLarge": "يتجاوز الملف الحد الأقصى 10 ميغابايت."
+      "fileTooLarge": "يتجاوز الملف الحد الأقصى 10 ميغابايت.",
+      "visaRiskAckRequired": "يجب تحديد خيار «لقد فهمت» للترشح إلى هذا المركز دون تأشيرة طالب."
     },
     "requiredDocs": {
       "sectionTitle": "وثائق هذا الترشح ({count})",
@@ -2442,6 +2462,25 @@
     "aiDecision": {
       "banner": "حالة محددة تلقائيًا بالذكاء الاصطناعي — في انتظار تأكيد الفريق",
       "confirming": "جاري التأكيد..."
+    },
+    "trainingCentre": {
+      "targetTypeLabel": "نوع المؤسسة",
+      "typeUniversity": "جامعة",
+      "typeTrainingCenter": "مركز تكوين",
+      "centreLabel": "مركز التكوين",
+      "createCentreInline": "إضافة مركز",
+      "selectCentre": "اختر مركزاً ({count})",
+      "searchCentre": "ابحث عن مركز...",
+      "noMatchingCentre": "لا يوجد مركز تكوين مطابق لهذه الفلاتر.",
+      "durationShort": "{months} شهر",
+      "tuitionUnknown": "الرسوم غير معلنة",
+      "visaRiskTitle": "تنبيه: تأشيرة الطالب أو قبول غير الأوروبيين غير ممكن",
+      "visaRiskBody": "لا يتيح هذا المركز تأشيرة طالب عادية أو لا يقبل الطلاب من خارج الاتحاد الأوروبي. راجع الملاحظات أدناه قبل المتابعة.",
+      "acknowledgeCheckbox": "لقد فهمت المخاطر وأرغب في إنشاء هذا الترشح رغم ذلك.",
+      "visaUnclearNotice": "يجب التأكد مع المركز قبل تسجيل الطالب.",
+      "apprenticeshipReminder": "برنامج تدريب بالتناوب: يتطلب عادةً عقد عمل مع مشغّل.",
+      "groupUniversities": "الجامعات ({count})",
+      "groupCentres": "مراكز التكوين ({count})"
     }
   },
   "visaScholarships": {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, Award, Briefcase, History, Info, Mail, Stamp, UserCheck } from "lucide-react";
+import { ArrowLeft, AlertTriangle, Award, Briefcase, History, Info, Mail, Stamp, UserCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -32,7 +32,7 @@ import {
   StudentVisaTab,
   type StudentFilesBundle,
 } from "@/features/visa-scholarships";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { setArchiveStudentAction } from "../admin-actions";
 import type { StudentDetail } from "../types";
@@ -61,12 +61,29 @@ interface StudentDetailTabsProps {
   activityFilters: { action: string; studentId: string; fromDate: string; toDate: string };
 }
 
+function FormationProConfirmBanner({ isAdmin }: { isAdmin: boolean }) {
+  const t = useTranslations("students.studyPath");
+  return (
+    <div role="status" className="flex flex-wrap items-start justify-between gap-2 rounded-card border border-warning-border bg-warning-bg p-3.5 text-sm text-warning-fg">
+      <div className="flex items-start gap-2">
+        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <div className="space-y-0.5">
+          <p className="font-semibold">{t("listToConfirmTitle")}</p>
+          <p className="text-xs">{t("listToConfirmBody")}</p>
+        </div>
+      </div>
+      {isAdmin ? <Link href="/config/requirements" className="text-xs font-medium underline hover:opacity-80">{t("configureListLink")}</Link> : null}
+    </div>
+  );
+}
+
 function OverviewTabContent({ p, openTab }: { p: StudentDetailTabsProps; openTab: (t: "applications") => void }) {
   const t = useTranslations("students");
   return (
     <TabsContent value="overview" className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
       <div className="min-w-0 space-y-6 xl:col-span-7 2xl:col-span-8">
         <StudentTasksCard studentId={p.detail.id} tasks={p.tasksBundle.tasks} aiChanges={p.tasksBundle.aiChanges} visaAiNote={p.tasksBundle.visaAiNote} canEdit={p.detail.canEdit} />
+        {p.detail.formationProNeedsConfirm ? <FormationProConfirmBanner isAdmin={p.detail.isAdmin} /> : null}
         <DocumentChecklist
           title={t("detail.checklist.title")} items={p.checklist} fileStatus={p.detail.status}
           studentFileId={p.applicationFileId ?? undefined} onePerYearTypes={p.onePerYearTypes}
@@ -125,7 +142,7 @@ function StudentDetailTabs(p: StudentDetailTabsProps) {
         <StudentScholarshipsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentLevelCode={p.detail.levelCode} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} isAdmin={p.detail.isAdmin} scholarshipFiles={p.studentFilesBundle.scholarshipFiles} availableScholarships={p.studentFilesBundle.availableScholarships} itemsByFileId={p.itemsByFileId} onePerYearTypes={p.onePerYearTypes} allDocumentTypes={p.allDocumentTypes} />
       </TabsContent>
       <TabsContent value="applications">
-        <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />
+        <StudentApplicationsTab studentId={p.detail.id} studentCountryId={p.detail.countryId} studentCountryCode={p.detail.countryCode} studentLevelId={p.detail.levelId} studentStudyPath={p.detail.studyPath} studentDesiredFieldId={p.detail.desiredStudyFieldId} canEdit={p.detail.canEdit} bundle={p.applicationsBundle} initialNewAppUniversityId={p.initialNewAppUniversityId} />
       </TabsContent>
       <TabsContent value="emails"><StudentEmailsTab studentId={p.detail.id} bundle={p.emailsBundle} canEdit={p.detail.canEdit} /></TabsContent>
       {showHistory && p.activityData ? (

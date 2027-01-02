@@ -63,7 +63,7 @@ export default async function StudentDetailPage({
   const mailParams = query.tab === "emails" ? parseStudentMailParams(query) : {};
   const [checklistsBundle, studentFilesBundle, applicationsBundle, credentialSummary, emailsBundle, tasksBundle, notesRecord, identityData, portalAccountSummary, activityData] = await Promise.all([
     getStudentChecklistsBundle(activeLocale, detail.id), getStudentFilesBundle(activeLocale, detail.id),
-    getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
+    getStudentApplicationsData(activeLocale, detail.id, { countryId: detail.countryId, levelId: detail.levelId, studyPath: detail.studyPath, desiredStudyFieldId: detail.desiredStudyFieldId }, parsed.initialNewAppUniversityId ?? undefined),
     getStudentCredentialSummary(activeLocale, detail.id), getStudentEmailsData(activeLocale, detail.id, mailParams),
     getStudentTasksAndAiChanges(activeLocale, detail.id), getStudentNotesData(activeLocale, detail.id),
     getStudentIdentityData(activeLocale, detail.id), getStudentPortalAccountSummary(activeLocale, detail.id),

@@ -24,6 +24,7 @@ import { buildStudentsHref } from "../search-filters";
 import type { StudentDetail } from "../types";
 import { PassportExpiryBadge } from "./passport-expiry-badge";
 import { StudentPhotoControl } from "./student-photo-picker";
+import { StudentStudyPathBadge } from "./student-study-path-badge";
 
 function DetailField({
   label,
@@ -146,6 +147,9 @@ export function StudentHeaderCard({
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{detail.fullName}</h1>
             {detail.nameAr ? <bdi dir="rtl" className="text-lg text-muted-foreground">{detail.nameAr}</bdi> : null}
             <FileStatusBadge status={detail.status} />
+            <Link href={buildStudentsHref({ studyPath: detail.studyPath })} className="inline-flex">
+              <StudentStudyPathBadge studyPath={detail.studyPath} />
+            </Link>
             <PassportExpiryBadge state={detail.passportExpiryState} />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">

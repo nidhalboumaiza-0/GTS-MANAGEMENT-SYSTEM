@@ -5,6 +5,8 @@ export type ApplicationStatus =
   | "refused"
   | "withdrawn";
 
+export type ApplicationTargetKind = "university" | "training_center";
+
 export type SupportedCurrency = "EUR" | "TND" | "CHF" | "RON";
 
 export interface ApplicationFeeItem {
@@ -44,6 +46,7 @@ export interface ApplicationListItem {
   id: string;
   studentId: string;
   universityId: string;
+  universityKind?: "university" | "school" | "platform" | "training_center";
   universityName: string;
   countryId: string;
   countryCode: string;
@@ -94,6 +97,11 @@ export interface CascadeProgramOption {
   studyFieldId: string | null;
   studyFieldName: string | null;
   teachingLanguage: string | null;
+  diplomaName?: string | null;
+  durationMonths?: number | null;
+  intakeMonths?: number[] | null;
+  tuitionText?: string | null;
+  isApprenticeship?: boolean | null;
   isFree: boolean;
   feeAmount: number | null;
   feeCurrency: string | null;
@@ -101,7 +109,7 @@ export interface CascadeProgramOption {
 
 export interface CascadeUniversityOption {
   id: string;
-  kind: "university" | "school" | "platform";
+  kind: "university" | "school" | "platform" | "training_center";
   name: string;
   countryId: string;
   city: string | null;
@@ -117,6 +125,9 @@ export interface CascadeUniversityOption {
     master: string[];
     doctorate: string[];
   };
+  studentVisa?: "yes" | "no" | "unclear";
+  acceptsNonEu?: "yes" | "no" | "unclear";
+  visaNotes?: string | null;
   isFree: boolean;
   defaultFeeAmount: number | null;
   feeCurrency: string | null;
@@ -137,6 +148,7 @@ export interface CatalogPlatformOption {
 
 export interface SuggestedUniversityItem {
   id: string;
+  kind?: ApplicationTargetKind;
   name: string;
   city: string | null;
   countryCode: string;
@@ -144,6 +156,7 @@ export interface SuggestedUniversityItem {
   teachingLanguages: string[];
   agencyApplicationCount: number;
   alreadyApplied: boolean;
+  studentVisa?: "yes" | "no" | "unclear";
 }
 
 export interface StudentApplicationDocOption {
@@ -159,11 +172,14 @@ export interface StudentApplicationsBundle {
   payments: StudentPaymentItem[];
   financeByCurrency: CurrencyBalanceSummary[];
   suggestedUniversities: SuggestedUniversityItem[];
+  suggestedTrainingCentres?: SuggestedUniversityItem[];
+  formationProLevelId?: string;
   countries: Array<{ id: string; code: string; name: string }>;
   levels: Array<{ id: string; code: string; name: string }>;
   studyFields: Array<{ id: string; code: string; name: string }>;
   platforms: CatalogPlatformOption[];
   initialUniversities: CascadeUniversityOption[];
+  initialTrainingCentres?: CascadeUniversityOption[];
   documentOptions: StudentApplicationDocOption[];
   todayTunis: string;
 }

@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, FolderKanban, Mail, Plus, Save, User } from "lucid
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Link } from "@/i18n/navigation";
 import type { StudentFormOptions } from "../types";
 import { DuplicateWarningBanner } from "./duplicate-warning-banner";
@@ -148,6 +149,18 @@ export function StudentFormView({
         {c.serverError ? <p role="alert" className="text-sm font-medium text-danger-fg">{c.serverError}</p> : null}
         <StudentFormActions isEdit={c.isEdit} saving={c.saving} onSaveAndAdd={() => void c.persistStudent(true, c.pendingDuplicateConfirm)} />
       </form>
+      <ConfirmDialog
+        open={c.pendingStudyPathConfirm}
+        onOpenChange={c.setPendingStudyPathConfirm}
+        title={t("studyPath.changeConfirmTitle")}
+        description={t("studyPath.changeConfirmBody", {
+          from: t(`studyPath.${c.initialStudyPath}`),
+          to: t(`studyPath.${c.values.studyPath}`),
+        })}
+        confirmLabel={t("studyPath.changeConfirmAction")}
+        pending={c.saving}
+        onConfirm={() => void c.persistStudent(false, c.pendingDuplicateConfirm, true)}
+      />
     </div>
   );
 }

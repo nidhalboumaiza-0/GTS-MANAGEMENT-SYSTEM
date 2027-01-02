@@ -1,4 +1,4 @@
-import type { StudentFileStatus } from "./types";
+import type { StudentFileStatus, StudentStudyPath } from "./types";
 
 export const APPLICATION_STATUS_FILTER_OPTIONS = [
   "preparing",
@@ -17,6 +17,7 @@ export interface StudentsFilterState {
   year?: number;
   month?: number;
   levelCode?: string;
+  studyPath?: StudentStudyPath;
   status?: StudentFileStatus;
   assignedTo?: string;
   universityId?: string;
@@ -36,6 +37,7 @@ export interface StudentsFilterState {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FILE_STATUSES = new Set<StudentFileStatus>(["open", "completed", "archived"]);
+const STUDY_PATHS = new Set<StudentStudyPath>(["university", "training_center", "both"]);
 const APP_STATUSES = new Set<string>(APPLICATION_STATUS_FILTER_OPTIONS);
 
 function strParam(val: string | string[] | undefined): string | undefined {
@@ -62,6 +64,10 @@ function statusParam(val: string | undefined): StudentFileStatus | undefined {
   return val && FILE_STATUSES.has(val as StudentFileStatus) ? (val as StudentFileStatus) : undefined;
 }
 
+function studyPathParam(val: string | undefined): StudentStudyPath | undefined {
+  return val && STUDY_PATHS.has(val as StudentStudyPath) ? (val as StudentStudyPath) : undefined;
+}
+
 export function parseStudentsSearchParams(
   sp: Record<string, string | string[] | undefined>,
 ): StudentsFilterState {
@@ -73,6 +79,7 @@ export function parseStudentsSearchParams(
     year: intRange(strParam(sp.year), 2000, 2100),
     month: intRange(strParam(sp.month), 1, 12),
     levelCode: strParam(sp.level)?.toLowerCase(),
+    studyPath: studyPathParam(strParam(sp.studyPath)),
     status: statusParam(strParam(sp.status)),
     assignedTo: uuidParam(strParam(sp.assignedTo)),
     universityId: uuidParam(strParam(sp.university)),
@@ -99,6 +106,7 @@ export function buildStudentsQueryParams(next: Partial<StudentsFilterState>): UR
     year: next.year,
     month: next.month,
     level: next.levelCode,
+    studyPath: next.studyPath,
     status: next.status,
     assignedTo: next.assignedTo,
     university: next.universityId,
@@ -138,6 +146,6 @@ export function hasAdvancedFilters(f: StudentsFilterState): boolean {
 
 export function hasAnyActiveFilter(f: StudentsFilterState): boolean {
   return Boolean(
-    f.countryCode || f.year || f.month || f.levelCode || f.status || f.q || hasAdvancedFilters(f),
+    f.countryCode || f.year || f.month || f.levelCode || f.studyPath || f.status || f.q || hasAdvancedFilters(f),
   );
 }

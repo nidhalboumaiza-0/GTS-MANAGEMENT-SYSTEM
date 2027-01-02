@@ -59,11 +59,16 @@ function formatSafeDocumentRow(d: RawDocRow) {
 
 async function fetchVerificationSummary(
   supabase: SupabaseClient<Database>,
-  student: { country_id: string; level_id: string },
+  student: { country_id: string; level_id: string; study_path?: string | null },
   studentId: string,
 ) {
+  const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: Array<{ origin: string }> | null }>;
   const [effRes, rlvBaseRes, rlvCountryRes, visaFilesRes] = await Promise.all([
-    supabase.rpc("effective_requirements", { p_country_id: student.country_id, p_level_id: student.level_id }),
+    rpc("effective_requirements", {
+      p_country_id: student.country_id,
+      p_level_id: student.level_id,
+      p_study_path: student.study_path ?? "university",
+    }),
     supabase.from("requirement_list_verifications").select("verified_at").eq("list_kind", "base").maybeSingle(),
     supabase.from("requirement_list_verifications").select("verified_at").eq("list_kind", "country_level").eq("country_id", student.country_id).eq("level_id", student.level_id).maybeSingle(),
     supabase.from("student_files").select("visa_type_id, scholarship_id").eq("student_id", studentId).in("kind", ["visa", "scholarship"]),
@@ -105,7 +110,7 @@ function summarizeSafeDocs(docs: ReturnType<typeof formatSafeDocumentRow>[]) {
 
 export async function getStudentFileTool(ctx: AssistantToolContext, input: z.infer<typeof studentIdInput>) {
   const [stuRes, docsRes, appsRes, tasksRes] = await Promise.all([
-    ctx.supabase.from("students").select("id, first_name, last_name, name_ar, status, registered_on, passport_expiry, country_id, level_id, countries(code, name_fr), levels(code, name_fr), study_fields(code, name_fr)").eq("id", input.studentId).maybeSingle(),
+    ctx.supabase.from("students").select("id, first_name, last_name, name_ar, status, registered_on, passport_expiry, country_id, level_id, study_path, countries(code, name_fr), levels(code, name_fr), study_fields(code, name_fr)" as "id").eq("id", input.studentId).maybeSingle(),
     ctx.supabase.from("student_documents").select("status, year_label, is_required, needs_translation, origin, excluded_at, excluded_reason, student_files(kind), document_types!inner(code, name_fr, is_sensitive)").eq("student_id", input.studentId),
     ctx.supabase.from("applications").select("id, status, applied_on, universities!applications_university_id_fkey(name), university_programs(name)").eq("student_id", input.studentId).limit(25),
     ctx.supabase.from("student_tasks").select("id, title, task_type, due_date, done_at").eq("student_id", input.studentId).order("due_date", { ascending: true, nullsFirst: false }).limit(20),
@@ -118,7 +123,8 @@ export async function getStudentFileTool(ctx: AssistantToolContext, input: z.inf
   const safeDocs = (docsRes.data ?? [])
     .filter((d) => !(d.document_types as { is_sensitive?: boolean } | null)?.is_sensitive)
     .map(formatSafeDocumentRow);
-  const verification = await fetchVerificationSummary(ctx.supabase, { country_id: stuRes.data.country_id, level_id: stuRes.data.level_id }, input.studentId);
+  const studentData = stuRes.data as unknown as { country_id: string; level_id: string; study_path?: string | null };
+  const verification = await fetchVerificationSummary(ctx.supabase, { country_id: studentData.country_id, level_id: studentData.level_id, study_path: studentData.study_path }, input.studentId);
 
   return {
     found: true,

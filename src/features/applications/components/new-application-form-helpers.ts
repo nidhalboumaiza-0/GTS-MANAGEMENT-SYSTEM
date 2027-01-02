@@ -31,18 +31,21 @@ function buildPreselectedState(
   countryCodeMap: Map<string, string>,
   levelCodeMap: Map<string, string>,
 ) {
+  const isCentre = preUniv.kind === "training_center";
+  const targetType: "university" | "training_center" = isCentre ? "training_center" : "university";
   const cCode = countryCodeMap.get(preUniv.countryId) ?? "";
   const lvCode = levelCodeMap.get(opts.studentLevelId) ?? "";
-  const hasLv = preUniv.levelIds.includes(opts.studentLevelId) || (lvCode === "doctorat" && preUniv.offersDoctorate);
+  const hasLv = !isCentre && (preUniv.levelIds.includes(opts.studentLevelId) || (lvCode === "doctorat" && preUniv.offersDoctorate));
   const hasFld = Boolean(opts.studentDesiredFieldId && preUniv.studyFieldIds.includes(opts.studentDesiredFieldId));
   const fee = computeFeeFields(preUniv, undefined, cCode);
 
   return {
+    targetType,
     countryId: preUniv.countryId,
     levelId: hasLv ? opts.studentLevelId : "",
     studyFieldId: hasFld && opts.studentDesiredFieldId ? opts.studentDesiredFieldId : "",
     universityId: preUniv.id,
-    platformId: resolveDefaultPlatformId(opts.bundle.platforms, cCode),
+    platformId: resolveDefaultPlatformId(opts.bundle.platforms, cCode, targetType),
     ...fee,
   };
 }
@@ -50,24 +53,28 @@ function buildPreselectedState(
 export function buildInitialAppState(opts: {
   studentCountryId: string;
   studentLevelId: string;
+  studentStudyPath?: "university" | "training_center" | "both";
   studentDesiredFieldId: string | null;
   bundle: StudentApplicationsBundle;
   preselectedUniversityId?: string | null;
 }) {
   const countryCodeMap = new Map(opts.bundle.countries.map((c) => [c.id, c.code]));
   const levelCodeMap = new Map(opts.bundle.levels.map((l) => [l.id, l.code]));
+  const allPool = [...opts.bundle.initialUniversities, ...(opts.bundle.initialTrainingCentres ?? [])];
   const preUniv = opts.preselectedUniversityId
-    ? opts.bundle.initialUniversities.find((u) => u.id === opts.preselectedUniversityId)
+    ? allPool.find((u) => u.id === opts.preselectedUniversityId)
     : undefined;
   if (preUniv) return buildPreselectedState(preUniv, opts, countryCodeMap, levelCodeMap);
 
+  const defaultType: "university" | "training_center" = opts.studentStudyPath === "training_center" ? "training_center" : "university";
   const cCode = countryCodeMap.get(opts.studentCountryId) ?? "";
   return {
+    targetType: defaultType,
     countryId: opts.studentCountryId,
-    levelId: opts.studentLevelId,
+    levelId: defaultType === "training_center" ? "" : opts.studentLevelId,
     studyFieldId: opts.studentDesiredFieldId ?? "",
     universityId: "",
-    platformId: resolveDefaultPlatformId(opts.bundle.platforms, cCode),
+    platformId: resolveDefaultPlatformId(opts.bundle.platforms, cCode, defaultType),
     isFree: true,
     amountText: "",
     currency: getDefaultCurrencyForCountry(cCode),
@@ -90,7 +97,7 @@ export function computeFeeFields(
 
 export function hasUniversityInFiltered(
   universities: readonly CascadeUniversityOption[],
-  criteria: { countryId: string; levelId: string; levelCode: string; studyFieldId: string },
+  criteria: { countryId: string; levelId: string; levelCode: string; studyFieldId: string; targetType?: "university" | "training_center" },
   universityId: string,
 ) {
   return universityId

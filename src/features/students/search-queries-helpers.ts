@@ -9,6 +9,7 @@ import type {
   StudentListItem,
   StudentMonthCount,
   StudentsFilterOptions,
+  StudentStudyPath,
 } from "./types";
 
 export interface RpcStudentSearchRow {
@@ -18,6 +19,7 @@ export interface RpcStudentSearchRow {
   name_ar: string | null;
   country_id: string;
   level_id: string;
+  study_path?: string | null;
   desired_study_field_id: string | null;
   assigned_to: string;
   registered_on: string;
@@ -101,7 +103,8 @@ export async function runStudentsSearchRpc(
   opts: { filters: StudentsFilterState; countryId?: string; levelId?: string; pageSize: number },
 ): Promise<RpcStudentSearchPayload> {
   const { filters } = opts;
-  const { data, error } = await supabase.rpc("search_students", {
+  const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const { data, error } = await rpc("search_students", {
     p_tab: filters.tab,
     p_country_id: opts.countryId,
     p_year: filters.year,
@@ -120,6 +123,7 @@ export async function runStudentsSearchRpc(
     p_missing_docs: Boolean(filters.missingDocs),
     p_passport_expiring: Boolean(filters.passportExpiring),
     p_owed_days: filters.owedDays,
+    p_study_path: filters.studyPath,
     p_q: filters.q,
     p_page: filters.page,
     p_page_size: opts.pageSize,
@@ -162,6 +166,10 @@ function lookupLabel(map: Map<string, { code: string; name: string }>, id: strin
   return map.get(id) ?? { code: "", name: "" };
 }
 
+function normalizeStudyPath(raw: string | null | undefined): StudentStudyPath {
+  return raw === "training_center" || raw === "both" ? raw : "university";
+}
+
 export function mapStudentSearchRow(
   r: RpcStudentSearchRow,
   maps: ListMaps,
@@ -180,6 +188,7 @@ export function mapStudentSearchRow(
     countryName: country.name,
     levelCode: level.code,
     levelName: level.name,
+    studyPath: normalizeStudyPath(r.study_path),
     assignedToId: r.assigned_to,
     assignedToName: maps.profileById.get(r.assigned_to) ?? "",
     registeredOn: r.registered_on,

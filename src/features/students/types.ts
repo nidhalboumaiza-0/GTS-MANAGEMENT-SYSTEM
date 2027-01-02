@@ -1,6 +1,7 @@
 import type { StudentsFilterState } from "./search-filters";
 
 export type StudentFileStatus = "open" | "completed" | "archived";
+export type StudentStudyPath = "university" | "training_center" | "both";
 
 export type DocumentChecklistStatus =
   | "missing"
@@ -45,6 +46,7 @@ export interface StudentStudyFieldOption {
 export interface StudentFormOptions {
   countries: StudentCountryOption[];
   levels: StudentLevelOption[];
+  formationProLevelId: string;
   studyFields: StudentStudyFieldOption[];
   staffMembers: StudentStaffOption[];
   defaultCountryId: string;
@@ -89,6 +91,7 @@ export interface StudentListItem {
   countryName: string;
   levelCode: string;
   levelName: string;
+  studyPath: StudentStudyPath;
   assignedToId: string;
   assignedToName: string;
   registeredOn: string;
@@ -154,6 +157,8 @@ export interface StudentDetail {
   levelId: string;
   levelCode: string;
   levelName: string;
+  studyPath: StudentStudyPath;
+  formationProNeedsConfirm?: boolean;
   desiredStudyFieldId: string | null;
   desiredStudyFieldName: string | null;
   status: StudentFileStatus;

@@ -32,6 +32,7 @@ export const createApplicationSchema = z
     status: z.enum(APPLICATION_STATUSES).default("preparing"),
     note: z.string().trim().max(1500).optional().default(""),
     documentTypeIds: z.array(z.string().uuid()).default([]),
+    acknowledgedVisaRisk: z.boolean().optional().default(false),
     locale: localeEnum,
   })
   .superRefine((v, ctx) => {
@@ -65,7 +66,7 @@ export const deleteApplicationSchema = z.object({
 export const createInlineUniversitySchema = z
   .object({
     name: z.string().trim().min(2, "nameRequired").max(200),
-    kind: z.enum(["university", "school"]).default("university"),
+    kind: z.enum(["university", "school", "training_center"]).default("university"),
     countryId: z.string().uuid(),
     city: z.string().trim().max(120).optional().default(""),
     websiteUrl: z.string().trim().max(400).optional().default(""),
@@ -150,6 +151,7 @@ export type ApplicationActionErrorKey =
   | "duplicateApplication"
   | "invalidAmount"
   | "universityRequired"
+  | "visaRiskAckRequired"
   | "nameRequired"
   | "storageError"
   | "actionFailed";

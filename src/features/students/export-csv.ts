@@ -9,7 +9,7 @@ import { buildStudentsQueryParams, type StudentsFilterState } from "./search-fil
 import { fetchStudentsSearchBundle, resolveActiveCountry } from "./search-queries-helpers";
 
 const MISSING_UUID = "00000000-0000-0000-0000-000000000000";
-type ExportRow = Database["public"]["Functions"]["export_students_csv"]["Returns"][number];
+type ExportRow = Database["public"]["Functions"]["export_students_csv"]["Returns"][number] & { study_path?: string | null };
 
 function parseBool(v: "yes" | "no" | undefined): boolean | undefined {
   if (v === "yes") return true;
@@ -47,6 +47,7 @@ async function formatStudentsCsvString(locale: AppLocale, rows: ExportRow[]): Pr
     t("fields.lastName"),
     t("fields.nameAr"),
     t("filters.country"),
+    t("filters.studyPath"),
     t("filters.level"),
     t("filters.field"),
     t("filters.assignedTo"),
@@ -63,7 +64,9 @@ async function formatStudentsCsvString(locale: AppLocale, rows: ExportRow[]): Pr
   const fieldCol = locale === "fr" ? "field_name_fr" : locale === "ar" ? "field_name_ar" : "field_name_en";
 
   const csvRows = rows.map((r) => [
-    r.first_name, r.last_name, r.name_ar ?? "", r[countryCol], r[levelCol],
+    r.first_name, r.last_name, r.name_ar ?? "", r[countryCol],
+    t(`studyPath.${r.study_path === "training_center" || r.study_path === "both" ? r.study_path : "university"}`),
+    r[levelCol],
     r[fieldCol] ?? "", r.assigned_to_name ?? "", r.registered_on,
     t(`filters.fileStatusValues.${r.status}`), r.masked_passport ?? "",
     r.passport_expiry ?? "", r.phone ?? "", r.email ?? "", r.application_email ?? "",
@@ -80,14 +83,15 @@ export async function generateStudentsCsvExport(
   const col = locale === "fr" ? "name_fr" : locale === "ar" ? "name_ar" : "name_en";
   const { countryId, levelId } = resolveExportIds(filters, countriesRes.data ?? [], levelsRes.data ?? [], col);
 
-  const { data, error } = await session.supabase.rpc("export_students_csv", {
+  const rpc = session.supabase.rpc.bind(session.supabase) as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: ExportRow[] | null; error: { message: string } | null }>;
+  const { data, error } = await rpc("export_students_csv", {
     p_tab: filters.tab, p_country_id: countryId, p_year: filters.year, p_month: filters.month,
     p_level_id: levelId, p_status: filters.status, p_assigned_to: filters.assignedTo,
     p_university_id: filters.universityId, p_field_id: filters.fieldId, p_app_status: filters.appStatus,
     p_owed_only: filters.owedOnly, p_owed_days: filters.owedDays, p_has_visa: parseBool(filters.hasVisa),
     p_visa_status: filters.visaStatus, p_has_scholarship: parseBool(filters.hasScholarship),
     p_scholarship_id: filters.scholarshipId, p_missing_docs: Boolean(filters.missingDocs),
-    p_passport_expiring: Boolean(filters.passportExpiring), p_q: filters.q,
+    p_passport_expiring: Boolean(filters.passportExpiring), p_study_path: filters.studyPath, p_q: filters.q,
   });
 
   if (error) throw new Error(`Students CSV export failed: ${error.message}`);

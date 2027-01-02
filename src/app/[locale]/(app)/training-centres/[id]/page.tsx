@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { getUniversityAgencyHistory } from "@/features/applications/queries";
+import { getStartApplicationStudents, getUniversityAgencyHistory } from "@/features/applications/queries";
 import { TrainingDetailView } from "@/features/training-centres";
 import { getTrainingCentreDetail } from "@/features/training-centres/queries";
 import { loadUniversityTranslations } from "@/features/universities/ai/translate-university";
@@ -19,10 +19,11 @@ export default async function TrainingCentreDetailPage({
   setRequestLocale(activeLocale);
   const session = await requireUser({ locale: activeLocale });
 
-  const [detail, contacts, agencyHistory] = await Promise.all([
+  const [detail, contacts, agencyHistory, startAppStudents] = await Promise.all([
     getTrainingCentreDetail(activeLocale, id),
     getUniversityContactsForDetail(activeLocale, id),
     getUniversityAgencyHistory(activeLocale, id),
+    getStartApplicationStudents(activeLocale),
   ]);
   if (!detail) notFound();
 
@@ -39,6 +40,7 @@ export default async function TrainingCentreDetailPage({
       contacts={contacts}
       translations={translations}
       agencyHistory={agencyHistory}
+      startAppStudents={startAppStudents}
     />
   );
 }

@@ -24,6 +24,7 @@ export function buildInitialStudentValues(options: StudentFormOptions, initial?:
     passportNumber: "",
     passportExpiry: "",
     countryId: options.defaultCountryId,
+    studyPath: "university",
     levelId: options.levels[0]?.id ?? "",
     desiredStudyFieldId: "",
     registeredOn: options.todayTunis,
@@ -83,6 +84,10 @@ async function submitStudentSave(opts: {
   return res;
 }
 
+function needsStudyPathConfirm(isEdit: boolean, confirmed: boolean, next: StudentFormValues["studyPath"], prev: StudentFormValues["studyPath"]) {
+  return isEdit && !confirmed && next !== prev;
+}
+
 export function useStudentFormController(p: { options: StudentFormOptions; studentId?: string; initialValues?: Partial<StudentFormValues> }) {
   const t = useTranslations("students");
   const locale = useLocale() as AppLocale;
@@ -92,10 +97,12 @@ export function useStudentFormController(p: { options: StudentFormOptions; stude
   const [fieldErrors, setFieldErrors] = React.useState<Partial<Record<keyof StudentFormValues, string>>>({});
   const [duplicates, setDuplicates] = React.useState<DuplicateStudentMatch[]>([]);
   const [pendingDuplicateConfirm, setPendingDuplicateConfirm] = React.useState(false);
+  const [pendingStudyPathConfirm, setPendingStudyPathConfirm] = React.useState(false);
   const [stagedPhoto, setStagedPhoto] = React.useState<File | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const isEdit = Boolean(p.studentId);
+  const initialStudyPath = p.initialValues?.studyPath ?? "university";
 
   function setField<K extends keyof StudentFormValues>(key: K, val: StudentFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: val }));
@@ -109,31 +116,28 @@ export function useStudentFormController(p: { options: StudentFormOptions; stude
     return matches;
   }
 
-  async function persistStudent(addAnother: boolean, ignoreDuplicates: boolean) {
-    setServerError(null);
-    const checked = validateValues(values, locale, t);
-    if (!checked.data) { setFieldErrors(checked.errors); return; }
-    setSaving(true);
-    if (!ignoreDuplicates && (await runDuplicateCheck(values)).length > 0) {
-      setSaving(false);
-      setPendingDuplicateConfirm(true);
-      return;
-    }
-    const res = await submitStudentSave({ studentId: p.studentId, data: checked.data, stagedPhoto, locale });
-    setSaving(false);
-    if (res.errorKey) { setServerError(t(`errors.${res.errorKey}`)); return; }
+  function finishSaveSuccess(addAnother: boolean, studentId: string | undefined) {
     toast({ title: t(isEdit ? "toasts.updatedTitle" : "toasts.createdTitle"), description: t(isEdit ? "toasts.updatedDescription" : "toasts.createdDescription", { name: `${values.firstName} ${values.lastName}`.trim() }), tone: "success" });
     if (addAnother && !isEdit) {
       setValues(buildInitialStudentValues({ ...p.options, defaultCountryId: values.countryId }));
-      setStagedPhoto(null);
-      setDuplicates([]);
-      setPendingDuplicateConfirm(false);
-      router.refresh();
+      setStagedPhoto(null); setDuplicates([]); setPendingDuplicateConfirm(false); router.refresh();
       return;
     }
-    router.push(`/students/${res.studentId ?? p.studentId}`);
-    router.refresh();
+    router.push(`/students/${studentId ?? p.studentId}`); router.refresh();
   }
 
-  return { values, fieldErrors, duplicates, pendingDuplicateConfirm, saving, serverError, isEdit, setField, setStagedPhoto, runDuplicateCheck, persistStudent };
+  async function persistStudent(addAnother: boolean, ignoreDuplicates: boolean, confirmedStudyPath = false) {
+    setServerError(null);
+    const checked = validateValues(values, locale, t);
+    if (!checked.data) { setFieldErrors(checked.errors); return; }
+    if (needsStudyPathConfirm(isEdit, confirmedStudyPath, checked.data.studyPath, initialStudyPath)) { setPendingStudyPathConfirm(true); return; }
+    setPendingStudyPathConfirm(false); setSaving(true);
+    if (!ignoreDuplicates && (await runDuplicateCheck(values)).length > 0) { setSaving(false); setPendingDuplicateConfirm(true); return; }
+    const res = await submitStudentSave({ studentId: p.studentId, data: checked.data, stagedPhoto, locale });
+    setSaving(false);
+    if (res.errorKey) { setServerError(t(`errors.${res.errorKey}`)); return; }
+    finishSaveSuccess(addAnother, res.studentId);
+  }
+
+  return { values, fieldErrors, duplicates, pendingDuplicateConfirm, pendingStudyPathConfirm, setPendingStudyPathConfirm, initialStudyPath, saving, serverError, isEdit, setField, setStagedPhoto, runDuplicateCheck, persistStudent };
 }

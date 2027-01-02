@@ -1,5 +1,6 @@
 "use server";
 
+import { FORMATION_PRO_LEVEL_CODE } from "@/features/universities";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import type { Database } from "@/lib/supabase/database.types";
@@ -38,6 +39,7 @@ function buildStudentBaseFields(d: CreateStudentInput) {
     passport_number: cleanOptionalText(d.passportNumber),
     passport_expiry: cleanOptionalText(d.passportExpiry),
     country_id: d.countryId,
+    study_path: d.studyPath,
     level_id: d.levelId,
     desired_study_field_id: cleanOptionalText(d.desiredStudyFieldId),
     note: cleanOptionalText(d.note),
@@ -101,26 +103,45 @@ export async function checkStudentDuplicatesAction(input: CheckDuplicatesInput):
   };
 }
 
+async function validateStudyPathLevel(
+  supabase: StaffSession["supabase"],
+  studyPath: CreateStudentInput["studyPath"],
+  levelId: string,
+): Promise<boolean> {
+  const { data: lvl } = await supabase.from("levels").select("code").eq("id", levelId).maybeSingle();
+  if (!lvl) return false;
+  if (studyPath === "training_center") return lvl.code === FORMATION_PRO_LEVEL_CODE;
+  return lvl.code !== FORMATION_PRO_LEVEL_CODE;
+}
+
+async function applyAdminUpdateFields(
+  supabase: StaffSession["supabase"],
+  payload: Database["public"]["Tables"]["students"]["Update"],
+  d: UpdateStudentInput,
+): Promise<boolean> {
+  payload.registered_on = d.registeredOn;
+  if (!d.assignedTo) return true;
+  const resolved = await resolveAdminAssignee(supabase, d.assignedTo);
+  if (!resolved) return false;
+  payload.assigned_to = resolved;
+  return true;
+}
+
 export async function createStudentAction(input: CreateStudentInput): Promise<StudentActionResult> {
   const parsed = studentFieldsSchema.safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
   const d = parsed.data;
   const session = await requireUser({ locale: d.locale, mode: "action" });
+  if (!(await validateStudyPathLevel(session.supabase, d.studyPath, d.levelId))) return { errorKey: "invalidInput" };
   const isAdmin = session.profile.role === "admin";
-
   let assignedTo = session.user.id;
   if (isAdmin && d.assignedTo) {
     const resolved = await resolveAdminAssignee(session.supabase, d.assignedTo);
     if (!resolved) return { errorKey: "invalidAssignee" };
     assignedTo = resolved;
   }
-
-  const { data, error } = await session.supabase
-    .from("students")
-    .insert({ ...buildStudentBaseFields(d), agency_id: session.profile.agency_id, registered_on: d.registeredOn, created_by: session.user.id, assigned_to: assignedTo, status: "open" })
-    .select("id")
-    .single();
-
+  const insertRow = { ...buildStudentBaseFields(d), agency_id: session.profile.agency_id, registered_on: d.registeredOn, created_by: session.user.id, assigned_to: assignedTo, status: "open" as const };
+  const { data, error } = await session.supabase.from("students").insert(insertRow as unknown as Database["public"]["Tables"]["students"]["Insert"]).select("id").single();
   if (error || !data) return { errorKey: "actionFailed" };
   revalidateStudentPaths(data.id);
   return { ok: true, studentId: data.id };
@@ -131,29 +152,19 @@ export async function updateStudentAction(input: UpdateStudentInput): Promise<St
   if (!parsed.success) return { errorKey: "invalidInput" };
   const d = parsed.data;
   const session = await requireUser({ locale: d.locale, mode: "action" });
+  if (!(await validateStudyPathLevel(session.supabase, d.studyPath, d.levelId))) return { errorKey: "invalidInput" };
   const isAdmin = session.profile.role === "admin";
-
-  const { data: existing } = await session.supabase.from("students").select("id, assigned_to, status").eq("id", d.studentId).maybeSingle();
+  const { data: existingRaw } = await session.supabase.from("students").select("id, assigned_to, status, study_path" as "id").eq("id", d.studentId).maybeSingle();
+  const existing = existingRaw as unknown as { id: string; assigned_to: string; status: string; study_path?: string } | null;
   if (!existing) return { errorKey: "notFound" };
-  if (!isAdmin && (existing.assigned_to !== session.user.id || existing.status === "archived")) {
-    return { errorKey: "forbiddenEdit" };
-  }
-
-  const payload: Database["public"]["Tables"]["students"]["Update"] = {
-    ...buildStudentBaseFields(d),
-    updated_at: new Date().toISOString(),
-  };
-  if (isAdmin) {
-    payload.registered_on = d.registeredOn;
-    if (d.assignedTo) {
-      const resolved = await resolveAdminAssignee(session.supabase, d.assignedTo);
-      if (!resolved) return { errorKey: "invalidAssignee" };
-      payload.assigned_to = resolved;
-    }
-  }
-
+  if (!isAdmin && (existing.assigned_to !== session.user.id || existing.status === "archived")) return { errorKey: "forbiddenEdit" };
+  const payload = { ...buildStudentBaseFields(d), updated_at: new Date().toISOString() } as unknown as Database["public"]["Tables"]["students"]["Update"];
+  if (isAdmin && !(await applyAdminUpdateFields(session.supabase, payload, d))) return { errorKey: "invalidAssignee" };
   const { error } = await session.supabase.from("students").update(payload).eq("id", d.studentId);
   if (error) return { errorKey: "actionFailed" };
+  if (existing.study_path && existing.study_path !== d.studyPath) {
+    await session.supabase.rpc("log_activity", { p_action: "study_path_changed", p_entity: "students", p_entity_id: d.studentId, p_student_id: d.studentId, p_details: { before: existing.study_path, after: d.studyPath } });
+  }
   revalidateStudentPaths(d.studentId);
   return { ok: true, studentId: d.studentId };
 }

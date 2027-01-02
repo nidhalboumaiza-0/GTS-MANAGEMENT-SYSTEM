@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { TRAINING_CENTER_KIND } from "@/features/universities";
 import { routing } from "@/i18n/routing";
 import { requireUser, type StaffSession } from "@/lib/auth";
 import {
@@ -16,7 +17,10 @@ function revalidateAppPaths(studentId: string, universityId?: string) {
   for (const loc of routing.locales) {
     revalidatePath(`/${loc}/students/${studentId}`);
     revalidatePath(`/${loc}/universities`);
-    if (universityId) revalidatePath(`/${loc}/universities/${universityId}`);
+    if (universityId) {
+      revalidatePath(`/${loc}/universities/${universityId}`);
+      revalidatePath(`/${loc}/training-centres/${universityId}`);
+    }
   }
 }
 
@@ -63,6 +67,30 @@ function buildApplicationInsert(d: ReturnType<typeof createApplicationSchema.par
   };
 }
 
+async function checkTrainingCentreVisaRisk(
+  session: StaffSession,
+  universityId: string,
+  acknowledged: boolean,
+): Promise<{ ok: true; riskInfo: { studentVisa: string; acceptsNonEu: string } | null } | { ok: false; errorKey: ApplicationActionErrorKey }> {
+  const { data: target } = await session.supabase
+    .from("universities")
+    .select("kind")
+    .eq("id", universityId)
+    .maybeSingle();
+  if (!target || target.kind !== TRAINING_CENTER_KIND) return { ok: true, riskInfo: null };
+
+  const sb = session.supabase as unknown as {
+    from: (t: string) => {
+      select: (c: string) => { eq: (k: string, v: string) => { maybeSingle: () => Promise<{ data: { student_visa: string; accepts_non_eu: string } | null }> } };
+    };
+  };
+  const { data: det } = await sb.from("training_center_details").select("student_visa, accepts_non_eu").eq("university_id", universityId).maybeSingle();
+  const isRisky = det?.student_visa === "no" || det?.accepts_non_eu === "no";
+  if (!isRisky) return { ok: true, riskInfo: null };
+  if (!acknowledged) return { ok: false, errorKey: "visaRiskAckRequired" };
+  return { ok: true, riskInfo: { studentVisa: det.student_visa, acceptsNonEu: det.accepts_non_eu } };
+}
+
 export async function createApplicationAction(input: unknown): Promise<{
   ok?: boolean;
   applicationId?: string;
@@ -76,12 +104,29 @@ export async function createApplicationAction(input: unknown): Promise<{
   const access = await verifyStudentEditable(session, d.studentId);
   if (!access.ok) return { errorKey: access.errorKey };
 
+  const visaCheck = await checkTrainingCentreVisaRisk(session, d.universityId, d.acknowledgedVisaRisk);
+  if (!visaCheck.ok) return { errorKey: visaCheck.errorKey };
+
   const { data: created, error } = await session.supabase
     .from("applications")
     .insert(buildApplicationInsert(d, session.user.id))
     .select("id")
     .single();
   if (error || !created) return { errorKey: error?.code === "23505" ? "duplicateApplication" : "actionFailed" };
+
+  if (visaCheck.riskInfo) {
+    await session.supabase.rpc("log_activity", {
+      p_action: "application_visa_risk_acknowledged",
+      p_entity: "applications",
+      p_entity_id: created.id,
+      p_student_id: d.studentId,
+      p_details: {
+        university_id: d.universityId,
+        student_visa: visaCheck.riskInfo.studentVisa,
+        accepts_non_eu: visaCheck.riskInfo.acceptsNonEu,
+      },
+    });
+  }
 
   const uniqueDocIds = [...new Set(d.documentTypeIds)];
   if (uniqueDocIds.length > 0) {

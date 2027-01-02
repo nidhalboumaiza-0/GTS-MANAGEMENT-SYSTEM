@@ -1516,7 +1516,9 @@
       "owedDaysLabel": "Impayé > {days} jours",
       "scholarship": "Bourse",
       "missingDocsChip": "Documents manquants ou refusés",
-      "passportExpiringChip": "Passeport expirant bientôt"
+      "passportExpiringChip": "Passeport expirant bientôt",
+      "studyPath": "Parcours",
+      "allStudyPaths": "Tous les parcours"
     },
     "groups": {
       "monthCount": "{count, plural, one {# étudiant} other {# étudiants}}",
@@ -1529,6 +1531,19 @@
       "nextMonth": "Mois suivant",
       "emptyTitle": "Aucune inscription ce mois-ci",
       "emptyDescription": "Aucun dossier étudiant enregistré pour le mois sélectionné."
+    },
+    "studyPath": {
+      "question": "Que cherche l'étudiant ?",
+      "university": "Université",
+      "training_center": "Centre de formation",
+      "both": "Les deux",
+      "trainingCenterAutoLevelHint": "Niveau défini automatiquement sur Formation professionnelle.",
+      "changeConfirmTitle": "Changer le parcours de l'étudiant ?",
+      "changeConfirmBody": "Le parcours va passer de « {from} » à « {to} ». Les documents qui ont déjà un fichier et les candidatures existantes sont conservés et ne seront jamais supprimés.",
+      "changeConfirmAction": "Confirmer le changement",
+      "listToConfirmTitle": "Liste à confirmer",
+      "listToConfirmBody": "La liste des documents requis pour Formation professionnelle dans ce pays est vide ou n'a pas encore été vérifiée.",
+      "configureListLink": "Configurer la liste"
     }
   },
   "documents": {
@@ -2305,7 +2320,8 @@
       "kind": "Type",
       "kinds": {
         "university": "Université",
-        "school": "École / Institut"
+        "school": "École / Institut",
+        "training_center": "Centre de formation"
       },
       "city": "Ville",
       "website": "Site web",
@@ -2366,7 +2382,10 @@
     "suggested": {
       "title": "Universités suggérées",
       "usedByAgency": "Déjà utilisée ({count})",
-      "applyButton": "Postuler"
+      "applyButton": "Postuler",
+      "trainingCentresTitle": "Centres de formation suggérés",
+      "visaPossible": "Visa possible",
+      "visaUnclear": "Visa à confirmer"
     },
     "startFromExplorer": {
       "buttonLabel": "Démarrer une candidature",
@@ -2420,7 +2439,8 @@
       "actionFailed": "L'opération a échoué.",
       "heicNotSupported": "Format HEIC non pris en charge ; choisissez un fichier JPEG, PNG ou PDF.",
       "unsupportedFileType": "Seuls les fichiers PDF, JPG et PNG sont acceptés.",
-      "fileTooLarge": "Le fichier dépasse la limite de 10 Mo."
+      "fileTooLarge": "Le fichier dépasse la limite de 10 Mo.",
+      "visaRiskAckRequired": "Vous devez cocher « J'ai compris » pour candidater dans ce centre sans visa étudiant."
     },
     "requiredDocs": {
       "sectionTitle": "Documents pour cette candidature ({count})",
@@ -2442,6 +2462,25 @@
     "aiDecision": {
       "banner": "Statut proposé automatiquement par l’IA — en attente de confirmation par l’équipe",
       "confirming": "Confirmation..."
+    },
+    "trainingCentre": {
+      "targetTypeLabel": "Type d'établissement",
+      "typeUniversity": "Université",
+      "typeTrainingCenter": "Centre de formation",
+      "centreLabel": "Centre de formation",
+      "createCentreInline": "Ajouter un centre",
+      "selectCentre": "Choisir un centre ({count})",
+      "searchCentre": "Rechercher un centre...",
+      "noMatchingCentre": "Aucun centre ne correspond à ces filtres.",
+      "durationShort": "{months} mois",
+      "tuitionUnknown": "Scolarité non communiquée",
+      "visaRiskTitle": "Attention : visa étudiant ou admission hors UE non possible",
+      "visaRiskBody": "Ce centre ne permet pas de visa étudiant classique ou refuse les étudiants hors UE. Vérifiez les notes ci-dessous avant de continuer.",
+      "acknowledgeCheckbox": "J'ai compris les risques et je souhaite créer cette candidature quand même.",
+      "visaUnclearNotice": "À confirmer avec le centre avant d'inscrire l'étudiant.",
+      "apprenticeshipReminder": "Programme en alternance : nécessite généralement un contrat avec un employeur.",
+      "groupUniversities": "Universités ({count})",
+      "groupCentres": "Centres de formation ({count})"
     }
   },
   "visaScholarships": {

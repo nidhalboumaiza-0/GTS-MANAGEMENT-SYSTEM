@@ -30,6 +30,7 @@ function buildEditInitialValues(detail: NonNullable<Awaited<ReturnType<typeof ge
     passportNumber: detail.passportNumber ?? "",
     passportExpiry: detail.passportExpiry ?? "",
     countryId: detail.countryId,
+    studyPath: detail.studyPath,
     levelId: detail.levelId,
     desiredStudyFieldId: detail.desiredStudyFieldId ?? "",
     registeredOn: detail.registeredOn,

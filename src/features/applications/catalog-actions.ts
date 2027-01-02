@@ -15,9 +15,14 @@ import type { CascadeProgramOption, CascadeUniversityOption } from "./types";
 
 export async function getCascadeCatalogAction(input: {
   countryId: string;
+  targetType?: "university" | "training_center";
   locale: AppLocale;
 }): Promise<{ ok?: boolean; universities?: CascadeUniversityOption[]; errorKey?: ApplicationActionErrorKey }> {
-  const parsed = z.object({ countryId: z.string().uuid(), locale: z.enum(routing.locales) }).safeParse(input);
+  const parsed = z.object({
+    countryId: z.string().uuid(),
+    targetType: z.enum(["university", "training_center"]).optional().default("university"),
+    locale: z.enum(routing.locales),
+  }).safeParse(input);
   if (!parsed.success) return { errorKey: "invalidInput" };
 
   const session = await requireUser({ mode: "action", locale: parsed.data.locale });
@@ -29,7 +34,7 @@ export async function getCascadeCatalogAction(input: {
 
   const levelNames = new Map((levelsRes.data ?? []).map((l) => [l.id, l[col]]));
   const fieldNames = new Map((fieldsRes.data ?? []).map((f) => [f.id, f[col]]));
-  const universities = await fetchCascadeCountryCatalog(session.supabase, parsed.data.countryId, levelNames, fieldNames);
+  const universities = await fetchCascadeCountryCatalog(session.supabase, parsed.data.countryId, levelNames, fieldNames, parsed.data.targetType);
   return { ok: true, universities };
 }
 
@@ -68,6 +73,24 @@ function toCascadeUniversityOption(
   };
 }
 
+async function attachInlineTrainingCentreMeta(
+  session: Awaited<ReturnType<typeof requireUser>>,
+  centreId: string,
+  levelIds: string[],
+) {
+  const { data: proLevel } = await session.supabase.from("levels").select("id").eq("code", FORMATION_PRO_LEVEL_CODE).maybeSingle();
+  if (proLevel?.id && !levelIds.includes(proLevel.id)) levelIds.push(proLevel.id);
+  const sb = session.supabase as unknown as {
+    from: (t: string) => { upsert: (v: Record<string, unknown>, o?: { onConflict?: string }) => Promise<unknown> };
+  };
+  await sb.from("training_center_details").upsert({
+    university_id: centreId,
+    accepts_non_eu: "unclear",
+    student_visa: "unclear",
+    edited_by_human: true,
+  }, { onConflict: "university_id" });
+}
+
 export async function createInlineUniversityAction(input: unknown): Promise<{
   ok?: boolean;
   university?: CascadeUniversityOption;
@@ -85,15 +108,20 @@ export async function createInlineUniversityAction(input: unknown): Promise<{
     .single();
   if (error || !created) return { errorKey: "actionFailed" };
 
+  const isTrainingCenter = d.kind === "training_center";
   const levelIds = [...new Set(d.levelIds)];
+  if (isTrainingCenter) await attachInlineTrainingCentreMeta(session, created.id, levelIds);
   const studyFieldIds = [...new Set(d.studyFieldIds)];
   await Promise.all([
     levelIds.length > 0 ? session.supabase.from("university_levels").insert(levelIds.map((level_id) => ({ university_id: created.id, level_id }))) : Promise.resolve(),
     studyFieldIds.length > 0 ? session.supabase.from("university_study_fields").insert(studyFieldIds.map((study_field_id) => ({ university_id: created.id, study_field_id }))) : Promise.resolve(),
   ]);
 
-  for (const loc of routing.locales) revalidatePath(`/${loc}/universities`);
-  return { ok: true, university: toCascadeUniversityOption(created.id, d, levelIds, studyFieldIds) };
+  const slug = isTrainingCenter ? "training-centres" : "universities";
+  for (const loc of routing.locales) revalidatePath(`/${loc}/${slug}`);
+  const createdOpt = toCascadeUniversityOption(created.id, d, levelIds, studyFieldIds);
+  if (isTrainingCenter) Object.assign(createdOpt, { studentVisa: "unclear", acceptsNonEu: "unclear" });
+  return { ok: true, university: createdOpt };
 }
 
 function toCascadeProgramOption(

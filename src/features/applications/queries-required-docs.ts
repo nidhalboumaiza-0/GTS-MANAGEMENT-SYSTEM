@@ -49,6 +49,7 @@ export interface RequiredDocsInputs {
   locale: AppLocale;
   appRows: RequiredDocsAppRef[];
   studentLevelId: string;
+  studentStudyPath?: "university" | "training_center" | "both";
   univCountryById: Map<string, string>;
   progLevelById: Map<string, string | null>;
   countryCodeById: Map<string, string>;
@@ -74,6 +75,7 @@ function buildBestStudentDocMap(studentDocs: StudentDocMeta[], applicationFileId
 async function fetchEffectiveCache(
   supabase: StaffSession["supabase"],
   pairs: Array<{ countryId: string; levelId: string }>,
+  studyPath: "university" | "training_center" | "both",
 ) {
   const seen = new Map<string, { countryId: string; levelId: string }>();
   for (const p of pairs) {
@@ -82,11 +84,13 @@ async function fetchEffectiveCache(
   const cache = new Map<string, EffReqRow[]>();
   await Promise.all(
     [...seen.entries()].map(async ([key, pair]) => {
-      const { data } = await supabase.rpc("effective_requirements", {
+      const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: EffReqRow[] | null }>;
+      const { data } = await rpc("effective_requirements", {
         p_country_id: pair.countryId,
         p_level_id: pair.levelId,
+        p_study_path: studyPath,
       });
-      cache.set(key, (data ?? []) as EffReqRow[]);
+      cache.set(key, data ?? []);
     }),
   );
   return cache;
@@ -164,7 +168,7 @@ export async function buildRequiredDocsByApp(
   });
 
   const [effCache, uniDocsRes] = await Promise.all([
-    fetchEffectiveCache(inputs.supabase, appMeta.map((m) => ({ countryId: m.countryId, levelId: m.levelId }))),
+    fetchEffectiveCache(inputs.supabase, appMeta.map((m) => ({ countryId: m.countryId, levelId: m.levelId })), inputs.studentStudyPath ?? "university"),
     inputs.supabase
       .from("university_document_types")
       .select("university_id, level_id, document_type_id, needs_translation, note, sort_order")

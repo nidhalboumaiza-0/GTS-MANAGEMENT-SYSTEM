@@ -116,24 +116,61 @@ function ApplicationsList({ applications, onOpenNew, ...handlers }: { applicatio
       />
     );
   }
+  const uniApps = visibleApps.filter((a) => a.universityKind !== "training_center");
+  const centreApps = visibleApps.filter((a) => a.universityKind === "training_center");
+  const showGroups = uniApps.length > 0 && centreApps.length > 0;
   return (
     <div className="space-y-4">
       <ApplicationStatusFilterBar applications={applications} activeStatus={effectiveFilter} onSelectStatus={setStatusFilter} />
-      {visibleApps.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)}
+      {showGroups ? (
+        <div className="space-y-5">
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">{t("trainingCentre.groupUniversities", { count: uniApps.length })}</h3>
+            {uniApps.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)}
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">{t("trainingCentre.groupCentres", { count: centreApps.length })}</h3>
+            {centreApps.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)}
+          </div>
+        </div>
+      ) : (
+        visibleApps.map((app) => <ApplicationPanel key={app.id} app={app} {...handlers} />)
+      )}
     </div>
+  );
+}
+
+function ApplicationsTabOverlays(p: {
+  studentId: string; studentCountryId: string; studentCountryCode: string; studentLevelId: string;
+  studentStudyPath?: "university" | "training_center" | "both"; studentDesiredFieldId: string | null;
+  bundle: StudentApplicationsBundle; newAppOpen: boolean; setNewAppOpen: (o: boolean) => void;
+  preselectedUnivId: string | null; editDocsTarget: ApplicationListItem | null; setEditDocsTarget: (a: ApplicationListItem | null) => void;
+  feeTarget: { app: ApplicationListItem; attachFee?: ApplicationFeeItem | null } | null; setFeeTarget: (f: { app: ApplicationListItem; attachFee?: ApplicationFeeItem | null } | null) => void;
+  paymentOpen: boolean; setPaymentOpen: (o: boolean) => void; deleteTarget: ApplicationListItem | null; setDeleteTarget: (a: ApplicationListItem | null) => void;
+  deleting: boolean; onConfirmDelete: () => Promise<void>;
+}) {
+  const t = useTranslations("applications");
+  const tCommon = useTranslations("common");
+  return (
+    <>
+      <NewApplicationDialog open={p.newAppOpen} onOpenChange={p.setNewAppOpen} studentId={p.studentId} studentCountryId={p.studentCountryId} studentLevelId={p.studentLevelId} studentStudyPath={p.studentStudyPath} studentDesiredFieldId={p.studentDesiredFieldId} bundle={p.bundle} preselectedUniversityId={p.preselectedUnivId} />
+      <EditApplicationDocsDialog open={Boolean(p.editDocsTarget)} onOpenChange={(o) => { if (!o) p.setEditDocsTarget(null); }} app={p.editDocsTarget} documentOptions={p.bundle.documentOptions} />
+      <MarkFeePaidDialog open={Boolean(p.feeTarget)} onOpenChange={(o) => { if (!o) p.setFeeTarget(null); }} application={p.feeTarget?.app ?? null} attachFee={p.feeTarget?.attachFee ?? null} todayTunis={p.bundle.todayTunis} />
+      <RecordPaymentDialog open={p.paymentOpen} onOpenChange={p.setPaymentOpen} studentId={p.studentId} financeByCurrency={p.bundle.financeByCurrency} defaultCountryCode={p.studentCountryCode} todayTunis={p.bundle.todayTunis} />
+      <ConfirmDialog open={Boolean(p.deleteTarget)} onOpenChange={(o) => { if (!o) p.setDeleteTarget(null); }} title={t("dialogs.delete.title", { university: p.deleteTarget?.universityName ?? "" })} description={t("dialogs.delete.description")} confirmLabel={tCommon("delete")} destructive pending={p.deleting} onConfirm={p.onConfirmDelete} />
+    </>
   );
 }
 
 export function StudentApplicationsTab(p: {
   studentId: string; studentCountryId: string; studentCountryCode: string; studentLevelId: string;
+  studentStudyPath?: "university" | "training_center" | "both";
   studentDesiredFieldId: string | null; canEdit: boolean; bundle: StudentApplicationsBundle; initialNewAppUniversityId?: string | null;
 }) {
   const t = useTranslations("applications");
-  const tCommon = useTranslations("common");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { toast } = useToast();
-
   const [newAppOpen, setNewAppOpen] = React.useState(Boolean(p.initialNewAppUniversityId && p.canEdit));
   const [preselectedUnivId, setPreselectedUnivId] = React.useState<string | null>(p.initialNewAppUniversityId ?? null);
   const [feeTarget, setFeeTarget] = React.useState<{ app: ApplicationListItem; attachFee?: ApplicationFeeItem | null } | null>(null);
@@ -141,7 +178,6 @@ export function StudentApplicationsTab(p: {
   const [paymentOpen, setPaymentOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApplicationListItem | null>(null);
   const [deleting, setDeleting] = React.useState(false);
-
   const openNew = (univId?: string) => { setPreselectedUnivId(univId ?? null); setNewAppOpen(true); };
 
   async function handleConfirmDeleteApp() {
@@ -150,16 +186,12 @@ export function StudentApplicationsTab(p: {
     const res = await deleteApplicationAction({ applicationId: deleteTarget.id, locale });
     setDeleting(false); setDeleteTarget(null);
     if (!res.ok) return toast({ title: t(`errors.${res.errorKey ?? "actionFailed"}`), tone: "danger" });
-    toast({ title: t("toasts.applicationDeleted"), tone: "success" });
-    router.refresh();
+    toast({ title: t("toasts.applicationDeleted"), tone: "success" }); router.refresh();
   }
 
   return (
     <div className="space-y-6">
-      <TabHeading
-        title={t("list.heading")}
-        actions={p.canEdit ? <Button type="button" size="sm" onClick={() => openNew()}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : null}
-      />
+      <TabHeading title={t("list.heading")} actions={p.canEdit ? <Button type="button" size="sm" onClick={() => openNew()}><Plus className="size-4" aria-hidden="true" /><span>{t("actions.newApplication")}</span></Button> : null} />
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-7 2xl:col-span-8">
           <ApplicationsList applications={p.bundle.applications} applicationFileId={p.bundle.applicationFileId} canEdit={p.canEdit} onOpenNew={() => openNew()} onMarkPaid={(a) => setFeeTarget({ app: a, attachFee: null })} onAttachReceipt={(a, fee) => setFeeTarget({ app: a, attachFee: fee })} onEditDocs={setEditDocsTarget} onRequestDelete={setDeleteTarget} />
@@ -167,13 +199,10 @@ export function StudentApplicationsTab(p: {
         <div className="min-w-0 space-y-6 xl:col-span-5 2xl:col-span-4">
           <StudentFinanceSummary financeByCurrency={p.bundle.financeByCurrency} payments={p.bundle.payments} canEdit={p.canEdit} onOpenRecordPayment={() => setPaymentOpen(true)} />
           <SuggestedUniversities suggestions={p.bundle.suggestedUniversities} canEdit={p.canEdit} onApply={openNew} />
+          <SuggestedUniversities suggestions={p.bundle.suggestedTrainingCentres ?? []} canEdit={p.canEdit} onApply={openNew} titleKey="trainingCentresTitle" />
         </div>
       </div>
-      <NewApplicationDialog open={newAppOpen} onOpenChange={setNewAppOpen} studentId={p.studentId} studentCountryId={p.studentCountryId} studentLevelId={p.studentLevelId} studentDesiredFieldId={p.studentDesiredFieldId} bundle={p.bundle} preselectedUniversityId={preselectedUnivId} />
-      <EditApplicationDocsDialog open={Boolean(editDocsTarget)} onOpenChange={(o) => { if (!o) setEditDocsTarget(null); }} app={editDocsTarget} documentOptions={p.bundle.documentOptions} />
-      <MarkFeePaidDialog open={Boolean(feeTarget)} onOpenChange={(o) => { if (!o) setFeeTarget(null); }} application={feeTarget?.app ?? null} attachFee={feeTarget?.attachFee ?? null} todayTunis={p.bundle.todayTunis} />
-      <RecordPaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} studentId={p.studentId} financeByCurrency={p.bundle.financeByCurrency} defaultCountryCode={p.studentCountryCode} todayTunis={p.bundle.todayTunis} />
-      <ConfirmDialog open={Boolean(deleteTarget)} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }} title={t("dialogs.delete.title", { university: deleteTarget?.universityName ?? "" })} description={t("dialogs.delete.description")} confirmLabel={tCommon("delete")} destructive pending={deleting} onConfirm={handleConfirmDeleteApp} />
+      <ApplicationsTabOverlays studentId={p.studentId} studentCountryId={p.studentCountryId} studentCountryCode={p.studentCountryCode} studentLevelId={p.studentLevelId} studentStudyPath={p.studentStudyPath} studentDesiredFieldId={p.studentDesiredFieldId} bundle={p.bundle} newAppOpen={newAppOpen} setNewAppOpen={setNewAppOpen} preselectedUnivId={preselectedUnivId} editDocsTarget={editDocsTarget} setEditDocsTarget={setEditDocsTarget} feeTarget={feeTarget} setFeeTarget={setFeeTarget} paymentOpen={paymentOpen} setPaymentOpen={setPaymentOpen} deleteTarget={deleteTarget} setDeleteTarget={setDeleteTarget} deleting={deleting} onConfirmDelete={handleConfirmDeleteApp} />
     </div>
   );
 }

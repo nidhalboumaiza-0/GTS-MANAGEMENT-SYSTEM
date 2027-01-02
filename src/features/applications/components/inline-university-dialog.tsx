@@ -14,8 +14,8 @@ import type { CascadeUniversityOption, SupportedCurrency } from "../types";
 
 function UniversityFormFields(p: {
   countries: Array<{ id: string; code: string; name: string }>;
-  name: string; kind: "university" | "school"; countryId: string; city: string; websiteUrl: string; applicationUrl: string; isFree: boolean; feeText: string; currency: SupportedCurrency;
-  onName: (v: string) => void; onKind: (v: "university" | "school") => void; onCountry: (v: string) => void; onCity: (v: string) => void; onWeb: (v: string) => void; onPortal: (v: string) => void; onFree: (v: boolean) => void; onFee: (v: string) => void; onCurrency: (v: SupportedCurrency) => void;
+  name: string; kind: "university" | "school" | "training_center"; countryId: string; city: string; websiteUrl: string; applicationUrl: string; isFree: boolean; feeText: string; currency: SupportedCurrency;
+  onName: (v: string) => void; onKind: (v: "university" | "school" | "training_center") => void; onCountry: (v: string) => void; onCity: (v: string) => void; onWeb: (v: string) => void; onPortal: (v: string) => void; onFree: (v: boolean) => void; onFee: (v: string) => void; onCurrency: (v: SupportedCurrency) => void;
 }) {
   const t = useTranslations("applications");
   return (
@@ -26,7 +26,7 @@ function UniversityFormFields(p: {
           <Select value={p.countryId} onValueChange={p.onCountry}><SelectTrigger id="inline-univ-country"><SelectValue placeholder={t("form.selectCountry")} /></SelectTrigger><SelectContent>{p.countries.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
         </FormField>
         <FormField id="inline-univ-kind" label={t("inlineUniversity.kind")}>
-          <Select value={p.kind} onValueChange={(v) => p.onKind(v as "university" | "school")}><SelectTrigger id="inline-univ-kind"><SelectValue placeholder={t("inlineUniversity.kind")} /></SelectTrigger><SelectContent><SelectItem value="university">{t("inlineUniversity.kinds.university")}</SelectItem><SelectItem value="school">{t("inlineUniversity.kinds.school")}</SelectItem></SelectContent></Select>
+          <Select value={p.kind} onValueChange={(v) => p.onKind(v as "university" | "school" | "training_center")}><SelectTrigger id="inline-univ-kind"><SelectValue placeholder={t("inlineUniversity.kind")} /></SelectTrigger><SelectContent><SelectItem value="university">{t("inlineUniversity.kinds.university")}</SelectItem><SelectItem value="school">{t("inlineUniversity.kinds.school")}</SelectItem><SelectItem value="training_center">{t("inlineUniversity.kinds.training_center")}</SelectItem></SelectContent></Select>
         </FormField>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -51,6 +51,7 @@ function UniversityFormFields(p: {
 
 function InlineUniversityFormBody(p: {
   countries: Array<{ id: string; code: string; name: string }>; defaultCountryId: string; defaultLevelId: string; defaultStudyFieldId: string;
+  defaultKind?: "university" | "school" | "training_center";
   onCreated: (university: CascadeUniversityOption) => void; onClose: () => void;
 }) {
   const t = useTranslations("applications");
@@ -59,7 +60,7 @@ function InlineUniversityFormBody(p: {
   const { toast } = useToast();
   const cCode = p.countries.find((c) => c.id === p.defaultCountryId)?.code ?? "";
   const [name, setName] = React.useState("");
-  const [kind, setKind] = React.useState<"university" | "school">("university");
+  const [kind, setKind] = React.useState<"university" | "school" | "training_center">(p.defaultKind ?? "university");
   const [countryId, setCountryId] = React.useState(p.defaultCountryId);
   const [city, setCity] = React.useState("");
   const [websiteUrl, setWebsiteUrl] = React.useState("");
@@ -93,14 +94,15 @@ function InlineUniversityFormBody(p: {
 
 export function InlineCreateUniversityDialog(props: {
   open: boolean; onOpenChange: (o: boolean) => void; countries: Array<{ id: string; code: string; name: string }>;
-  defaultCountryId: string; defaultLevelId: string; defaultStudyFieldId: string; onCreated: (university: CascadeUniversityOption) => void;
+  defaultCountryId: string; defaultLevelId: string; defaultStudyFieldId: string;
+  defaultKind?: "university" | "school" | "training_center"; onCreated: (university: CascadeUniversityOption) => void;
 }) {
   const t = useTranslations("applications.inlineUniversity");
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent>
         <DialogHeader><DialogTitle>{t("title")}</DialogTitle><DialogDescription>{t("description")}</DialogDescription></DialogHeader>
-        {props.open ? <InlineUniversityFormBody key={`${props.defaultCountryId}-${props.defaultLevelId}-${props.defaultStudyFieldId}`} countries={props.countries} defaultCountryId={props.defaultCountryId} defaultLevelId={props.defaultLevelId} defaultStudyFieldId={props.defaultStudyFieldId} onCreated={props.onCreated} onClose={() => props.onOpenChange(false)} /> : null}
+        {props.open ? <InlineUniversityFormBody key={`${props.defaultCountryId}-${props.defaultLevelId}-${props.defaultStudyFieldId}-${props.defaultKind ?? "university"}`} countries={props.countries} defaultCountryId={props.defaultCountryId} defaultLevelId={props.defaultLevelId} defaultStudyFieldId={props.defaultStudyFieldId} defaultKind={props.defaultKind} onCreated={props.onCreated} onClose={() => props.onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
   );

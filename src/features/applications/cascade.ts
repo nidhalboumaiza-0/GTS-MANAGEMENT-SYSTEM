@@ -6,6 +6,16 @@ import type {
   StudentApplicationDocOption,
 } from "./types";
 
+function matchesTargetKind(kind: CascadeUniversityOption["kind"], target: "university" | "training_center"): boolean {
+  if (kind === "platform") return false;
+  return target === "training_center" ? kind === "training_center" : kind !== "training_center";
+}
+
+function matchesLevelCriterion(u: CascadeUniversityOption, criteria: { levelId: string; levelCode: string }, target: "university" | "training_center"): boolean {
+  if (target === "training_center" || !criteria.levelId) return true;
+  return u.levelIds.includes(criteria.levelId) || (criteria.levelCode === "doctorat" && u.offersDoctorate);
+}
+
 export function filterCascadeUniversities(
   universities: readonly CascadeUniversityOption[],
   criteria: {
@@ -13,43 +23,36 @@ export function filterCascadeUniversities(
     levelId: string;
     levelCode: string;
     studyFieldId: string;
+    targetType?: "university" | "training_center";
   },
 ): CascadeUniversityOption[] {
+  const target = criteria.targetType ?? "university";
   return universities.filter((u) => {
-    if (u.kind === "platform") return false;
+    if (!matchesTargetKind(u.kind, target)) return false;
     if (criteria.countryId && u.countryId !== criteria.countryId) return false;
-    if (criteria.levelId) {
-      const matchesLevel =
-        u.levelIds.includes(criteria.levelId) ||
-        (criteria.levelCode === "doctorat" && u.offersDoctorate);
-      if (!matchesLevel) return false;
-    }
-    if (criteria.studyFieldId && !u.studyFieldIds.includes(criteria.studyFieldId)) {
-      return false;
-    }
+    if (!matchesLevelCriterion(u, criteria, target)) return false;
+    if (criteria.studyFieldId && !u.studyFieldIds.includes(criteria.studyFieldId)) return false;
     return true;
   });
+}
+
+function findPlatformBySourceOrCountry(platforms: readonly CatalogPlatformOption[], sourceKey: string, countryCode: string): string {
+  return (
+    platforms.find((p) => p.sourceKey === sourceKey)?.id ??
+    platforms.find((p) => p.countryCode.toLowerCase() === countryCode)?.id ??
+    ""
+  );
 }
 
 export function resolveDefaultPlatformId(
   platforms: readonly CatalogPlatformOption[],
   countryCode: string,
+  targetType: "university" | "training_center" = "university",
 ): string {
+  if (targetType === "training_center") return "";
   const code = countryCode.trim().toLowerCase();
-  if (code === "fr") {
-    return (
-      platforms.find((p) => p.sourceKey === "platform::fr::campus-france")?.id ??
-      platforms.find((p) => p.countryCode.toLowerCase() === "fr")?.id ??
-      ""
-    );
-  }
-  if (code === "it") {
-    return (
-      platforms.find((p) => p.sourceKey === "platform::it::universitaly")?.id ??
-      platforms.find((p) => p.countryCode.toLowerCase() === "it")?.id ??
-      ""
-    );
-  }
+  if (code === "fr") return findPlatformBySourceOrCountry(platforms, "platform::fr::campus-france", "fr");
+  if (code === "it") return findPlatformBySourceOrCountry(platforms, "platform::it::universitaly", "it");
   return "";
 }
 
@@ -61,7 +64,7 @@ export function resolveUniversityPreview(
   languageRequirement: string | null;
   requiredDocuments: string[];
 } | null {
-  if (!university) return null;
+  if (!university || university.kind === "training_center") return null;
   const code = levelCode.trim().toLowerCase();
   if (code === "doctorat") {
     return {
@@ -89,6 +92,10 @@ export function resolvePrefilledFee(
   amount: number | null;
   currency: string | null;
 } {
+  // Never prefill application fee from training centre tuition_text.
+  if (university?.kind === "training_center") {
+    return { isFree: true, amount: null, currency: null };
+  }
   if (program && (!program.isFree || program.feeAmount !== null)) {
     return {
       isFree: program.isFree,
